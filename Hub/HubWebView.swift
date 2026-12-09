@@ -1,3 +1,4 @@
+import EventKit
 import SwiftUI
 import UIKit
 import WebKit
@@ -21,6 +22,7 @@ struct HubWebView: UIViewRepresentable {
         let mark = WKUserScript(source: "document.documentElement.dataset.app = 'ios';",
                                 injectionTime: .atDocumentStart, forMainFrameOnly: true)
         cfg.userContentController.addUserScript(mark)
+        cfg.userContentController.addScriptMessageHandler(NativeBridge(), contentWorld: .page, name: "hub")
 
         let web = WKWebView(frame: .zero, configuration: cfg)
         web.isOpaque = false
@@ -63,6 +65,10 @@ struct HubWebView: UIViewRepresentable {
                 if let t = self.backgroundedAt, Date().timeIntervalSince(t) > 300 {
                     web.evaluateJavaScript("window.dispatchEvent(new Event('focus')); document.dispatchEvent(new Event('visibilitychange'));")
                 }
+            })
+            // Reminders changed on the phone (checked off in Reminders, added by Siri…): refresh the page's list.
+            observers.append(nc.addObserver(forName: .EKEventStoreChanged, object: nil, queue: .main) { [weak self] _ in
+                self?.web?.evaluateJavaScript("window.hubNativeChanged && window.hubNativeChanged()")
             })
         }
 
