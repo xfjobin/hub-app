@@ -2,7 +2,7 @@
 
 A native iPhone app around the Hub (`hub.py` + `hub_static/`).
 
-v1 (Dec 9 2026): the Hub full screen in a web view the app owns.
+v1 (Dec 9 2026, TestFlight from build 1): the Hub full screen in a web view the app owns.
 - Real app icon, no Safari bars, opens straight to the Hub.
 - The Hub link lives in the Keychain, so iOS can't clear it the way it clears a
   Home Screen web app's storage after a few days unused.
