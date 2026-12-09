@@ -159,6 +159,33 @@ jobs:
           if not any(a["attributes"]["bundleId"] == "com.xfjobin.hub" for a in apps.get("data", [])):
               print("::error::No App Store Connect app for com.xfjobin.hub yet. Create it: App Store Connect > Apps > + > New App.")
               raise SystemExit(1)
+          # TestFlight: an internal group "Me" that gets every build, with Xavier in it.
+          def send(path, payload):
+              req = urllib.request.Request("https://api.appstoreconnect.apple.com" + path, data=json.dumps(payload).encode(),
+                                           method="POST", headers={"Authorization": "Bearer " + tok, "Content-Type": "application/json"})
+              try:
+                  with urllib.request.urlopen(req, timeout=30) as r:
+                      return r.status, json.load(r)
+              except urllib.error.HTTPError as e:
+                  return e.code, e.read().decode()[:400]
+          app_id = next(a["id"] for a in apps["data"] if a["attributes"]["bundleId"] == "com.xfjobin.hub")
+          st, groups = get(f"/v1/apps/{app_id}/betaGroups")
+          me = next((g for g in groups.get("data", []) if g["attributes"]["name"] == "Me"), None) if isinstance(groups, dict) else None
+          if not me:
+              st, res = send("/v1/betaGroups", {"data": {"type": "betaGroups",
+                  "attributes": {"name": "Me", "isInternalGroup": True, "hasAccessToAllBuilds": True},
+                  "relationships": {"app": {"data": {"type": "apps", "id": app_id}}}}})
+              print("beta group:", st, res if st >= 300 else "created")
+              me = res["data"] if st < 300 else None
+          if me:
+              st, testers = get(f"/v1/betaGroups/{me['id']}/betaTesters")
+              if isinstance(testers, dict) and not testers.get("data"):
+                  st, res = send("/v1/betaTesters", {"data": {"type": "betaTesters",
+                      "attributes": {"email": "xavjobin97@gmail.com", "firstName": "Xavier", "lastName": "Jobin"},
+                      "relationships": {"betaGroups": {"data": [{"type": "betaGroups", "id": me["id"]}]}}}})
+                  print("tester:", st, res if st >= 300 else "added")
+              else:
+                  print("testers:", [t["attributes"].get("email") for t in testers.get("data", [])] if isinstance(testers, dict) else testers)
           PY
 
       - name: Upload to TestFlight
