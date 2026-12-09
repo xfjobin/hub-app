@@ -23,6 +23,12 @@ struct HubWebView: UIViewRepresentable {
                                 injectionTime: .atDocumentStart, forMainFrameOnly: true)
         cfg.userContentController.addUserScript(mark)
         cfg.userContentController.addScriptMessageHandler(NativeBridge(), contentWorld: .page, name: "hub")
+        // Simulator tests: -hubAutoplay 1 opens the Brief tab and presses play a few seconds after load.
+        if UserDefaults.standard.bool(forKey: "hubAutoplay") {
+            let auto = WKUserScript(source: "setTimeout(() => { try { showTab('brief'); togglePlay(); } catch (e) { console.log(e); } }, 4000);",
+                                    injectionTime: .atDocumentEnd, forMainFrameOnly: true)
+            cfg.userContentController.addUserScript(auto)
+        }
 
         let web = WKWebView(frame: .zero, configuration: cfg)
         web.isOpaque = false

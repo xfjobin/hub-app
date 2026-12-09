@@ -11,14 +11,17 @@ struct HubLink: Equatable {
     var host: String { URL(string: base)?.host ?? "" }
 
     /// Accepts the full link, with or without the trailing slash or a path after the token.
+    /// https only, except a local test server (http://127.0.0.1 or localhost) for the simulator tests.
     static func parse(_ text: String) -> HubLink? {
         let t = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard let u = URL(string: t), let scheme = u.scheme?.lowercased(), scheme == "https",
+        guard let u = URL(string: t), let scheme = u.scheme?.lowercased(),
               let host = u.host, !host.isEmpty else { return nil }
+        let local = host == "127.0.0.1" || host == "localhost"
+        guard scheme == "https" || (scheme == "http" && local) else { return nil }
         let parts = u.path.split(separator: "/").map(String.init)
         guard let i = parts.firstIndex(of: "hub"), i + 1 < parts.count, parts[i + 1].count >= 16 else { return nil }
         let port = u.port.map { ":\($0)" } ?? ""
-        return HubLink(base: "https://\(host)\(port)", token: parts[i + 1])
+        return HubLink(base: "\(scheme)://\(host)\(port)", token: parts[i + 1])
     }
 }
 
@@ -30,7 +33,12 @@ final class LinkStore: ObservableObject {
     @Published var problem: String?
 
     init() {
-        link = Keychain.get("hub-link").flatMap(HubLink.parse)
+        // Simulator tests pass the link at launch: -hubLink http://127.0.0.1:8765/hub/<token>/
+        if let test = UserDefaults.standard.string(forKey: "hubLink"), let l = HubLink.parse(test) {
+            link = l
+        } else {
+            link = Keychain.get("hub-link").flatMap(HubLink.parse)
+        }
     }
 }
 

@@ -28,6 +28,8 @@ targets:
         UIUserInterfaceStyle: Dark
         UIStatusBarStyle: UIStatusBarStyleLightContent
         ITSAppUsesNonExemptEncryption: false
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
         NSRemindersFullAccessUsageDescription: Hub shows your open reminders live and lets you check them off.
         NSRemindersUsageDescription: Hub shows your open reminders live and lets you check them off.
     settings:
