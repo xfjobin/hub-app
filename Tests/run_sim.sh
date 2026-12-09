@@ -17,8 +17,8 @@ r = [x for x in json.load(sys.stdin)["runtimes"] if x.get("isAvailable") and x.g
 print(sorted(r, key=lambda x: [int(p) for p in x["version"].split(".")])[-1]["identifier"])')
 DEVTYPE=$(xcrun simctl list devicetypes -j | python3 -c '
 import json, re, sys
-d = [x for x in json.load(sys.stdin)["devicetypes"] if re.fullmatch(r"iPhone \d+( Pro)?", x["name"])]
-print(sorted(d, key=lambda x: x["name"])[-1]["identifier"])')
+d = [x for x in json.load(sys.stdin)["devicetypes"] if re.fullmatch(r"iPhone \d+", x["name"])]
+print(sorted(d, key=lambda x: int(x["name"].split()[1]))[-1]["identifier"])')
 echo "runtime $RUNTIME, device $DEVTYPE"
 UDID=$(xcrun simctl create hubtest "$DEVTYPE" "$RUNTIME")
 xcrun simctl boot "$UDID"
