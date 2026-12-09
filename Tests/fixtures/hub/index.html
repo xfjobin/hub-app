@@ -1112,9 +1112,9 @@ const mediaUrl = ep => `ep/${ep.id}.mp3?b=${ep.bytes}`;
 // spot if the clock stops anyway.
 const srcAt = (ep, t) => mediaUrl(ep) + (NATIVE && t > 0.5 ? `#t=${t.toFixed(1)}` : '');
 let seekWant = null;
-function setTime(t) {
+function setTime(t, user) {
   if (!isFinite(t)) return;
-  if (NATIVE && audio.paused && cur) {   // paused: reopen the file at the new spot (a paused seek there can hang)
+  if (user && NATIVE && audio.paused && cur) {   // paused: reopen the file at the new spot (a paused seek there can hang)
     LS.set('pos:' + cur.id, t); cur.restored = false;
     if (audio.getAttribute('src')) audio.src = srcAt(cur, t);
     return;
@@ -1222,7 +1222,7 @@ function refreshPlay() { setPlayIcons(); updateMini(); updateBriefCard(); }
 function seekTo(t, play) {
   if (!cur) return; cur.want = 0; follow = true; $('#follow').hidden = true;
   if (audio.readyState < 1) { LS.set('pos:' + cur.id, t); cur.restored = false; }   // not loaded yet: it starts there once it is
-  else setTime(t);
+  else setTime(t, true);
   if (play && audio.paused) playNow();
   updateBar(); updateCue(true); updateBriefCard();
 }
