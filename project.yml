@@ -1,0 +1,36 @@
+# XcodeGen spec for the Hub iPhone app. The GitHub Action (.github/workflows/ios.yml)
+# turns this into Hub.xcodeproj on a Mac runner and builds an unsigned Hub.ipa.
+name: Hub
+options:
+  bundleIdPrefix: com.xfjobin
+  deploymentTarget:
+    iOS: "17.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+targets:
+  Hub:
+    type: application
+    platform: iOS
+    sources: [Hub]
+    info:
+      path: Hub/Info.plist
+      properties:
+        CFBundleDisplayName: Hub
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        UILaunchScreen:
+          UIColorName: LaunchBackground
+        UIBackgroundModes: [audio]
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UIUserInterfaceStyle: Dark
+        UIStatusBarStyle: UIStatusBarStyleLightContent
+        ITSAppUsesNonExemptEncryption: false
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.xfjobin.hub
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        TARGETED_DEVICE_FAMILY: "1"
+        GENERATE_INFOPLIST_FILE: NO

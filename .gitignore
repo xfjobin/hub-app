@@ -1,0 +1,5 @@
+Hub.xcodeproj/
+build/
+Payload/
+Hub.ipa
+Hub/Info.plist

@@ -1,0 +1,155 @@
+import SwiftUI
+import UIKit
+import WebKit
+
+/// The Hub itself, full screen, in a web view the app owns: no Safari bars, its
+/// storage isn't evicted like a Home Screen web app's, and its audio keeps playing
+/// in the background (the app has the audio background mode).
+struct HubWebView: UIViewRepresentable {
+    let link: HubLink
+    var onLinkRejected: (String) -> Void
+
+    func makeCoordinator() -> Coordinator { Coordinator(self) }
+
+    func makeUIView(context: Context) -> WKWebView {
+        let cfg = WKWebViewConfiguration()
+        cfg.allowsInlineMediaPlayback = true
+        cfg.mediaTypesRequiringUserActionForPlayback = []
+        cfg.websiteDataStore = .default()
+        cfg.applicationNameForUserAgent = "HubApp/1.0"
+        // Lets the page know it runs inside the app (for native features later).
+        let mark = WKUserScript(source: "document.documentElement.dataset.app = 'ios';",
+                                injectionTime: .atDocumentStart, forMainFrameOnly: true)
+        cfg.userContentController.addUserScript(mark)
+
+        let web = WKWebView(frame: .zero, configuration: cfg)
+        web.isOpaque = false
+        web.backgroundColor = .black
+        web.scrollView.backgroundColor = .black
+        web.scrollView.contentInsetAdjustmentBehavior = .never  // the page handles safe areas itself
+        web.allowsBackForwardNavigationGestures = false
+        web.allowsLinkPreview = false
+        web.navigationDelegate = context.coordinator
+        web.uiDelegate = context.coordinator
+        if #available(iOS 16.4, *) { web.isInspectable = true }
+        context.coordinator.web = web
+        web.load(URLRequest(url: link.web))
+        context.coordinator.observeForeground()
+        return web
+    }
+
+    func updateUIView(_ web: WKWebView, context: Context) {}
+
+    final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate {
+        let parent: HubWebView
+        weak var web: WKWebView?
+        private var backgroundedAt: Date?
+        private var observers: [NSObjectProtocol] = []
+
+        init(_ parent: HubWebView) { self.parent = parent }
+
+        deinit { observers.forEach(NotificationCenter.default.removeObserver) }
+
+        func observeForeground() {
+            let nc = NotificationCenter.default
+            observers.append(nc.addObserver(forName: UIApplication.didEnterBackgroundNotification,
+                                            object: nil, queue: .main) { [weak self] _ in
+                self?.backgroundedAt = Date()
+            })
+            observers.append(nc.addObserver(forName: UIApplication.willEnterForegroundNotification,
+                                            object: nil, queue: .main) { [weak self] _ in
+                guard let self, let web = self.web else { return }
+                // Away for a while: tell the page so it refreshes its cards.
+                if let t = self.backgroundedAt, Date().timeIntervalSince(t) > 300 {
+                    web.evaluateJavaScript("window.dispatchEvent(new Event('focus')); document.dispatchEvent(new Event('visibilitychange'));")
+                }
+            })
+        }
+
+        // Pages of the Hub stay inside; anything else (news sources, maps…) opens in Safari.
+        func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction,
+                     decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
+            guard let url = action.request.url else { return decisionHandler(.cancel) }
+            let inside = url.host == parent.link.host || url.scheme == "about" || url.scheme == "blob" || url.scheme == "data"
+            if inside {
+                decisionHandler(.allow)
+            } else {
+                if action.navigationType == .linkActivated || action.targetFrame == nil || action.targetFrame?.isMainFrame == true {
+                    UIApplication.shared.open(url)
+                }
+                decisionHandler(.cancel)
+            }
+        }
+
+        // A 404 on the Hub page itself means the link was rotated: ask for the new one.
+        func webView(_ webView: WKWebView, decidePolicyFor response: WKNavigationResponse,
+                     decisionHandler: @escaping (WKNavigationResponsePolicy) -> Void) {
+            if response.isForMainFrame, let r = response.response as? HTTPURLResponse,
+               r.statusCode == 404, r.url?.path.hasPrefix("/hub/") == true {
+                decisionHandler(.cancel)
+                DispatchQueue.main.async {
+                    self.parent.onLinkRejected("That Hub link no longer works (it may have been changed). Paste the new one.")
+                }
+                return
+            }
+            decisionHandler(.allow)
+        }
+
+        // Offline or the server is waking up: try again shortly.
+        func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
+            let code = (error as NSError).code
+            if code == NSURLErrorCancelled { return }
+            showOffline(webView)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 4) { [weak webView, link = parent.link] in
+                webView?.load(URLRequest(url: link.web))
+            }
+        }
+
+        func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+            webView.reload()
+        }
+
+        // target=_blank links: open in Safari rather than nowhere.
+        func webView(_ webView: WKWebView, createWebViewWith configuration: WKWebViewConfiguration,
+                     for action: WKNavigationAction, windowFeatures: WKWindowFeatures) -> WKWebView? {
+            if let url = action.request.url {
+                if url.host == parent.link.host { webView.load(action.request) } else { UIApplication.shared.open(url) }
+            }
+            return nil
+        }
+
+        // confirm() and alert() from the page, as native alerts.
+        func webView(_ webView: WKWebView, runJavaScriptConfirmPanelWithMessage message: String,
+                     initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping (Bool) -> Void) {
+            guard let vc = Self.top() else { return completionHandler(false) }
+            let a = UIAlertController(title: nil, message: message, preferredStyle: .alert)
+            a.addAction(UIAlertAction(title: "Cancel", style: .cancel) { _ in completionHandler(false) })
+            a.addAction(UIAlertAction(title: "OK", style: .default) { _ in completionHandler(true) })
+            vc.present(a, animated: true)
+        }
+
+        func webView(_ webView: WKWebView, runJavaScriptAlertPanelWithMessage message: String,
+                     initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping () -> Void) {
+            guard let vc = Self.top() else { return completionHandler() }
+            let a = UIAlertController(title: nil, message: message, preferredStyle: .alert)
+            a.addAction(UIAlertAction(title: "OK", style: .default) { _ in completionHandler() })
+            vc.present(a, animated: true)
+        }
+
+        private func showOffline(_ web: WKWebView) {
+            let html = """
+            <html><head><meta name="viewport" content="width=device-width,initial-scale=1">
+            <style>body{background:#000;color:#8e8e93;font:17px -apple-system;display:grid;place-items:center;height:90vh;margin:0}</style>
+            </head><body>Reaching the Hub…</body></html>
+            """
+            web.loadHTMLString(html, baseURL: nil)
+        }
+
+        private static func top() -> UIViewController? {
+            let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+            var vc = scenes.flatMap(\.windows).first(where: \.isKeyWindow)?.rootViewController
+            while let p = vc?.presentedViewController { vc = p }
+            return vc
+        }
+    }
+}

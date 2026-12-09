@@ -1,0 +1,66 @@
+name: iOS app
+
+# Builds the Hub iPhone app (ios/) on a Mac runner into an unsigned Hub.ipa and
+# puts it on the "ios-latest" release. Sign and install it with Sideloadly
+# (free Apple ID) or, with a paid developer account, a signed build later.
+on:
+  push:
+    branches: [main]
+    paths: ["ios/**", ".github/workflows/ios.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Tools
+        shell: bash
+        run: |
+          xcodebuild -version
+          brew install xcodegen
+
+      - name: Generate the Xcode project
+        working-directory: ios
+        shell: bash
+        run: xcodegen generate
+
+      - name: Build (unsigned)
+        working-directory: ios
+        shell: bash
+        run: |
+          set -o pipefail
+          xcodebuild -project Hub.xcodeproj -target Hub -configuration Release -sdk iphoneos \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            SYMROOT="$PWD/build" -quiet build
+          test -d build/Release-iphoneos/Hub.app
+
+      - name: Package Hub.ipa
+        working-directory: ios
+        shell: bash
+        run: |
+          mkdir -p Payload
+          cp -R build/Release-iphoneos/Hub.app Payload/
+          zip -qry Hub.ipa Payload
+          ls -la Hub.ipa
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Hub-ipa
+          path: ios/Hub.ipa
+
+      - name: Publish to the ios-latest release
+        working-directory: ios
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete ios-latest -y --cleanup-tag || true
+          gh release create ios-latest Hub.ipa --prerelease \
+            --title "Hub iPhone app (latest build)" \
+            --notes "Built from ${GITHUB_SHA::7}. Unsigned: install with Sideloadly using your Apple ID."
