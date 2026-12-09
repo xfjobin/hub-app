@@ -30,5 +30,5 @@ When the Hub page changes in calendar-mcp, refresh the test copy:
 
 ## Test hooks
 
-`-hubLink <url>` (an http://127.0.0.1 link is allowed for tests) and `-hubAutoplay YES`
+`-hubLink <url>` (an http://127.0.0.1 link is allowed for tests), `-hubAutoplay YES` and `-hubTestJS '<script>'`
 are launch arguments used only by the simulator test.

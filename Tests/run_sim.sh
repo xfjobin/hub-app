@@ -74,8 +74,7 @@ PLAY="setTimeout(() => { showTab('brief'); togglePlay(); }, 4000);"
 RESUME="try { localStorage.setItem('pos:2026-12-09', '15'); localStorage.setItem('ep', '\"2026-12-09\"'); } catch (e) {}"
 # 1. play from the start (the case that always worked)
 run_case play-from-0 hub 5 -hubTestJS "$PLAY"
-# 2. resume from a saved position, then play: on the old page the clock froze here
-run_case old-resume hub-old 20 -hubTestJS "$RESUME $PLAY"
+# 2. resume from a saved position, then play (before Dec 9's fix the clock froze here)
 run_case resume hub 20 -hubTestJS "$RESUME $PLAY"
 # 3. seek while paused (tap a caption), then play
 run_case paused-seek hub 33 -hubTestJS "setTimeout(() => { showTab('brief'); seekTo(30, false); }, 4000); setTimeout(() => togglePlay(), 6000);"
@@ -83,5 +82,4 @@ run_case paused-seek hub 33 -hubTestJS "setTimeout(() => { showTab('brief'); see
 run_case playing-seek hub 33 -hubTestJS "$PLAY setTimeout(() => seekTo(30, false), 10000);"
 
 echo "===== results ====="; printf "%s" "$RESULTS"
-# the old page is only there to show the bug; every case on the current page must pass
-if printf "%s" "$RESULTS" | grep -v "^old-" | grep -q "FAIL"; then exit 1; fi
+if printf "%s" "$RESULTS" | grep -q "FAIL"; then exit 1; fi
