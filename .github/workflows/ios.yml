@@ -108,7 +108,7 @@ jobs:
           xcodegen generate
           xcodebuild -project Hub.xcodeproj -scheme Hub -configuration Release \
             -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/Hub.xcarchive" \
-            DEVELOPMENT_TEAM="$TEAM_ID" CODE_SIGN_STYLE=Automatic \
+            DEVELOPMENT_TEAM="$TEAM_ID" CODE_SIGN_STYLE=Automatic CODE_SIGN_IDENTITY="Apple Distribution" \
             CURRENT_PROJECT_VERSION="${{ github.run_number }}" \
             -allowProvisioningUpdates \
             -authenticationKeyPath "$RUNNER_TEMP/keys/AuthKey_$ASC_KEY_ID.p8" \
