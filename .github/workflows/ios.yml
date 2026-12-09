@@ -1,8 +1,10 @@
 name: iOS app
 
-# Builds the Hub iPhone app (ios/) on a Mac runner into an unsigned Hub.ipa and
-# puts it on the "ios-latest" release. Sign and install it with Sideloadly
-# (free Apple ID) or, with a paid developer account, a signed build later.
+# Builds the Hub iPhone app (ios/) on a Mac runner.
+#  - build: an unsigned Hub.ipa on the "ios-latest" release (compile check, sideloading).
+#  - testflight: once the repo has the TEAM_ID variable and the ASC_KEY_ID, ASC_ISSUER_ID
+#    and ASC_KEY_P8 secrets (an App Store Connect API key, Admin role), a signed build
+#    goes to App Store Connect and shows up in TestFlight on Xavier's iPhone.
 on:
   push:
     branches: [main]
@@ -64,3 +66,66 @@ jobs:
           gh release create ios-latest Hub.ipa --prerelease \
             --title "Hub iPhone app (latest build)" \
             --notes "Built from ${GITHUB_SHA::7}. Unsigned: install with Sideloadly using your Apple ID."
+
+  testflight:
+    if: ${{ vars.TEAM_ID != '' }}
+    needs: build
+    runs-on: macos-15
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Tools and API key
+        shell: bash
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          brew install xcodegen
+          mkdir -p "$RUNNER_TEMP/keys"
+          printf '%s\n' "$ASC_KEY_P8" > "$RUNNER_TEMP/keys/AuthKey_$ASC_KEY_ID.p8"
+
+      - name: Archive (signed)
+        working-directory: ios
+        shell: bash
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          TEAM_ID: ${{ vars.TEAM_ID }}
+        run: |
+          set -o pipefail
+          xcodegen generate
+          xcodebuild -project Hub.xcodeproj -scheme Hub -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/Hub.xcarchive" \
+            DEVELOPMENT_TEAM="$TEAM_ID" CODE_SIGN_STYLE=Automatic \
+            CURRENT_PROJECT_VERSION="${{ github.run_number }}" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$RUNNER_TEMP/keys/AuthKey_$ASC_KEY_ID.p8" \
+            -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+            -quiet archive
+
+      - name: Upload to TestFlight
+        working-directory: ios
+        shell: bash
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          TEAM_ID: ${{ vars.TEAM_ID }}
+        run: |
+          set -o pipefail
+          cat > "$RUNNER_TEMP/export.plist" <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>teamID</key><string>$TEAM_ID</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+          </dict></plist>
+          PLIST
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/Hub.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/export.plist" -exportPath "$RUNNER_TEMP/export" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$RUNNER_TEMP/keys/AuthKey_$ASC_KEY_ID.p8" \
+            -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID"
