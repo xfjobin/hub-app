@@ -1114,6 +1114,11 @@ const srcAt = (ep, t) => mediaUrl(ep) + (NATIVE && t > 0.5 ? `#t=${t.toFixed(1)}
 let seekWant = null;
 function setTime(t) {
   if (!isFinite(t)) return;
+  if (NATIVE && audio.paused && cur) {   // paused: reopen the file at the new spot (a paused seek there can hang)
+    LS.set('pos:' + cur.id, t); cur.restored = false;
+    if (audio.getAttribute('src')) audio.src = srcAt(cur, t);
+    return;
+  }
   if (NATIVE) { seekWant = t; if (audio.fastSeek) { audio.fastSeek(t); return; } }
   audio.currentTime = t;
 }
