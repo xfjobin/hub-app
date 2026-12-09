@@ -1,5 +1,5 @@
-"""A stand-in Hub server for the simulator tests: the real Hub page (hub_static/index.html)
-with a 45-second test episode. Serves byte ranges like the real server, and prints the
+"""A stand-in Hub server for the simulator tests: a copy of the real Hub page
+(fixtures/hub/index.html, from calendar-mcp's hub_static/) with a 45-second test episode. Serves byte ranges like the real server, and prints the
 page's "App debug" notes (audio state over time) so the CI log shows whether playback advances.
 
 Usage: python3 mock_hub.py <port>   ->   http://127.0.0.1:<port>/hub/<TOKEN>/
@@ -11,7 +11,7 @@ import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-STATIC = os.path.join(HERE, "..", "..", "hub_static")
+STATIC = os.path.join(HERE, "fixtures", "hub")
 TOKEN = "test" + "0" * 36
 MP3 = os.path.join(HERE, "fixtures", "test.mp3")
 VTT = os.path.join(HERE, "fixtures", "test.vtt")

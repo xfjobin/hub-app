@@ -1,4 +1,4 @@
-# XcodeGen spec for the Hub iPhone app. The GitHub Action (.github/workflows/ios.yml)
+# XcodeGen spec for the Hub iPhone app. The GitHub Action (.github/workflows/app.yml)
 # turns this into Hub.xcodeproj on a Mac runner and builds an unsigned Hub.ipa.
 name: Hub
 options:

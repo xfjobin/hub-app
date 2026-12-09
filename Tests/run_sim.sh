@@ -1,7 +1,7 @@
 #!/bin/bash
 # Simulator test: build the app for the iPhone simulator, point it at the mock Hub
 # (real page, 45-second test episode), press play, and check the audio position advances.
-# Leaves screenshots and the app's own audio log in ios/Tests/out/.
+# Leaves screenshots and the app's own audio log in Tests/out/.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 mkdir -p Tests/out

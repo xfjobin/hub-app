@@ -1,6 +1,7 @@
-name: iOS app
+name: Hub app
 
-# Builds the Hub iPhone app (ios/) on a Mac runner.
+# Builds the Hub iPhone app on a Mac runner.
+#  - simulator: runs the app in an iPhone simulator against a mock Hub and checks the audio plays.
 #  - build: an unsigned Hub.ipa on the "ios-latest" release (compile check, sideloading).
 #  - testflight: once the repo has the ASC_KEY_ID, ASC_ISSUER_ID and ASC_KEY_P8 secrets
 #    (an App Store Connect API key, Admin role), a signed build goes to App Store Connect
@@ -8,7 +9,6 @@ name: iOS app
 on:
   push:
     branches: [main]
-    paths: ["ios/**", ".github/workflows/ios.yml"]
   workflow_dispatch:
 
 permissions:
@@ -31,12 +31,10 @@ jobs:
           brew install xcodegen
 
       - name: Generate the Xcode project
-        working-directory: ios
         shell: bash
         run: xcodegen generate
 
       - name: Build (unsigned)
-        working-directory: ios
         shell: bash
         run: |
           set -o pipefail
@@ -46,7 +44,6 @@ jobs:
           test -d build/Release-iphoneos/Hub.app
 
       - name: Package Hub.ipa
-        working-directory: ios
         shell: bash
         run: |
           mkdir -p Payload
@@ -57,10 +54,9 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: Hub-ipa
-          path: ios/Hub.ipa
+          path: Hub.ipa
 
       - name: Publish to the ios-latest release
-        working-directory: ios
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
@@ -84,12 +80,12 @@ jobs:
           brew install xcodegen
       - name: Run the app in the simulator
         shell: bash
-        run: ios/Tests/run_sim.sh
+        run: Tests/run_sim.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: simulator-test
-          path: ios/Tests/out/
+          path: Tests/out/
 
   testflight:
     needs: build
@@ -126,7 +122,6 @@ jobs:
 
       - name: Archive (signed)
         if: steps.key.outputs.ready == 'true'
-        working-directory: ios
         shell: bash
         env:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
@@ -215,7 +210,6 @@ jobs:
 
       - name: Upload to TestFlight
         if: steps.key.outputs.ready == 'true'
-        working-directory: ios
         shell: bash
         env:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}

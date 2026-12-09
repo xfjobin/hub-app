@@ -1,27 +1,34 @@
-# Hub iPhone app
+# Hub (iPhone app)
 
-A native iPhone app around the Hub (`hub.py` + `hub_static/`).
+Xavier's Hub as a native iPhone app. The Hub itself (server, JSON API, web page) lives in
+`xfjobin/calendar-mcp` (`hub.py`, `hub_static/`) and is served at
+https://xavier-calendar-mcp.fly.dev/hub/<token>/.
 
-v1 (Dec 9 2026, TestFlight from build 1): the Hub full screen in a web view the app owns.
-- Real app icon, no Safari bars, opens straight to the Hub.
-- The Hub link lives in the Keychain, so iOS can't clear it the way it clears a
-  Home Screen web app's storage after a few days unused.
-- Audio background mode + a playback audio session: the brief keeps playing with
-  the screen locked and with the silent switch on.
-- Links outside the Hub (news sources) open in Safari; a rotated link asks for the new one.
-- The page gets `<html data-app="ios">`, the hook for native parts later.
+## What the app does
 
-Next (after TestFlight is live): native Brief player (offline download, lock-screen controls, synced captions),
-then native Today/Week/News over the JSON API (`/api/hub/...`, Bearer token).
+- The Hub full screen in a web view the app owns: real app icon, no Safari bars.
+- The Hub link lives in the Keychain, so iOS can't clear it like a Home Screen web app.
+- Audio background mode: the brief keeps playing with the screen locked.
+- Live Reminders from the phone (EventKit) through a small bridge the page calls:
+  `webkit.messageHandlers.hub.postMessage({op: "reminders" | "complete", ...})`.
+- Links outside the Hub open in Safari; a rotated link asks for the new one.
 
-## Build
+## Build and ship
 
-No Mac needed. Pushing a change under `ios/` runs `.github/workflows/ios.yml` on a
-GitHub Mac runner: XcodeGen makes the project from `project.yml`, xcodebuild builds
-it unsigned, and `Hub.ipa` lands on the `ios-latest` release.
+No Mac needed. Every push to `main` runs `.github/workflows/app.yml` on a GitHub Mac runner:
 
-## Install
+1. **build**: XcodeGen makes the project from `project.yml`, xcodebuild builds an unsigned `Hub.ipa`.
+2. **simulator**: `Tests/run_sim.sh` runs the app in an iPhone simulator against
+   `Tests/mock_hub.py` (a copy of the Hub page in `Tests/fixtures/hub/` plus a 45-second test
+   episode), presses play, and checks the audio position advances.
+3. **testflight**: archives, signs with an Apple-managed certificate and uploads to App Store
+   Connect; the build shows up in TestFlight ("Me" group). Needs the repo secrets
+   `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8` (App Store Connect API key, Admin).
 
-Free Apple ID: Sideloadly on the PC signs and installs `Hub.ipa` (USB the first
-time, Wi-Fi after). Free signing lasts 7 days, then re-sign with Sideloadly.
-Paid Apple Developer account: signed builds and TestFlight, valid a year.
+When the Hub page changes in calendar-mcp, refresh the test copy:
+`cp ../calendar-mcp/hub_static/index.html ../calendar-mcp/hub_static/sw.js Tests/fixtures/hub/`.
+
+## Test hooks
+
+`-hubLink <url>` (an http://127.0.0.1 link is allowed for tests) and `-hubAutoplay YES`
+are launch arguments used only by the simulator test.
