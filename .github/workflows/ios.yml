@@ -180,8 +180,12 @@ jobs:
           if me:
               st, testers = get(f"/v1/betaGroups/{me['id']}/betaTesters")
               if isinstance(testers, dict) and not testers.get("data"):
+                  st, users = get("/v1/users?limit=10")
+                  u = (users.get("data") or [{}])[0].get("attributes", {}) if isinstance(users, dict) else {}
+                  print("team user:", st, u.get("firstName"), u.get("lastName"), u.get("roles"))
                   st, res = send("/v1/betaTesters", {"data": {"type": "betaTesters",
-                      "attributes": {"email": "xavjobin97@gmail.com", "firstName": "Xavier", "lastName": "Jobin"},
+                      "attributes": {"email": u.get("username") or "xavjobin97@gmail.com",
+                                     "firstName": u.get("firstName") or "Xavier", "lastName": u.get("lastName") or "Jobin"},
                       "relationships": {"betaGroups": {"data": [{"type": "betaGroups", "id": me["id"]}]}}}})
                   print("tester:", st, res if st >= 300 else "added")
               else:
