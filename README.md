@@ -11,7 +11,7 @@ v1 (Dec 9 2026, TestFlight from build 1): the Hub full screen in a web view the 
 - Links outside the Hub (news sources) open in Safari; a rotated link asks for the new one.
 - The page gets `<html data-app="ios">`, the hook for native parts later.
 
-Next: native Brief player (offline download, lock-screen controls, synced captions),
+Next (after TestFlight is live): native Brief player (offline download, lock-screen controls, synced captions),
 then native Today/Week/News over the JSON API (`/api/hub/...`, Bearer token).
 
 ## Build
