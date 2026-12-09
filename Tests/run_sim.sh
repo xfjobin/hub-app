@@ -25,27 +25,63 @@ xcrun simctl boot "$UDID"
 xcrun simctl bootstatus "$UDID" -b > /dev/null
 
 TOKEN=test000000000000000000000000000000000000
-python3 Tests/mock_hub.py 8765 > Tests/out/mock.log 2>&1 &
-MOCK=$!
+LINK="http://127.0.0.1:8765/hub/$TOKEN/"
+MOCK=""
 trap 'kill $MOCK 2>/dev/null || true; xcrun simctl shutdown "$UDID" || true' EXIT
-sleep 1
-
 xcrun simctl install "$UDID" "$APP"
 xcrun simctl privacy "$UDID" grant reminders com.xfjobin.hub || true
-xcrun simctl launch "$UDID" com.xfjobin.hub -hubLink "http://127.0.0.1:8765/hub/$TOKEN/" -hubAutoplay YES
-sleep 10; xcrun simctl io "$UDID" screenshot Tests/out/1-after-play.png
-sleep 15; xcrun simctl io "$UDID" screenshot Tests/out/2-later.png
-cp Tests/app-debug.txt Tests/out/app-debug.txt 2>/dev/null || echo "(no app debug log)" > Tests/out/app-debug.txt
-echo "----- app audio log -----"; cat Tests/out/app-debug.txt
-python3 - <<'PY'
+
+# One case: a page (fixtures dir), launch arguments, and the least audio position the run must reach.
+# The result of each case is posted as a commit status (sim/<name>) so it can be read without the logs.
+RESULTS=""
+run_case() {
+  local name=$1 page=$2 need=$3; shift 3
+  echo "===== case $name (page $page, needs t >= $need) ====="
+  kill $MOCK 2>/dev/null || true; sleep 0.5
+  rm -f Tests/app-debug.txt
+  MOCK_STATIC="Tests/fixtures/$page" python3 Tests/mock_hub.py 8765 > "Tests/out/mock-$name.log" 2>&1 &
+  MOCK=$!; sleep 1
+  xcrun simctl terminate "$UDID" com.xfjobin.hub 2>/dev/null || true
+  xcrun simctl uninstall "$UDID" com.xfjobin.hub; xcrun simctl install "$UDID" "$APP"   # fresh storage per case
+  xcrun simctl privacy "$UDID" grant reminders com.xfjobin.hub || true
+  xcrun simctl launch "$UDID" com.xfjobin.hub -hubLink "$LINK" "$@"
+  sleep 12; xcrun simctl io "$UDID" screenshot "Tests/out/$name-1.png"
+  sleep 20; xcrun simctl io "$UDID" screenshot "Tests/out/$name-2.png"
+  cp Tests/app-debug.txt "Tests/out/$name-debug.txt" 2>/dev/null || echo "(no app debug log)" > "Tests/out/$name-debug.txt"
+  echo "----- app audio log ($name) -----"; cat "Tests/out/$name-debug.txt"
+  local verdict
+  verdict=$(python3 - "$name" "$need" <<'PY'
 import re, sys
-log = open("Tests/out/app-debug.txt").read()
-ts = [float(x) for x in re.findall(r"snapshot \| t=([\d.]+)", log)]
-playing = "playing |" in log
-print("audio position at each snapshot:", ts, "| playing event:", playing)
-if not playing:
-    sys.exit("FAIL: audio never started")
-if not ts or max(ts) < 5:
-    sys.exit("FAIL: audio position did not advance")
-print("PASS: audio plays and the position advances")
+name, need = sys.argv[1], float(sys.argv[2])
+log = open(f"Tests/out/{name}-debug.txt").read()
+ts = [float(x) for x in re.findall(r"(?:snapshot|timeupdate#\d+) \| t=([\d.]+)", log)]
+wd = log.count("watchdog:")
+ok = "playing |" in log and ts and max(ts) >= need
+print(("PASS" if ok else "FAIL") + f" max t={max(ts) if ts else 0:.1f} need {need:g}, watchdog {wd}x")
 PY
+)
+  echo "$name: $verdict"
+  RESULTS="$RESULTS$name: $verdict"$'\n'
+  if [ -n "${GITHUB_TOKEN:-}" ]; then
+    local state=success; [[ $verdict == FAIL* ]] && state=failure
+    curl -s -o /dev/null -X POST -H "Authorization: Bearer $GITHUB_TOKEN" \
+      "https://api.github.com/repos/$GITHUB_REPOSITORY/statuses/$GITHUB_SHA" \
+      -d "{\"state\":\"$state\",\"context\":\"sim/$name\",\"description\":\"${verdict:0:130}\"}" || true
+  fi
+}
+
+PLAY="setTimeout(() => { showTab('brief'); togglePlay(); }, 4000);"
+RESUME="try { localStorage.setItem('pos:2026-12-09', '15'); localStorage.setItem('ep', '\"2026-12-09\"'); } catch (e) {}"
+# 1. play from the start (the case that always worked)
+run_case play-from-0 hub 5 -hubTestJS "$PLAY"
+# 2. resume from a saved position, then play: on the old page the clock froze here
+run_case old-resume hub-old 20 -hubTestJS "$RESUME $PLAY"
+run_case resume hub 20 -hubTestJS "$RESUME $PLAY"
+# 3. seek while paused (tap a caption), then play
+run_case paused-seek hub 33 -hubTestJS "setTimeout(() => { showTab('brief'); seekTo(30, false); }, 4000); setTimeout(() => togglePlay(), 6000);"
+# 4. seek while playing
+run_case playing-seek hub 33 -hubTestJS "$PLAY setTimeout(() => seekTo(30, false), 10000);"
+
+echo "===== results ====="; printf "%s" "$RESULTS"
+# the old page is only there to show the bug; every case on the current page must pass
+if printf "%s" "$RESULTS" | grep -v "^old-" | grep -q "FAIL"; then exit 1; fi

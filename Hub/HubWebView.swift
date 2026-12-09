@@ -29,6 +29,11 @@ struct HubWebView: UIViewRepresentable {
                                     injectionTime: .atDocumentEnd, forMainFrameOnly: true)
             cfg.userContentController.addUserScript(auto)
         }
+        // Simulator tests: -hubTestJS '<script>' runs at document start (saved positions, scripted seeks…).
+        if let js = UserDefaults.standard.string(forKey: "hubTestJS"), !js.isEmpty {
+            cfg.userContentController.addUserScript(WKUserScript(source: js, injectionTime: .atDocumentStart,
+                                                                 forMainFrameOnly: true))
+        }
 
         let web = WKWebView(frame: .zero, configuration: cfg)
         web.isOpaque = false

@@ -854,7 +854,7 @@ function remRow(x, now, short) {
 // ---------------------------------------------------------------------  STATUS (connectors + Claude)
 const STATUS_WORD = {none: 'All good', minor: 'Minor problems', major: 'Major outage', critical: 'Critical outage', maintenance: 'Maintenance'};
 async function loadStatus(fresh) {
-  try { S.status = await api('status' + (fresh ? '?fresh=1' : '')); } catch (e) { S.status = S.status || null; }
+  try { S.status = await api('status' + (fresh ? '?fresh=1' : '')); LS.set('c:status', S.status); } catch (e) { S.status = S.status || null; }
   renderToday(); if (window._stBody) window._stBody();
 }
 function sysProblems() {
@@ -946,7 +946,7 @@ function updateBriefCard(throttled) {
   if (b.dataset.st !== st) { b.dataset.st = st; b.innerHTML = playing ? pauseSvg : playSvg; b.setAttribute('aria-label', playing ? 'Pause' : 'Play'); }
 }
 async function loadToday(fresh) {
-  try { S.today = await api('today' + (fresh ? '?fresh=1' : '')); }
+  try { S.today = await api('today' + (fresh ? '?fresh=1' : '')); LS.set('c:today', {at: Date.now(), d: S.today}); }
   catch (e) { if (!S.today) S.today = {weather: {error: e.message}, calendar: {error: e.message}, reminders: {error: e.message}}; }
   if (NATIVE) await liveReminders(false);
   renderToday(); renderWk();
@@ -1106,6 +1106,17 @@ const audio = $('#audio');
 let cur = null, cues = [], cueEls = [], cueIdx = -1, chapters = [], follow = true, seeking = false, lastSave = 0, objUrl = null, touched = false;
 const epTitle = ep => { if (!/^\d{4}-\d\d-\d\d$/.test(ep.id)) return ep.title; const d = fromIso(ep.id); return `${DAY[d.getDay()]}, ${MONTH[d.getMonth()]} ${d.getDate()}`; };
 const mediaUrl = ep => `ep/${ep.id}.mp3?b=${ep.bytes}`;
+// Inside the iPhone app the episode streams, and WebKit's exact seek on that stream can hang: the element says
+// "playing" but its clock stays frozen, so the captions never move. There, a start position rides on the URL
+// (#t=, applied as the file opens), seeks are tolerant (fastSeek), and a watchdog reopens the file at the right
+// spot if the clock stops anyway.
+const srcAt = (ep, t) => mediaUrl(ep) + (NATIVE && t > 0.5 ? `#t=${t.toFixed(1)}` : '');
+let seekWant = null;
+function setTime(t) {
+  if (!isFinite(t)) return;
+  if (NATIVE) { seekWant = t; if (audio.fastSeek) { audio.fastSeek(t); return; } }
+  audio.currentTime = t;
+}
 async function cachedBlob(ep) {
   try { const c = await caches.open('hub-media'); const hit = await c.match(mediaUrl(ep)); return hit ? await hit.blob() : null; } catch { return null; }
 }
@@ -1190,7 +1201,7 @@ $('#follow').onclick = () => { follow = true; $('#follow').hidden = true; scroll
 // openEpisode keeps downloading in the background and saves the file for offline, but never swaps the source mid-play.
 const posOf = ep => LS.get('pos:' + ep.id, 0);
 const posNow = () => cur && !cur.restored ? posOf(cur) : (audio.currentTime || 0);   // before the audio is loaded, the saved position is the position
-function ensureSrc() { if (cur && !cur.ready && !cur.streaming) { cur.streaming = true; audio.src = mediaUrl(cur); } }
+function ensureSrc() { if (cur && !cur.ready && !cur.streaming) { cur.streaming = true; audio.src = srcAt(cur, posOf(cur)); } }
 function playNow() {
   if (!cur) return; ensureSrc();
   const p = audio.play(); if (p) p.catch(e => { if (e && e.name !== 'AbortError') { refreshPlay(); fail(e); } });   // AbortError = the source changed under a pending play
@@ -1206,7 +1217,7 @@ function refreshPlay() { setPlayIcons(); updateMini(); updateBriefCard(); }
 function seekTo(t, play) {
   if (!cur) return; cur.want = 0; follow = true; $('#follow').hidden = true;
   if (audio.readyState < 1) { LS.set('pos:' + cur.id, t); cur.restored = false; }   // not loaded yet: it starts there once it is
-  else audio.currentTime = t;
+  else setTime(t);
   if (play && audio.paused) playNow();
   updateBar(); updateCue(true); updateBriefCard();
 }
@@ -1266,16 +1277,31 @@ function savePos(force) {
   if ('mediaSession' in navigator && audio.duration) try { navigator.mediaSession.setPositionState({duration: audio.duration, position: Math.min(audio.currentTime, audio.duration), playbackRate: audio.playbackRate}); } catch {}
 }
 audio.addEventListener('play', startWords);
+audio.addEventListener('seeked', () => { seekWant = null; });
+if (NATIVE) (() => {
+  let last = -1, still = 0, fixes = 0;
+  setInterval(() => {
+    if (!cur || audio.paused || audio.ended) { still = 0; last = -1; return; }
+    const t = audio.currentTime;
+    if (Math.abs(t - last) > 0.05) { last = t; still = 0; if (seekWant !== null && Math.abs(t - seekWant) < 3) seekWant = null; return; }
+    if (++still < 4 || fixes > 5 || audio.readyState < 3) return;   // still loading is not stuck   // 4 s playing with a frozen clock: reopen the file where it should be
+    still = 0; fixes++;
+    const at = seekWant !== null ? seekWant : t; seekWant = null;
+    (window.hubLog || console.log)('watchdog: clock stuck at ' + t.toFixed(1) + ', reopening at ' + at.toFixed(1));
+    LS.set('pos:' + cur.id, at); cur.restored = false; cur.streaming = true;
+    audio.src = srcAt(cur, at); audio.play().catch(() => {});
+  }, 1000);
+})();
 audio.addEventListener('timeupdate', () => { startWords(); updateBar(); updateCue(false); savePos(false); updateBriefCard(true); });
 audio.addEventListener('play', () => { touched = true; if (cur) LS.del('done:' + cur.id); refreshPlay(); if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'playing'; });
 audio.addEventListener('pause', () => { savePos(true); refreshPlay(); if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'paused'; });
 audio.addEventListener('ended', () => { if (cur) { LS.set('done:' + cur.id, true); LS.del('pos:' + cur.id); } refreshPlay(); });
 for (const ev of ['waiting', 'playing', 'canplay']) audio.addEventListener(ev, () => {
-  if (ev === 'canplay' && cur && cur.want) { if (audio.currentTime < cur.want - 2) audio.currentTime = cur.want; cur.want = 0; }   // iOS can ignore a seek made before data arrives
+  if (ev === 'canplay' && cur && cur.want) { if (audio.currentTime < cur.want - 2) setTime(cur.want); cur.want = 0; }   // iOS can ignore a seek made before data arrives
   updateBriefCard(); });
 audio.addEventListener('loadedmetadata', () => {
   const p = cur ? posOf(cur) : 0;
-  if (p && p < audio.duration - 5) { audio.currentTime = p; if (cur) cur.want = p; }   // resume from the saved position
+  if (p && p < audio.duration - 5 && Math.abs(audio.currentTime - p) > 2) { setTime(p); if (cur) cur.want = p; }   // resume from the saved position (in the app, #t= already did it)
   if (cur) cur.restored = true;
   audio.playbackRate = speed(); updateBar(); updateCue(true); updateBriefCard();
 });
@@ -1293,9 +1319,9 @@ if ('mediaSession' in navigator) {
   const ms = navigator.mediaSession;
   const h = (a, f) => { try { ms.setActionHandler(a, f); } catch {} };
   h('play', () => playNow()); h('pause', () => audio.pause());
-  h('seekbackward', e => { audio.currentTime = Math.max(0, audio.currentTime - (e.seekOffset || 15)); });
-  h('seekforward', e => { audio.currentTime = Math.min(audio.duration, audio.currentTime + (e.seekOffset || 30)); });
-  h('seekto', e => { audio.currentTime = e.seekTime; });
+  h('seekbackward', e => setTime(Math.max(0, audio.currentTime - (e.seekOffset || 15))));
+  h('seekforward', e => setTime(Math.min(audio.duration, audio.currentTime + (e.seekOffset || 30))));
+  h('seekto', e => setTime(e.seekTime));
   h('previoustrack', () => { const i = chapters.indexOf(curChapter()); if (i < 0) return; const back = audio.currentTime - chapters[i].t < 4 ? Math.max(0, i - 1) : i; seekTo(chapters[back].t, false); });
   h('nexttrack', () => { const i = chapters.indexOf(curChapter()); if (i >= 0 && chapters[i + 1]) seekTo(chapters[i + 1].t, false); });
 }
@@ -1335,7 +1361,7 @@ async function openEpisode(ep, autoplay) {
     me.restored = false; me.streaming = false;
     if (objUrl) URL.revokeObjectURL(objUrl);
     objUrl = blob ? URL.createObjectURL(blob) : null;
-    audio.src = objUrl || mediaUrl(ep);
+    audio.src = objUrl || srcAt(ep, posOf(ep));
   }
   cur.ready = true;
   $('#epSub').textContent = meta + (blob || NATIVE ? '' : live ? ' · streaming' : ' · not saved for offline yet');
@@ -1655,8 +1681,14 @@ function editLine(x) {
 
 // =====================================================================  start
 async function loadState(first) {
-  try {
-    const st = await api('state');
+  try { applyState(await api('state'), first, true); }
+  catch (e) {
+    if (first && !S.cachedState) { $('#caps').innerHTML = `<div class="empty">Can't reach the hub right now.<br>${esc(e.message)}</div>`; toast("Can't reach the hub"); }
+  }
+}
+function applyState(st, first, live) {
+  {
+    if (live) { try { LS.set('c:state', st); } catch {} }
     const newest = S.episodes[0] && S.episodes[0].id;
     Object.assign(S, {episodes: st.episodes, notes: st.notes, files: st.files, projects: st.projects, target: st.target});
     buildNews();
@@ -1668,9 +1700,16 @@ async function loadState(first) {
       if (ep && (!cur || ep.id !== cur.id || ep.bytes !== cur.bytes)) openEpisode(ep, false);
       else if (!ep) $('#caps').innerHTML = '<div class="empty">No episodes yet.<br>The next brief lands on a weekday morning.</div>';
     }
-  } catch (e) {
-    if (first) { $('#caps').innerHTML = `<div class="empty">Can't reach the hub right now.<br>${esc(e.message)}</div>`; toast("Can't reach the hub"); }
   }
+}
+// Cold open: paint the last good data right away (the server may still be waking up), then refresh.
+function paintCached() {
+  const st = LS.get('c:state', null);
+  if (st && st.episodes) { S.cachedState = true; try { applyState(st, true, false); } catch (e) { console.log(e); } }
+  const t = LS.get('c:today', null);
+  if (t && t.d && Date.now() - t.at < 36 * 3600e3) S.today = t.d;
+  S.status = LS.get('c:status', null);
+  if (S.today) { renderToday(); renderWk(); if (NATIVE) liveReminders(true); }
 }
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible') { setHeader(); loadState(false); loadToday(false); loadStatus(false); if (S.tab === 'hours') loadWeek(); }
@@ -1712,6 +1751,7 @@ if (NATIVE) (() => {
   const log = [], t0 = Date.now(); let noteId = null, n = 0;
   const st = () => `t=${audio.currentTime.toFixed(1)} paused=${audio.paused} rs=${audio.readyState} ns=${audio.networkState} dur=${(audio.duration || 0).toFixed(0)} err=${audio.error ? audio.error.code + ':' + audio.error.message : '-'} src=${(audio.currentSrc || audio.src || '').replace(/hub\/[^/]+\//, 'hub/…/').slice(-60)} cur=${cur ? [cur.id, cur.ready, cur.streaming, cur.restored].join(',') : '-'} pos=${posNow().toFixed(1)} cue=${cueIdx}`;
   const add = m => { log.push(`${((Date.now() - t0) / 1000).toFixed(1)}s ${m}`); if (log.length > 300) log.shift(); };
+  window.hubLog = m => add(m + ' | ' + st());
   for (const ev of ['play', 'playing', 'pause', 'waiting', 'stalled', 'suspend', 'error', 'loadedmetadata', 'canplay', 'ended', 'emptied', 'abort', 'seeking', 'seeked'])
     audio.addEventListener(ev, () => add(ev + ' | ' + st()));
   let tu = 0; audio.addEventListener('timeupdate', () => { if (++tu % 20 === 1) add('timeupdate#' + tu + ' | ' + st()); });
@@ -1729,7 +1769,7 @@ if (NATIVE) (() => {
 
 // relative times ("in 2 h 10 min") and the ranking move with the clock
 setInterval(() => { if (document.visibilityState !== 'visible') return; setHeader(); renderToday(); renderWk(); }, 60000);
-showSpeed(); showTab(S.tab); loadState(true); loadToday(false); loadStatus(false);
+showSpeed(); showTab(S.tab); paintCached(); loadState(true); loadToday(false); loadStatus(false);
 </script>
 </body>
 </html>

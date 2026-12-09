@@ -11,7 +11,7 @@ import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-STATIC = os.path.join(HERE, "fixtures", "hub")
+STATIC = os.environ.get("MOCK_STATIC") or os.path.join(HERE, "fixtures", "hub")
 TOKEN = "test" + "0" * 36
 MP3 = os.path.join(HERE, "fixtures", "test.mp3")
 VTT = os.path.join(HERE, "fixtures", "test.vtt")

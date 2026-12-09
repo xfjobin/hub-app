@@ -8,15 +8,17 @@ name: Hub app
 #    and shows up in TestFlight on Xavier's iPhone. Until then it skips itself.
 on:
   push:
-    branches: [main]
+    branches: [main, "test/**"]   # test/ branches run only the simulator test
     paths-ignore: ["**.md"]
   workflow_dispatch:
 
 permissions:
   contents: write
+  statuses: write   # each simulator case posts its result as a commit status (sim/<case>)
 
 jobs:
   build:
+    if: github.ref == 'refs/heads/main'
     runs-on: macos-15
     timeout-minutes: 30
     steps:
@@ -81,6 +83,8 @@ jobs:
           brew install xcodegen
       - name: Run the app in the simulator
         shell: bash
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: Tests/run_sim.sh
       - uses: actions/upload-artifact@v4
         if: always()
