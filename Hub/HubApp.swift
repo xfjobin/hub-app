@@ -6,9 +6,10 @@ struct HubApp: App {
     @StateObject private var store = LinkStore()
 
     init() {
-        // Spoken audio that keeps playing with the screen locked, in the car, and
-        // with the silent switch on.
-        try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .spokenAudio, policy: .longFormAudio)
+        // Audio that keeps playing with the screen locked and with the silent switch on.
+        // Plain playback category: the web view manages the session itself, and the
+        // long-form route policy kept its audio from playing.
+        try? AVAudioSession.sharedInstance().setCategory(.playback)
     }
 
     var body: some Scene {
