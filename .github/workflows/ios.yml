@@ -137,8 +137,21 @@ jobs:
                   return e.code, e.read().decode()[:300]
           st, apps = get("/v1/apps?limit=20")
           print("apps:", st, [(a["attributes"]["name"], a["attributes"]["bundleId"]) for a in apps.get("data", [])] if isinstance(apps, dict) else apps)
-          st, b = get("/v1/bundleIds?limit=20")
-          print("bundle ids:", st, [x["attributes"]["identifier"] for x in b.get("data", [])] if isinstance(b, dict) else b)
+          st, b = get("/v1/bundleIds?limit=200")
+          ids = [x["attributes"]["identifier"] for x in b.get("data", [])] if isinstance(b, dict) else []
+          print("bundle ids:", st, ids)
+          if "com.xfjobin.hub" not in ids:  # register the app's bundle ID once
+              body = json.dumps({"data": {"type": "bundleIds", "attributes": {"identifier": "com.xfjobin.hub", "name": "Hub", "platform": "IOS"}}}).encode()
+              req = urllib.request.Request("https://api.appstoreconnect.apple.com/v1/bundleIds", data=body, method="POST",
+                                           headers={"Authorization": "Bearer " + tok, "Content-Type": "application/json"})
+              try:
+                  with urllib.request.urlopen(req, timeout=30) as r:
+                      print("registered com.xfjobin.hub:", r.status)
+              except urllib.error.HTTPError as e:
+                  print("bundle ID registration failed:", e.code, e.read().decode()[:300])
+          if not any(a["attributes"]["bundleId"] == "com.xfjobin.hub" for a in apps.get("data", [])):
+              print("::error::No App Store Connect app for com.xfjobin.hub yet. Create it: App Store Connect > Apps > + > New App.")
+              raise SystemExit(1)
           PY
 
       - name: Upload to TestFlight
