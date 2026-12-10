@@ -1639,9 +1639,12 @@ async function tickChore(b) {
 }
 
 // ---------------------------------------------------------------------  NOTIFICATIONS (iPhone app only: Hub/Notifier.swift)
-// notify.status -> "authorized" | "provisional" | "denied" | "notDetermined"; notify.set {items: [{id, at, title, body}], ask?}
-// -> {status, scheduled} replaces every pending one. An older app build answers "unknown op": then nothing shows, anywhere.
-// The plan only covers bin night and chores (FOCUS.notify); iOS asks for permission only after a tap on the Focus row.
+// notify.status -> "authorized" | "provisional" | "denied" | "notDetermined"; notify.set {items: [{id, at, title, body}], ask?,
+// skip: ['bin:<day>' ticked out on this phone]} -> {status, scheduled} replaces the pending bin and chore ones. An older app
+// build answers "unknown op": then nothing shows, anywhere. After a set that leaves alerts on, notify.refresh (not awaited;
+// an older app's "unknown op" is swallowed) has the app fetch /api/hub/notify-plan, which adds tomorrow's drive alert.
+// The page's plan only covers bin night and chores (FOCUS.notify; hub.notify_plan() mirrors it and tests/shoot.py compares
+// the two); iOS asks for permission only after a tap on the Focus row.
 let NOTIFY = null, NOTIFY_N = null, ntLast = '', ntT = 0;   // status from the app (null: not in the app, or an older build); last count
 const ntOk = s => s === 'authorized' || s === 'provisional';
 const isoAt = (d, hm) => { const [h, m] = hm.split(':').map(Number), x = new Date(d.getFullYear(), d.getMonth(), d.getDate(), h, m), o = -x.getTimezoneOffset();
@@ -1675,9 +1678,10 @@ async function syncNotify(ask = false) {
     if (!ask && (!ntOk(st) || !t || !t.calendar || t.calendar.error || !rtOk(S.routines))) return;
     const items = notifyPlan(t || {}, new Date()), key = JSON.stringify(items);
     if (!ask && key === ntLast) return;
-    const r = await native('notify.set', {items, ask: !!ask});
+    const r = await native('notify.set', {items, ask: !!ask, skip: binOut().map(d => 'bin:' + d)});
     if (r && typeof r === 'object') { if (typeof r.status === 'string') NOTIFY = r.status; if (Number.isInteger(r.scheduled)) NOTIFY_N = r.scheduled; }
     ntLast = ntOk(NOTIFY) ? key : '';
+    if (ntOk(NOTIFY)) try { Promise.resolve(native('notify.refresh')).catch(() => {}); } catch (e) { /* an older app: nothing */ }
   } catch (e) { /* an older app ("unknown op") or no answer: no row, no error */ }
   finally { if (NOTIFY !== was) renderToday(); if (window._stBody) window._stBody(); }
 }
