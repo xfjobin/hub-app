@@ -1,0 +1,209 @@
+"""Realistic sample data for the mock Hub, so every part of the page shows in a local preview.
+
+Off by default (the simulator test runs on the plain 45-second episode). Turn it on with
+MOCK_SCENARIO=full when starting mock_hub.py, or switch while it runs: GET /mock/scenario/<name>.
+
+Scenarios:
+  full     a busy morning: overdue + due reminders, events today and over two weeks, bin night,
+           snow tomorrow, 4 episodes with chapters, a News page that matches the chapters
+  problems same as full, plus a connector down and a Claude incident
+  empty    nothing planned, no reminders, no episodes, no news (empty states)
+  error    every Today card fails (calendar, reminders, weather unavailable)
+
+The data is built around the Toronto date the request is made on; GET /mock/day returns it, so a
+Playwright script can freeze the page clock there: page.clock.setFixedTime(day + 'T05:10:00-05:00')
+with timezoneId 'America/Toronto'.
+"""
+# (The fixed fixture scenarios "snowy" and "bin-eve" in fixtures/api/ are separate: calendar-mcp's tests/shoot.py uses them.)
+from datetime import date, datetime, timedelta, timezone
+
+TZ = timezone(timedelta(hours=-5))   # Toronto in winter (EST)
+
+
+def today() -> date:
+    return datetime.now(TZ).date()
+
+
+def at(d: date, hm: str) -> str:
+    return f"{d.isoformat()}T{hm}:00-05:00"
+
+
+def weather(d0: date) -> dict:
+    # (code, hi, lo, pop, rain mm, snow cm, gust km/h)
+    plan = [(71, -9, -17, 60, 0, 1.2, 38), (75, -6, -12, 90, 0, 14, 52), (3, -8, -19, 20, 0, 0, 41),
+            (0, -12, -24, 0, 0, 0, 30), (2, -7, -18, 10, 0, 0, 28), (73, -4, -11, 80, 0, 6, 64),
+            (61, 1, -3, 70, 12, 0, 45), (3, -2, -9, 30, 0, 0.4, 33), (0, -10, -21, 0, 0, 0, 22),
+            (1, -8, -16, 10, 0, 0, 25), (71, -5, -13, 50, 0, 2, 31), (3, -3, -10, 30, 0, 0, 36),
+            (45, -1, -6, 20, 0, 0, 18), (0, -11, -22, 0, 0, 0, 20), (2, -9, -17, 10, 0, 0, 26)]
+    days = []
+    for i, (code, hi, lo, pop, rain, snow, gust) in enumerate(plan):
+        d = d0 + timedelta(days=i)
+        days.append({"date": d.isoformat(), "code": code, "hi": hi, "lo": lo, "pop": pop, "rain": rain,
+                     "snow": snow, "sunrise": f"{d.isoformat()}T07:2{i % 4}", "sunset": f"{d.isoformat()}T16:0{i % 6}",
+                     "daylight": 31560 - i * 40, "gust": gust})
+    y = dict(days[2], date=(d0 - timedelta(days=1)).isoformat())
+    return {"now": {"temp": -14.3, "feels": -22.1, "code": 71, "wind": 17, "gust": 38, "day": False},
+            "yesterday": y, "days": days}
+
+
+def events(d0: date) -> list:
+    D = lambda n: d0 + timedelta(days=n)
+    ev = lambda title, cal, s, e, loc="", allday=False: {"title": title, "calendar": cal, "start": s, "end": e,
+                                                       "all_day": allday, "location": loc}
+    out = [
+        ev("Fleur de Lys jobsite", "Travail", at(D(0), "06:30"), at(D(0), "15:00"), "Fleur de Lys, Québec"),
+        ev("Toolbox meeting", "Travail", at(D(0), "06:30"), at(D(0), "06:45"), "Trailer B"),
+        ev("Easy run, 5 km", "Entraînement", at(D(0), "17:30"), at(D(0), "18:10"), "Parc des Sentiers"),
+        ev("Collecte bac bleu (recyclage)", "Collecte", D(1).isoformat(), D(2).isoformat(), "", True),
+        ev("Fleur de Lys jobsite", "Travail", at(D(1), "06:30"), at(D(1), "15:00"), "Fleur de Lys, Québec"),
+        ev("CCQ exam prep: grounding", "Études", at(D(1), "19:00"), at(D(1), "20:00"), "Chapter 10, CEQ"),
+        ev("Souper chez mes parents", "Famille", at(D(2), "17:30"), at(D(2), "20:00"), "Saint-Georges"),
+        ev("Dentiste", "Perso", at(D(3), "15:30"), at(D(3), "16:15"), "Clinique dentaire Beauce"),
+        ev("Fleur de Lys jobsite", "Travail", at(D(4), "06:30"), at(D(4), "15:00"), "Fleur de Lys, Québec"),
+        ev("Run: intervals 6 × 400 m", "Entraînement", at(D(5), "17:30"), at(D(5), "18:15"), "Parc des Sentiers"),
+        ev("Moka: vet checkup", "Perso", at(D(6), "10:00"), at(D(6), "10:30"), "Hôpital vétérinaire"),
+        ev("Collecte bac brun (compost)", "Collecte", D(8).isoformat(), D(9).isoformat(), "", True),
+        ev("Party de Noël TéléAlarme", "Travail", at(D(9), "18:00"), at(D(9), "23:00"), "Cabane à Pierre"),
+        ev("Fleur de Lys jobsite", "Travail", at(D(10), "06:30"), at(D(10), "15:00"), "Fleur de Lys, Québec"),
+        ev("Vacances de Noël", "Perso", D(12).isoformat(), D(16).isoformat(), "", True),
+        ev("Collecte bac noir (déchets)", "Collecte", D(13).isoformat(), D(14).isoformat(), "", True),
+    ]
+    return out
+
+
+def reminders(d0: date) -> dict:
+    D = lambda n: d0 + timedelta(days=n)
+    items = [
+        {"id": "r1", "title": "Renew the truck parking permit", "due": at(D(-2), "09:00"), "list": "Perso", "priority": "none"},
+        {"id": "r2", "title": "Call the CCQ about the exam date", "due": at(D(0), "12:00"), "list": "Travail", "priority": "none"},
+        {"id": "r3", "title": "Wash hair", "due": at(D(0), "00:00"), "list": "Routine", "priority": "none"},
+        {"id": "r4", "title": "Groceries + cat litter", "due": at(D(1), "00:00"), "list": "Maison", "priority": "none"},
+        {"id": "r5", "title": "Order Christmas gift for Mom", "due": None, "list": "Perso", "priority": "high"},
+        {"id": "r6", "title": "Meal prep for the week", "due": at(D(3), "14:00"), "list": "Maison", "priority": "none"},
+        {"id": "r7", "title": "Print the garage shelf brackets", "due": None, "list": "Projets", "priority": "none"},
+        {"id": "r8", "title": "Return the Amazon box", "due": None, "list": "Perso", "priority": "none"},
+        {"id": "r9", "title": "Laundry", "due": at(D(4), "00:00"), "list": "Routine", "priority": "none"},
+    ]
+    return {"items": items, "received_at": (datetime.now(TZ) - timedelta(minutes=40)).isoformat()}
+
+
+def episodes(d0: date, size: int) -> list:
+    names = ["Daily Brief"] * 4
+    out = []
+    for i in range(4):
+        d = d0 - timedelta(days=i)
+        out.append({"id": d.isoformat(), "title": names[i], "published": at(d, "05:02"),
+                    "seconds": 45, "bytes": size, "vtt": True})
+    return out
+
+
+NEWS = """episode: {day}
+## Local
+### Route 173 roadwork pauses for the winter
+The ministry stopped the widening work near Vallée-Jonction until April. The two-lane detour is gone, so the morning drive is back to normal.
+**Why it matters to you:** about 6 minutes back on the way to Québec.
+Source: [Ministère des Transports](https://www.transports.gouv.qc.ca)
+
+### Saint-Georges sets 2027 tax rate
+Council froze the residential rate; garbage pickup moves to every two weeks in January.
+
+## Canada
+### Bank of Canada holds at 2.25%
+The bank kept its key rate and said it sees inflation near 2% through next year.
+**Why it matters to you:** variable loan payments stay the same this winter.
+
+## Tech and AI
+### Apple ships iOS 26.2
+Adds Live Activities for third-party timers and fixes a battery drain on iPhone 16.
+
+## The explainer
+### How a rate hold works
+When the central bank holds, banks keep their prime rate, so anything tied to prime (lines of credit, variable mortgages) costs the same.
+
+## Questions from the drive
+### Is a 20 A circuit OK for a garage heater?
+Depends on the heater: a 4 kW 240 V unit draws about 16.7 A, which is over 80% of a 20 A breaker on continuous load. Use a 30 A circuit with #10 copper.
+Source: CEQ 2024, Section 62
+
+### Why does the CCQ exam use the 2018 code book?
+It doesn't any more: since 2025 the exam follows the CEQ 2024.
+"""
+
+NEWS_OLD = """episode: {day}
+## Local
+### Snow-clearing contract renewed
+The city kept the same contractor for three more years.
+
+## Tech and AI
+### Bambu firmware adds pause on jam
+The P2S now pauses and pings the app when the filament jams.
+"""
+
+
+def vtt() -> str:
+    lines = [
+        "Good morning, Xavier.", "Here's the map: weather, roads, your day, then the news.",
+        "Section one of seven.", "Weather.", "Minus fourteen this morning, feeling like minus twenty-two.",
+        "Snow tomorrow: about fourteen centimetres.", "Section two of seven.", "Roads.",
+        "Route 73 is clear to Québec; plan an extra ten minutes tomorrow.", "Section three of seven.", "Your day.",
+        "Fleur de Lys from six thirty, toolbox meeting first.", "An easy five-kilometre run at five thirty.",
+        "Tonight: blue bin out.", "Section four of seven.", "Local.",
+        "Roadwork on Route 173 pauses for the winter.", "Section five of seven.", "Canada.",
+        "The Bank of Canada holds at two and a quarter percent.", "Section six of seven.", "Tech and AI.",
+        "Apple ships iOS 26.2.", "Section seven of seven.", "Wrap.", "That's it. Drive safe.",
+    ]
+    step = 45 / len(lines)
+    out = ["WEBVTT", ""]
+    for i, s in enumerate(lines):
+        a, b = i * step, (i + 1) * step
+        f = lambda t: f"00:00:{int(t):02d}.{int((t % 1) * 1000):03d}"
+        out += [f"{f(a)} --> {f(b)}", s, ""]
+    return "\n".join(out)
+
+
+STATUS_OK = {"connectors": {"items": [{"name": n, "ok": True, "ms": 120, "detail": "Running"} for n in
+                                      ("PC", "Calendar & Hub", "Spotify", "Onshape", "Garmin", "Intervals.icu")],
+                            "checked": None},
+             "claude": {"indicator": "none", "description": "All Systems Operational", "components": [], "incidents": []}}
+
+
+def status(scenario: str) -> dict:
+    import copy
+    s = copy.deepcopy(STATUS_OK)
+    s["connectors"]["checked"] = datetime.now(TZ).isoformat()
+    if scenario == "problems":
+        s["connectors"]["items"][0] = {"name": "PC", "ok": False, "ms": 30000, "detail": "The PC isn't answering"}
+        s["claude"] = {"indicator": "minor", "description": "Partially Degraded Service",
+                       "components": [{"name": "Claude Code", "status": "degraded_performance"}],
+                       "incidents": [{"name": "Elevated errors on Claude Opus", "status": "investigating",
+                                      "impact": "minor", "updated": datetime.now(TZ).isoformat(),
+                                      "url": "https://status.claude.com"}]}
+    s["now"] = datetime.now(TZ).isoformat()
+    return s
+
+
+def today_payload(scenario: str) -> dict:
+    d0 = today()
+    nowiso = datetime.now(TZ).isoformat()
+    if scenario == "error":
+        e = {"error": "Couldn't reach iCloud"}
+        return {"weather": {"error": "Open-Meteo timed out"}, "calendar": e, "reminders": {"error": "No snapshot yet"},
+                "hours": {}, "now": nowiso}
+    if scenario == "empty":
+        return {"weather": weather(d0), "calendar": {"events": [], "days": 15},
+                "reminders": {"items": [], "received_at": nowiso}, "hours": {}, "now": nowiso}
+    return {"weather": weather(d0), "calendar": {"events": events(d0), "days": 15},
+            "reminders": reminders(d0), "hours": {}, "now": nowiso}
+
+
+def state_payload(scenario: str, size: int) -> dict:
+    d0 = today()
+    nowiso = datetime.now(TZ).isoformat()
+    if scenario in ("empty", "error"):
+        return {"episodes": [], "notes": [], "files": [], "projects": [], "target": 40, "now": nowiso}
+    eps = episodes(d0, size)
+    notes = [{"id": "news-" + eps[0]["id"], "title": "News", "folder": "News", "body": NEWS.format(day=eps[0]["id"]),
+              "created": nowiso, "updated": nowiso},
+             {"id": "news-" + eps[1]["id"], "title": "News", "folder": "News", "body": NEWS_OLD.format(day=eps[1]["id"]),
+              "created": nowiso, "updated": nowiso}]
+    return {"episodes": eps, "notes": notes, "files": [], "projects": [], "target": 40, "now": nowiso}
