@@ -227,6 +227,24 @@ def road(d0: date, scenario: str) -> dict | None:
             "stats": {"features": 1312, "route_73": 9}, "fetched": at(d0, "05:02")}
 
 
+def works(d0: date, scenario: str) -> dict | None:
+    """/api/hub/today "works", same shape as calendar-mcp works.parse_works() + fetched (south to north)."""
+    if scenario == "empty":
+        return None
+    if scenario == "error":
+        return {"error": "works data took over 8 s"}
+    lane = {"kind": "event", "text": "Mesures préventives — A-73 à la hauteur route du Golf (Fermeture de 1 voie sur 2)",
+            "where": "Beauceville", "direction": "SUD", "since": at(d0 - timedelta(days=2), "07:00"),
+            "until": (d0 + timedelta(days=5)).isoformat() + "T17:00:00-05:00", "closure": False, "lat": 46.2}
+    items = [lane]
+    if scenario == "problems":
+        items.append({"kind": "event", "text": "Accident — Autoroute fermée entre les sorties 81 et 101",
+                      "where": "Sainte-Marie", "direction": "NORD", "since": at(d0, "04:35"), "until": None,
+                      "closure": True, "lat": 46.44})
+    return {"items": items, "closure": any(i["closure"] for i in items), "source": "Québec 511 (DonnéesQuébec)",
+            "stats": {"events": 4, "works": 12, "route_73": len(items)}, "fetched": at(d0, "05:02")}
+
+
 def drive(d0: date, scenario: str) -> dict | None:
     """/api/hub/today "drive", same shape as calendar-mcp drive_weather.fetch(): today's and tomorrow's windows."""
     if scenario == "empty":
@@ -262,12 +280,13 @@ def today_payload(scenario: str) -> dict:
     if scenario == "error":
         e = {"error": "Couldn't reach iCloud"}
         return {"weather": {"error": "Open-Meteo timed out"}, "calendar": e, "reminders": {"error": "No snapshot yet"},
-                "hours": {}, "road": road(d0, scenario), "drive": drive(d0, scenario), "now": nowiso}
+                "hours": {}, "road": road(d0, scenario), "works": works(d0, scenario), "drive": drive(d0, scenario), "now": nowiso}
     if scenario == "empty":
         return {"weather": weather(d0), "calendar": {"events": [], "days": 15},
-                "reminders": {"items": [], "received_at": nowiso}, "hours": {}, "road": None, "drive": None, "now": nowiso}
+                "reminders": {"items": [], "received_at": nowiso}, "hours": {}, "road": None, "works": None, "drive": None, "now": nowiso}
     return {"weather": weather(d0), "calendar": {"events": events(d0), "days": 15},
-            "reminders": reminders(d0), "hours": {}, "road": road(d0, scenario), "drive": drive(d0, scenario),
+            "reminders": reminders(d0), "hours": {}, "road": road(d0, scenario), "works": works(d0, scenario),
+            "drive": drive(d0, scenario),
             "now": nowiso}
 
 

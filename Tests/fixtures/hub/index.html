@@ -303,6 +303,7 @@ nav#tabs button.on{color:var(--accent-tx)}
 .drs .mk svg{width:22px;height:22px}
 .drs .mk.ok{color:var(--green)}
 .drs .mk.bad{color:var(--orange)}
+.drs .mk.stop,.drv .warn.stop{color:var(--red)}
 .drs .m+.m{margin-top:1px}
 .drs .m.warn{color:var(--orange)}
 
@@ -904,6 +905,7 @@ const FOCUS = {
     connectorDown: 58,      // one of his connectors isn't answering
     claudeMajor: 85,        // Claude has a major or critical outage
     claudeMinor: 52,        // Claude has a minor incident or degraded parts
+    closure: 95,            // the A-73 is closed somewhere (Québec 511 works/events): never hidden, above the drive row
     drive: {soon: 92, later: 64, weather: [70, 82]},  // A-73 not bare [work-day morning, other times]; bad weather at the next drive [later, within FOCUS.drive.near h]
     chore: {morning: 30, evening: 38}  // a chore due today (laundry, hair wash…): a light nudge, below every reminder, bin and drive row (above all-day events and tomorrow's first event)
   },
@@ -974,6 +976,7 @@ function focusItems(t, now = new Date()) {
   }
 
   // the drive: a road that isn't bare (or bad weather at the next drive) rises to the top; a good road stays silent
+  try { const c = closureFocus(t); if (c) out.push(c); } catch (e) { /* the works never break Focus */ }
   try { const r = driveFocus(t, now); if (r) out.push(r); } catch (e) { /* the drive never breaks Focus */ }
 
   // chores: light rows with a tick, never red, never "overdue" (they simply leave at midnight)
@@ -993,6 +996,14 @@ function driveFocus(t, now) {
   if (wx) return {score: P.weather[winAt(wx, wx.from) - now <= D.near * 36e5 ? 1 : 0], tone: 'orange', icon: 'tri',
     text: String(wx.why), why: `Drive ${winWord(wx, now)} ${wx.from}–${wx.to}`, key: 'drive', go: 'drive'};
   return null;
+}
+// works: {items: [{kind, text (French), where, direction, since, until, closure}], closure, source} south to north; anything else: nothing
+const worksItems = w => w && typeof w === 'object' && !w.error && Array.isArray(w.items) ? w.items.filter(i => i && typeof i === 'object' && i.text) : [];
+const worksClosure = w => w && w.closure === true ? worksItems(w).find(i => i.closure === true) || null : null;
+const closedText = c => 'A-73 closed' + (c.where ? ' near ' + c.where : '');
+function closureFocus(t) {   // one red row, only for a full closure; no tick, never hidden
+  const c = worksClosure(t.works);
+  return c ? {score: FOCUS.score.closure, tone: 'red', icon: 'tri', text: closedText(c), why: String(c.text), key: 'closure', go: 'drive'} : null;
 }
 function choreFocus(now) {
   const P = FOCUS.score.chore, sc = now.getHours() >= FOCUS.evening ? P.evening : P.morning;
@@ -1056,9 +1067,11 @@ function placeWx(p) {
 function driveLine(t, now) {
   try {
     const D = FOCUS.drive, h = now.getHours(), segs = roadSegs(t.road);
-    if (!segs.length || !((isWork(now) && h < D.morningUntil) || (h >= D.eveningFrom && isWork(addDays(now, 1))))) return '';
+    const closed = worksClosure(t.works);
+    if (!(segs.length || closed) || !((isWork(now) && h < D.morningUntil) || (h >= D.eveningFrom && isWork(addDays(now, 1))))) return '';
     const worst = roadWorst(t.road), newest = segs.map(s => new Date(s.since)).filter(d => !isNaN(d)).sort((a, b) => b - a)[0];
-    const txt = worst ? `<span class="warn">${IC.tri}Drive · A-73: ${esc(roadHead(worst))}</span>`
+    const txt = closed ? `<span class="warn stop">${IC.tri}Drive · ${esc(closedText(closed))}</span>`
+      : worst ? `<span class="warn">${IC.tri}Drive · A-73: ${esc(roadHead(worst))}</span>`
       : `Drive · A-73 bare and ${segs.some(s => String(s.surface_code || '').toUpperCase() === 'DM') ? 'wet' : 'dry'}`;
     return `<button class="drv" id="tDrive" aria-label="Drive: open the road report"><span class="main">${txt}${newest ? ` · <span class="nw">reported ${reported(newest, now)}</span>` : ''}</span>${IC.chev}</button>`;
   } catch (e) { return ''; }
@@ -1072,6 +1085,11 @@ function driveSheet() {
     else if (road === null && S.today) h += `<div class="cell wrap"><div class="main"><div class="t">Nothing reported on the A-73</div><div class="m">Québec 511 has no conditions for your stretch right now.</div></div></div>`;
     else h += errLine(road && road.pending ? 'The road report is still loading.' : 'The road report is unavailable.', 'drive');
     h += '</div>';
+    const works = worksItems(t.works);
+    if (works.length) h += '<div class="sec-h"><h2>On the A-73</h2></div><div class="group">' + works.map(i => {
+      const u = i.until ? new Date(i.until) : null, until = u && !isNaN(u) ? `until ${MON[u.getMonth()]} ${u.getDate()}` : '';
+      return `<div class="cell wrap drs"><span class="mk ${i.closure === true ? 'stop' : 'bad'}">${IC.tri}</span><div class="main"><div class="t">${esc(i.text)}</div>
+      <div class="m">${facts([i.where, i.direction, until])}</div></div></div>`; }).join('') + '</div>';
     const wins = driveWins(t.drive, now).slice(0, 2);
     if (wins.length) h += '<div class="sec-h"><h2>Weather at drive time</h2></div><div class="group">' + wins.map(w => { const bad = !!(w.notable && w.why);
       const places = (Array.isArray(w.places) ? w.places : []).filter(p => p && p.name).map(p => `<div class="m">${placeWx(p)}</div>`).join('');

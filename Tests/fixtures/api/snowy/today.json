@@ -603,5 +603,27 @@
   "source": "Open-Meteo",
   "fetched": "2026-12-16T05:01:12-05:00"
  },
- "now": "2026-12-16T05:10:00-05:00"
+ "now": "2026-12-16T05:10:00-05:00",
+ "works": {
+  "items": [
+   {
+    "kind": "event",
+    "text": "Mesures préventives — A-73 à la hauteur route du Golf (Fermeture de 1 voie sur 2)",
+    "where": "Beauceville",
+    "direction": "SUD",
+    "since": null,
+    "until": null,
+    "closure": false,
+    "lat": 46.2
+   }
+  ],
+  "closure": false,
+  "source": "Québec 511 (DonnéesQuébec)",
+  "stats": {
+   "events": 4,
+   "works": 12,
+   "route_73": 1
+  },
+  "fetched": "2026-12-16T05:10:00-05:00"
+ }
 }
