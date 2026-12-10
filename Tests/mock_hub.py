@@ -80,6 +80,7 @@ class H(http.server.BaseHTTPRequestHandler):
         self.end_headers()
         if not head:
             self.wfile.write(body)
+        return True   # handled: callers return this so route() never writes a second response
 
     def file(self, path, ct, head=False):
         data = open(path, "rb").read()
@@ -167,7 +168,7 @@ class H(http.server.BaseHTTPRequestHandler):
         return None   # manifest, icons: the fixture scenarios' handling below
 
     def json(self, d):
-        self.out(200, json.dumps(d).encode(), "application/json", {"Cache-Control": "no-store"})
+        return self.out(200, json.dumps(d).encode(), "application/json", {"Cache-Control": "no-store"})
 
     def do_GET(self):
         self.route()
