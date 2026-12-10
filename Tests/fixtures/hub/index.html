@@ -905,7 +905,7 @@ const FOCUS = {
     claudeMajor: 85,        // Claude has a major or critical outage
     claudeMinor: 52,        // Claude has a minor incident or degraded parts
     drive: {soon: 92, later: 64, weather: [70, 82]},  // A-73 not bare [work-day morning, other times]; bad weather at the next drive [later, within FOCUS.drive.near h]
-    chore: {morning: 30, evening: 55}  // a chore due today (laundry, hair wash…): a light nudge, below every reminder, event, bin and drive row
+    chore: {morning: 30, evening: 38}  // a chore due today (laundry, hair wash…): a light nudge, below every reminder, bin and drive row (above all-day events and tomorrow's first event)
   },
   chores: {max: 2},         // at most this many chores in Focus; all of them show under their day in Week
   drive: {workDays: [1, 2, 3, 4, 5], morningUntil: 9, eveningFrom: 19, ahead: 14, near: 3},  // days he drives (0 = Sunday), line hours, look-ahead h
