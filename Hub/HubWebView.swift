@@ -1,3 +1,4 @@
+import Combine
 import EventKit
 import SwiftUI
 import UIKit
@@ -48,6 +49,7 @@ struct HubWebView: UIViewRepresentable {
         context.coordinator.web = web
         web.load(URLRequest(url: link.web))
         context.coordinator.observeForeground()
+        context.coordinator.observeIntents()
         return web
     }
 
@@ -58,6 +60,8 @@ struct HubWebView: UIViewRepresentable {
         weak var web: WKWebView?
         private var backgroundedAt: Date?
         private var observers: [NSObjectProtocol] = []
+        private var intentSub: AnyCancellable?
+        private var pageReady = false   // the Hub page (not the offline page) has finished loading
 
         init(_ parent: HubWebView) { self.parent = parent }
 
@@ -81,6 +85,29 @@ struct HubWebView: UIViewRepresentable {
             observers.append(nc.addObserver(forName: .EKEventStoreChanged, object: nil, queue: .main) { [weak self] _ in
                 self?.web?.evaluateJavaScript("window.hubNativeChanged && window.hubNativeChanged()")
             })
+        }
+
+        // Siri / Shortcuts / Action button: run the pending action once the Hub page is loaded
+        // (cold launch: after didFinish; app already open: right away). Each action runs once.
+        func observeIntents() {
+            intentSub = IntentRouter.shared.$pending
+                .receive(on: DispatchQueue.main)
+                .sink { [weak self] _ in self?.runPendingIntent() }
+        }
+
+        private func runPendingIntent() {
+            guard pageReady, let web, let action = IntentRouter.shared.pending else { return }
+            IntentRouter.shared.pending = nil
+            web.evaluateJavaScript(action.script, completionHandler: nil)
+        }
+
+        func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
+            pageReady = false
+        }
+
+        func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+            pageReady = webView.url?.host == parent.link.host
+            runPendingIntent()
         }
 
         // Pages of the Hub stay inside; anything else (news sources, maps…) opens in Safari.
@@ -115,7 +142,11 @@ struct HubWebView: UIViewRepresentable {
         // Offline or the server is waking up: try again shortly.
         func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
             let code = (error as NSError).code
-            if code == NSURLErrorCancelled { return }
+            if code == NSURLErrorCancelled {   // the page that was there stays
+                pageReady = !webView.isLoading && webView.url?.host == parent.link.host
+                runPendingIntent()
+                return
+            }
             showOffline(webView)
             DispatchQueue.main.asyncAfter(deadline: .now() + 4) { [weak webView, link = parent.link] in
                 webView?.load(URLRequest(url: link.web))
@@ -123,6 +154,7 @@ struct HubWebView: UIViewRepresentable {
         }
 
         func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+            pageReady = false
             webView.reload()
         }
 
