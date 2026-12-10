@@ -10,6 +10,9 @@ Scenarios:
   empty    nothing planned, no reminders, no episodes, no news (empty states)
   error    every Today card fails (calendar, reminders, weather unavailable)
 
+What's new (GET /api/hub/changelog): full = newest entry dated the sample day (the "New" pill shows),
+problems = newest entry 3 days old (no pill), empty = empty lists, error = the server's error shape.
+
 The data is built around the Toronto date the request is made on; GET /mock/day returns it, so a
 Playwright script can freeze the page clock there: page.clock.setFixedTime(day + 'T05:10:00-05:00')
 with timezoneId 'America/Toronto'.
@@ -207,3 +210,32 @@ def state_payload(scenario: str, size: int) -> dict:
              {"id": "news-" + eps[1]["id"], "title": "News", "folder": "News", "body": NEWS_OLD.format(day=eps[1]["id"]),
               "created": nowiso, "updated": nowiso}]
     return {"episodes": eps, "notes": notes, "files": [], "projects": [], "target": 40, "now": nowiso}
+
+
+CHANGES = [
+    "Today shows the drive-time weather at both ends of the road.",
+    "Today opens fast even when the road report is slow to answer.",
+    "The Week tab marks snow and strong gusts with a warning line.",
+    "Roadmap and nightly team set up.",
+]
+NEXT = [
+    {"title": "Snow day card", "why": "a big snowfall shows up early with the time to leave"},
+    {"title": "Bin night reminder", "why": "a quiet nudge the evening before pickup, only when it matters"},
+    {"title": "Play the brief from Siri", "why": "start today's brief hands-free in the truck"},
+]
+
+
+def changelog(scenario: str) -> dict:
+    """GET /api/hub/changelog, same shape as calendar-mcp hub.changelog_data()."""
+    import hashlib
+    d0 = today()
+    nowiso = datetime.now(TZ).isoformat()
+    if scenario == "error":
+        return {"entries": [], "next": [], "newest": None, "error": "CHANGELOG.md: FileNotFoundError", "now": nowiso}
+    if scenario == "empty":
+        return {"entries": [], "next": [], "newest": None, "now": nowiso}
+    first = d0 - timedelta(days=3 if scenario == "problems" else 0)
+    dates = [first, first - timedelta(days=1), first - timedelta(days=1), first - timedelta(days=4)]
+    entries = [{"id": hashlib.sha1(f"{d.isoformat()}|{t}".encode()).hexdigest()[:10], "date": d.isoformat(), "text": t}
+               for d, t in zip(dates, CHANGES)]
+    return {"entries": entries, "next": NEXT, "newest": entries[0]["date"], "now": nowiso}
