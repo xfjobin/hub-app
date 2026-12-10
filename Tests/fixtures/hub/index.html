@@ -1270,6 +1270,7 @@ const dayWord = (i, d) => i === 0 ? 'today' : i === 1 ? 'tomorrow' : DAY[d.getDa
 //              while its day is today (older entries are pruned on every read); "Show" under Focus clears today's.
 //   'binOut' = [pickup ISO days]   the bin row's tick: that day's "Tonight" and "this morning" rows and its 7 PM alert go;
 //              one tick covers every bin of that day. Days before today are pruned on every read.
+//   'runDone' = ISO day            the run row's tick: "Run today" is gone for that day (any other day: the row is back).
 const FOCUS = {
   max: 4,
   evening: 16,              // from this hour, "tonight / tomorrow" rows move up
@@ -1294,10 +1295,12 @@ const FOCUS = {
     alert: 93,              // an official weather warning for Beauce or Québec City (Environment Canada): red, never hidden, below a closure, above the drive row
     drive: {soon: 92, later: 64, weather: [70, 82]},  // A-73 not bare [work-day morning, other times]; bad weather at the next drive [later, within FOCUS.drive.near h]
     chore: {morning: 30, evening: 38},  // a chore due today (laundry, hair wash…): a light nudge, below every reminder, bin and drive row (above all-day events and tomorrow's first event)
-    notifyAsk: 36           // app only, once: "Get bin and chore alerts" (iOS hasn't asked yet and an alert is due within 24 h); below an evening chore
+    notifyAsk: 36,          // app only, once: "Get bin and chore alerts" (iOS hasn't asked yet and an alert is due within 24 h); below an evening chore
+    run: 68                 // "Run today" on a run day: just under a reminder due today, above the daytime bin row
   },
   notify: {bin: '19:00', chores: '10:00', days: 7},  // app notifications: bin night the evening before pickup, chores at 10 AM, this many days ahead
   chores: {max: 2},         // at most this many chores in Focus; all of them show under their day in Week
+  run: {days: [2, 4], from: 14, until: 21},   // run days (0 = Sunday: Tue, Thu) and the hours "Run today" shows [from, until)
   drive: {workDays: [1, 2, 3, 4, 5], morningUntil: 9, eveningFrom: 19, ahead: 14, near: 3},  // days he drives (0 = Sunday), line hours, look-ahead h
   weather: {days: 3, snow: 5, rain: 10, low: -20, gust: 60},   // cm, mm, °C, km/h
   binCalendar: /collecte/i,
@@ -1371,6 +1374,7 @@ function focusItems(t, now = new Date()) {
 
   // chores: light rows with a tick, never red, never "overdue" (they simply leave at midnight)
   try { out.push(...choreFocus(now)); } catch (e) { /* chores never break Focus */ }
+  try { const r = runFocus(t, now); if (r) out.push(r); } catch (e) { /* the run row never breaks Focus */ }
   try { const n = notifyFocus(t, now); if (n) out.push(n); } catch (e) { /* the alerts offer never breaks Focus */ }
 
   const hid = hideMap(now);
@@ -1444,13 +1448,33 @@ function choreFocus(now) {
   const hid = hideMap(now);
   return choresOn(iso(now)).filter(r => hid['ch:' + r.id] !== iso(now)).slice(0, FOCUS.chores.max).map((r, i) => ({score: sc - i / 10, icon: 'ring', text: r.title, why: choreWhy(r), key: 'ch:' + r.id, chore: r.id}));
 }
+// run days: one light row with a tick ("Run today"), never orange or red; the weather right now, not a forecast.
+// Silent once ticked today ('runDone'), on other days and hours, and when a run is already in the calendar (that event's row does the job).
+const RUN_EV = /\b(run|running|jog\w*|course \u00e0 pied|course a pied)\b/i;  // not plain 'courses' (groceries in French)
+function runFocus(t, now = new Date()) {
+  const R = FOCUS.run, h = now.getHours(), today = iso(now);
+  if (!R.days.includes(now.getDay()) || h < R.from || h >= R.until || LS.get('runDone', null) === today) return null;
+  const evs = (t && t.calendar && t.calendar.events) || [];
+  if (evs.some(e => e && !e.all_day && e.start && iso(new Date(e.start)) === today && new Date(e.end || e.start) > now && RUN_EV.test(e.title || ''))) return null;
+  const w = t && t.weather && !t.weather.error ? t.weather : null, n = (w && w.now) || {}, why = [];
+  const num = x => typeof x === 'number' && isFinite(x);
+  if (num(n.feels)) why.push(`Feels ${deg(n.feels)}`);
+  if (num(n.wind)) why.push(`wind ${Math.round(n.wind)} km/h`);
+  const d = w && Array.isArray(w.days) ? w.days.find(x => x && x.date === today) : null;
+  if (d && typeof d.sunset === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(d.sunset)) {
+    const hm = d.sunset.slice(11, 16), set = fromIso(d.sunset); set.setHours(0, toMin(hm), 0, 0);   // local time, like Week
+    const m = (set - now) / 6e4;
+    why.push(m <= 0 ? `dark since ${hm}` : m < 90 ? `${Math.max(1, Math.round(m))} min of light` : `light until ${hm}`);
+  }
+  return {score: FOCUS.score.run, icon: 'ring', text: 'Run today', why: why.length ? why.map(s => s.replace(/ /g, '\u00a0')).join(' · ') : `${DAY[now.getDay()]} run`, key: 'run', run: today};
+}
 // ---------------------------------------------------------------------  end of focus rules
 
 const section = (title, more, inner, foot = '', cls = '') => `<section><div class="sec-h${cls}"><h2>${title}</h2>${more ? `<span class="more">${more}</span>` : ''}</div>${inner}${foot}</section>`;
 function focusCard(t, items) {
   let body;
   if (items.length) body = items.map(x => { const tag = x.go ? 'button' : 'div';
-    const lead = x.bin ? binBtn(x.bin) : x.chore ? choreBtn(x.chore, x.text) : x.rid && NATIVE ? ckBtn(x.rid) : `<span class="ic">${IC[x.icon] || IC.ring}</span>`;
+    const lead = x.bin ? binBtn(x.bin) : x.chore ? choreBtn(x.chore, x.text) : x.run ? runBtn : x.rid && NATIVE ? ckBtn(x.rid) : `<span class="ic">${IC[x.icon] || IC.ring}</span>`;
     return `<${tag} class="fo${x.tone ? ' ' + x.tone : ''}${x.tone === 'red' && x.rid ? ' late' : ''}" data-key="${esc(x.key)}"${x.pin ? ' data-pin="1"' : ''}${x.go ? ` data-go="${x.go}"` : ''}>${lead}<span class="main"><span class="t">${esc(x.text)}</span><span class="m num">${esc(x.why)}</span></span></${tag}>`; }).join('');
   const off = [t.calendar && t.calendar.error && 'Calendar', t.reminders && t.reminders.error && 'Reminders'].filter(Boolean);
   if (S.today && !items.length && off.length > 1) return section('Focus', '', `<div class="card">${errLine('Can’t load Calendar and Reminders.', 'today')}</div>`, '', ' first key');
@@ -1566,6 +1590,15 @@ function choreLine(ds) {
 }
 const choreBtn = (id, title) => `<button class="ck" data-chore="${esc(id)}" aria-label="${esc(title)}: mark as done">${ckSvg}</button>`;
 const binBtn = day => `<button class="ck" data-bin="${esc(day)}" aria-label="Bin is out: mark as done">${ckSvg}</button>`;
+const runBtn = `<button class="ck" data-run="1" aria-label="Run: mark as done">${ckSvg}</button>`;
+// the run row's tick: stored on this device ('runDone' = today), nothing is sent; the row is back on the next run day
+async function tickRun(b) {
+  if (b.classList.contains('done')) return;
+  const t = tickRow(b);
+  await t.gone;
+  LS.set('runDone', iso(new Date()));
+  tickRender();
+}
 // the bin row's tick: stored on this device ('binOut'), nothing is sent; the pickup day's rows and its 7 PM alert go
 async function tickBin(b) {
   if (b.classList.contains('done')) return;
@@ -1891,6 +1924,7 @@ document.addEventListener('click', async e => {
   e.preventDefault(); e.stopPropagation();
   if (b.dataset.bin) return tickBin(b);
   if (b.dataset.chore) return tickChore(b);
+  if (b.dataset.run) return tickRun(b);
   if (b.classList.contains('done')) return;
   const t = tickRow(b);
   const ok = await Promise.all([Promise.resolve(native('complete', {id: b.dataset.rid})).then(() => true, () => false), t.gone]).then(r => r[0]);
