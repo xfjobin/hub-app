@@ -924,8 +924,9 @@ const NATIVE = !!(window.webkit && webkit.messageHandlers && webkit.messageHandl
 const native = (op, args = {}) => webkit.messageHandlers.hub.postMessage({op, ...args});
 const ckSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 // haptics (iPhone app only): fired on the frame of the thing that caused them. Styles: light, medium, soft, rigid,
-// selection, success, warning, error. Used for: a tick (success), pull-to-refresh arming (light), a tab change, a speed
-// change and a chapter boundary while scrubbing (selection), an error toast (error). Nothing else.
+// selection, success, warning, error. Used for: a tick (success), pull-to-refresh arming and a tap on a play button that
+// starts the brief (light, see tapPlay), a tab change, a speed change and a chapter boundary while scrubbing (selection),
+// an error toast (error). Nothing else: playback the app starts itself (autoplay, Siri) stays silent.
 const hap = style => { if (!NATIVE) return; try { Promise.resolve(native('haptic', {style})).catch(() => {}); } catch (e) {} };
 
 // ---------- motion. One spring driver (Apple's two parameters: response in s, damping ratio), stepped on rAF in 4 ms
@@ -1645,7 +1646,7 @@ async function tickChore(b) {
 // an older app's "unknown op" is swallowed) has the app fetch /api/hub/notify-plan, which adds tomorrow's drive alert.
 // The page's plan only covers bin night and chores (FOCUS.notify; hub.notify_plan() mirrors it and tests/shoot.py compares
 // the two); iOS asks for permission only after a tap on the Focus row.
-let NOTIFY = null, NOTIFY_N = null, ntLast = '', ntT = 0;   // status from the app (null: not in the app, or an older build); last count
+let NOTIFY = null, NOTIFY_N = null, ntLast = '', ntT = 0, bdLast = null;   // status from the app (null: not in the app, or an older build); last count; badge last sent
 const ntOk = s => s === 'authorized' || s === 'provisional';
 const isoAt = (d, hm) => { const [h, m] = hm.split(':').map(Number), x = new Date(d.getFullYear(), d.getMonth(), d.getDate(), h, m), o = -x.getTimezoneOffset();
   return `${iso(x)}T${pad(h)}:${pad(m)}:00${o < 0 ? '-' : '+'}${pad(Math.floor(Math.abs(o) / 60))}:${pad(Math.abs(o) % 60)}`; };
@@ -1683,7 +1684,18 @@ async function syncNotify(ask = false) {
     ntLast = ntOk(NOTIFY) ? key : '';
     if (ntOk(NOTIFY)) try { Promise.resolve(native('notify.refresh')).catch(() => {}); } catch (e) { /* an older app: nothing */ }
   } catch (e) { /* an older app ("unknown op") or no answer: no row, no error */ }
-  finally { if (NOTIFY !== was) renderToday(); if (window._stBody) window._stBody(); }
+  finally { if (NOTIFY !== was) { bdLast = null; renderToday(); } if (window._stBody) window._stBody(); syncBadge(); }
+}
+// The app icon badge = how many reminders are overdue (isLate: Today's red rows). App only, and only once alerts are
+// allowed: badge.set {count} -> {status, count} does nothing otherwise and never asks. Sent only when the count changes;
+// an unknown count (no reminders yet, or they failed) keeps the last badge. An older app answers "unknown op": nothing shows.
+function syncBadge() {
+  if (!NATIVE || !ntOk(NOTIFY)) return;
+  const r = S.today && S.today.reminders; if (!r || r.error || (r.items && !Array.isArray(r.items))) return;
+  const now = new Date(), n = (r.items || []).filter(x => isLate(x, now)).length;
+  if (n === bdLast) return;
+  bdLast = n;
+  try { Promise.resolve(native('badge.set', {count: n})).catch(() => { bdLast = null; }); } catch (e) { bdLast = null; }
 }
 async function askNotify() {   // only ever from a tap: the row goes for good, whatever he answers
   LS.set('notifyAsked', true); renderToday();
@@ -1840,7 +1852,7 @@ function renderToday() {
   const t = S.today, now = new Date(), items = focusItems(t, now);
   ilReveal($('#today'), focusCard(t, items) + briefCard() + weatherLine(t.weather) + driveLine(t, now) + restToday(t, new Set(items.map(x => x.key)), now) + sysRow());
   rollIfChanged('focusN', $('#today .sec-h.key .more')); rollIfChanged('temp', $('#tWx .temp'));   // a changed count or temperature rolls in
-  const tp = $('#tPlay'); if (tp) tp.onclick = e => { e.stopPropagation(); togglePlay(cardEp()); };   // a remote for the one player
+  const tp = $('#tPlay'); if (tp) tp.onclick = e => { e.stopPropagation(); tapPlay(() => togglePlay(cardEp())); };   // a remote for the one player
   const tb = $('#tBrief'); if (tb) tb.onclick = () => showTab('brief');
   const tw = $('#tWx'); if (tw) tw.onclick = () => showTab('week');
   $$('#today [data-go]').forEach(b => b.onclick = () => b.dataset.go === 'status' ? statusSheet() : b.dataset.go === 'drive' ? driveSheet() : b.dataset.go === 'alert' ? alertSheet() : b.dataset.go === 'notify' ? askNotify() : showTab(b.dataset.go));
@@ -1883,7 +1895,7 @@ async function loadToday(fresh) {
   catch (e) { if (!S.today) S.today = {weather: {error: e.message}, calendar: {error: e.message}, reminders: {error: e.message}}; }
   if (NATIVE) await liveReminders(false);
   renderToday(); renderWk(); if (window._drBody) window._drBody();
-  syncNotifySoon();
+  syncNotifySoon(); syncBadge();
 }
 
 // ---------- inside the iPhone app: reminders come live from the phone (EventKit), and can be checked off
@@ -1892,6 +1904,7 @@ async function liveReminders(render = true) {
   try { S.today.reminders = {items: await native('reminders'), received_at: new Date().toISOString(), live: true}; }
   catch (e) { /* no access: keep the server's snapshot */ }
   if (render) { renderToday(); renderWk(); }
+  syncBadge();
 }
 window.hubNativeChanged = () => liveReminders(true);   // the app calls this when Reminders change on the phone
 // A tick: the check draws (220 ms) with a success haptic on the same frame, the row holds, fades (120 ms) and folds
@@ -1941,7 +1954,7 @@ document.addEventListener('click', async e => {
   if (!ok) return untick(b, t.row);
   const r = S.today && S.today.reminders;
   if (r && r.items) r.items = r.items.filter(x => x.id !== b.dataset.rid);
-  tickRender();
+  tickRender(); syncBadge();
 }, true);
 // "Not today": press and hold a Focus row (500 ms, or a right-click) -> a sheet with "Hide until tomorrow". Stored on this
 // device ('hide'); Reminders and Calendar don't change. Pinned rows (overdue, a closure, a weather warning) do nothing.
@@ -2249,6 +2262,10 @@ function togglePlay(ep) {   // call straight from a tap handler
   if (audio.paused) playNow(); else audio.pause();
 }
 function playEpisode(ep) { if (!ep) return; if (!cur || cur.id !== ep.id) openEpisode(ep, false); if (audio.paused) playNow(); }
+// a tap on a play button: a light haptic when the tap starts playback (or switches to another episode), none on pause.
+// Only from tap handlers: the app's autoplay and the Siri intent call togglePlay/playEpisode/playNow and stay silent.
+function playingId() { return cur && !audio.paused ? cur.id : null; }
+function tapPlay(go) { const was = playingId(); go(); const now = playingId(); if (now && now !== was) hap('light'); }
 function refreshPlay() { setPlayIcons(); updateMini(); updateBriefCard(); }
 function seekTo(t, play) {
   if (!cur) return; cur.want = 0; follow = true; $('#follow').hidden = true;
@@ -2320,7 +2337,7 @@ function updateMini() {
 }
 ilMiniPress($('#mini'));
 $('#mini').onclick = e => { if (!e.target.closest('#miniPlay')) showTab('brief'); };
-$('#miniPlay').onclick = () => togglePlay();
+$('#miniPlay').onclick = () => tapPlay(() => togglePlay());
 function savePos(force) {
   if (!cur || !cur.restored) return; const now = Date.now();   // never write a position before the saved one has been restored
   if (!force && now - lastSave < 3000) return; lastSave = now;
@@ -2356,7 +2373,7 @@ audio.addEventListener('loadedmetadata', () => {
   if (cur) cur.restored = true;
   audio.playbackRate = speed(); updateBar(); updateCue(true); updateBriefCard(); seekGaps();
 });
-$('#play').onclick = () => togglePlay();
+$('#play').onclick = () => tapPlay(() => togglePlay());
 $('#back').onclick = () => seekTo(Math.max(0, posNow() - 15), false);
 $('#fwd').onclick = () => seekTo(Math.min(audio.duration || (cur ? cur.seconds : 0) || 1e9, posNow() + 30), false);
 const SPEEDS = [1, 1.1, 1.25, 1.5, 0.9];
@@ -2443,7 +2460,7 @@ function listSheet(which) {
   b.querySelectorAll('#lsSeg button').forEach(z => z.onclick = () => show(z.dataset.s));
   show(has && which !== 'episodes' ? 'chapters' : 'episodes');
   b.querySelectorAll('[data-k]').forEach(x => x.onclick = () => { closeSheet(); seekTo(chapters[+x.dataset.k].t, true); });
-  b.querySelectorAll('[data-id]').forEach(x => x.onclick = () => { closeSheet(); playEpisode(S.episodes.find(e => e.id === x.dataset.id)); });
+  b.querySelectorAll('[data-id]').forEach(x => x.onclick = () => { closeSheet(); tapPlay(() => playEpisode(S.episodes.find(e => e.id === x.dataset.id))); });
   const on = b.querySelector('#lsC:not([hidden]) .on');   // centre the current chapter inside the sheet only (scrollIntoView would also scroll the page behind)
   if (on) b.scrollTop += on.getBoundingClientRect().top - b.getBoundingClientRect().top - (b.clientHeight - on.offsetHeight) / 2;
 }
@@ -2840,7 +2857,7 @@ if (NATIVE) (() => {
 })();
 
 // relative times ("in 2 h 10 min") and the ranking move with the clock
-setInterval(() => { if (document.visibilityState !== 'visible') return; setHeader(); renderToday(); renderWk(); }, 60000);
+setInterval(() => { if (document.visibilityState !== 'visible') return; setHeader(); renderToday(); renderWk(); syncBadge(); }, 60000);
 $('#caps').innerHTML = ilSkel.caps();   // the Brief's first-load skeleton (the real captions resolve over it)
 showSpeed(); showTab(S.tab); paintCached(); loadState(true); loadToday(false); loadStatus(false);
 requestAnimationFrame(() => setTimeout(() => loadChangelog(true), 0));   // What's new: after first paint, never in the way
