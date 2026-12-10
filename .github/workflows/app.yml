@@ -6,6 +6,10 @@ name: Hub app
 #  - testflight: once the repo has the ASC_KEY_ID, ASC_ISSUER_ID and ASC_KEY_P8 secrets
 #    (an App Store Connect API key, Admin role), a signed build goes to App Store Connect
 #    and shows up in TestFlight on Xavier's iPhone. Until then it skips itself.
+#  The app embeds the HubWidgets extension (Hub.app/PlugIns/HubWidgets.appex); build and
+#  testflight fail if it is missing.
+#  A manual run (workflow_dispatch) on a test/ branch also runs build (no release) and
+#  testflight as a signing dry run: it archives and exports a signed .ipa but does not upload.
 on:
   push:
     branches: [main, "test/**"]   # test/ branches run only the simulator test
@@ -18,7 +22,7 @@ permissions:
 
 jobs:
   build:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
     runs-on: macos-15
     timeout-minutes: 30
     steps:
@@ -45,6 +49,11 @@ jobs:
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
             SYMROOT="$PWD/build" -quiet build
           test -d build/Release-iphoneos/Hub.app
+          test -d build/Release-iphoneos/Hub.app/PlugIns/HubWidgets.appex
+          for p in Hub.app Hub.app/PlugIns/HubWidgets.appex; do
+            /usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' -c 'Print :CFBundleShortVersionString' \
+              -c 'Print :CFBundleVersion' "build/Release-iphoneos/$p/Info.plist" | tr '\n' ' '; echo " ($p)"
+          done
 
       - name: Package Hub.ipa
         shell: bash
@@ -60,6 +69,7 @@ jobs:
           path: Hub.ipa
 
       - name: Publish to the ios-latest release
+        if: github.ref == 'refs/heads/main'
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
@@ -94,6 +104,7 @@ jobs:
 
   testflight:
     needs: build
+    if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
     runs-on: macos-15
     timeout-minutes: 40
     env:
@@ -142,6 +153,25 @@ jobs:
           # Archived unsigned (no registered devices needed); the export step signs it
           # for the App Store with an Apple-managed distribution certificate.
 
+      - name: Check the widget extension is in the archive
+        if: steps.key.outputs.ready == 'true'
+        shell: bash
+        run: |
+          A="$RUNNER_TEMP/Hub.xcarchive"
+          ls "$A/Products" "$A/Products/Applications"
+          test -d "$A/Products/Applications/Hub.app/PlugIns/HubWidgets.appex" \
+            || { echo "::error::HubWidgets.appex is not in the archive"; exit 1; }
+          /usr/libexec/PlistBuddy -c 'Print :ApplicationProperties:CFBundleIdentifier' "$A/Info.plist" \
+            || { echo "::error::Not an app archive (a stray product was installed?)"; exit 1; }
+          V=""
+          for p in Hub.app Hub.app/PlugIns/HubWidgets.appex; do
+            f="$A/Products/Applications/$p/Info.plist"
+            v="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$f") $(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$f")"
+            echo "$p: $(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$f") $v"
+            if [ -n "$V" ] && [ "$V" != "$v" ]; then echo "::error::Extension version/build ($v) differs from the app ($V)"; exit 1; fi
+            V="$v"
+          done
+
       - name: Check the App Store Connect app record
         if: steps.key.outputs.ready == 'true'
         shell: bash
@@ -168,15 +198,18 @@ jobs:
           st, b = get("/v1/bundleIds?limit=200")
           ids = [x["attributes"]["identifier"] for x in b.get("data", [])] if isinstance(b, dict) else []
           print("bundle ids:", st, ids)
-          if "com.xfjobin.hub" not in ids:  # register the app's bundle ID once
-              body = json.dumps({"data": {"type": "bundleIds", "attributes": {"identifier": "com.xfjobin.hub", "name": "Hub", "platform": "IOS"}}}).encode()
+          # Register each bundle ID once: the app and its widget extension.
+          for ident, name in (("com.xfjobin.hub", "Hub"), ("com.xfjobin.hub.widgets", "Hub Widgets")):
+              if ident in ids:
+                  continue
+              body = json.dumps({"data": {"type": "bundleIds", "attributes": {"identifier": ident, "name": name, "platform": "IOS"}}}).encode()
               req = urllib.request.Request("https://api.appstoreconnect.apple.com/v1/bundleIds", data=body, method="POST",
                                            headers={"Authorization": "Bearer " + tok, "Content-Type": "application/json"})
               try:
                   with urllib.request.urlopen(req, timeout=30) as r:
-                      print("registered com.xfjobin.hub:", r.status)
+                      print(f"registered {ident}:", r.status)
               except urllib.error.HTTPError as e:
-                  print("bundle ID registration failed:", e.code, e.read().decode()[:300])
+                  print(f"bundle ID registration failed for {ident}:", e.code, e.read().decode()[:300])
           if not any(a["attributes"]["bundleId"] == "com.xfjobin.hub" for a in apps.get("data", [])):
               print("::error::No App Store Connect app for com.xfjobin.hub yet. Create it: App Store Connect > Apps > + > New App.")
               raise SystemExit(1)
@@ -213,7 +246,7 @@ jobs:
                   print("testers:", [t["attributes"].get("email") for t in testers.get("data", [])] if isinstance(testers, dict) else testers)
           PY
 
-      - name: Upload to TestFlight
+      - name: Upload to TestFlight (main) or export only (manual test run)
         if: steps.key.outputs.ready == 'true'
         shell: bash
         env:
@@ -221,12 +254,14 @@ jobs:
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
         run: |
           set -o pipefail
+          DEST=upload
+          if [ "$GITHUB_REF" != "refs/heads/main" ]; then DEST=export; echo "Not main: signing dry run, no upload."; fi
           cat > "$RUNNER_TEMP/export.plist" <<PLIST
           <?xml version="1.0" encoding="UTF-8"?>
           <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
           <plist version="1.0"><dict>
             <key>method</key><string>app-store-connect</string>
-            <key>destination</key><string>upload</string>
+            <key>destination</key><string>$DEST</string>
             <key>teamID</key><string>$TEAM_ID</string>
             <key>signingStyle</key><string>automatic</string>
             <key>manageAppVersionAndBuildNumber</key><false/>
@@ -237,3 +272,9 @@ jobs:
             -allowProvisioningUpdates \
             -authenticationKeyPath "$RUNNER_TEMP/keys/AuthKey_$ASC_KEY_ID.p8" \
             -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+          if [ "$DEST" = export ]; then
+            ls -la "$RUNNER_TEMP/export"
+            cd "$RUNNER_TEMP/export" && unzip -q Hub.ipa -d ipa
+            codesign -dv --verbose=2 ipa/Payload/Hub.app/PlugIns/HubWidgets.appex 2>&1 | grep -E 'Identifier|Authority|TeamIdentifier'
+            codesign --verify --deep --strict ipa/Payload/Hub.app && echo "Signed app and extension verify."
+          fi
