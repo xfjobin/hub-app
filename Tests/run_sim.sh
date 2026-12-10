@@ -137,11 +137,16 @@ EXPECT='notify pending=2 scheduled=2' run_case notify hub 0 -hubNotifyTest 1 -hu
 BADGE=$(cat <<'JS'
 (() => {
   const t0 = Date.now();
-  const bridge = (op, args = {}) => window.webkit.messageHandlers.hub.postMessage({op, ...args});
+  // Each call gives up after 8 s, so a stuck op shows up in the log by name.
+  const bridge = (op, args = {}) => Promise.race([
+    window.webkit.messageHandlers.hub.postMessage({op, ...args}),
+    new Promise((_, no) => setTimeout(() => no(new Error('timeout ' + op)), 8000))]);
   const run = async () => {
     try {
-      await bridge('notify.set', {ask: true, items: []});
+      const a = await bridge('notify.set', {ask: true, items: []});
+      window.hubLog(`badge step notify status=${a.status}`);
       const r = await bridge('badge.set', {count: 3});
+      window.hubLog(`badge step set count=${r.count} status=${r.status}`);
       await bridge('haptic', {style: 'success'});
       const n = await bridge('badge.get');
       window.hubLog(`badge=${n} set=${r.count} status=${r.status}`);
@@ -149,7 +154,7 @@ BADGE=$(cat <<'JS'
   };
   const wait = () => {
     if (window.hubLog && window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.hub) return run();
-    if (Date.now() - t0 > 15000) return console.log('badge error page not ready');
+    if (Date.now() - t0 > 15000) return;
     setTimeout(wait, 300);
   };
   wait();
