@@ -276,7 +276,7 @@ nav#tabs button.on{color:var(--accent-tx)}
 
 /* ---------- focus (Today), weather readout */
 .sec-h.first{margin-top:10px}
-.fo{display:flex;align-items:center;width:100%;text-align:left;padding:10px var(--rp);min-height:62px;position:relative;transition:background var(--t-press)}
+.fo{display:flex;align-items:center;width:100%;text-align:left;padding:10px var(--rp);min-height:62px;position:relative;transition:background var(--t-press);-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .fo .ic{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;flex:none;color:var(--mu);margin:0 calc(var(--tmw) / 2 + 4px) 0 calc(var(--tmw) / 2 - 15px)}
 .fo .ic svg{width:22px;height:22px}
 .fo .ck{width:26px;height:26px;margin:0 calc(var(--tmw) / 2 + 6px) 0 calc(var(--tmw) / 2 - 13px)}.fo .ck svg{width:15px;height:15px}
@@ -610,6 +610,7 @@ main{overscroll-behavior-y:none}
 .nw{white-space:nowrap}
 .x.bad,.m.bad{color:var(--red)}
 .t.acc{color:var(--link)}
+#hideShow{position:relative;font-weight:600}#hideShow::after{content:"";position:absolute;inset:-14px -10px}
 /* ---------- press: .pr from touch-down (script), .rel while it springs back. Rows, cards and text buttons .97, icon
    buttons .92, play .94. Down in 100 ms, back on the spring in 220 ms. */
 .pr{scale:.97;transition:scale var(--t-press) var(--ease-out),background-color 0s!important}
@@ -1262,6 +1263,13 @@ const dayWord = (i, d) => i === 0 ? 'today' : i === 1 ? 'tomorrow' : DAY[d.getDa
 // Everything that decides what shows in the "Focus" group at the top of Today lives here.
 // Each rule adds a row {score, tone, icon, text, why, key, go}; rows are sorted by score (highest first)
 // and the first FOCUS.max are shown. To tune: change a score or a threshold below, nothing else.
+// Optional row fields: pin (can't be hidden: overdue reminders, a closure, a weather warning), bin (the pickup ISO day:
+// the row gets a tick), chore / rid (the row gets a tick).
+// Stored on this device only (localStorage), never in Reminders, Calendar or the routines store:
+//   'hide'   = {row key: ISO day}  "Not today": press and hold a Focus row, "Hide until tomorrow". A key is hidden only
+//              while its day is today (older entries are pruned on every read); "Show" under Focus clears today's.
+//   'binOut' = [pickup ISO days]   the bin row's tick: that day's "Tonight" and "this morning" rows and its 7 PM alert go;
+//              one tick covers every bin of that day. Days before today are pruned on every read.
 const FOCUS = {
   max: 4,
   evening: 16,              // from this hour, "tonight / tomorrow" rows move up
@@ -1313,20 +1321,21 @@ function focusItems(t, now = new Date()) {
 
   for (const r of rems) {
     const d = r.due ? new Date(r.due) : null, dd = d ? dayDiff(d, now) : null, at = d && hasTime(d) ? ' at ' + hhmm(d) : '';
-    if (isLate(r, now)) out.push({score: P.overdue + Math.min(30, -dd), tone: 'red', icon: 'bang', text: r.title, why: lateText(r, now), key: rKey(r), rid: r.id});
+    if (isLate(r, now)) out.push({score: P.overdue + Math.min(30, -dd), tone: 'red', icon: 'bang', text: r.title, why: lateText(r, now), key: rKey(r), rid: r.id, pin: true});
     else if (dd === 0) out.push({score: P.dueToday, icon: 'ring', text: r.title, why: 'Due today' + at, key: rKey(r), rid: r.id});
     else if (dd === 1) out.push({score: P.dueTomorrow[late], icon: 'ring', text: r.title, why: 'Due tomorrow' + at, key: rKey(r), rid: r.id});
     else if (!d && /high/i.test(r.priority || '')) out.push({score: P.highPriority, icon: 'flag', text: r.title, why: 'High priority' + (r.list ? ' · ' + r.list : ''), key: rKey(r), rid: r.id});
   }
 
   let firstTomorrow = null;
+  const out0 = binOut(now);
   for (const e of evs) {
     const s = new Date(e.start), en = new Date(e.end || e.start), isBin = FOCUS.binCalendar.test(e.calendar || '');
     const bin = isBin && (FOCUS.bins.find(b => b[0].test(e.title)) || [0, '', [142, 142, 147]]);
-    if (isBin && e.all_day && evDay(e) === tomorrow)
-      out.push({score: P.binTonight[late], color: bin[2], icon: 'bin', text: `Tonight: put the ${bin[1] ? bin[1] + ' ' : ''}bin out`, why: `${plainTitle(e.title)} pickup tomorrow`, key: eKey(e), go: 'week'});
-    else if (isBin && e.all_day && evDay(e) === today) { if (now.getHours() < 8)
-      out.push({score: P.binMorning, color: bin[2], icon: 'bin', text: `${bin[1] ? bin[1][0].toUpperCase() + bin[1].slice(1) + ' bin' : 'Bin'} goes out this morning`, why: `${plainTitle(e.title)} pickup today`, key: eKey(e), go: 'week'}); }
+    if (isBin && e.all_day && evDay(e) === tomorrow) { if (!out0.includes(tomorrow))
+      out.push({score: P.binTonight[late], color: bin[2], icon: 'bin', text: `Tonight: put the ${bin[1] ? bin[1] + ' ' : ''}bin out`, why: `${plainTitle(e.title)} pickup tomorrow`, key: eKey(e), bin: tomorrow}); }
+    else if (isBin && e.all_day && evDay(e) === today) { if (now.getHours() < 8 && !out0.includes(today))
+      out.push({score: P.binMorning, color: bin[2], icon: 'bin', text: `${bin[1] ? bin[1][0].toUpperCase() + bin[1].slice(1) + ' bin' : 'Bin'} goes out this morning`, why: `${plainTitle(e.title)} pickup today`, key: eKey(e), bin: today}); }
     else if (e.all_day && evOn(e, today)) out.push({score: P.allDayToday, tone: 'blue', icon: 'cal', text: e.title, why: 'All day today', key: eKey(e), go: 'week'});
     else if (!e.all_day && iso(s) === today && en > now) {
       const m = (s - now) / 6e4, span = `${hhmm(s)}–${hhmm(en)}`;
@@ -1364,7 +1373,24 @@ function focusItems(t, now = new Date()) {
   try { out.push(...choreFocus(now)); } catch (e) { /* chores never break Focus */ }
   try { const n = notifyFocus(t, now); if (n) out.push(n); } catch (e) { /* the alerts offer never breaks Focus */ }
 
-  return out.sort((a, b) => b.score - a.score).slice(0, FOCUS.max);
+  const hid = hideMap(now);
+  return out.filter(x => x.pin || hid[x.key] !== today).sort((a, b) => b.score - a.score).slice(0, FOCUS.max);
+}
+// "Not today" ('hide') and the bin tick ('binOut'): see the storage note above FOCUS
+function hideMap(now = new Date()) {
+  const m = LS.get('hide', {}), d = iso(now), keep = {};
+  let drop = !m || typeof m !== 'object' || Array.isArray(m);
+  if (!drop) for (const [k, v] of Object.entries(m)) { if (v === d) keep[k] = v; else drop = true; }
+  if (drop) LS.set('hide', keep);
+  return keep;
+}
+const isHidden = (key, now = new Date()) => hideMap(now)[key] === iso(now);
+const hiddenN = (now = new Date()) => Object.keys(hideMap(now)).length;
+function hideKey(key, now = new Date()) { const m = hideMap(now); m[key] = iso(now); LS.set('hide', m); }
+function binOut(now = new Date()) {
+  const a = LS.get('binOut', []), d = iso(now), keep = Array.isArray(a) ? a.filter(x => typeof x === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x) && x >= d) : [];
+  if (!Array.isArray(a) || keep.length !== a.length) LS.set('binOut', keep);
+  return keep;
 }
 // At most one row for the drive. road = Québec 511 (roads.py), drive = weather at drive time (drive_weather.py).
 function driveFocus(t, now) {
@@ -1385,7 +1411,7 @@ const worksClosure = w => w && w.closure === true ? worksItems(w).find(i => i.cl
 const closedText = c => 'A-73 closed' + (c.where ? ' near ' + c.where : '');
 function closureFocus(t) {   // one red row, only for a full closure; no tick, never hidden
   const c = worksClosure(t.works);
-  return c ? {score: FOCUS.score.closure, tone: 'red', icon: 'tri', text: closedText(c), why: String(c.text), key: 'closure', go: 'drive'} : null;
+  return c ? {score: FOCUS.score.closure, tone: 'red', icon: 'tri', text: closedText(c), why: String(c.text), key: 'closure', go: 'drive', pin: true} : null;
 }
 // alerts (Environment Canada, alerts.py): {items: [{place, kind (warning|watch|advisory|statement), title, text, issued, expires, area, colour, code}], source};
 // null, {pending}, {error} or anything else: nothing
@@ -1401,7 +1427,7 @@ function alertFocus(t, now = new Date()) {   // one red row, only for a warning 
   const places = [...new Set(same.map(i => String(i.place || '').trim()).filter(Boolean))];
   const end = same.map(alertEnd).filter(Boolean).sort((a, b) => b - a)[0];
   return {score: FOCUS.score.alert, tone: 'red', icon: 'tri', text: titles[0] + (places.length ? ' · ' + andList(places) : ''),
-    why: (end ? cap1(alertUntil(end, now)) : 'Environment Canada') + (titles.length > 1 ? ` · +${titles.length - 1} more` : ''), key: 'alert', go: 'alert'};
+    why: (end ? cap1(alertUntil(end, now)) : 'Environment Canada') + (titles.length > 1 ? ` · +${titles.length - 1} more` : ''), key: 'alert', go: 'alert', pin: true};
 }
 function alertSheet() {
   const now = new Date(), rank = i => { const k = AL_KINDS.indexOf(i.kind); return k < 0 ? AL_KINDS.length : k; };
@@ -1415,7 +1441,8 @@ function alertSheet() {
 }
 function choreFocus(now) {
   const P = FOCUS.score.chore, sc = now.getHours() >= FOCUS.evening ? P.evening : P.morning;
-  return choresOn(iso(now)).slice(0, FOCUS.chores.max).map((r, i) => ({score: sc - i / 10, icon: 'ring', text: r.title, why: choreWhy(r), key: 'ch:' + r.id, chore: r.id}));
+  const hid = hideMap(now);
+  return choresOn(iso(now)).filter(r => hid['ch:' + r.id] !== iso(now)).slice(0, FOCUS.chores.max).map((r, i) => ({score: sc - i / 10, icon: 'ring', text: r.title, why: choreWhy(r), key: 'ch:' + r.id, chore: r.id}));
 }
 // ---------------------------------------------------------------------  end of focus rules
 
@@ -1423,12 +1450,13 @@ const section = (title, more, inner, foot = '', cls = '') => `<section><div clas
 function focusCard(t, items) {
   let body;
   if (items.length) body = items.map(x => { const tag = x.go ? 'button' : 'div';
-    const lead = x.chore ? choreBtn(x.chore, x.text) : x.rid && NATIVE ? ckBtn(x.rid) : `<span class="ic">${IC[x.icon] || IC.ring}</span>`;
-    return `<${tag} class="fo${x.tone ? ' ' + x.tone : ''}${x.tone === 'red' && x.rid ? ' late' : ''}"${x.go ? ` data-go="${x.go}"` : ''}>${lead}<span class="main"><span class="t">${esc(x.text)}</span><span class="m num">${esc(x.why)}</span></span></${tag}>`; }).join('');
+    const lead = x.bin ? binBtn(x.bin) : x.chore ? choreBtn(x.chore, x.text) : x.rid && NATIVE ? ckBtn(x.rid) : `<span class="ic">${IC[x.icon] || IC.ring}</span>`;
+    return `<${tag} class="fo${x.tone ? ' ' + x.tone : ''}${x.tone === 'red' && x.rid ? ' late' : ''}" data-key="${esc(x.key)}"${x.pin ? ' data-pin="1"' : ''}${x.go ? ` data-go="${x.go}"` : ''}>${lead}<span class="main"><span class="t">${esc(x.text)}</span><span class="m num">${esc(x.why)}</span></span></${tag}>`; }).join('');
   const off = [t.calendar && t.calendar.error && 'Calendar', t.reminders && t.reminders.error && 'Reminders'].filter(Boolean);
   if (S.today && !items.length && off.length > 1) return section('Focus', '', `<div class="card">${errLine('Can’t load Calendar and Reminders.', 'today')}</div>`, '', ' first key');
   const inner = items.length ? `<div class="card glist">${body}</div>` : ilEmpty('today', 'Nothing urgent', 'No deadlines, events or alerts.', 'il-empty-in');   // nothing to do: a picture, no card
-  return section('Focus', items.length || '', inner, off.length ? errLine(`Can’t load ${off.join(' and ')}.`, 'today', ' foot') : '', ' first key');
+  const nh = hiddenN(), hid = nh ? `<p class="foot" id="hideFoot">${nh} hidden until tomorrow · <button class="t acc" id="hideShow">Show</button></p>` : '';
+  return section('Focus', items.length || '', inner, (off.length ? errLine(`Can’t load ${off.join(' and ')}.`, 'today', ' foot') : '') + hid, ' first key');
 }
 // ---------------------------------------------------------------------  DRIVE (A-73 road report + weather at drive time)
 // /api/hub/today road: null (nothing reported), {error}, {pending} or {segments: [...south to north], worst, source};
@@ -1537,6 +1565,15 @@ function choreLine(ds) {
   return names.length ? `<p class="chl"><i></i><span>Chores · ${esc(names.join(', '))}</span></p>` : '';
 }
 const choreBtn = (id, title) => `<button class="ck" data-chore="${esc(id)}" aria-label="${esc(title)}: mark as done">${ckSvg}</button>`;
+const binBtn = day => `<button class="ck" data-bin="${esc(day)}" aria-label="Bin is out: mark as done">${ckSvg}</button>`;
+// the bin row's tick: stored on this device ('binOut'), nothing is sent; the pickup day's rows and its 7 PM alert go
+async function tickBin(b) {
+  if (b.classList.contains('done')) return;
+  const day = b.dataset.bin, t = tickRow(b);
+  await t.gone;
+  const a = binOut(); if (!a.includes(day)) a.push(day); LS.set('binOut', a);
+  tickRender(); syncNotifySoon();
+}
 function loadRoutines() {
   const seq = ++S.rtSeq;
   return api('routines?days=15').then(d => {
@@ -1571,10 +1608,10 @@ const ntOk = s => s === 'authorized' || s === 'provisional';
 const isoAt = (d, hm) => { const [h, m] = hm.split(':').map(Number), x = new Date(d.getFullYear(), d.getMonth(), d.getDate(), h, m), o = -x.getTimezoneOffset();
   return `${iso(x)}T${pad(h)}:${pad(m)}:00${o < 0 ? '-' : '+'}${pad(Math.floor(Math.abs(o) / 60))}:${pad(Math.abs(o) % 60)}`; };
 function notifyPlan(t, now = new Date()) {
-  const N = FOCUS.notify, out = [], today = fromIso(iso(now)), bins = {};
+  const N = FOCUS.notify, out = [], today = fromIso(iso(now)), bins = {}, isOut = binOut(now);
   for (const e of (t.calendar && !t.calendar.error && t.calendar.events) || []) {   // bin night: the evening before pickup
     if (!e || !e.start || !FOCUS.binCalendar.test(e.calendar || '')) continue;
-    const day = evDay(e), n = Math.round((fromIso(day) - today) / 864e5); if (n < 1 || n > N.days) continue;
+    const day = evDay(e), n = Math.round((fromIso(day) - today) / 864e5); if (n < 1 || n > N.days || isOut.includes(day)) continue;   // ticked: the bin is out
     const b = bins[day] || (bins[day] = {cols: [], names: []}), col = (FOCUS.bins.find(x => x[0].test(e.title || '')) || [])[1];
     if (col && !b.cols.includes(col)) b.cols.push(col);
     const nm = plainTitle(e.title || ''); if (nm && !b.names.includes(nm)) b.names.push(nm);
@@ -1766,6 +1803,7 @@ function renderToday() {
   $$('#today [data-go]').forEach(b => b.onclick = () => b.dataset.go === 'status' ? statusSheet() : b.dataset.go === 'drive' ? driveSheet() : b.dataset.go === 'alert' ? alertSheet() : b.dataset.go === 'notify' ? askNotify() : showTab(b.dataset.go));
   const td = $('#tDrive'); if (td) td.onclick = () => driveSheet();
   const ts = $('#tSys'); if (ts) ts.onclick = () => statusSheet();
+  const hs = $('#hideShow'); if (hs) hs.onclick = () => { LS.set('hide', {}); tickRender(); };
   updateBriefCard(); updateMini();
 }
 // The brief card is a live view of the Brief tab's player: same audio element, same position.
@@ -1851,6 +1889,7 @@ function tickRender() {
 document.addEventListener('click', async e => {
   const b = e.target.closest('.ck'); if (!b) return;
   e.preventDefault(); e.stopPropagation();
+  if (b.dataset.bin) return tickBin(b);
   if (b.dataset.chore) return tickChore(b);
   if (b.classList.contains('done')) return;
   const t = tickRow(b);
@@ -1860,6 +1899,37 @@ document.addEventListener('click', async e => {
   if (r && r.items) r.items = r.items.filter(x => x.id !== b.dataset.rid);
   tickRender();
 }, true);
+// "Not today": press and hold a Focus row (500 ms, or a right-click) -> a sheet with "Hide until tomorrow". Stored on this
+// device ('hide'); Reminders and Calendar don't change. Pinned rows (overdue, a closure, a weather warning) do nothing.
+function notToday(key) {
+  if (!key || !S.today) return false;
+  const x = focusItems(S.today, new Date()).find(i => i.key === key); if (!x || x.pin) return false;
+  if (!$('#sheet').hidden && $('#shT').textContent === 'Not today') return true;   // already open (hold and contextmenu both fired)
+  const b = openSheet('Not today', `<div class="group"><div class="cell wrap"><div class="main"><div class="t">${esc(x.text)}</div>${x.why ? `<div class="m">${esc(x.why)}</div>` : ''}</div></div></div>
+    <div class="group"><button class="cell" id="hideGo"><div class="main"><div class="t acc">Hide until tomorrow</div></div></button></div>
+    <p class="foot">Only hides it here. Nothing changes in Reminders or Calendar.</p>`);
+  b.querySelector('#hideGo').onclick = () => { hideKey(key); closeSheet(); tickRender(); toast('Hidden until tomorrow'); };
+  return true;
+}
+{
+  let tm = 0, key = null, x0 = 0, y0 = 0, fired = false;
+  const cancel = () => { clearTimeout(tm); tm = 0; key = null; };
+  const rowAt = t => { const row = t && t.closest ? t.closest('#today .fo') : null; return row && !t.closest('.ck') && !row.dataset.pin && row.dataset.key ? row : null; };
+  document.addEventListener('pointerdown', e => {
+    cancel(); fired = false; if (e.button > 0) return;
+    const row = rowAt(e.target); if (!row) return;
+    key = row.dataset.key; x0 = e.clientX; y0 = e.clientY;
+    tm = setTimeout(() => { const k = key; cancel(); if (notToday(k)) fired = true; }, 500);   // a timer, not a clock difference
+  }, {capture: true, passive: true});
+  document.addEventListener('pointermove', e => { if (tm && Math.hypot(e.clientX - x0, e.clientY - y0) > 10) cancel(); }, {capture: true, passive: true});
+  for (const ev of ['pointerup', 'pointercancel', 'scroll']) document.addEventListener(ev, cancel, {capture: true, passive: true});
+  document.addEventListener('contextmenu', e => {
+    const row = e.target.closest && e.target.closest('#today .fo'); if (!row) return;
+    e.preventDefault(); if (e.target.closest('.ck') || row.dataset.pin) return;
+    cancel(); if (notToday(row.dataset.key)) fired = true;
+  }, true);
+  document.addEventListener('click', e => { if (!fired) return; fired = false; e.preventDefault(); e.stopPropagation(); }, true);   // the tap that ends a hold doesn't open the row
+}
 
 // =====================================================================  WEEK
 const weekRange = () => { const a = new Date(), z = addDays(a, 13); return `${MON[a.getMonth()]} ${a.getDate()} – ${z.getMonth() === a.getMonth() ? '' : MON[z.getMonth()] + ' '}${z.getDate()}`; };
