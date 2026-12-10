@@ -42,6 +42,7 @@ struct HubWebView: UIViewRepresentable {
         web.backgroundColor = bg
         web.scrollView.backgroundColor = bg
         web.scrollView.contentInsetAdjustmentBehavior = .never  // the page handles safe areas itself
+        web.scrollView.delaysContentTouches = false   // presses show on touch-down, not after a delay
         web.allowsBackForwardNavigationGestures = false
         web.allowsLinkPreview = false
         web.navigationDelegate = context.coordinator

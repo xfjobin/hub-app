@@ -28,17 +28,20 @@
   --red:#FF5257; --on-red:#1C0402; --red-wash:rgba(255,82,87,.15);
   --orange:#FF8A3D; --green:#3DD68C;
   --cap-said:var(--tx); --cap-cur:var(--mu); --cap-past:#767A85; --cap-next:#61656F;
-  --chrome:rgba(19,20,24,.88); --chrome-edge:rgba(225,232,255,.10);
-  --blur:blur(22px) saturate(160%);
+  /* chrome material: translucent, a hairline edge, and a brighter top edge where light catches it */
+  --chrome:rgba(19,20,24,.72); --chrome-edge:rgba(225,232,255,.10); --chrome-hi:rgba(255,255,255,.14); --edge-w:.5px;
+  --blur:blur(24px) saturate(180%);
   --lift:0 12px 32px rgba(0,0,0,.62); --scrim:rgba(0,0,0,.6);
   --art:#16171C;
-  --r:12px; --r-s:8px; --r-chrome:18px; --r-mini:14px; --r-sheet:22px;
+  /* radius scale: 8 controls, 10 segmented track, 12 cards and full-width buttons, 14 mini player and floating
+     chips, 18 tab bar, 22 sheets; icon-only buttons are round */
+  --r:12px; --r-s:8px; --r-seg:10px; --r-chrome:18px; --r-mini:14px; --r-sheet:22px;
   --edge:20px;
   --st:env(safe-area-inset-top,0px); --sb:env(safe-area-inset-bottom,0px);
   --tabh:60px; --tabb:max(calc(var(--sb) - 12px),14px);
   --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,monospace;
   --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display",system-ui,sans-serif;
-  --spring:cubic-bezier(.32,.72,0,1); --t-press:140ms; --t-state:220ms; --t-move:420ms;
+  --spring:cubic-bezier(.32,.72,0,1); --ease-out:cubic-bezier(.2,.8,.2,1); --t-press:100ms; --t-state:200ms; --t-move:380ms;
   /* list geometry: row padding, time column, text edge (time 52 + 4 + bar 3 + 12) */
   --rp:12px; --tmw:3.06rem; --te:calc(var(--rp) + var(--tmw) + 19px);
   --cardline:none; --knob:#EEF0F5;
@@ -52,11 +55,21 @@
   --link:#1D5EEB;
   --red:#C8261B; --on-red:#FFFFFF; --red-wash:rgba(200,38,27,.10);
   --orange:#B4430A; --green:#117A45;
-  --cap-past:#747985; --cap-next:#8D919C;
-  --chrome:rgba(250,251,253,.90); --chrome-edge:rgba(16,24,48,.10);
+  --cap-past:#747985; --cap-next:#858995;
+  --chrome:rgba(250,251,253,.78); --chrome-edge:rgba(16,24,48,.10); --chrome-hi:rgba(255,255,255,.6);
   --lift:0 10px 28px rgba(20,32,70,.13),0 1px 2px rgba(20,32,70,.08); --scrim:rgba(16,18,24,.32);
   --cardline:inset 0 0 0 .5px rgba(16,24,48,.10); --knob:#FFFFFF;
 }}
+/* accessibility settings: solid chrome without blur; more contrast = stronger hairlines, lighter meta text, a ruled edge on chrome */
+@media (prefers-contrast:more){:root{
+  --sep:rgba(225,232,255,.32); --rule:rgba(225,232,255,.45); --mu:#C8CBD3; --chrome-edge:var(--rule); --edge-w:1px;
+  --cap-past:#9A9EA9; --cap-next:#8A8E99; --chrome:rgba(19,20,24,.92)}}
+@media (prefers-contrast:more) and (prefers-color-scheme:light){:root{
+  --sep:rgba(16,24,48,.32); --rule:rgba(16,24,48,.45); --mu:#343844;
+  --cap-past:#5C6170; --cap-next:#6B707D; --chrome:rgba(250,251,253,.94)}}
+/* reduced transparency last: solid chrome wins over the contrast blocks' translucent chrome */
+@media (prefers-reduced-transparency:reduce){:root{--chrome:#131418; --blur:none}}
+@media (prefers-reduced-transparency:reduce) and (prefers-color-scheme:light){:root{--chrome:#FAFBFD}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{font-size:17px}
 @supports (font:-apple-system-body){html{font:-apple-system-body}}
@@ -81,62 +94,54 @@ main{position:absolute;inset:0;overflow:auto;-webkit-overflow-scrolling:touch;pa
 main::-webkit-scrollbar{display:none}
 body.mini main{padding-bottom:calc(var(--tabb) + var(--tabh) + 104px)}
 body[data-tab=brief] main{padding-bottom:0}
-.lt{padding:calc(var(--st) + 44px) var(--edge) 6px}
+.lt{padding:calc(var(--st) + 47px) var(--edge) 9px}
 .lt .kick{display:block;font-size:.88rem;line-height:1.25;font-weight:500;color:var(--mu);margin:-20px 0 3px;font-variant-numeric:tabular-nums}
-.lt h1{margin:0;font-size:2rem;line-height:1.25;font-weight:700;letter-spacing:-.025em}
+.lt h1{margin:0;font-size:2rem;line-height:1.1;font-weight:700;letter-spacing:-.015em;text-wrap:balance}
 body[data-tab=brief] .lt,body[data-tab=brief] #bar{display:none}
 #bar{position:fixed;top:0;left:0;right:0;height:calc(var(--st) + 44px);z-index:10;pointer-events:none}
-#bar::before{content:"";position:absolute;inset:0;background:var(--chrome);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);box-shadow:0 .5px 0 var(--chrome-edge);opacity:var(--bb,0)}
+#bar::before{content:"";position:absolute;inset:0 0 -16px;background:var(--chrome);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);opacity:var(--bb,0);
+  -webkit-mask-image:linear-gradient(#000 calc(100% - 16px),transparent);mask-image:linear-gradient(#000 calc(100% - 16px),transparent)}
 #barT{position:absolute;left:70px;right:70px;top:var(--st);height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:1rem;line-height:1.15;font-weight:600;opacity:var(--nt,0)}
-#barT small{font-size:.66rem;line-height:1.2;font-weight:500;color:var(--mu);letter-spacing:.04em;text-transform:uppercase;margin-top:1px}
+#barT small{font-size:.7rem;line-height:1.2;font-weight:500;color:var(--mu);margin-top:1px}
 .lt h1{opacity:calc(1 - var(--nt,0))}
 /* the "New" pill next to the Today title (What's new): small accent wash, 44 pt tap target via slop */
 .ltr{display:flex;align-items:center;gap:10px;min-width:0}
 .newp{position:relative;flex:none;height:24px;padding:0 9px;margin-top:3px;border-radius:var(--r-s);background:var(--accent-wash);color:var(--accent-tx);
-  font-size:.76rem;line-height:24px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;opacity:calc(1 - var(--nt,0));transition:transform var(--t-press) var(--spring)}
+  font-size:.8rem;line-height:24px;font-weight:600;letter-spacing:.01em;opacity:calc(1 - var(--nt,0));transition:transform var(--t-press) var(--spring)}
 .newp::after{content:"";position:absolute;inset:-10px -8px}
 .gbtn{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--chrome);
-  backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);box-shadow:inset 0 0 0 .5px var(--chrome-edge);transition:transform var(--t-press) var(--spring),background var(--t-state)}
+  backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);box-shadow:inset 0 .5px 0 var(--chrome-hi),inset 0 0 0 var(--edge-w) var(--chrome-edge);transition:transform var(--t-press) var(--spring),background var(--t-state) var(--ease-out)}
 .gbtn svg{width:21px;height:21px}
-.gbtn:active,.pill:active,.newp:active,.btn:active,.pbtn:active,.chip:active,.retry:active,.chap:active,#follow:active{transform:scale(.92)}
 #act{position:absolute;right:16px;top:calc(var(--st) + 4px);width:36px;height:36px;pointer-events:auto;background:var(--fill);backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;color:var(--accent-tx)}
 #act::after{content:"";position:absolute;inset:-4px}
 #act svg{width:19px;height:19px}
 .view{padding:0 16px}
+/* bottom scroll edge: rows fade as they pass under the floating tab bar (material, not decoration) */
+body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(var(--tabb) + var(--tabh) + 28px);z-index:11;pointer-events:none;
+  background:linear-gradient(to top,color-mix(in srgb,var(--bg) 35%,transparent),transparent)}
+body[data-tab=brief]::after{display:none}
 
 /* ---------- floating tab bar + mini player */
 nav#tabs{position:fixed;left:50%;bottom:var(--tabb);transform:translateX(-50%);z-index:12;display:flex;padding:0 6px;height:var(--tabh);width:min(calc(100% - 40px),350px);
-  border-radius:var(--r-chrome);background:var(--chrome);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);box-shadow:inset 0 0 0 .5px var(--chrome-edge),var(--lift)}
+  border-radius:var(--r-chrome);background:var(--chrome);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);box-shadow:inset 0 .5px 0 var(--chrome-hi),inset 0 0 0 var(--edge-w) var(--chrome-edge),var(--lift)}
 /* the accent bar on the active tab: one bar that slides between tabs (--i) */
-nav#tabs::before{content:"";position:absolute;top:0;width:22px;height:3px;border-radius:0 0 3px 3px;background:var(--accent);
-  left:calc(6px + (100% - 12px) * (var(--i,0) * 2 + 1) / 8 - 11px);transition:left var(--t-move) var(--spring)}
+nav#tabs::before{content:"";position:absolute;top:0;left:6px;width:calc((100% - 12px) / 4);height:3px;background:var(--accent);
+  clip-path:inset(0 calc(50% - 11px) 0 calc(50% - 11px) round 0 0 3px 3px);transform:translateX(calc(var(--i,0) * 100%));transition:transform var(--t-move) var(--spring)}
 body[data-tab=notes] nav#tabs::before,body[data-tab=hours] nav#tabs::before{opacity:0}
 body[data-tab=week] nav#tabs{--i:1} body[data-tab=brief] nav#tabs{--i:2} body[data-tab=news] nav#tabs{--i:3}
-nav#tabs button{flex:1;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:.62rem;font-weight:600;letter-spacing:.02em;color:var(--mu);transition:color var(--t-state)}
-nav#tabs button svg{width:25px;height:25px;transition:transform var(--t-press) var(--spring)}
-nav#tabs button:active svg{transform:scale(.88)}
+nav#tabs button{flex:1;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:.62rem;font-weight:600;letter-spacing:.02em;color:var(--mu);transition:color var(--t-state) var(--ease-out)}
+nav#tabs button svg{width:24px;height:24px;transition:transform var(--t-press) var(--spring)}
 nav#tabs button.on{color:var(--accent-tx)}
-#mini{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--tabb) + var(--tabh) + 8px);z-index:12;width:min(calc(100% - 40px),350px);height:56px;
-  display:flex;align-items:center;gap:10px;padding:0 4px 0 8px;border-radius:var(--r-mini);background:var(--chrome);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);
-  box-shadow:inset 0 0 0 .5px var(--chrome-edge),var(--lift);overflow:hidden;cursor:pointer;animation:rise var(--t-move) var(--spring)}
 @keyframes rise{from{opacity:0;transform:translate(-50%,12px)}}
-#mini img{width:40px;height:40px;border-radius:var(--r-s);flex:none;background:var(--art)}
-#mini .main{flex:1;min-width:0}
-#mini .t{font-weight:600;font-size:.88rem;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#mini .m{font-size:.76rem;line-height:1.3;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
-#mini button{width:44px;height:44px;display:grid;place-items:center;flex:none;color:var(--accent-tx);transition:transform var(--t-press) var(--spring)}
-#mini button:active{transform:scale(.9)}
-#mini button svg{width:24px;height:24px}
-#mini .track{position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--fill2);overflow:hidden}
-#mini .line{display:block;height:100%;background:var(--accent)}
 
 /* ---------- section labels, grouped lists */
 .sec-h{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:0 4px;margin:28px 0 8px}
-.sec-h h2{margin:0;font-size:.76rem;line-height:1.3;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--tx2)}
-.sec-h .more{font-size:.76rem;font-weight:600;color:var(--mu);white-space:nowrap}
+.sec-h h2,.glabel,.wk-sep,.brief .k,.ep-k,.nsec .over{font-size:.8rem;line-height:1.3;font-weight:600;letter-spacing:.01em;color:var(--mu)}
+.sec-h h2{margin:0}
+.sec-h .more{font-size:.8rem;font-weight:600;color:var(--mu);white-space:nowrap}
 .sec-h.key h2,.sec-h.key .more{color:var(--accent-tx)}
 .foot{color:var(--mu);font-size:.76rem;line-height:1.35;padding:8px 4px 0;margin:0;font-variant-numeric:tabular-nums}
-.glabel{font-size:.76rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--tx2);margin:22px 4px 8px}
+.glabel{margin:22px 4px 8px}
 .glabel:first-child{margin-top:2px}
 .glist{overflow:hidden}
 .cell{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:11px 14px;min-height:52px;position:relative;transition:background var(--t-press)}
@@ -145,7 +150,7 @@ nav#tabs button.on{color:var(--accent-tx)}
 .cell+.cell::before,.field+.field::before{left:14px}
 .cell .main{flex:1;min-width:0}
 .cell .t{font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.cell .m{color:var(--mu);font-size:.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.cell .m{color:var(--mu);font-size:.88rem;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
 .cell .m .dt{margin-right:6px}
 .cell .f{display:flex;align-items:center;gap:5px;color:var(--mu);font-size:.76rem;margin-top:3px}
 .cell .f svg{width:15px;height:15px}
@@ -167,13 +172,13 @@ nav#tabs button.on{color:var(--accent-tx)}
 .errl{display:flex;align-items:center;gap:10px;padding:12px var(--rp) 12px 14px;color:var(--tx);font-size:.88rem;line-height:1.3}
 .errl>svg{width:20px;height:20px;flex:none;color:var(--orange)}
 .errl span{flex:1;min-width:0}
-.retry{flex:none;position:relative;height:32px;padding:0 14px;border-radius:16px;background:var(--fill);color:var(--tx);font-size:.82rem;font-weight:600;transition:transform var(--t-press) var(--spring)}
-.retry::after{content:"";position:absolute;inset:-6px -2px}
+.retry{flex:none;position:relative;height:36px;padding:0 14px;border-radius:var(--r-s);background:var(--fill);color:var(--tx);font-size:.88rem;font-weight:600;transition:transform var(--t-press) var(--spring)}
+.retry::after{content:"";position:absolute;inset:-4px -2px}
 .foot.errl{padding:12px 4px 0}
 /* empty state: icon, one bold line, one muted line */
-.empty{color:var(--mu);text-align:center;padding:64px 28px;font-size:.88rem;line-height:1.45}
+.empty{color:var(--mu);text-align:center;padding:64px 28px;font-size:.88rem;line-height:1.45;text-wrap:balance}
 .empty>svg{width:28px;height:28px;margin:0 auto 12px;color:var(--mu)}
-.empty b{display:block;color:var(--tx);font-size:1.06rem;font-weight:600;margin-bottom:4px}
+.empty b{display:block;color:var(--tx);font-size:1.06rem;line-height:1.3;font-weight:600;margin-bottom:4px}
 /* loading skeletons */
 .skel{height:12px;border-radius:6px;background:linear-gradient(90deg,var(--fill) 0%,var(--fill2) 50%,var(--fill) 100%);background-size:200% 100%;animation:sk 1.4s ease-in-out infinite;margin:9px 0}
 @keyframes sk{from{background-position:100% 0}to{background-position:-100% 0}}
@@ -192,9 +197,8 @@ nav#tabs button.on{color:var(--accent-tx)}
 .wx .cond svg{width:22px;height:22px}
 .wx .hl,.wx .sub,.wx .d,.wx .sun{font-size:.76rem;color:var(--mu)}
 .brief{display:flex;gap:14px;align-items:center;padding:12px;margin-top:20px;cursor:pointer;transition:background var(--t-press)}
-.brief img{width:52px;height:52px;border-radius:10px;flex:none;background:var(--art)}
+.brief img{width:52px;height:52px;border-radius:var(--r-s);flex:none;background:var(--art)}
 .brief .main{flex:1;min-width:0}
-.brief .k{font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--mu)}
 .brief .t{font-weight:600;font-size:1rem;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .brief .m{color:var(--mu);font-size:.82rem;display:flex;gap:10px;justify-content:space-between;margin-top:2px}
 .brief .m span:first-child{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -203,10 +207,9 @@ nav#tabs button.on{color:var(--accent-tx)}
 .pbar{height:3px;border-radius:2px;background:var(--fill2);margin-top:8px;overflow:hidden}
 .pbar i{display:block;height:100%;background:var(--accent);border-radius:2px}
 /* play button: accent ring on a wash in dark (never a bright disc at 5 AM), solid accent disc in light */
-.pbtn,#play{border-radius:50%;display:grid;place-items:center;flex:none;color:var(--accent-tx);background:var(--accent-wash);box-shadow:inset 0 0 0 1.5px var(--accent);transition:transform var(--t-press) var(--spring),background var(--t-state)}
+.pbtn,#play{border-radius:50%;display:grid;place-items:center;flex:none;color:var(--accent-tx);background:var(--accent-wash);box-shadow:inset 0 0 0 1.5px var(--accent);transition:transform var(--t-press) var(--spring),background var(--t-state) var(--ease-out)}
 .pbtn{width:48px;height:48px}
 .pbtn svg{width:20px;height:20px}
-.pbtn svg path,#play .icPlay,#mini .icPlay{transform:translateX(1px)}
 @media (prefers-color-scheme:light){.pbtn,#play{background:var(--accent);color:var(--accent-ink);box-shadow:0 2px 8px rgba(37,99,240,.28)}}
 .dayh{font-size:.76rem;font-weight:600;color:var(--mu);padding:12px 16px 2px}
 /* event row: strict time column, calendar bar, title */
@@ -219,21 +222,22 @@ nav#tabs button.on{color:var(--accent-tx)}
 @media (prefers-color-scheme:light){.ev .bar{filter:brightness(.9) saturate(1.15)}}
 .ev .main{flex:1;min-width:0}
 .ev .t{font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.ev .m{color:var(--mu);font-size:.88rem;line-height:1.3;margin-top:2px}
+.ev .m{color:var(--mu);font-size:.88rem;line-height:1.35;margin-top:2px}
 /* reminder row: check circle centred on the time column */
 .rem{display:flex;align-items:center;padding:10px var(--rp);position:relative;min-height:52px}
 .rem .o,.ck{width:24px;height:24px;border-radius:50%;flex:none;border:1.6px solid var(--dim);margin:0 calc(var(--tmw) / 2 + 7px) 0 calc(var(--tmw) / 2 - 12px)}
-.ck{display:grid;place-items:center;color:var(--bg);position:relative;transition:background var(--t-state),border-color var(--t-state)}
+.ck{display:grid;place-items:center;color:var(--bg);position:relative;transition:background var(--t-state) var(--ease-out),border-color var(--t-state) var(--ease-out)}
 .ck::after{content:"";position:absolute;inset:-10px}
-.ck svg{width:14px;height:14px;opacity:0;transition:opacity var(--t-state)}
-.ck:active{transform:scale(.9)}
+.ck svg{width:14px;height:14px;opacity:0;transition:opacity var(--t-state) var(--ease-out)}
 .ck.done{background:var(--green);border-color:var(--green)}.ck.done svg{opacity:1}
-.rem.gone,.fo.gone{transition:opacity .4s}
-.rem.gone .t,.fo.gone .t{color:var(--mu)}
-.rem.gone,.fo.gone{opacity:.6}
+/* a tick: the check draws (220 ms), the row holds, then fades (120 ms) and the rows below close the gap (script) */
+.ck svg path{stroke-dasharray:1;stroke-dashoffset:1}
+.ck.done svg path{stroke-dashoffset:0;transition:stroke-dashoffset 220ms var(--ease-out)}
+.rem.ticked .t,.fo.ticked .t{color:var(--mu);transition:color var(--t-state) var(--ease-out)}
+.rem.gone,.fo.gone{opacity:0;transition:opacity 120ms var(--ease-out)}
 .fo.late .ck,.rem.late .ck,.rem.late .o{border-color:var(--red)}
 .rem .t{flex:1;min-width:0}
-.rem .m{font-size:.88rem;color:var(--mu);margin-top:2px}
+.rem .m{font-size:.88rem;line-height:1.35;color:var(--mu);margin-top:2px}
 .rem.late .m{color:var(--red);font-weight:500}
 /* a timed reminder in Week: time in the time column, a small ring where the calendar bar goes */
 .rem.tmd{align-items:flex-start;padding-top:11px;padding-bottom:11px}
@@ -281,10 +285,10 @@ nav#tabs button.on{color:var(--accent-tx)}
 @media (prefers-color-scheme:light){.fo.red .ic{background:var(--red);color:var(--on-red)}}
 .fo .main{flex:1;min-width:0;display:block}
 .fo .t{font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.fo .m{display:block;font-size:.88rem;line-height:1.3;margin-top:2px;color:var(--mu)}
+.fo .m{display:block;font-size:.88rem;line-height:1.35;margin-top:2px;color:var(--mu)}
 .fo.red .m{color:var(--red);font-weight:500}
-.wxc{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:18px 4px 6px;margin-top:4px;border-radius:var(--r);transition:background var(--t-press)}
-.wxc .temp{font-size:2.35rem;line-height:1;font-weight:300;letter-spacing:-.06em;flex:none;min-width:2.6em}
+.wxc{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:14.5px 4px 6px;margin-top:4px;border-radius:var(--r);transition:background var(--t-press)}   /* top 18 - 3.5: the temperature's taller line box below keeps the same height and centre */
+.wxc .temp{font-size:2.35rem;line-height:1.18;font-weight:300;letter-spacing:-.06em;flex:none;min-width:2.6em}
 .wxc .temp .mn{margin-right:.02em}
 .wxc .main{flex:1;min-width:0;display:block}
 .wxc .cond{display:flex;flex-wrap:wrap;align-items:center;gap:2px 7px;font-weight:600}
@@ -307,7 +311,7 @@ nav#tabs button.on{color:var(--accent-tx)}
 .drs .m+.m{margin-top:1px}
 .drs .m.warn{color:var(--orange)}
 /* weather alerts sheet: the official text as body copy under each alert */
-.drs .md.alt{margin-top:8px;color:var(--tx2);font-size:.94rem;line-height:1.42}
+.drs .md.alt{margin-top:8px;color:var(--tx2);font-size:.94rem;line-height:1.45;text-wrap:pretty}
 .drs .md.alt p{margin:0 0 .6em}.drs .md.alt p:last-child{margin-bottom:0}
 
 /* ---------- week */
@@ -318,8 +322,8 @@ nav#tabs button.on{color:var(--accent-tx)}
 .wd-h .l small{font-size:.8rem;color:var(--mu);margin-left:8px}
 .wwarn{margin:-4px 0 8px;padding:0 4px;font-size:.8rem;line-height:1.35}
 .wd.none .wwarn{margin:2px 0 0}
-.wd-h .l b{flex:none;font-size:1.18rem;line-height:1.3;font-weight:700;letter-spacing:-.015em}
-.wd-h .l span{font-family:var(--mono);font-size:.76rem;font-weight:500;color:var(--mu);margin-left:8px;letter-spacing:.03em;text-transform:uppercase}
+.wd-h .l b{flex:none;font-size:1.18rem;line-height:1.3;font-weight:700;letter-spacing:-.01em}
+.wd-h .l span{font-family:var(--mono);font-size:.8rem;font-weight:500;color:var(--mu);margin-left:8px}
 .wd-h .w{display:flex;align-items:center;justify-content:flex-end;gap:7px;font-size:.88rem;color:var(--mu);flex:none;margin-left:auto;white-space:nowrap}
 .wd-h .w svg,.wd-h .w span{flex:none}
 .wd-h .w>svg{width:20px;height:20px;color:var(--tx)}
@@ -340,28 +344,29 @@ nav#tabs button.on{color:var(--accent-tx)}
 .wd.late .wd-h{justify-content:flex-start;gap:10px}
 .ev.past{opacity:.45}
 .wd .foot{padding-left:4px}
-.wk-sep{margin:40px 4px 0;display:flex;align-items:center;gap:12px;color:var(--tx2);font-size:.76rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+.wk-sep{margin:40px 4px 0;display:flex;align-items:center;gap:12px}
 .wk-sep::after{content:"";flex:1;height:1px;background:var(--rule)}
 
 /* ---------- news */
 .nchips{position:sticky;top:calc(var(--st) + 44px);z-index:5;display:flex;gap:8px;overflow-x:auto;margin:6px -16px 0;padding:6px 16px 10px;scrollbar-width:none}
 .nchips::-webkit-scrollbar{display:none}
-.nchips::before{content:"";position:fixed;left:0;right:0;top:calc(var(--st) + 44px);height:58px;z-index:-1;background:var(--chrome);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);box-shadow:0 .5px 0 var(--chrome-edge);opacity:var(--cs,0);pointer-events:none;transition:opacity var(--t-state)}
-body[data-tab=news].stuck #bar::before{box-shadow:none}
+.nchips::before{content:"";position:fixed;left:0;right:0;top:calc(var(--st) + 44px);height:74px;z-index:-1;background:var(--chrome);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);
+  -webkit-mask-image:linear-gradient(#000 calc(100% - 16px),transparent);mask-image:linear-gradient(#000 calc(100% - 16px),transparent);opacity:var(--cs,0);pointer-events:none;transition:opacity var(--t-state) var(--ease-out)}
+body[data-tab=news].stuck #bar::before{bottom:0;-webkit-mask-image:none;mask-image:none}   /* the chips' glass carries the fade */
 .art{padding:0 4px}
 .nsec{padding-top:24px;margin-top:28px;border-top:1px solid var(--rule)}
 .nsec:first-child{border-top:0;margin-top:0;padding-top:14px}
-.nsec>h2{margin:0;font-size:1.65rem;line-height:1.2;font-weight:700;letter-spacing:-.022em;display:flex;align-items:baseline;gap:10px}
+.nsec>h2{margin:0;font-size:1.65rem;line-height:1.1;font-weight:700;letter-spacing:-.015em;display:flex;align-items:baseline;gap:10px;text-wrap:balance}
 .nsec>h2 em{font-size:.8rem;font-style:normal;font-weight:600;color:var(--accent-tx);letter-spacing:.02em;flex:none}
-.nsec .over{font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--mu);margin:6px 0 0;font-variant-numeric:tabular-nums}
+.nsec .over{margin:6px 0 0;font-variant-numeric:tabular-nums}
 .story{margin-top:18px}
 .story+.story{margin-top:26px;padding-top:24px;border-top:.5px solid var(--sep)}
-.story>h3{margin:0 0 6px;font-size:1.18rem;line-height:1.25;font-weight:700;letter-spacing:-.015em}
-.art .md{color:var(--tx2)}
+.story>h3{margin:0 0 6px;font-size:1.18rem;line-height:1.3;font-weight:700;letter-spacing:-.01em;text-wrap:balance}
+.art .md{color:var(--tx2);line-height:1.45;text-wrap:pretty}
 .art .md p:last-child{margin-bottom:0}
 .art .tbl{margin:14px -4px}
-.why{background:var(--c1);border-radius:0 var(--r-s) var(--r-s) 0;border-left:3px solid var(--accent);padding:10px 14px 11px;margin:14px 0 0;font-size:.94rem;line-height:1.4;color:var(--tx);box-shadow:var(--cardline)}
-.why b{display:block;font-size:.68rem;line-height:1.3;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--accent-tx);margin-bottom:3px}
+.why{background:var(--c1);border-radius:0 var(--r-s) var(--r-s) 0;border-left:3px solid var(--accent);padding:12px 14px;margin:14px 0 0;font-size:.94rem;line-height:1.45;color:var(--tx);box-shadow:var(--cardline);text-wrap:pretty}
+.why b{display:block;font-size:.8rem;line-height:1.3;font-weight:600;letter-spacing:.01em;color:var(--accent-tx);margin-bottom:3px}
 .src{font-size:.8rem;line-height:1.3;color:var(--mu);margin-top:2px}
 .src a{display:inline-flex;align-items:center;min-height:44px;font-weight:500}
 .src a::after{content:"↗";margin-left:3px;font-size:.9em}
@@ -369,7 +374,7 @@ body[data-tab=news].stuck #bar::before{box-shadow:none}
 .qa .q,.qa .a{display:flex;gap:12px;align-items:flex-start}
 .qa i{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:.76rem;font-weight:700;background:var(--c2);color:var(--tx);margin-top:-1px}
 .qa .a i{background:var(--fill);color:var(--mu)}
-.qa .q div{font-size:1.18rem;font-weight:700;line-height:1.25;letter-spacing:-.015em}
+.qa .q div{font-size:1.18rem;font-weight:700;line-height:1.3;letter-spacing:-.01em;text-wrap:balance}
 .qa .a{margin-top:8px}
 .qa .a .md{flex:1;min-width:0;font-size:.94rem;line-height:1.45}
 .qa .a .tbl{background:var(--c2)}
@@ -377,60 +382,60 @@ body[data-tab=news].stuck #bar::before{box-shadow:none}
 /* ---------- brief */
 #v-brief{height:100%;display:flex;flex-direction:column;padding:calc(var(--st) + 12px) 0 calc(var(--tabb) + var(--tabh) + 14px);position:relative}
 .ep-head{margin:0 var(--edge);padding:0 0 12px;flex:none;display:flex;gap:12px;align-items:center;border-bottom:.5px solid var(--sep)}
-.ep-head img{width:52px;height:52px;border-radius:10px;flex:none;background:var(--art)}
+.ep-head img{width:52px;height:52px;border-radius:var(--r-s);flex:none;background:var(--art)}
 .ep-head .main{flex:1;min-width:0}
-.ep-k{font-size:.68rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--mu)}
-.ep-title{font-weight:700;font-size:1.25rem;line-height:1.2;letter-spacing:-.015em;margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ep-title{font-weight:700;font-size:1.25rem;line-height:1.3;letter-spacing:-.01em;text-wrap:balance;margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .ep-sub{color:var(--mu);font-size:.8rem;margin-top:2px;font-variant-numeric:tabular-nums}
 /* fade masks (alpha only) */
 .caps-wrap{position:relative;flex:1;min-height:0;-webkit-mask-image:linear-gradient(transparent 0,black 24px,black calc(100% - 52px),transparent);mask-image:linear-gradient(transparent 0,black 24px,black calc(100% - 52px),transparent)}
-#caps{height:100%;overflow:auto;padding:20px var(--edge) 36vh;font-size:1.4rem;font-weight:600;line-height:1.32;letter-spacing:-.018em;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+#caps{height:100%;overflow:auto;padding:20px var(--edge) 36vh;font-size:1.4rem;font-weight:600;line-height:1.3;letter-spacing:-.01em;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 #caps::-webkit-scrollbar{display:none}
 #caps p{margin:0 0 .8em}
-#caps h3{font-size:.72rem;line-height:1;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--mu);margin:1.6em 0 .4em;display:flex;gap:10px;align-items:center;min-height:24px}
+#caps h3{font-size:.8rem;line-height:1.3;font-weight:600;letter-spacing:.01em;color:var(--mu);margin:1.6em 0 .4em;display:flex;gap:10px;align-items:center;min-height:24px}
 #caps h3:first-child{margin-top:0}
-#caps h3 em{font-style:normal;font-size:.72rem;font-weight:600;color:var(--tx2);letter-spacing:.02em}
-.cue{color:var(--cap-next);transition:color .35s;cursor:pointer}
+#caps h3 em{font-style:normal;font-size:.76rem;font-weight:600;color:var(--tx2)}
+.cue{color:var(--cap-next);transition:color var(--t-state) var(--ease-out);cursor:pointer}
 .cue.past{color:var(--cap-past)}
 .cue.on{color:var(--cap-cur)}
 .cue .w{font-style:normal;transition:color .12s}
 .cue.on .w{color:var(--cap-cur)}
 .cue.on .w.said{color:var(--cap-said)}
-#caps.plain{font-size:1.12rem;font-weight:400;line-height:1.5;letter-spacing:0}
+#caps.plain{font-size:1.12rem;font-weight:400;line-height:1.45;letter-spacing:0;text-wrap:pretty}
 #caps.plain p{color:var(--tx2)}
 #caps .meta{font-size:.88rem;color:var(--mu)}
 #v-brief.noep .player{visibility:hidden}
-.capskel .skel{height:16px;margin:0 0 14px}
 #caps .empty,#caps .errl{font-size:.88rem;font-weight:400;letter-spacing:0}
 #caps .errl{padding:24px 0;justify-content:flex-start}
-#follow{position:absolute;left:50%;bottom:calc(100% + 12px);transform:translateX(-50%);white-space:nowrap;background:var(--chrome);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);color:var(--tx);font-weight:600;font-size:.88rem;height:44px;padding:0 16px 0 12px;border-radius:22px;box-shadow:inset 0 0 0 .5px var(--chrome-edge),var(--lift);z-index:3;display:flex;align-items:center;gap:6px;animation:rise .35s var(--spring)}
+#follow{position:absolute;left:50%;bottom:calc(100% + 12px);transform:translateX(-50%);white-space:nowrap;background:var(--chrome);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);color:var(--tx);font-weight:600;font-size:.88rem;height:44px;padding:0 16px 0 12px;border-radius:var(--r-mini);box-shadow:inset 0 .5px 0 var(--chrome-hi),inset 0 0 0 var(--edge-w) var(--chrome-edge),var(--lift);z-index:3;display:flex;align-items:center;gap:6px;animation:rise .35s var(--spring)}
 #follow svg{width:16px;height:16px;color:var(--tx2)}
-#follow:active{transform:translateX(-50%) scale(.95)}
 .player{flex:none;padding:0 var(--edge);position:relative}
-.chrow{display:flex;justify-content:center;gap:8px;margin:0 0 12px;min-height:32px}
-.chap{display:flex;align-items:center;gap:7px;min-width:0;height:32px;padding:0 12px;border-radius:var(--r-s);background:var(--c2);font-size:.8rem;font-weight:600;max-width:100%;position:relative;transition:transform var(--t-press) var(--spring)}
-.chap::before{content:"";position:absolute;inset:-6px 0}
+.chrow{display:flex;justify-content:center;gap:8px;margin:0 0 12px;min-height:36px}
+.chap{display:flex;align-items:center;gap:7px;min-width:0;height:36px;padding:0 14px;border-radius:var(--r-s);background:var(--c2);font-size:.88rem;font-weight:600;max-width:100%;position:relative;transition:transform var(--t-press) var(--spring)}
+.chap::before{content:"";position:absolute;inset:-4px 0}
 .chap span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.chap em{font-style:normal;font-size:.72rem;font-weight:600;color:var(--mu);flex:none}
+.chap em{font-style:normal;font-size:.8rem;font-weight:600;color:var(--mu);flex:none}
 .chap::after{content:"";width:6px;height:6px;border:solid var(--mu);border-width:0 1.5px 1.5px 0;transform:rotate(45deg) translate(-1px,-1px);flex:none;margin-left:2px}
 .chap.rm{flex:none;color:var(--link);background:transparent;box-shadow:inset 0 0 0 .5px var(--rule)}
 .chap.rm::after{content:"↗";width:auto;height:auto;border:0;transform:none;margin:0;font-size:.9em}
-#caps h3 .rm{margin-left:auto;text-transform:none;letter-spacing:0;color:var(--link);font-size:.8rem;font-weight:600;display:inline-flex;align-items:center;min-height:44px;padding:0 0 0 16px;margin-top:-10px;margin-bottom:-10px}
+#caps h3 .rm{margin-left:auto;letter-spacing:0;color:var(--link);font-size:.8rem;font-weight:600;display:inline-flex;align-items:center;min-height:44px;padding:0 0 0 16px;margin-top:-10px;margin-bottom:-10px}
 #caps h3 .rm::after{content:" ↗"}
-#seek{display:block;width:100%;height:28px;margin:-6px 0;background:transparent;--tr:linear-gradient(90deg,var(--accent) var(--p,0%),var(--fill2) var(--p,0%))}
-#seek::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:var(--gaps,linear-gradient(transparent,transparent)),var(--tr)}
+/* seek: a 44 px hit area around a 4 px track; while scrubbing the track grows to 8 px and the knob to 1.25x */
+#seek{display:block;width:100%;height:44px;margin:-12px 0 -16px;background:transparent;touch-action:none;--tr:linear-gradient(90deg,var(--accent) var(--p,0%),var(--fill2) var(--p,0%))}
+#seek::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:var(--gaps,linear-gradient(transparent,transparent)),var(--tr);transition:height 160ms var(--ease-out),border-radius 160ms var(--ease-out)}
+#seek.scrub::-webkit-slider-runnable-track{height:8px;border-radius:4px}
 #seek::-moz-range-track{height:4px;border-radius:2px;background:var(--gaps,linear-gradient(transparent,transparent)),var(--tr)}
-#seek::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;margin-top:-5px;border-radius:50%;background:var(--tx);box-shadow:0 0 0 3px var(--bg)}
+#seek::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;margin-top:-5px;border-radius:50%;background:var(--tx);box-shadow:0 0 0 3px var(--bg);transition:transform 160ms var(--ease-out),margin-top 160ms var(--ease-out)}
+#seek.scrub::-webkit-slider-thumb{margin-top:-3px;transform:scale(1.25)}
 #seek::-moz-range-thumb{width:14px;height:14px;border:0;border-radius:50%;background:var(--tx);box-shadow:0 0 0 3px var(--bg)}
 .times{display:flex;justify-content:space-between;color:var(--mu);font-size:.72rem;font-weight:500;margin-top:6px}
 .ctrls{display:flex;align-items:center;justify-content:space-between;margin-top:4px}
 .ctrls button{height:52px;min-width:52px;display:grid;place-items:center;transition:transform var(--t-press) var(--spring)}
-.ctrls button:active{transform:scale(.9)}
 .ctrls svg{width:30px;height:30px}
 #play{width:68px;height:68px}
 #play svg{width:28px;height:28px}
 #speed{font-weight:600;color:var(--tx)}
-#speed span{display:grid;place-items:center;height:32px;min-width:46px;padding:0 9px;border-radius:var(--r-s);background:var(--c2);font-size:.82rem}
+#speed i{font-style:normal}
+#speed span{display:grid;place-items:center;height:36px;min-width:48px;padding:0 10px;border-radius:var(--r-s);background:var(--c2);font-size:.88rem}
 #eplist svg{width:28px;height:28px}
 
 /* ---------- notes (dormant) */
@@ -440,42 +445,40 @@ body[data-tab=news].stuck #bar::before{box-shadow:none}
 .search input{height:44px;border-radius:var(--r);background:var(--c1);padding:0 16px 0 40px}
 .search input::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none}
 .chips{display:flex;gap:8px;overflow-x:auto;margin:0 -16px 6px;padding:4px 16px;scrollbar-width:none}
-.chip{flex:none;display:flex;align-items:center;position:relative;height:36px;padding:0 14px;border-radius:var(--r-s);background:var(--c1);color:var(--tx);box-shadow:inset 0 0 0 .5px var(--sep);font-size:.88rem;font-weight:500;white-space:nowrap;transition:background var(--t-state),color var(--t-state),box-shadow var(--t-state),transform var(--t-press) var(--spring)}
+.chip{flex:none;display:flex;align-items:center;position:relative;height:36px;padding:0 14px;border-radius:var(--r-s);background:var(--c1);color:var(--tx);box-shadow:inset 0 0 0 .5px var(--sep);font-size:.88rem;font-weight:600;white-space:nowrap;transition:background var(--t-state) var(--ease-out),color var(--t-state) var(--ease-out),box-shadow var(--t-state) var(--ease-out),transform var(--t-press) var(--spring)}
 .chip::after{content:"";position:absolute;inset:-4px 0}
-.chip.on{background:var(--accent-wash);color:var(--accent-tx);box-shadow:inset 0 0 0 1px var(--accent);font-weight:600}
+.chip.on{background:var(--accent-wash);color:var(--accent-tx);box-shadow:inset 0 0 0 1px var(--accent)}
 #items>.card:first-child{margin-top:10px}
 
 /* ---------- sheets: inset bottom sheet with grabber, or full-screen page */
 #sheet{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;justify-content:flex-end}
-#sheet::before{content:"";position:absolute;inset:0;background:var(--scrim);animation:fade .3s both}
-@keyframes fade{from{opacity:0}}
+/* the panel is moved by a spring in the script (sh / shTo); the scrim follows its position through --so */
+#sheet::before{content:"";position:absolute;inset:0;background:var(--scrim);opacity:var(--so,1)}
 .sh-panel{position:relative;display:flex;flex-direction:column;min-height:0;margin:0 8px max(8px,calc(var(--sb) - 22px));max-height:calc(100dvh - var(--st) - 28px);
-  background:var(--sheet);border-radius:var(--r-sheet);box-shadow:inset 0 0 0 .5px var(--chrome-edge),var(--lift);animation:up var(--t-move) var(--spring) both;will-change:transform}
-@keyframes up{from{transform:translateY(105%)}}
-#sheet.out::before{opacity:0;transition:opacity .22s}
-#sheet.out .sh-panel{transform:translateY(110%)!important;transition:transform .24s ease-in}
-.grab{width:36px;height:5px;border-radius:3px;background:var(--fill2);margin:7px auto 0;flex:none}
+  background:var(--sheet);border-radius:var(--r-sheet);box-shadow:inset 0 .5px 0 var(--chrome-hi),inset 0 0 0 var(--edge-w) var(--chrome-edge),var(--lift);will-change:transform}
+#sheet.out{pointer-events:none}   /* closing: taps go through to the page; the panel itself can still be grabbed */
+#sheet.out .sh-panel{pointer-events:auto}
+.grab{width:36px;height:5px;border-radius:3px;background:var(--fill2);margin:7px auto 0;flex:none;touch-action:none;position:relative}
+.grab::after{content:"";position:absolute;inset:-8px -40px -4px}
 .sh-head{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;padding:6px 12px 10px;flex:none;touch-action:none}
 #shL{width:44px;height:44px;justify-self:start;display:grid;place-items:center}
 #shL span{width:32px;height:32px;border-radius:50%;background:var(--fill);color:var(--mu);display:grid;place-items:center;transition:transform var(--t-press) var(--spring)}
-#shL:active span{transform:scale(.9)}
 #shL svg{width:13px;height:13px}
 #shL .ib{display:none}
 #shT{font-weight:600;font-size:1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;max-width:52vw}
-.pill{justify-self:end;height:36px;padding:0 16px;border-radius:18px;background:var(--fill);font-weight:600;font-size:.88rem;transition:transform var(--t-press) var(--spring)}
+.pill{justify-self:end;position:relative;height:36px;padding:0 14px;border-radius:var(--r-s);background:var(--fill);font-weight:600;font-size:.88rem;transition:transform var(--t-press) var(--spring)}
+.pill::after{content:"";position:absolute;inset:-4px -2px}
 .pill.pri{background:var(--accent);color:var(--accent-ink)}
 .sh-body{flex:1;min-height:0;overflow:auto;padding:4px 16px calc(max(var(--sb),12px) + 12px);-webkit-overflow-scrolling:touch}
 .sh-body .sec-h:first-child{margin-top:6px}
 #sheet.page::before{display:none}
-#sheet.page .sh-panel{margin:0;height:100dvh;max-height:none;border-radius:0;background:var(--bg);box-shadow:none;animation:push .42s var(--spring) both}
-@keyframes push{from{transform:translateX(100%)}}
-#sheet.page.out .sh-panel{transform:translateX(100%)!important}
+#sheet.page .sh-panel{margin:0;height:100dvh;max-height:none;border-radius:0;background:var(--bg);box-shadow:none}
 #sheet.page .grab,#sheet.page #shT{display:none}
 #sheet.page .sh-head{grid-template-columns:1fr 1fr;padding:calc(var(--st) + 10px) 16px 6px;touch-action:auto}
-#sheet.page #shL span{width:44px;height:44px;background:var(--chrome);color:var(--tx);box-shadow:inset 0 0 0 .5px var(--chrome-edge)}
+#sheet.page #shL span{width:44px;height:44px;background:var(--chrome);color:var(--tx);box-shadow:inset 0 0 0 var(--edge-w) var(--chrome-edge)}
 #sheet.page #shL svg{width:20px;height:20px}
 #sheet.page #shL .ib{display:block} #sheet.page #shL .ix{display:none}
-#sheet.page .pill{height:44px;border-radius:22px;padding:0 18px;font-size:1rem;box-shadow:inset 0 0 0 .5px var(--chrome-edge)}
+#sheet.page .pill{box-shadow:inset 0 0 0 var(--edge-w) var(--chrome-edge)}
 #sheet.page .pill:not(.pri){background:var(--chrome)}
 #sheet.page .sh-body{padding:6px 20px calc(max(var(--kb,0px),var(--sb)) + 84px)}
 #sheet.page .group{background:var(--c1)}
@@ -490,8 +493,8 @@ body[data-tab=news].stuck #bar::before{box-shadow:none}
 .field input[type=date],.field input[type=time]{flex:none;width:auto;min-width:86px;margin-left:auto;text-align:center;padding:7px 11px;border-radius:var(--r-s);background:var(--fill);font-variant-numeric:tabular-nums;min-height:36px}
 input::-webkit-calendar-picker-indicator{display:none}
 input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and-time-value{text-align:center}
-.seg{display:flex;background:var(--fill);border-radius:var(--r-s);padding:2px;margin:2px 0 18px}
-.seg button{flex:1;height:36px;border-radius:6px;font-size:.88rem;font-weight:500;color:var(--mu);position:relative;transition:background var(--t-state),color var(--t-state)}
+.seg{display:flex;background:var(--fill);border-radius:var(--r-seg);padding:2px;margin:2px 0 18px}
+.seg button{flex:1;height:36px;border-radius:var(--r-s);font-size:.88rem;font-weight:500;color:var(--mu);position:relative;transition:background var(--t-state) var(--ease-out),color var(--t-state) var(--ease-out)}
 .seg button::after{content:"";position:absolute;inset:-4px 0}
 .seg button.on{background:var(--c3);color:var(--tx);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.25)}
 @media (prefers-color-scheme:light){.seg button.on{background:var(--c1);box-shadow:0 1px 3px rgba(16,24,48,.14)}}
@@ -500,7 +503,7 @@ input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and
 .btn.bad{color:var(--red)}
 .btns{display:flex;flex-direction:column;gap:10px;margin:8px 0 22px}
 .meta{color:var(--mu);font-size:.88rem;margin:0 0 12px}
-input[type=checkbox]{flex:none;width:24px;height:24px;margin:0;border-radius:50%;border:1.6px solid var(--dim);display:grid;place-items:center;cursor:pointer;transition:background var(--t-state),border-color var(--t-state)}
+input[type=checkbox]{flex:none;width:24px;height:24px;margin:0;border-radius:50%;border:1.6px solid var(--dim);display:grid;place-items:center;cursor:pointer;transition:background var(--t-state) var(--ease-out),border-color var(--t-state) var(--ease-out)}
 input[type=checkbox]:checked{background:var(--green);border-color:var(--green)}
 input[type=checkbox]:checked::after{content:"";width:6px;height:11px;border:solid var(--bg);border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}
 input[type=checkbox].sw{width:51px;height:31px;border:0;border-radius:16px;background:var(--fill2);display:block;position:relative;transition:background .25s;padding:0;flex:none}
@@ -536,11 +539,11 @@ input.ntitle{padding:0;margin-bottom:14px}
 .nhead{display:flex;gap:6px 12px;align-items:center;margin-bottom:20px;flex-wrap:wrap;color:var(--mu);font-size:.88rem}
 .tagf{display:inline-flex;align-items:center;gap:5px}
 .tagf svg{width:16px;height:16px}
-.fmt{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(max(var(--kb,0px),var(--sb)) + 8px);z-index:3;display:flex;width:max-content;padding:0 8px;height:48px;border-radius:var(--r-chrome);background:var(--chrome);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);box-shadow:inset 0 0 0 .5px var(--chrome-edge),var(--lift)}
+.fmt{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(max(var(--kb,0px),var(--sb)) + 8px);z-index:3;display:flex;width:max-content;padding:0 8px;height:48px;border-radius:var(--r-chrome);background:var(--chrome);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);box-shadow:inset 0 .5px 0 var(--chrome-hi),inset 0 0 0 var(--edge-w) var(--chrome-edge),var(--lift)}
 .fmt button{width:56px;height:48px;display:grid;place-items:center}
 .fmt svg{width:24px;height:24px}
 textarea{display:block;min-height:42vh;resize:none;font-size:1rem;line-height:1.42;margin-bottom:24px;overflow:hidden}
-.md{font-size:1rem;line-height:1.47;word-wrap:break-word}
+.md{font-size:1rem;line-height:1.45;word-wrap:break-word}
 .md h2{font-size:1.3rem;line-height:1.25;letter-spacing:-.015em;margin:.2em 0 .5em}.md h3{font-size:1.18rem;line-height:1.25;margin:1.2em 0 .4em}.md h4{font-size:1rem;margin:1em 0 .3em}
 .md p{margin:0 0 .8em}.md ul,.md ol{margin:0 0 .8em;padding-left:1.3em}.md li{margin:.2em 0}
 .md ul.tasks{list-style:none;padding-left:0}
@@ -561,7 +564,6 @@ textarea{display:block;min-height:42vh;resize:none;font-size:1rem;line-height:1.
 .weeknav{display:flex;align-items:center;justify-content:space-between;margin:2px 0 14px;padding:0 2px}
 .weeknav button{width:32px;height:32px;border-radius:50%;background:var(--fill);display:grid;place-items:center;position:relative;flex:none;transition:transform var(--t-press) var(--spring)}
 .weeknav button::after{content:"";position:absolute;inset:-6px}
-.weeknav button:active{transform:scale(.9)}
 .weeknav button svg{width:8px;height:14px}
 .weeknav div{font-size:1rem;font-weight:600;text-align:center;line-height:1.3}
 .weeknav small{display:block;color:var(--mu);font-weight:400;font-size:.76rem;font-variant-numeric:tabular-nums}
@@ -592,8 +594,8 @@ textarea{display:block;min-height:42vh;resize:none;font-size:1rem;line-height:1.
 .plan .ln:first-child::before{display:none}
 .plan .meta{padding:10px 16px 12px;margin:0;border-top:.5px solid var(--sep);font-size:.76rem}
 
-#toast{position:fixed;left:50%;bottom:calc(var(--tabb) + var(--tabh) + 16px);transform:translate(-50%,10px);background:var(--chrome);color:var(--tx);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);box-shadow:inset 0 0 0 .5px var(--chrome-edge),var(--lift);
-  padding:11px 18px;border-radius:var(--r-mini);font-size:.88rem;font-weight:500;z-index:40;max-width:86vw;text-align:center;opacity:0;pointer-events:none;transition:opacity var(--t-state),transform var(--t-move) var(--spring)}
+#toast{position:fixed;left:50%;bottom:calc(var(--tabb) + var(--tabh) + 16px);transform:translate(-50%,10px);background:var(--chrome);color:var(--tx);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);box-shadow:inset 0 .5px 0 var(--chrome-hi),inset 0 0 0 var(--edge-w) var(--chrome-edge),var(--lift);
+  padding:11px 18px;border-radius:var(--r-mini);font-size:.88rem;font-weight:500;z-index:40;max-width:86vw;text-align:center;opacity:0;pointer-events:none;transition:opacity var(--t-state) var(--ease-out),transform var(--t-move) var(--spring)}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 body.mini #toast{bottom:calc(var(--tabb) + var(--tabh) + 76px)}
 body[data-tab=brief] #toast{bottom:auto;top:calc(var(--st) + 12px);transform:translate(-50%,-10px)}
@@ -608,14 +610,129 @@ main{overscroll-behavior-y:none}
 .nw{white-space:nowrap}
 .x.bad,.m.bad{color:var(--red)}
 .t.acc{color:var(--link)}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
-  button:active,button:active svg,.chip:active,.ck:active{transform:none!important}#follow:active{transform:translateX(-50%)!important}}
+/* ---------- press: .pr from touch-down (script), .rel while it springs back. Rows, cards and text buttons .97, icon
+   buttons .92, play .94. Down in 100 ms, back on the spring in 220 ms. */
+.pr{scale:.97;transition:scale var(--t-press) var(--ease-out),background-color 0s!important}
+.rel{transition:scale 220ms var(--spring),background-color var(--t-state) var(--ease-out),color var(--t-state) var(--ease-out),box-shadow var(--t-state) var(--ease-out)!important}
+.gbtn.pr,#act.pr,#shL.pr,.ctrls button.pr,.ck.pr,.weeknav button.pr,.fmt button.pr,nav#tabs button.pr{scale:.92}
+#play.pr,.pbtn.pr{scale:.94}
+.cell.pr,button.fo.pr,.wxc.pr,.drv.pr,.day-h.pr,.ln.pr{background:var(--fill);border-radius:var(--r-s)}
+/* play and pause share one slot and morph (160 ms) */
+#play,#miniPlay{display:grid}
+#play svg,#miniPlay svg{grid-area:1/1;transition:opacity 160ms var(--ease-out),scale 160ms var(--ease-out)}
+#play svg.off,#miniPlay svg.off{opacity:0;scale:.6}
+@keyframes fadein{from{opacity:0}}
+/* reduced motion: no travel. Springs become short fades (script), a press is a tone change, drags still follow the
+   finger, the loading shimmer holds still */
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .skel{animation:none}
+  #follow{animation-name:fadein}
+  nav#tabs::before{transition:none}
+  #toast,#toast.show,body[data-tab=brief] #toast,body[data-tab=brief] #toast.show{transform:translate(-50%,0);transition:opacity var(--t-state) var(--ease-out)}
+  .pr{scale:none!important;opacity:.6}
+  .cell.pr,button.fo.pr,.wxc.pr,.drv.pr,.day-h.pr,.ln.pr{opacity:1}
+  .rel{transition:opacity 180ms var(--ease-out)!important}
+  #play svg,#miniPlay svg{transition:opacity 160ms var(--ease-out)}
+  #play svg.off,#miniPlay svg.off{scale:none}
+  .ck.done svg path{transition:none}
+  #seek::-webkit-slider-runnable-track,#seek::-webkit-slider-thumb{transition:none}
+  #seek.scrub::-webkit-slider-thumb{transform:none}
+  input[type=checkbox].sw::after{transition:none}
+  .chev{transition:none}
+}
+/* ---------- padding faults found by the stageshow films */
+.wwarn svg{margin-right:6px}                     /* the triangle no longer touches its words */
+.glist>.now:first-child{margin-top:7px}          /* the now line as a card's first row: same air as the side */
+
+/* ===== il: INTEGRATE START — skeleton.css (paste after the Hub's own rules) =====
+   Skeletons are the Hub's real rows (.fo .ev .wd-h .nsec .story #caps p) with words swapped for bars,
+   so a skeleton row has the real row's pitch. A bar sits in its text's own line box (.il-l is a block
+   whose line box is the text's; .il-b is the bar inside it, at about the words' width, --w).
+   Only Hub tokens; every class il-. */
+.il-skel{display:flow-root}                                     /* its first margin stays inside, so the ghost lands where it stood */
+.il-l{display:block}
+.il-b{display:inline-block;vertical-align:middle;width:var(--w,60%);max-width:100%;height:.6em;border-radius:.3em;margin-top:-.08em;
+  background:linear-gradient(90deg,var(--fill2) 20%,var(--fill) 50%,var(--fill2) 80%) 0 0/250% 100%;animation:il-sh 1.8s ease-in-out infinite}
+@keyframes il-sh{from{background-position:100% 0}to{background-position:0 0}}
+.il-disc{background:var(--fill2)}                                   /* a Focus row's round lead */
+.il-cal{background:var(--fill2)}                                    /* the 3 px calendar bar */
+.il-tile{flex:none;width:52px;height:52px;border-radius:10px;background:var(--fill2)}   /* Brief art */
+.il-pb{flex:none;width:48px;height:48px;border-radius:50%;background:var(--fill2)}     /* play button */
+.il-chip{width:var(--w);background:var(--fill2);box-shadow:none}    /* a News chip, label not known yet */
+/* Resolving: the skeleton stays on top as a ghost while the real rows fade in under it */
+.il-host{position:relative}
+.il-ghost{position:absolute;margin:0;pointer-events:none;visibility:hidden;animation:il-out 150ms linear both;animation-delay:calc(var(--il-end,150ms) - 150ms)}
+.il-ghost .il-row,.il-ghost .il-keep.il-moved{visibility:visible;animation:il-out 200ms ease-out both;animation-delay:calc(var(--il-i,0) * 60ms)}
+.il-in{animation:il-in 200ms ease-out both;animation-delay:calc(var(--il-i,0) * 60ms)}
+@keyframes il-in{from{opacity:0}}
+@keyframes il-out{to{opacity:0}}
+@media (prefers-reduced-motion:reduce){.il-b{animation:none}.il-in,.il-ghost .il-row{animation:none}}
+/* ===== il: INTEGRATE END ===== */
+/* ===== il: INTEGRATE START — nowplaying.css (replaces every #mini rule and its `rise` animation) =====
+   One shape: the chrome material is the element itself (fill, blur, edge, lift), so nothing inside
+   can show past its corners. It moves by scale and translate only, from the Brief tab's centre at the
+   tab bar's foot, and keeps its layer for good (will-change: transform) so its words never hop as it
+   lands. Content is its own layer (.il-mini-c) and only ever fades. Only Hub tokens; every class il-. */
+.il-mini{position:fixed;left:0;right:0;bottom:calc(var(--tabb) + var(--tabh) + 8px);z-index:12;margin:0 auto;width:min(calc(100% - 40px),350px);height:56px;
+  border-radius:var(--r-mini);overflow:hidden;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;
+  background:var(--chrome);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);
+  box-shadow:inset 0 0 0 .5px var(--chrome-edge),inset 0 .5px 0 var(--chrome-hi,transparent),var(--lift);
+  transform-origin:calc(6px + (100% - 12px) * 5 / 8) 100%;   /* the Brief tab: third of four on the tab bar's grid */
+  will-change:transform;
+  /* out: content clears first (120 ms); the shape folds back toward the tab over 380 ms and is gone
+     by 300 ms, so it never hangs as a ghost over the page that is opening */
+  opacity:0;scale:.92;translate:0 20px;
+  transition:opacity 220ms cubic-bezier(.4,0,1,1) 80ms,scale 380ms var(--spring) 40ms,translate 380ms var(--spring) 40ms;
+  transition:opacity 220ms cubic-bezier(.4,0,1,1) 80ms,scale 380ms linear(0, 0.0145, 0.0516, 0.1037, 0.1647, 0.2304, 0.2976, 0.364, 0.428, 0.4886, 0.5452, 0.5973, 0.6449, 0.6881, 0.7269, 0.7616, 0.7925, 0.8199, 0.8441, 0.8653, 0.8839, 0.9001, 0.9142, 0.9265, 0.9371, 0.9463, 0.9542, 0.961, 0.9668, 0.9719, 0.9761, 0.9798, 0.9829, 0.9856, 0.9879, 0.9898, 0.9914, 0.9928, 0.9939, 0.9949, 1) 40ms,translate 380ms linear(0, 0.0145, 0.0516, 0.1037, 0.1647, 0.2304, 0.2976, 0.364, 0.428, 0.4886, 0.5452, 0.5973, 0.6449, 0.6881, 0.7269, 0.7616, 0.7925, 0.8199, 0.8441, 0.8653, 0.8839, 0.9001, 0.9142, 0.9265, 0.9371, 0.9463, 0.9542, 0.961, 0.9668, 0.9719, 0.9761, 0.9798, 0.9829, 0.9856, 0.9879, 0.9898, 0.9914, 0.9928, 0.9939, 0.9949, 1) 40ms}
+/* in: 500 ms, slightly underdamped; opaque within 160 ms so the material never ghosts */
+.il-mini[data-on]{opacity:1;scale:1;translate:0 0;
+  transition:opacity 160ms ease-out,scale 500ms var(--spring),translate 500ms var(--spring);
+  transition:opacity 160ms ease-out,scale 500ms linear(0, 0.0159, 0.0577, 0.1176, 0.1891, 0.2671, 0.3476, 0.4275, 0.5045, 0.5771, 0.6441, 0.7049, 0.7593, 0.8072, 0.8488, 0.8845, 0.9146, 0.9397, 0.9602, 0.9768, 0.9898, 0.9999, 1.0074, 1.0128, 1.0164, 1.0186, 1.0197, 1.0199, 1.0195, 1.0185, 1.0173, 1.0158, 1.0142, 1.0126, 1.0111, 1.0095, 1.0081, 1.0068, 1.0056, 1.0046, 1),translate 500ms linear(0, 0.0159, 0.0577, 0.1176, 0.1891, 0.2671, 0.3476, 0.4275, 0.5045, 0.5771, 0.6441, 0.7049, 0.7593, 0.8072, 0.8488, 0.8845, 0.9146, 0.9397, 0.9602, 0.9768, 0.9898, 0.9999, 1.0074, 1.0128, 1.0164, 1.0186, 1.0197, 1.0199, 1.0195, 1.0185, 1.0173, 1.0158, 1.0142, 1.0126, 1.0111, 1.0095, 1.0081, 1.0068, 1.0056, 1.0046, 1)}
+/* press: the whole shape, on touch-down, 100 ms; it springs back with the in curve */
+.il-mini[data-on][data-press]{scale:.965;transition:scale 100ms cubic-bezier(.2,.8,.2,1)}
+.il-mini-c{position:absolute;inset:0;display:flex;align-items:center;gap:10px;padding:0 4px 0 8px;opacity:0;will-change:opacity;transition:opacity 120ms ease-in}
+.il-mini[data-on] .il-mini-c{opacity:1;transition:opacity 260ms ease-out 160ms}
+.il-mini-art{width:40px;height:40px;border-radius:var(--r-s);flex:none;background:var(--art);display:block}
+.il-mini-main{flex:1;min-width:0}
+.il-mini-t{font-weight:600;font-size:.88rem;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.il-mini-m{font-size:.76rem;line-height:1.3;margin-top:1px;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.il-mini-play{position:relative;width:44px;height:44px;display:grid;place-items:center;flex:none;color:var(--accent-tx);transition:transform var(--t-press) var(--spring)}
+.il-mini-play:active{transform:scale(.9)}
+.il-mini-play svg{width:24px;height:24px}
+.il-mini-track{position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--fill2);overflow:hidden}
+.il-mini-line{display:block;height:100%;background:var(--accent)}
+/* reduced motion: no travel, an 180 ms fade; the press is a tone change */
+@media (prefers-reduced-motion:reduce){
+  .il-mini,.il-mini[data-on]{scale:1;translate:0 0;transition:opacity 180ms ease}
+  .il-mini .il-mini-c,.il-mini[data-on] .il-mini-c{transition:opacity 180ms ease}
+  .il-mini[data-on][data-press]{scale:1;background:var(--c2)}
+}
+/* reduced transparency: solid chrome */
+@media (prefers-reduced-transparency:reduce){.il-mini{background:var(--c1);-webkit-backdrop-filter:none;backdrop-filter:none}}
+/* ===== il: INTEGRATE END ===== */
+/* ===== il: INTEGRATE START — empty.css =====
+   A picture above the empty state's two lines. Drawn on a 120 x 72 grid in the Hub's own parts and
+   tokens, so it follows light and dark. Wrapped in a span so `.empty>svg` (the 28 px icon) never sizes it. */
+.il-art{display:block;width:120px;height:72px;margin:0 auto 18px}
+.il-art svg{display:block;width:120px;height:72px;overflow:visible}
+.il-empty-in{padding:20px 28px 8px}     /* inside a section (Focus on Today), not a whole page */
+.il-e-bar{fill:var(--fill2)}            /* a line of words not there yet */
+.il-e-dim{fill:var(--fill)}             /* a quieter line */
+.il-e-rule{fill:var(--sep)}             /* a list's hairline */
+.il-e-ok{fill:var(--green)}             /* a ticked reminder, as the Hub draws one */
+.il-e-ck{fill:none;stroke:var(--bg);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.il-e-tile{fill:var(--art);stroke:var(--sep);stroke-width:1}
+.il-e-ink{fill:none;stroke:var(--accent-tx);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.il-e-knob{fill:var(--mu)}
+.il-e-acc{fill:var(--accent)}
+/* ===== il: INTEGRATE END ===== */
 </style>
 </head>
 <body data-tab="today">
 <div id="ptr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="2.5" x2="12" y2="6.5" transform="rotate(0 12 12)" opacity="0.12"/><line x1="12" y1="2.5" x2="12" y2="6.5" transform="rotate(45 12 12)" opacity="0.25"/><line x1="12" y1="2.5" x2="12" y2="6.5" transform="rotate(90 12 12)" opacity="0.38"/><line x1="12" y1="2.5" x2="12" y2="6.5" transform="rotate(135 12 12)" opacity="0.50"/><line x1="12" y1="2.5" x2="12" y2="6.5" transform="rotate(180 12 12)" opacity="0.62"/><line x1="12" y1="2.5" x2="12" y2="6.5" transform="rotate(225 12 12)" opacity="0.75"/><line x1="12" y1="2.5" x2="12" y2="6.5" transform="rotate(270 12 12)" opacity="0.88"/><line x1="12" y1="2.5" x2="12" y2="6.5" transform="rotate(315 12 12)" opacity="1.00"/></svg></div>
 <main id="main">
-  <div class="lt"><span class="kick" id="kick"></span><div class="ltr"><h1 id="title"></h1><button class="newp" id="newPill" aria-label="What's new" hidden>New</button></div></div>
+  <div class="lt"><span class="kick" id="kick"></span><div class="ltr"><h1 id="title"></h1><button class="newp" id="newPill" aria-label="What’s new" hidden>New</button></div></div>
   <section id="v-today" class="view"><div id="today"></div></section>
 
   <section id="v-week" class="view" hidden><div id="wkBody"></div></section>
@@ -623,11 +740,11 @@ main{overscroll-behavior-y:none}
   <section id="v-news" class="view" hidden><div id="newsBody"></div></section>
 
   <section id="v-brief" hidden>
-    <div class="ep-head"><img src="icon-180.png" alt=""><div class="main"><div class="ep-k">Daily Brief</div><div class="ep-title" id="epTitle"><div class="skel" style="width:70%;height:18px;margin:4px 0"></div></div><div class="ep-sub" id="epSub"><div class="skel" style="width:30%;margin:5px 0 2px;height:10px"></div></div></div></div>
-    <div class="caps-wrap"><div id="caps"><div class="capskel"><div class="skel" style="width:92%"></div><div class="skel" style="width:84%"></div><div class="skel" style="width:96%"></div><div class="skel" style="width:60%"></div></div></div></div>
+    <div class="ep-head"><img src="icon-180.png" width="52" height="52" alt=""><div class="main"><div class="ep-k">Daily brief</div><div class="ep-title" id="epTitle"><span class="il-l"><span class="il-b" style="--w:70%"></span></span></div><div class="ep-sub" id="epSub"><span class="il-l"><span class="il-b" style="--w:30%"></span></span></div></div></div>
+    <div class="caps-wrap"><div id="caps"></div></div></div>
     <div class="player">
       <button id="follow" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg>Follow along</button>
-      <div class="chrow"><button class="chap" id="chap" aria-label="Chapters" hidden></button><button class="chap rm" id="readMore" hidden><span>Read more</span></button></div>
+      <div class="chrow"><button class="chap" id="chap" aria-label="Chapters" hidden></button><button class="chap rm" id="readMore" hidden><span>Read story</span></button></div>
       <input type="range" id="seek" min="0" max="1000" value="0" step="1" aria-label="Position">
       <div class="times"><span id="tCur">0:00</span><span id="tLeft">0:00</span></div>
       <div class="ctrls">
@@ -657,15 +774,17 @@ main{overscroll-behavior-y:none}
 
 <header id="bar"><div id="barT"></div><button class="gbtn" id="act" aria-label="Add" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></header>
 
-<div id="mini" hidden><img src="icon-180.png" alt=""><div class="main"><div class="t" id="miniT"></div><div class="m" id="miniM"></div></div>
-  <button id="miniPlay" aria-label="Play"><svg class="icPlay" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.6v12.8a1 1 0 0 0 1.52.85l10.2-6.4a1 1 0 0 0 0-1.7L9.52 4.75A1 1 0 0 0 8 5.6z"/></svg><svg class="icPause" viewBox="0 0 24 24" fill="currentColor" hidden><rect x="6.5" y="5" width="3.8" height="14" rx="1.2"/><rect x="13.7" y="5" width="3.8" height="14" rx="1.2"/></svg></button>
-  <span class="track"><i class="line" id="miniLine"></i></span></div>
+<div id="mini" class="il-mini" hidden><div class="il-mini-c">
+  <img class="il-mini-art" src="icon-180.png" width="40" height="40" alt="">
+  <div class="il-mini-main"><div class="il-mini-t" id="miniT"></div><div class="il-mini-m" id="miniM"></div></div>
+  <button class="il-mini-play" id="miniPlay" aria-label="Play"><svg class="icPlay" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.6v12.8a1 1 0 0 0 1.52.85l10.2-6.4a1 1 0 0 0 0-1.7L9.52 4.75A1 1 0 0 0 8 5.6z"/></svg><svg class="icPause" viewBox="0 0 24 24" fill="currentColor" hidden><rect x="6.5" y="5" width="3.8" height="14" rx="1.2"/><rect x="13.7" y="5" width="3.8" height="14" rx="1.2"/></svg></button>
+  <span class="il-mini-track"><i class="il-mini-line" id="miniLine"></i></span></div></div>
 
 <nav id="tabs">
-  <button data-tab="today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5v2.2M5.9 6.9l1.5 1.5M18.1 6.9l-1.5 1.5M3.5 13H5.5M18.5 13h2"/><path d="M7.5 16.5a4.5 4.5 0 0 1 9 0"/><path d="M3.5 20h17"/></svg>Today</button>
-  <button data-tab="week"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14.5h.01M12 14.5h.01M16 14.5h.01M8 17.5h.01M12 17.5h.01" stroke-width="2.3"/></svg>Week</button>
-  <button data-tab="brief"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 14.5V12a8.5 8.5 0 0 1 17 0v2.5"/><rect x="3.5" y="14" width="4.5" height="6.5" rx="1.8"/><rect x="16" y="14" width="4.5" height="6.5" rx="1.8"/></svg>Brief</button>
-  <button data-tab="news"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="3.5" width="15" height="17" rx="3"/><path d="M8.5 8h7M8.5 12h7M8.5 16h4"/></svg>News</button>
+  <button data-tab="today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5v2.2M5.9 6.9l1.5 1.5M18.1 6.9l-1.5 1.5M3.5 13H5.5M18.5 13h2"/><path d="M7.5 16.5a4.5 4.5 0 0 1 9 0"/><path d="M3.5 20h17"/></svg><span>Today</span></button>
+  <button data-tab="week"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14.5h.01M12 14.5h.01M16 14.5h.01M8 17.5h.01M12 17.5h.01" stroke-width="2.3"/></svg><span>Week</span></button>
+  <button data-tab="brief"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 14.5V12a8.5 8.5 0 0 1 17 0v2.5"/><rect x="3.5" y="14" width="4.5" height="6.5" rx="1.8"/><rect x="16" y="14" width="4.5" height="6.5" rx="1.8"/></svg><span>Brief</span></button>
+  <button data-tab="news"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="3.5" width="15" height="17" rx="3"/><path d="M8.5 8h7M8.5 12h7M8.5 16h4"/></svg><span>News</span></button>
 </nav>
 
 <div id="sheet" hidden>
@@ -678,6 +797,117 @@ main{overscroll-behavior-y:none}
 <div id="toast" role="status"></div>
 
 <script>
+/* ===== il: INTEGRATE START — skeleton.js =====
+   ilSkel.today() / .week(heads) / .news() / .caps() / ilB(): the markup a skeleton needs, as strings.
+   ilReveal(box, html): put real content where a skeleton stands; rows resolve top to bottom.
+   ilText(el, text): the same for one line (the Brief header's title and sub-line). */
+const ilB = w => `<span class="il-l"><span class="il-b" style="--w:${w}"></span></span>`;
+const IL_W = [[60, 45], [70, 52], [52, 38], [66, 48], [58, 42], [74, 50]];   // title / meta widths, row to row
+const ilFo = i => `<div class="fo il-row"><span class="ic il-disc"></span><span class="main"><span class="t">${ilB(IL_W[i % 6][0] + '%')}</span><span class="m">${ilB(IL_W[i % 6][1] + '%')}</span></span></div>`;
+const ilEv = i => `<div class="ev il-row"><div class="tm">${ilB('86%')}<small>${ilB('78%')}</small></div><i class="bar il-cal"></i><div class="main"><div class="t">${ilB(IL_W[i % 6][0] + '%')}</div><div class="m">${ilB(IL_W[i % 6][1] + '%')}</div></div></div>`;
+const ilCard = rows => `<div class="card glist">${rows.join('')}</div>`;
+const ilSkel = {
+  // Focus (its label is real: it never changes), the brief card, the weather line, one more section
+  today: () => `<div class="il-skel" data-at="${Date.now()}"><section><div class="sec-h first key il-keep"><h2>Focus</h2></div>${ilCard([0, 1, 2, 3].map(ilFo))}</section>`
+    + `<div class="card brief il-row"><span class="il-tile"></span><div class="main"><div class="t">${ilB('58%')}</div><div class="m">${ilB('4.6em')}</div></div><span class="il-pb"></span></div>`
+    + `<div class="wxc il-row"><span class="temp">${ilB('72%')}</span><span class="main"><span class="cond">${ilB('6.5em')}</span><span class="sub">${ilB('74%')}</span></span></div>`
+    + `<section><div class="sec-h il-row"><h2>${ilB('6.5em')}</h2></div>${ilCard([4, 5].map(ilEv))}</section></div>`,
+  // heads: [{name:'Today', date:'Thu Dec 10', rows:4}, ...]: day names come from the clock, so they are real
+  week: heads => `<div class="il-skel" data-at="${Date.now()}">${heads.map((h, d) => `<div class="wd"><div class="wd-h il-keep"><div class="l"><b>${h.name}</b><span>${h.date}</span></div><div class="w il-row">${ilB('5.4em')}</div></div>`
+    + ilCard(Array.from({ length: h.rows || 3 }, (_, i) => ilEv(i + d * 2))) + '</div>').join('')}</div>`,
+  // chips, then one section: index and name, the overline, two stories
+  news: () => `<div class="il-skel" data-at="${Date.now()}"><div class="nchips il-row">${[66, 82, 60, 94].map(w => `<span class="chip il-chip" style="--w:${w}px"></span>`).join('')}</div>`
+    + `<div class="art"><section class="nsec"><h2 class="il-row"><em>${ilB('1.5em')}</em>${ilB('4.6em')}</h2><p class="over il-row">${ilB('5.2em')}</p>`
+    + [[92, 48, 96, 90, 94, 36], [84, 0, 97, 62]].map(([a, b, ...p]) => `<article class="story"><h3 class="il-row">${ilB(a + '%')}${b ? ilB(b + '%') : ''}</h3><div class="md il-row"><p>${p.map(w => ilB(w + '%')).join('')}</p></div></article>`).join('')
+    + '</section></div></div>',
+  // the Brief captions: a paragraph, a chapter heading, two more
+  caps: () => `<div class="il-skel" data-at="${Date.now()}">${[[94, 88, 52], 'h', [96, 90, 93, 64], 'h', [91, 95, 48]].map(p => p === 'h'
+    ? `<h3 class="il-row"><em>${ilB('1.6em')}</em><span>${ilB('5em')}</span></h3>`
+    : `<p class="il-row">${p.map(w => ilB(w + '%')).join('')}</p>`).join('')}</div>`,
+};
+// What resolves as one row in real content (outermost match only)
+const IL_ROWS = '.sec-h,.fo,.ev,.rem,.now,.brief,.wxc,.drv,.cell,.wd-h,.chl,.wwarn,.foot,.nchips,.nsec>h2,.nsec>.over,.story>*,.qa,.errl,.empty,#caps>p,#caps>h3';
+function ilReveal(box, html) {
+  const sk = box.querySelector(':scope > .il-skel:not(.il-ghost)');
+  // no fade when reduced motion asks, or when the skeleton was up under 150 ms (data already cached): it would only cut through the text
+  if (!sk || Date.now() - +sk.dataset.at < 150 || matchMedia('(prefers-reduced-motion: reduce)').matches) { box.innerHTML = html; return; }
+  // the skeleton's place, so its ghost stays exactly where it was drawn
+  const r = sk.getBoundingClientRect();
+  const keep = new Map([...sk.querySelectorAll('.il-keep')].map(k => [k.textContent, k]));
+  const keepTop = new Map([...keep].map(([t, k]) => [t, k.getBoundingClientRect().top]));
+  box.innerHTML = html;
+  box.classList.add('il-host');
+  sk.classList.add('il-ghost');
+  box.append(sk);                          // last, so :first-child rules in the real content still hold
+  const b = box.getBoundingClientRect();   // after the swap: the box itself may have moved (a margin collapsing out of it)
+  Object.assign(sk.style, { left: r.left - b.left - box.clientLeft + box.scrollLeft + 'px', top: r.top - b.top - box.clientTop + box.scrollTop + 'px', width: r.width + 'px' });
+  let n = 0;
+  const rows = [...box.querySelectorAll(IL_ROWS)].filter(el => { const a = el.parentElement.closest(IL_ROWS); return !(a && box.contains(a)); });
+  for (const el of rows) {
+    // a fixed label (Focus, a day name) still where the skeleton drew it stays put; its data fades in
+    const same = el.matches('.sec-h,.wd-h') && [...keep.keys()].find(t => el.textContent.startsWith(t) && Math.abs(el.getBoundingClientRect().top - keepTop.get(t)) < 2);
+    if (same) { for (const d of el.querySelectorAll(':scope .more,:scope .w,:scope .badge')) { d.style.setProperty('--il-i', n); d.classList.add('il-in'); } n++; continue; }
+    const moved = el.matches('.sec-h,.wd-h') && [...keep.keys()].find(t => el.textContent.startsWith(t));
+    if (moved) { keep.get(moved).classList.add('il-moved'); keep.get(moved).style.setProperty('--il-i', n); }
+    el.style.setProperty('--il-i', Math.min(n++, 12)); el.classList.add('il-in');
+  }
+  [...sk.querySelectorAll('.il-row')].forEach((el, i) => el.style.setProperty('--il-i', Math.min(i, 12)));
+  const end = 200 + 60 * Math.min(Math.max(n, sk.querySelectorAll('.il-row').length), 13);
+  sk.style.setProperty('--il-end', end + 'ms');
+  setTimeout(() => {
+    sk.remove(); box.classList.remove('il-host');
+    for (const el of box.querySelectorAll('.il-in')) { el.classList.remove('il-in'); el.style.removeProperty('--il-i'); }
+  }, end + 50);
+}
+function ilText(el, text) {
+  const was = !!el.querySelector('.il-l');
+  el.textContent = text;
+  if (was && !matchMedia('(prefers-reduced-motion: reduce)').matches) { el.classList.add('il-in'); setTimeout(() => el.classList.remove('il-in'), 300); }
+}
+/* ===== il: INTEGRATE END ===== */
+/* ===== il: INTEGRATE START — nowplaying.js =====
+   The #mini markup (ids #miniT #miniM #miniPlay #miniLine) sits in the page body.
+   ilMini(el, show): call wherever the Hub now sets `$('#mini').hidden`; idempotent, interruptible
+   (a show during the exit turns it round from where it is), and it hides the element once the exit has played.
+   ilMiniPress(el): once, at start-up: the press on touch-down (not on the play button). */
+function ilMini(el, show) {
+  if (show ? !el.hidden && el.hasAttribute('data-on') : el.hidden || (!el.hasAttribute('data-on') && el._ilT)) return;
+  clearTimeout(el._ilT); el._ilT = 0;
+  if (show) {
+    if (el.hidden) { el.hidden = false; el.getBoundingClientRect(); }   // start from the folded state
+    el.setAttribute('data-on', '');
+  } else {
+    el.removeAttribute('data-on'); el.removeAttribute('data-press');
+    el._ilT = setTimeout(() => { el.hidden = true; el._ilT = 0; }, 460);   // 40 + 380, and a frame or two
+  }
+}
+function ilMiniPress(el) {
+  el.addEventListener('pointerdown', e => { if (!e.target.closest('button')) el.setAttribute('data-press', ''); });
+  for (const t of ['pointerup', 'pointercancel', 'pointerleave']) el.addEventListener(t, () => el.removeAttribute('data-press'));
+}
+/* ===== il: INTEGRATE END ===== */
+/* ===== il: INTEGRATE START — empty.js =====
+   IL_ART.today / .brief / .news: SVG strings, 120 x 72. ilEmpty(art, title, line, cls): the Hub's empty box with
+   the picture in place of its 28 px icon (title and line as emptyBox takes them: title is escaped, line is HTML).
+   cls 'il-empty-in' for an empty state inside a section of a longer page (Focus on Today): less air above. */
+const IL_ART = {
+  // Today, nothing urgent: three reminders, all ticked
+  today: `<svg viewBox="0 0 120 72" aria-hidden="true">${[[12, 64], [36, 48], [60, 70]].map(([y, w], i) =>
+    `<circle class="il-e-ok" cx="16" cy="${y}" r="8"/><svg x="11" y="${y - 5}" width="10" height="10" viewBox="0 0 24 24"><path class="il-e-ck" d="M5 12.5l4.5 4.5L19 7.5"/></svg>`
+    + `<rect class="il-e-bar" x="34" y="${y - 3.5}" width="${w}" height="7" rx="3.5"/>`
+    + (i ? `<rect class="il-e-rule" x="34" y="${y - 12.5}" width="86" height="1"/>` : '')).join('')}</svg>`,
+  // Brief, not ready yet: the art tile with the Brief glyph, caption lines, the seek track at its start
+  brief: `<svg viewBox="0 0 120 72" aria-hidden="true"><rect class="il-e-tile" x="4.5" y="4.5" width="39" height="39" rx="9"/>`
+    + `<svg x="12" y="12" width="24" height="24" viewBox="0 0 24 24"><path class="il-e-ink" d="M3.5 14.5V12a8.5 8.5 0 0 1 17 0v2.5"/><rect class="il-e-ink" x="3.5" y="14" width="4.5" height="6.5" rx="1.8"/><rect class="il-e-ink" x="16" y="14" width="4.5" height="6.5" rx="1.8"/></svg>`
+    + `<rect class="il-e-bar" x="54" y="9" width="58" height="7" rx="3.5"/><rect class="il-e-bar" x="54" y="21" width="66" height="7" rx="3.5"/><rect class="il-e-bar" x="54" y="33" width="38" height="7" rx="3.5"/>`
+    + `<rect class="il-e-dim" x="4" y="60" width="116" height="4" rx="2"/><circle class="il-e-knob" cx="8" cy="62" r="5"/></svg>`,
+  // News, none yet: one section drawn in bars, its index the accent
+  news: `<svg viewBox="0 0 120 72" aria-hidden="true"><rect class="il-e-acc" x="4" y="5" width="14" height="7" rx="3.5"/><rect class="il-e-bar" x="26" y="3" width="60" height="11" rx="5.5"/>`
+    + `<rect class="il-e-dim" x="4" y="22" width="34" height="5" rx="2.5"/>`
+    + `<rect class="il-e-bar" x="4" y="38" width="112" height="7" rx="3.5"/><rect class="il-e-bar" x="4" y="51" width="98" height="7" rx="3.5"/><rect class="il-e-bar" x="4" y="64" width="62" height="7" rx="3.5"/></svg>`,
+};
+const ilEmpty = (art, title, line, cls = '') => `<div class="empty il-empty${cls ? ' ' + cls : ''}"><span class="il-art">${IL_ART[art]}</span><b>${String(title).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]))}</b>${line}</div>`;
+/* ===== il: INTEGRATE END ===== */
 'use strict';
 const TOKEN = location.pathname.split('/')[2];
 const $ = s => document.querySelector(s);
@@ -691,7 +921,71 @@ const S = {tab: TABS.includes(LS.get('tab','today')) ? LS.get('tab','today') : '
 // inside the iPhone app (see liveReminders)
 const NATIVE = !!(window.webkit && webkit.messageHandlers && webkit.messageHandlers.hub);
 const native = (op, args = {}) => webkit.messageHandlers.hub.postMessage({op, ...args});
-const ckSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const ckSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+// haptics (iPhone app only): fired on the frame of the thing that caused them. Styles: light, medium, soft, rigid,
+// selection, success, warning, error. Used for: a tick (success), pull-to-refresh arming (light), a tab change, a speed
+// change and a chapter boundary while scrubbing (selection), an error toast (error). Nothing else.
+const hap = style => { if (!NATIVE) return; try { Promise.resolve(native('haptic', {style})).catch(() => {}); } catch (e) {} };
+
+// ---------- motion. One spring driver (Apple's two parameters: response in s, damping ratio), stepped on rAF in 4 ms
+// substeps so a long frame never explodes it. It always starts from the live value and velocity, and stop() hands
+// both back, so anything moving can be grabbed or retargeted mid-flight. Under reduced motion a spring becomes a
+// 180 ms ease-out (callers that move big surfaces fade them instead).
+const RM = matchMedia('(prefers-reduced-motion: reduce)');
+const SPR = {ui: {response: .35, damping: 1}, flick: {response: .32, damping: .82}, snap: {response: .25, damping: 1}, follow: {response: .5, damping: 1}};
+function spring({from, to, v = 0, response = .35, damping = 1, set, done, eps = .3}) {
+  let x = from, vel = v, raf = 0, last = performance.now();
+  const end = () => { raf = 0; x = to; vel = 0; set(to); done && done(); };
+  if (RM.matches) {   // reduced motion: a short tween, no overshoot
+    const t0 = last, a = from;
+    const tw = now => { const k = Math.min(1, (now - t0) / 180), e = 1 - (1 - k) ** 3; x = a + (to - a) * e; set(x); if (k < 1) raf = requestAnimationFrame(tw); else end(); };
+    raf = requestAnimationFrame(tw);
+  } else {
+    const k = (2 * Math.PI / response) ** 2, c = 4 * Math.PI * damping / response;
+    const step = now => { let dt = Math.min(.064, Math.max(0, now - last) / 1000); last = now;
+      while (dt > 0) { const h = Math.min(dt, .004); vel += (-k * (x - to) - c * vel) * h; x += vel * h; dt -= h; }
+      if (Math.abs(x - to) < eps && Math.abs(vel) < eps * 16) return end();
+      set(x); raf = requestAnimationFrame(step); };
+    raf = requestAnimationFrame(step);
+  }
+  return {stop() { if (raf) cancelAnimationFrame(raf); raf = 0; return {x, v: vel}; }, get on() { return !!raf; }, get to() { return to; }};
+}
+const rubberband = (o, dim, c = .55) => o * dim * c / (dim + c * Math.abs(o));
+const project = (v, d = .998) => v / 1000 * d / (1 - d);   // where a release at v px/s comes to rest (Apple's projection)
+// velocity (px/s) over the last 100 ms of [time, position] samples
+const velo = pts => { const now = performance.now(), q = pts.filter(p => now - p[0] < 100); if (q.length < 2) return 0;
+  const a = q[0], z = q[q.length - 1]; return z[0] > a[0] ? (z[1] - a[1]) / (z[0] - a[0]) * 1000 : 0; };
+const EASE = 'cubic-bezier(.2,.8,.2,1)';
+// a value that changes rolls: the old value leaves upward, the new one arrives from below (240 ms in all);
+// only the changed part moves. rollSet animates el's children; rollIn brings one new element in.
+const rollMem = {};
+function rollIfChanged(key, el) { const v = el ? el.textContent : null; if (v !== null && rollMem[key] !== undefined && rollMem[key] !== v) rollIn(el, 240); rollMem[key] = v; }
+function rollIn(el, ms = 140) { if (!el || RM.matches) return; el.animate([{opacity: 0, transform: 'translateY(.5em)'}, {opacity: 1, transform: 'none'}], {duration: ms, easing: EASE}); }
+function rollSet(el, html) {
+  if (!el || el._v === html) return;
+  const first = el._v === undefined; el._v = html;
+  if (first || RM.matches || !el.offsetParent) { el.innerHTML = html; return; }
+  const kids = [...el.children]; let n = kids.length;
+  const swap = () => { if (el._v !== html) return; el.innerHTML = html; [...el.children].forEach(rollIn); };
+  if (!n) return swap();
+  kids.forEach(k => { const a = k.animate([{opacity: 1, transform: 'none'}, {opacity: 0, transform: 'translateY(-.5em)'}], {duration: 100, easing: 'ease-in', fill: 'forwards'});
+    a.onfinish = a.oncancel = () => { if (--n === 0) swap(); }; });
+}
+// press feedback on touch-down: .pr goes on the pressed control at once and comes off on release (springing back), or
+// when the finger moves 10 px or the page scrolls. The scale per kind of control lives in the CSS (.pr rules).
+{
+  const SEL = 'button, a[href], .brief';
+  let on = null, x0 = 0, y0 = 0;
+  const off = () => { if (!on) return; const e = on; on = null; e.classList.remove('pr'); e.classList.add('rel'); clearTimeout(e._rel); e._rel = setTimeout(() => e.classList.remove('rel'), 260); };
+  document.addEventListener('pointerdown', e => {
+    off(); if (e.button > 0) return;
+    const t = e.target.closest(SEL); if (!t || t.disabled || t.closest('#mini') || t.closest('[inert]')) return;
+    on = t; x0 = e.clientX; y0 = e.clientY; clearTimeout(t._rel); t.classList.remove('rel'); t.classList.add('pr');
+  }, {capture: true, passive: true});
+  document.addEventListener('pointermove', e => { if (on && Math.hypot(e.clientX - x0, e.clientY - y0) > 10) off(); }, {capture: true, passive: true});
+  for (const ev of ['pointerup', 'pointercancel', 'dragstart']) document.addEventListener(ev, off, {capture: true, passive: true});
+  document.addEventListener('scroll', off, {capture: true, passive: true});
+}
 const ckBtn = id => `<button class="ck" data-rid="${esc(id)}" aria-label="Mark as completed">${ckSvg}</button>`;
 
 async function api(path, o = {}) {
@@ -704,8 +998,10 @@ async function api(path, o = {}) {
   return d;
 }
 let toastT;
-function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2600); }
-const fail = e => toast(navigator.onLine ? (e.message || String(e)) : 'No connection');
+function toast(msg, kind) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); if (kind === 'error') hap('error'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2600); }
+// one wording per fact: offline = "No connection"; the server not answering = "Can’t reach the hub"
+const NO_HUB = 'Can’t reach the hub';
+const fail = e => toast(!navigator.onLine ? 'No connection' : e instanceof TypeError || /^HTTP 5/.test(e && e.message) ? NO_HUB : (e.message || String(e)), 'error');
 
 // ---------- dates and numbers
 const pad = n => String(n).padStart(2, '0');
@@ -735,53 +1031,128 @@ const tasks = body => [(body.match(/^\s*[-*+]\s+\[[xX]\]/gm) || []).length, (bod
 
 // ---------- sheet (bottom sheet with grabber by default, full-screen page with {page: true})
 const sheet = {onL: null, onR: null};
-let shTm = 0;
+// One spring moves the panel (Y for a bottom sheet, X for a full-screen page); the scrim follows its position. Open,
+// close, drag and release all start from where the panel is, so it can be grabbed and turned round at any moment:
+// closeSheet never locks input (the .out class only marks "closing").
+const sh = {pos: 0, sp: null, flingV: 0};
+const shEl = $('#sheet'), shPanel = shEl.querySelector('.sh-panel');
+const shPage = () => shEl.classList.contains('page');
+const shOff = () => shPage() ? innerWidth : shPanel.offsetHeight + 40;
+function shSet(v) {
+  sh.pos = v; shPanel.style.transform = shPage() ? `translateX(${v}px)` : `translateY(${v}px)`;
+  shEl.style.setProperty('--so', Math.min(1, Math.max(0, 1 - v / shOff())));
+}
+const shStop = () => { if (!sh.sp) return {x: sh.pos, v: 0}; const r = sh.sp.stop(); sh.sp = null; return r; };
+function shTo(to, v = 0, preset = SPR.ui, done) { shStop(); sh.sp = spring({from: sh.pos, to, v, ...preset, set: shSet, done: () => { sh.sp = null; done && done(); }}); }
+// reduced motion: no travel; the panel and its scrim fade (180 ms)
+function shFade(to, done) { shStop(); shSet(0); const a = +(shPanel.style.opacity || (to ? 0 : 1));
+  sh.sp = spring({from: a, to, eps: .01, set: v => { shPanel.style.opacity = v; shEl.style.setProperty('--so', v); }, done: () => { sh.sp = null; done && done(); }}); }
 function openSheet(title, html, {left = 'Close', right = '', onLeft = null, onRight = null, page = false} = {}) {
-  const el = $('#sheet'), panel = el.querySelector('.sh-panel');
-  clearTimeout(shTm);
-  if (el.classList.contains('out')) { el.classList.remove('out'); el.hidden = true; }
-  panel.style.transform = ''; panel.style.transition = '';
+  const el = shEl, panel = shPanel;
+  const fresh = el.hidden || shPage() !== page;
   $('#shT').textContent = title; $('#shL').setAttribute('aria-label', page && left === 'Close' ? 'Back' : left); $('#shR').textContent = right;
   $('#shR').style.visibility = right ? 'visible' : 'hidden';
   $('#shR').className = 'pill' + (right === 'Save' ? ' pri' : '');
   sheet.onL = onLeft; sheet.onR = onRight;
   const b = $('#shB'); b.innerHTML = html; b.scrollTop = 0;
-  if (!el.hidden && el.classList.contains('page') !== page) { el.hidden = true; void el.offsetWidth; }
-  el.classList.toggle('page', page);
-  el.hidden = false; return b;
+  el.classList.remove('out'); el.classList.toggle('page', page); el.hidden = false;
+  if (fresh) {   // arrive from off-screen (below, or from the right for a page)
+    shStop(); panel.style.opacity = '';
+    if (RM.matches) { shSet(0); panel.style.opacity = 0; shFade(1); }
+    else { shSet(shOff()); shTo(0); }
+  } else if (sh.sp || sh.pos) {   // it was closing or being thrown: turn it round from where it is
+    if (RM.matches) shFade(1); else { const r = shStop(); shTo(0, r.v); }
+  }
+  return b;
 }
 function closeSheet() {
-  const el = $('#sheet'); if (el.hidden || el.classList.contains('out')) return;
+  const el = shEl; if (el.hidden || el.classList.contains('out')) return;
   if (document.activeElement && el.contains(document.activeElement)) document.activeElement.blur();
-  el.classList.add('out'); clearTimeout(shTm);
-  shTm = setTimeout(() => { el.hidden = true; el.classList.remove('out'); $('#shB').innerHTML = ''; const p = el.querySelector('.sh-panel'); p.style.transform = ''; p.style.transition = ''; }, 240);
+  el.classList.add('out');
+  const v = sh.flingV || shStop().v; sh.flingV = 0;
+  const fin = () => { el.hidden = true; el.classList.remove('out'); $('#shB').innerHTML = ''; shPanel.style.transform = ''; shPanel.style.opacity = ''; el.style.removeProperty('--so'); sh.pos = 0; };
+  if (RM.matches) shFade(0, fin); else shTo(shOff(), v, SPR.ui, fin);
 }
 const sheetLeft = () => sheet.onL ? sheet.onL() : closeSheet();
 $('#shL').onclick = sheetLeft;
 $('#shR').onclick = () => sheet.onR && sheet.onR();
 $('#sheet').addEventListener('click', e => { if (e.target === e.currentTarget) sheetLeft(); });
-{ // drag the grabber / header down to dismiss a bottom sheet
-  const el = $('#sheet'), panel = el.querySelector('.sh-panel'); let y0 = null, dy = 0;
-  const start = e => { if (el.classList.contains('page') || e.target.closest('button')) return; y0 = e.touches[0].clientY; dy = 0; panel.style.transition = 'none'; };
-  const move = e => { if (y0 === null) return; dy = Math.max(0, e.touches[0].clientY - y0); panel.style.transform = `translateY(${dy}px)`; };
-  const end = () => { if (y0 === null) return; y0 = null; panel.style.transition = 'transform .4s cubic-bezier(.32,.72,0,1)';
-    if (dy > 90) sheetLeft(); if (!el.classList.contains('out')) panel.style.transform = ''; };
-  for (const t of [el.querySelector('.grab'), el.querySelector('.sh-head')]) { t.addEventListener('touchstart', start, {passive: true}); t.addEventListener('touchmove', move, {passive: true}); t.addEventListener('touchend', end); t.addEventListener('touchcancel', end); }
+{ // drag a sheet: the grabber and header (pointer events, captured), the body once it is scrolled to the top (touch),
+  // a page from its left edge. 10 px picks the direction, then the panel follows the finger 1:1 from where it was
+  // grabbed; past the open position it rubber-bands. On release the velocity of the last 100 ms is projected: past half
+  // the panel it goes, otherwise it springs back (with a little bounce only when it was thrown).
+  let D = null;
+  const begin = (x, y, edge) => {
+    const r = shStop(); shSet(r.x);
+    if (shEl.classList.contains('out')) shEl.classList.remove('out');   // caught while closing: it's held again
+    D = {x0: x, y0: y, o: sh.pos, lock: null, edge, pts: [[performance.now(), shPage() ? x : y]]};
+  };
+  const move = (x, y) => {
+    if (!D || D.lock === false) return false;
+    const dx = x - D.x0, dy = y - D.y0, page = shPage();
+    if (D.lock === null) {
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < 10) return D.edge === 'body' ? dy > 0 : true;
+      D.lock = page ? Math.abs(dx) > Math.abs(dy) : Math.abs(dy) > Math.abs(dx) && (D.edge !== 'body' || dy > 0);
+      if (!D.lock) { if (sh.pos) shTo(0); return false; }
+    }
+    const H = shOff(); let o = D.o + (page ? dx : dy);
+    if (o < 0) o = -rubberband(-o, H);
+    shSet(o); D.pts.push([performance.now(), page ? x : y]); if (D.pts.length > 12) D.pts.shift();
+    return true;
+  };
+  const end = () => {
+    if (!D) return; const d = D; D = null;
+    if (!d.lock) { if (sh.pos && !shEl.classList.contains('out')) shTo(0); return; }
+    const v = velo(d.pts), H = shOff();
+    if (sh.pos + project(v) > H / 2) { sh.flingV = Math.max(v, 0); sheetLeft(); if (!shEl.classList.contains('out') && !shEl.hidden && !sh.sp) shTo(0); return; }
+    shTo(0, v, Math.abs(v) > 300 ? SPR.flick : SPR.ui);
+  };
+  for (const t of [shEl.querySelector('.grab'), shEl.querySelector('.sh-head')]) {
+    t.addEventListener('pointerdown', e => { if (shPage() || e.button > 0 || e.target.closest('button')) return; try { t.setPointerCapture(e.pointerId); } catch (_) {} begin(e.clientX, e.clientY, 'head'); });
+    t.addEventListener('pointermove', e => { if (D && D.edge === 'head') move(e.clientX, e.clientY); });
+    for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) t.addEventListener(ev, () => { if (D && D.edge === 'head') end(); });
+  }
+  const body = $('#shB');
+  body.addEventListener('touchstart', e => {
+    if (e.touches.length > 1 || D) return; const p = e.touches[0];
+    if (shPage() ? p.clientX < 24 : body.scrollTop <= 0) begin(p.clientX, p.clientY, shPage() ? 'edge' : 'body');
+  }, {passive: true});
+  body.addEventListener('touchmove', e => { if (!D || D.edge === 'head') return; const p = e.touches[0]; if (move(p.clientX, p.clientY) && e.cancelable) e.preventDefault(); }, {passive: false});
+  for (const ev of ['touchend', 'touchcancel']) body.addEventListener(ev, () => { if (D && D.edge !== 'head') end(); });
 }
 
 // ---------- tabs
-function greeting() { const h = new Date().getHours(); return h < 4 ? 'Good night' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening'; }
 function setHeader() {
   const t = S.tab, d = new Date();
   const n = t === 'news' ? newsCur() : null;
-  const kick = t === 'today' ? `${greeting()} · ${DAY[d.getDay()]}, ${MONTH[d.getMonth()]} ${d.getDate()}` : t === 'week' ? weekRange() : n ? n.label + (n.count ? ' · ' + n.count : '') : '';
+  const kick = t === 'today' ? `${DAY[d.getDay()]}, ${MONTH[d.getMonth()]} ${d.getDate()}` : t === 'week' ? weekRange() : n ? n.label + (n.count ? ' · ' + n.count : '') : '';
   $('#kick').hidden = !kick; $('#kick').innerHTML = kick.split(' · ').map((x, i, a) => t === 'news' && i > 1 ? '' : `<span class="nw">${esc(t === 'news' && i === 1 ? a.slice(1).join(' · ') : x)}</span>`).filter(Boolean).join(' · ');
   const name = {today: 'Today', week: 'Week', brief: 'Brief', news: 'News', notes: 'Notes', hours: 'Hours'}[t];
   $('#title').textContent = name;
   $('#barT').innerHTML = esc(name) + (t === 'week' ? `<small>${esc(weekRange())}</small>` : '');
   renderNewPill();
 }
+// Switching tabs cross-fades (120 ms): a still copy of the old screen fades out over the new one as it fades in, so
+// nothing pops and the large title never changes width in view. The copy is inert and gone after the fade.
+let tabX = null;
+function tabFade() {
+  const m = $('#main'); if (tabX) { tabX.remove(); tabX = null; }
+  if (!m || document.body.dataset.tab === undefined || !m.offsetParent) return () => {};
+  const keep = [m.scrollTop, $('#caps').scrollTop], c = m.cloneNode(true);
+  c.querySelectorAll('audio,video').forEach(a => { a.removeAttribute('src'); a.remove(); });
+  c.removeAttribute('id'); c.setAttribute('inert', ''); c.setAttribute('aria-hidden', 'true');
+  const lt = c.querySelector('.lt'); if (lt) lt.style.display = getComputedStyle(m.querySelector('.lt')).display;   // frozen as it looked
+  c.style.pointerEvents = 'none'; c.style.transform = ''; c.style.paddingBottom = getComputedStyle(m).paddingBottom;
+  m.after(c); c.scrollTop = keep[0]; const cc = c.querySelector('.caps-wrap > div'); if (cc) cc.scrollTop = keep[1];
+  tabX = c;
+  return () => {
+    const out = c.animate([{opacity: 1}, {opacity: 0}], {duration: 120, easing: 'linear', fill: 'forwards'});
+    out.onfinish = out.oncancel = () => { c.remove(); if (tabX === c) tabX = null; };
+    m.animate([{opacity: 0}, {opacity: 1}], {duration: 120, easing: EASE});
+  };
+}
 function showTab(t) {
+  const fade = S.tab !== t && document.body.dataset.tab && document.body.dataset.tab !== t ? tabFade() : null;
   S.tab = t; LS.set('tab', t); document.body.dataset.tab = t;
   for (const b of $$('#tabs button')) { b.classList.toggle('on', b.dataset.tab === t); b.setAttribute('aria-current', b.dataset.tab === t ? 'page' : 'false'); }
   for (const v of ['today','week','brief','news','notes','hours']) $('#v-' + v).hidden = v !== t;
@@ -797,8 +1168,9 @@ function showTab(t) {
   if (t === 'hours') loadWeek();
   if (t === 'brief' && follow) setTimeout(() => scrollToCue(true), 50);
   updateMini();
+  if (fade) fade();
 }
-$$('#tabs button').forEach(b => b.onclick = () => { if (b.dataset.tab === S.tab) $('#main').scrollTo({top: 0, behavior: 'smooth'}); else showTab(b.dataset.tab); });
+$$('#tabs button').forEach(b => b.onclick = () => { if (b.dataset.tab === S.tab) $('#main').scrollTo({top: 0, behavior: RM.matches ? 'auto' : 'smooth'}); else { hap('selection'); showTab(b.dataset.tab); } });
 $('#act').onclick = () => S.tab === 'notes' ? newMenu() : addLine();
 // collapsing title: glass appears as content goes under the bar, titles cross-fade over the last 12pt
 function navFade() { const y = S.tab === 'brief' ? 0 : $('#main').scrollTop, st = document.body.style, c = v => Math.min(1, Math.max(0, v));
@@ -828,6 +1200,8 @@ const IC = {
   bin: SV('<path d="M4.500 7.500h15M10 4.500h4M6.500 7.500l.9 10.700a2 2 0 0 0 2 1.800h5.200a2 2 0 0 0 2-1.800l.9-10.700"/>'),
   up: SV('<path d="M12 19V5M6 11l6-6 6 6"/>'), down: SV('<path d="M12 5v14M6 13l6 6 6-6"/>'),
   tri: SV('<path d="M12 4.5 3 19.5h18Z"/><path d="M12 10.2v4M12 17h.01" stroke-width="2.2"/>'),
+  // the same warning, filled, for inline use at text size (14 px and under: thin outlines go wiry)
+  triS: '<svg viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M10.27 4.03a2 2 0 0 1 3.46 0l8.6 14.9A2 2 0 0 1 20.6 22H3.4a2 2 0 0 1-1.73-3.07zM11 9h2v6.2h-2zm0 8.2h2v2.2h-2z"/></svg>',
   okc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M8.2 12.3l2.6 2.6 5-5.2"/></svg>',
   paper: SV('<rect x="4.5" y="3.5" width="15" height="17" rx="3"/><path d="M8.5 8h7M8.5 12h7M8.5 16h4"/>'),
   phones: SV('<path d="M3.5 14.5V12a8.5 8.5 0 0 1 17 0v2.5"/><rect x="3.5" y="14" width="4.5" height="6.5" rx="1.8"/><rect x="16" y="14" width="4.5" height="6.5" rx="1.8"/>'),
@@ -1037,7 +1411,7 @@ function alertSheet() {
     return `<div class="cell wrap drs"><span class="mk ${i.kind === 'warning' ? 'stop' : 'bad'}">${IC.tri}</span><div class="main"><div class="t">${esc(alertTitle(i))}</div>
       <div class="m">${facts([i.place, alertUntil(alertEnd(i), now)])}</div>${paras ? `<div class="md alt">${paras}</div>` : ''}</div></div>`; }).join('')
     : `<div class="cell wrap drs"><span class="mk ok">${IC.okc}</span><div class="main"><div class="t">No weather alerts right now</div><div class="m">Beauce and Québec City</div></div></div>`;
-  openSheet('Weather alerts', `<div class="group">${body}</div><p class="foot">Data source: Environment and Climate Change Canada</p>`);
+  openSheet('Weather alerts', `<div class="group">${body}</div><p class="foot">Source: Environment and Climate Change Canada</p>`);
 }
 function choreFocus(now) {
   const P = FOCUS.score.chore, sc = now.getHours() >= FOCUS.evening ? P.evening : P.morning;
@@ -1048,14 +1422,13 @@ function choreFocus(now) {
 const section = (title, more, inner, foot = '', cls = '') => `<section><div class="sec-h${cls}"><h2>${title}</h2>${more ? `<span class="more">${more}</span>` : ''}</div>${inner}${foot}</section>`;
 function focusCard(t, items) {
   let body;
-  if (!S.today) body = [70, 55, 62].map(w => `<div class="skrow"><i></i><div><div class="skel" style="width:${w}%"></div><div class="skel" style="width:${w - 25}%"></div></div></div>`).join('');
-  else if (!items.length) body = `<div class="fo calm"><span class="ic">${IC.okc}</span><span class="main"><span class="t">Nothing urgent</span><span class="m">No deadlines, events or alerts.</span></span></div>`;
-  else body = items.map(x => { const tag = x.go ? 'button' : 'div';
+  if (items.length) body = items.map(x => { const tag = x.go ? 'button' : 'div';
     const lead = x.chore ? choreBtn(x.chore, x.text) : x.rid && NATIVE ? ckBtn(x.rid) : `<span class="ic">${IC[x.icon] || IC.ring}</span>`;
     return `<${tag} class="fo${x.tone ? ' ' + x.tone : ''}${x.tone === 'red' && x.rid ? ' late' : ''}"${x.go ? ` data-go="${x.go}"` : ''}>${lead}<span class="main"><span class="t">${esc(x.text)}</span><span class="m num">${esc(x.why)}</span></span></${tag}>`; }).join('');
   const off = [t.calendar && t.calendar.error && 'Calendar', t.reminders && t.reminders.error && 'Reminders'].filter(Boolean);
-  if (S.today && !items.length && off.length > 1) return section('Focus', '', `<div class="card">${errLine('Calendar and Reminders are unavailable right now.', 'today')}</div>`, '', ' first key');
-  return section('Focus', items.length || '', `<div class="card glist">${body}</div>`, off.length ? errLine(`${off.join(' and ')} ${off.length > 1 ? 'are' : 'is'} unavailable right now.`, 'today', ' foot') : '', ' first key');
+  if (S.today && !items.length && off.length > 1) return section('Focus', '', `<div class="card">${errLine('Can’t load Calendar and Reminders.', 'today')}</div>`, '', ' first key');
+  const inner = items.length ? `<div class="card glist">${body}</div>` : ilEmpty('today', 'Nothing urgent', 'No deadlines, events or alerts.', 'il-empty-in');   // nothing to do: a picture, no card
+  return section('Focus', items.length || '', inner, off.length ? errLine(`Can’t load ${off.join(' and ')}.`, 'today', ' foot') : '', ' first key');
 }
 // ---------------------------------------------------------------------  DRIVE (A-73 road report + weather at drive time)
 // /api/hub/today road: null (nothing reported), {error}, {pending} or {segments: [...south to north], worst, source};
@@ -1104,8 +1477,8 @@ function driveLine(t, now) {
     const closed = worksClosure(t.works);
     if (!(segs.length || closed) || !((isWork(now) && h < D.morningUntil) || (h >= D.eveningFrom && isWork(addDays(now, 1))))) return '';
     const worst = roadWorst(t.road), newest = segs.map(s => new Date(s.since)).filter(d => !isNaN(d)).sort((a, b) => b - a)[0];
-    const txt = closed ? `<span class="warn stop">${IC.tri}Drive · ${esc(closedText(closed))}</span>`
-      : worst ? `<span class="warn">${IC.tri}Drive · A-73: ${esc(roadHead(worst))}</span>`
+    const txt = closed ? `<span class="warn stop">${IC.triS}Drive · ${esc(closedText(closed))}</span>`
+      : worst ? `<span class="warn">${IC.triS}Drive · A-73: ${esc(roadHead(worst))}</span>`
       : `Drive · A-73 bare and ${segs.some(s => String(s.surface_code || '').toUpperCase() === 'DM') ? 'wet' : 'dry'}`;
     return `<button class="drv" id="tDrive" aria-label="Drive: open the road report"><span class="main">${txt}${newest ? ` · <span class="nw">reported ${reported(newest, now)}</span>` : ''}</span>${IC.chev}</button>`;
   } catch (e) { return ''; }
@@ -1117,7 +1490,7 @@ function driveSheet() {
     if (segs.length) h += segs.map(s => `<div class="cell wrap drs">${mk(segBad(s))}<div class="main"><div class="t">${esc(place(s.from) || '?')} → ${esc(place(s.to) || '?')}</div>
       <div class="m">${facts([s.surface, visWord(s), s.since && reported(s.since, now) ? 'since ' + reported(s.since, now) : ''])}</div></div></div>`).join('');
     else if (road === null && S.today) h += `<div class="cell wrap"><div class="main"><div class="t">Nothing reported on the A-73</div><div class="m">Québec 511 has no conditions for your stretch right now.</div></div></div>`;
-    else h += errLine(road && road.pending ? 'The road report is still loading.' : 'The road report is unavailable.', 'drive');
+    else h += errLine(road && road.pending ? 'The road report is still loading.' : 'Can’t load the road report.', 'drive');
     h += '</div>';
     const works = worksItems(t.works);
     if (works.length) h += '<div class="sec-h"><h2>On the A-73</h2></div><div class="group">' + works.map(i => {
@@ -1172,19 +1545,20 @@ function loadRoutines() {
   }).catch(() => { /* chores just don't show */ }).finally(() => { S.rtAt = Date.now(); if (seq === S.rtSeq) { renderToday(); renderWk(); syncNotifySoon(); } });
 }
 async function tickChore(b) {
-  const id = b.dataset.chore, ds = iso(new Date()), row = b.closest('.fo');
+  const id = b.dataset.chore, ds = iso(new Date());
   if (b.classList.contains('done')) return;
-  b.classList.add('done'); if (row) row.classList.add('gone');
-  S.choreHide[id] = ds; const seq = ++S.rtSeq;
-  setTimeout(() => { renderToday(); renderWk(); }, 450);   // the row leaves at once
+  const seq = ++S.rtSeq, t = tickRow(b);
+  const save = api('routines', {method: 'POST', json: {id, done: true, date: ds}});
+  save.catch(() => {});
+  await t.gone; S.choreHide[id] = ds; tickRender();   // the row has played out: it leaves and the rows below close up
   try {
-    const d = await api('routines', {method: 'POST', json: {id, done: true, date: ds}});
+    const d = await save;
     if (seq === S.rtSeq && rtOk(d)) { S.routines = d; LS.set('c:routines', {at: Date.now(), d}); }
     syncNotifySoon();   // today's 10 AM chore alert goes once everything is ticked
   } catch (e) {
     delete S.choreHide[id];   // it comes back, quietly
-    toast(navigator.onLine ? 'Couldn’t save that. Try again.' : 'No connection');
-    setTimeout(() => { renderToday(); renderWk(); }, 460);
+    toast(navigator.onLine ? 'Can’t save that. Try again.' : 'No connection', 'error');
+    renderToday(); renderWk();
   }
 }
 
@@ -1210,7 +1584,7 @@ function notifyPlan(t, now = new Date()) {
       body: `${b.names.join(', ') || 'Collection'} pickup tomorrow`});
   for (let i = 0; i < N.days; i++) {   // chores: one alert at 10 AM on each day that has some (ticked ones are gone from choresOn)
     const ds = iso(addDays(today, i)), names = choresOn(ds).map(r => r.title);
-    if (names.length) out.push({id: 'ch:' + ds, at: isoAt(fromIso(ds), N.chores), title: names.join(', '), body: "Today's chores"});
+    if (names.length) out.push({id: 'ch:' + ds, at: isoAt(fromIso(ds), N.chores), title: names.join(', '), body: 'Today’s chores'});
   }
   return out.filter(x => new Date(x.at) > now).sort((a, b) => new Date(a.at) - new Date(b.at)).slice(0, 20);
 }
@@ -1249,10 +1623,9 @@ function notifyRow() {   // Status sheet, app only
 }
 
 function weatherLine(w) {
-  if (!w && !S.today) return `<div class="wxc"><span class="temp"><div class="skel" style="height:30px;width:80%"></div></span><span class="main"><div class="skel" style="width:50%"></div><div class="skel" style="width:85%"></div></span></div>`;
-  if (!w || w.error || !w.now || !w.days || !w.days.length) return `<div class="card" style="margin-top:20px">${errLine('Weather is unavailable.', 'today')}</div>`;
+  if (!w || w.error || !w.now || !w.days || !w.days.length) return `<div class="card" style="margin-top:20px">${errLine('Can’t load the weather.', 'today')}</div>`;
   const n = w.now, t0 = w.days[0], [label, icon] = wx(n.code, n.day);
-  const W = FOCUS.weather, warn = (on, txt) => on ? `<span class="warn">${IC.tri}${txt}</span>` : txt;
+  const W = FOCUS.weather, warn = (on, txt) => on ? `<span class="warn">${IC.triS}${txt}</span>` : txt;
   const precip = t0.snow >= 0.5 ? warn(t0.snow >= W.snow, `${Math.round(t0.snow) || '<1'} cm snow`) : t0.rain >= 0.5 ? warn(t0.rain >= W.rain, `${Math.round(t0.rain) || '<1'} mm rain`) : `${t0.pop ?? 0}% precip`;
   return `<button class="wxc" id="tWx" aria-label="Weather, open the week"><span class="temp">${deg(n.temp).replace('−', '<span class="mn">−</span>')}</span>
     <span class="main"><span class="cond">${IC[icon]}${label}<span class="hl hi">H ${deg(t0.hi)} <em>L ${deg(t0.lo)}</em></span></span>
@@ -1296,14 +1669,14 @@ function statusSheet() {
       : `<div class="cell"><div class="main"><div class="t">Claude</div><div class="m${cl.indicator && cl.indicator !== 'none' ? ' bad' : ''}">${esc(cl.indicator === 'none' ? 'All systems running' : (cl.description || STATUS_WORD[cl.indicator] || ''))}</div></div></div>` +
         (cl.components || []).map(c => `<div class="cell"><div class="main"><div class="t">${esc(c.name)}</div><div class="m bad">${esc(String(c.status || '').replace(/_/g, ' '))}</div></div></div>`).join('') +
         (cl.incidents || []).map(i => `<a class="cell" href="${esc(i.url || 'https://status.claude.com')}" target="_blank" rel="noopener"><div class="main"><div class="t">${esc(i.name)}</div><div class="m">${esc(String(i.status || '').replace(/_/g, ' '))}${i.updated ? ' · ' + hhmm(new Date(i.updated)) : ''}</div></div>${IC.chev}</a>`).join('');
-    const connRows = (st.connectors && st.connectors.error) ? `<div class="cell"><div class="main"><div class="t">Couldn't check the connectors</div></div></div>`
+    const connRows = (st.connectors && st.connectors.error) ? `<div class="cell"><div class="main"><div class="t">Can’t check the connectors</div></div></div>`
       : items.map(c => `<div class="cell"><div class="main"><div class="t">${esc(c.name)}</div></div><span class="x${c.ok ? '' : ' bad'}">${esc(c.detail)}</span></div>`).join('');
     const when = st.connectors && st.connectors.checked ? hhmm(new Date(st.connectors.checked)) : '';
     return `<div class="sec-h"><h2>Claude</h2></div><div class="group">${claudeRows}</div>
       <div class="sec-h"><h2>Your connectors</h2></div><div class="group">${connRows}</div>
       <p class="foot">${when ? 'Checked at ' + when + '. ' : ''}A connector that answers can still need signing in again in Claude.</p>
       ${notifyRow()}<div class="group"><button class="cell" id="stAgain"><div class="main"><div class="t acc">Check again</div></div></button></div>
-      <div class="group"><button class="cell" id="stNew"><div class="main"><div class="t">What's new</div></div>${IC.chev}</button></div>`;
+      <div class="group"><button class="cell" id="stNew"><div class="main"><div class="t">What’s new</div></div>${IC.chev}</button></div>`;
   };
   const b = openSheet('Status', body());
   const wire = () => { const a = b.querySelector('#stAgain'); if (a) a.onclick = async () => { a.querySelector('.t').textContent = 'Checking…'; await loadStatus(true); };
@@ -1340,11 +1713,12 @@ function newEntry(now = new Date()) {
 }
 function renderNewPill() { const p = $('#newPill'); if (p) p.hidden = !(S.tab === 'today' && newEntry()); }
 const cap1 = s => { s = String(s || ''); return s.charAt(0).toUpperCase() + s.slice(1); };
+const WN_TITLE = 'What’s new';
 function whatsNewSheet() {
   const c0 = S.changelog;
   if (clOk(c0) && c0.entries[0] && c0.entries[0].id) LS.set('seen:changelog', c0.entries[0].id);
   renderNewPill();
-  const failed = () => `<div class="group">${errLine("Couldn't load what's new.", 'changelog')}</div>`;
+  const failed = () => `<div class="group">${errLine('Can’t load what’s new.', 'changelog')}</div>`;
   const body = () => {
     const cl = S.changelog;
     if (!clOk(cl)) return S.clErr ? failed() : `<div class="group">${[72, 58, 66].map(w => `<div class="skrow"><div><div class="skel" style="width:${w}%"></div></div></div>`).join('')}</div>`;
@@ -1358,8 +1732,8 @@ function whatsNewSheet() {
       `<div class="cell wrap"><div class="main"><div class="t">${esc(x.title)}</div>${x.why ? `<div class="m">${esc(cap1(x.why))}</div>` : ''}</div></div>`).join('') + '</div>';
     return h;
   };
-  const b = openSheet("What's new", body());
-  window._wnBody = () => { if ($('#sheet').hidden || $('#shT').textContent !== "What's new") { window._wnBody = null; return; } b.innerHTML = body(); };
+  const b = openSheet(WN_TITLE, body());
+  window._wnBody = () => { if ($('#sheet').hidden || $('#shT').textContent !== WN_TITLE) { window._wnBody = null; return; } b.innerHTML = body(); };
   if (!clOk(S.changelog)) loadChangelog(true);
 }
 $('#newPill').onclick = () => whatsNewSheet();
@@ -1382,8 +1756,10 @@ function restToday(t, used, now) {
 }
 function renderToday() {
   if (S.tab !== 'today') return;
-  const t = S.today || {}, now = new Date(), items = S.today ? focusItems(t, now) : [];
-  $('#today').innerHTML = focusCard(t, items) + briefCard() + weatherLine(t.weather) + driveLine(t, now) + restToday(t, new Set(items.map(x => x.key)), now) + sysRow();
+  if (!S.today) { $('#today').innerHTML = ilSkel.today(); updateMini(); return; }   // first load only: the real rows resolve over it
+  const t = S.today, now = new Date(), items = focusItems(t, now);
+  ilReveal($('#today'), focusCard(t, items) + briefCard() + weatherLine(t.weather) + driveLine(t, now) + restToday(t, new Set(items.map(x => x.key)), now) + sysRow());
+  rollIfChanged('focusN', $('#today .sec-h.key .more')); rollIfChanged('temp', $('#tWx .temp'));   // a changed count or temperature rolls in
   const tp = $('#tPlay'); if (tp) tp.onclick = e => { e.stopPropagation(); togglePlay(cardEp()); };   // a remote for the one player
   const tb = $('#tBrief'); if (tb) tb.onclick = () => showTab('brief');
   const tw = $('#tWx'); if (tw) tw.onclick = () => showTab('week');
@@ -1396,7 +1772,7 @@ function renderToday() {
 const cardEp = () => (cur && touched && S.episodes.find(e => e.id === cur.id)) || S.episodes[0];
 function briefCard() {
   const ep = cardEp(); if (!ep) return '';
-  return `<div class="card brief" id="tBrief" data-ep="${esc(ep.id)}"><img src="icon-180.png" alt=""><div class="main"><div class="t" id="tbT"></div><div class="m num"><span id="tbM"></span><span id="tbR"></span></div>
+  return `<div class="card brief" id="tBrief" data-ep="${esc(ep.id)}"><img src="icon-180.png" width="52" height="52" alt=""><div class="main"><div class="t" id="tbT"></div><div class="m num"><span id="tbM"></span><span id="tbR"></span></div>
     <div class="pbar" id="tbBar" hidden><i id="tbLine"></i></div></div>
     <button class="pbtn" id="tPlay" aria-label="Play"></button></div>`;
 }
@@ -1417,7 +1793,8 @@ function updateBriefCard(throttled) {
   $('#tbBar').hidden = !started; $('#tbLine').style.width = (d ? Math.min(100, pos / d * 100) : 0) + '%';
   el.classList.toggle('live', playing);
   const b = $('#tPlay'), st = playing ? 'pause' : 'play';
-  if (b.dataset.st !== st) { b.dataset.st = st; b.innerHTML = playing ? pauseSvg : playSvg; b.setAttribute('aria-label', playing ? 'Pause' : 'Play'); }
+  if (b.dataset.st !== st) { const was = b.dataset.st; b.dataset.st = st; b.innerHTML = playing ? pauseSvg : playSvg; b.setAttribute('aria-label', playing ? 'Pause' : 'Play');
+    if (was && !RM.matches) b.firstElementChild.animate([{opacity: 0, scale: .6}, {opacity: 1, scale: 1}], {duration: 160, easing: EASE}); }   // play/pause morph in one slot
 }
 async function loadToday(fresh) {
   loadRoutines();   // chores: in parallel, never waited on
@@ -1436,19 +1813,52 @@ async function liveReminders(render = true) {
   if (render) { renderToday(); renderWk(); }
 }
 window.hubNativeChanged = () => liveReminders(true);   // the app calls this when Reminders change on the phone
+// A tick: the check draws (220 ms) with a success haptic on the same frame, the row holds, fades (120 ms) and folds
+// away (300 ms) so the rows below glide up into its place; then the list re-renders and anything else that moved
+// glides from where it was (FLIP on transform). Reduced motion: no fold and no glide.
+function tickRow(b) {
+  b.classList.add('done'); hap('success');
+  const row = b.closest('.rem,.fo'); if (row) row.classList.add('ticked');
+  const gone = new Promise(res => setTimeout(() => {
+    if (row) row.classList.add('gone');
+    setTimeout(() => {
+      if (!row || RM.matches || !row.isConnected) return res();
+      const cs = getComputedStyle(row), h = row.offsetHeight;
+      row.style.overflow = 'hidden';
+      const a = row.animate([{height: h + 'px', minHeight: h + 'px', paddingTop: cs.paddingTop, paddingBottom: cs.paddingBottom},
+        {height: '0px', minHeight: '0px', paddingTop: '0px', paddingBottom: '0px'}], {duration: 300, easing: EASE, fill: 'forwards'});
+      a.onfinish = a.oncancel = () => res();
+    }, 120);
+  }, 820));
+  return {row, gone};
+}
+const untick = (b, row) => { b.classList.remove('done'); if (row) { row.classList.remove('ticked', 'gone'); row.style.overflow = ''; row.getAnimations().forEach(x => x.cancel()); } };
+function tickRender() {
+  const box = S.tab === 'week' ? $('#wkBody') : S.tab === 'today' ? $('#today') : null;
+  const LEAF = '.fo,.rem,.ev,.sec-h,.wxc,.drv,.brief,.foot,.wd-h,.chl,.wwarn,.errl,.wk-sep,.now';
+  const keyed = () => { const seen = {}, m = new Map(); if (box) for (const el of box.querySelectorAll(LEAF)) {
+    const k = el.className.split(' ')[0] + '|' + el.textContent.replace(/\s+/g, ' ').trim().slice(0, 90); const n = seen[k] = (seen[k] || 0) + 1; m.set(k + '#' + n, el); } return m; };
+  const before = new Map(); if (box && !RM.matches) for (const [k, el] of keyed()) before.set(k, el.getBoundingClientRect().top);
+  renderToday(); renderWk();
+  if (!box || RM.matches) return;
+  for (const [k, el] of keyed()) {
+    if (el.parentElement && el.parentElement.closest(LEAF)) continue;   // nested in a moving row: it rides along
+    const y0 = before.get(k), dy = y0 === undefined ? null : y0 - el.getBoundingClientRect().top;
+    if (dy === null) el.animate([{opacity: 0}, {opacity: 1}], {duration: 200, easing: EASE});
+    else if (Math.abs(dy) > .5) el.animate([{transform: `translateY(${dy}px)`}, {transform: 'none'}], {duration: 300, easing: EASE});
+  }
+}
 document.addEventListener('click', async e => {
   const b = e.target.closest('.ck'); if (!b) return;
   e.preventDefault(); e.stopPropagation();
   if (b.dataset.chore) return tickChore(b);
   if (b.classList.contains('done')) return;
-  b.classList.add('done'); const row = b.closest('.rem,.fo'); if (row) row.classList.add('gone');
-  try { await native('complete', {id: b.dataset.rid}); }
-  catch (err) { b.classList.remove('done'); if (row) row.classList.remove('gone'); return; }
-  setTimeout(() => {
-    const r = S.today && S.today.reminders;
-    if (r && r.items) r.items = r.items.filter(x => x.id !== b.dataset.rid);
-    renderToday(); renderWk();
-  }, 450);
+  const t = tickRow(b);
+  const ok = await Promise.all([Promise.resolve(native('complete', {id: b.dataset.rid})).then(() => true, () => false), t.gone]).then(r => r[0]);
+  if (!ok) return untick(b, t.row);
+  const r = S.today && S.today.reminders;
+  if (r && r.items) r.items = r.items.filter(x => x.id !== b.dataset.rid);
+  tickRender();
 }, true);
 
 // =====================================================================  WEEK
@@ -1469,7 +1879,11 @@ function dayRows(es, rs, today, now) {
 function renderWk() {
   if (S.tab !== 'week') return;
   const box = $('#wkBody'), t = S.today;
-  if (!t) { box.innerHTML = '<div class="wd"><div class="wd-h"><div class="skel" style="width:35%;height:16px"></div></div><div class="card">' + [64, 48, 56].map(w => `<div class="skrow"><i style="border-radius:4px;width:40px;height:14px"></i><div><div class="skel" style="width:${w}%"></div><div class="skel" style="width:${w - 20}%"></div></div></div>`).join('') + '</div></div>'; return; }
+  if (!t) {   // first load: the next three day headers are real (they come from the clock), their rows are bars
+    const d0 = fromIso(iso(new Date()));
+    box.innerHTML = ilSkel.week([4, 3, 2].map((rows, i) => { const d = addDays(d0, i); return {name: i === 0 ? 'Today' : i === 1 ? 'Tomorrow' : DAY[d.getDay()], date: i < 2 ? dayLabel(d) : `${MON[d.getMonth()]} ${d.getDate()}`, rows}; }));
+    return;
+  }
   const now = new Date(), c = t.calendar || {}, r = t.reminders || {}, w = t.weather && !t.weather.error && t.weather.days ? t.weather : null;
   const evs = c.error ? [] : (c.events || []), rems = r.error ? [] : (r.items || []);
   // how many days of events the server sent: use its own count when it gives one, else 3 (8 once any event shows up past day 3)
@@ -1486,15 +1900,15 @@ function renderWk() {
     let wxh = '', warnh = '';
     if (wd) { const amt = wd.snow >= 2 ? `${Math.round(wd.snow)} cm snow` : wd.rain >= 5 ? `${Math.round(wd.rain)} mm rain` : '', g = wd.gust >= FOCUS.weather.gust ? `gusts ${Math.round(wd.gust)}` : '';
       wxh = `<div class="w num" aria-label="${wx(wd.code)[0]}">${IC[wx(wd.code)[1]]}<span class="hi"><b>${deg(wd.hi)}</b> ${deg(wd.lo)}</span></div>`;
-      if (amt || g) warnh = `<p class="wwarn warn">${IC.tri}${[amt, g].filter(Boolean).join(', ')}</p>`; }   // notable weather: its own line, never cut
+      if (amt || g) warnh = `<p class="wwarn warn">${IC.triS}${[amt, g].filter(Boolean).join(', ')}</p>`; }   // notable weather: its own line, never cut
     const sub = i < 2 ? dayLabel(d) : `${MON[d.getMonth()]} ${d.getDate()}`;
     h += `<div class="wd${none ? ' none' : ''}"><div class="wd-h"><div class="l"><b>${name}</b><span>${sub}</span>${none && i < span ? '<small>Free</small>' : ''}</div>${wxh}</div>${warnh}` +
       choreLine(ds) + (none ? '' : `<div class="card glist">${dayRows(es, rs, i === 0 ? now : null, now)}</div>`) +
       (i === 0 && wd && wd.sunrise ? `<p class="foot num">Sunrise ${wd.sunrise.slice(11, 16)} · sunset ${wd.sunset.slice(11, 16)} · ${dur(wd.daylight)} of daylight</p>` : '') + '</div>';
   }
-  const off = [c.error && 'Calendar', r.error && 'Reminders', t.weather && t.weather.error && 'Weather'].filter(Boolean);
-  if (off.length) h = errLine(`${off.join(', ')} unavailable right now.`, 'today', ' foot') + h;
-  box.innerHTML = h;
+  const off = [c.error && 'Calendar', r.error && 'Reminders', t.weather && t.weather.error && 'the weather'].filter(Boolean);
+  if (off.length) h = errLine(`Can’t load ${andList(off)}.`, 'today', ' foot') + h;
+  ilReveal(box, h);
 }
 
 // =====================================================================  NEWS
@@ -1538,8 +1952,8 @@ function newsBlock(o) {
 function renderNews() {
   if (S.tab !== 'news') return;
   const box = $('#newsBody'), n = newsCur(); setHeader();
-  if (!n && !S.stateDone) { box.innerHTML = `<div class="nsec">${[40, 90, 96, 70, 0, 85, 92, 60].map(w => w ? `<div class="skel" style="width:${w}%;${w === 40 ? 'height:24px;margin-bottom:18px' : ''}"></div>` : '<div style="height:20px"></div>').join('')}</div>`; return; }
-  if (!n) { box.innerHTML = emptyBox('paper', 'No news yet', 'It shows up after the morning brief.'); return; }
+  if (!n && !S.stateDone) { if (!box.querySelector('.il-skel')) box.innerHTML = ilSkel.news(); return; }
+  if (!n) { ilReveal(box, ilEmpty('news', 'No news yet', 'It shows up after the morning brief.')); return; }
   const chips = n.secs.length > 1 ? `<div class="nchips" id="nChips">${n.secs.map((s, i) => `<button class="chip${i ? '' : ' on'}" data-k="${s.key}">${esc(s.chip)}</button>`).join('')}</div>` : '';
   let ix = 0;
   const over = s => s.stories.length ? `<p class="over">${s.stories.length} ${s.isQ ? 'question' : 'stor'}${s.isQ ? (s.stories.length > 1 ? 's' : '') : (s.stories.length > 1 ? 'ies' : 'y')}</p>` : '';
@@ -1550,7 +1964,7 @@ function renderNews() {
   const others = S.news.filter(x => x.id !== n.id);
   const list = others.length ? section(others.every(x => x.sort < n.sort) ? 'Earlier' : 'Other days', '', `<div class="card glist">${others.slice(0, 30).map(x =>
     `<button class="cell" data-n="${esc(x.id)}"><div class="main"><div class="t">${esc(x.label)}</div><div class="m num">${esc(x.count || 'News')}</div></div>${IC.chev}</button>`).join('')}</div>`) : '';
-  box.innerHTML = chips + `<div class="art">${art}</div>` + list;
+  ilReveal(box, chips + `<div class="art">${art}</div>` + list);
   box.querySelectorAll('.nchips .chip').forEach(b => b.onclick = () => newsJump(b.dataset.k, true));
   box.querySelectorAll('[data-n]').forEach(b => b.onclick = () => { S.newsId = b.dataset.n; $('#main').scrollTop = 0; renderNews(); navFade(); });
 }
@@ -1673,7 +2087,7 @@ function renderCaps() {
     prevEnd = c.z;
   });
   if (chapters.length < 2) chapters = [];
-  box.innerHTML = h + (open ? '</p>' : '');
+  ilReveal(box, h + (open ? '</p>' : ''));
   cueEls = [...box.querySelectorAll('.cue')]; cueIdx = -1; markReadMore(); seekGaps();
 }
 // chapter boundaries cut small gaps in the seek bar
@@ -1683,11 +2097,11 @@ function seekGaps() {
   if (!cuts.length) return el.style.removeProperty('--gaps');
   el.style.setProperty('--gaps', 'linear-gradient(90deg,' + cuts.map(p => `transparent calc(${p}% - 1px),var(--bg) calc(${p}% - 1px),var(--bg) calc(${p}% + 1px),transparent calc(${p}% + 1px)`).join(',') + ')');
 }
-// chapters that have a matching News section for this episode get a "Read more" (in the captions and next to the chapter pill)
+// chapters that have a matching News section for this episode get a "Read story" (in the captions and next to the chapter pill)
 function markReadMore() {
   for (const h of $$('#caps h3[data-ch]')) { const old = h.querySelector('.rm'); if (old) old.remove();
     const c = chapters[+h.dataset.ch], hit = c && cur && newsSection(cur.id, c.label);
-    if (hit) h.insertAdjacentHTML('beforeend', `<button class="rm" data-n="${esc(hit.id)}" data-k="${hit.key}">Read more</button>`); }
+    if (hit) h.insertAdjacentHTML('beforeend', `<button class="rm" data-n="${esc(hit.id)}" data-k="${hit.key}">Read story</button>`); }
   const ch = curChapter(), hit = ch && cur && newsSection(cur.id, ch.label), b = $('#readMore');
   b.hidden = !hit; if (hit) { b.dataset.n = hit.id; b.dataset.k = hit.key; }
 }
@@ -1696,7 +2110,7 @@ const curChapter = () => { let c = null; for (const ch of chapters) if (ch.i <= 
 function showChapter() {
   const ch = curChapter(), b = $('#chap');
   const k = chapters.indexOf(ch);
-  b.hidden = !ch; if (ch) b.innerHTML = (k > 0 ? `<em>${k}/${chapters.length - 1}</em>` : '') + `<span>${esc(ch.label)}</span>`;
+  b.hidden = !ch; if (ch) rollSet(b, (k > 0 ? `<em>${k}/${chapters.length - 1}</em>` : '') + `<span>${esc(ch.label)}</span>`);
   markReadMore(); updateMini(); updateBriefCard();
 }
 $('#chap').onclick = () => listSheet();
@@ -1731,11 +2145,16 @@ function seekTo(t, play) {
 }
 
 function findCue(t) { let lo = 0, hi = cues.length - 1, ans = -1; while (lo <= hi) { const m = (lo + hi) >> 1; if (cues[m].a <= t) { ans = m; lo = m + 1; } else hi = m - 1; } return ans; }
+// Follow along: the captions glide to the current sentence on a soft spring (response .5, no bounce); a touch stops it
+let capSp = null;
 function scrollToCue(instant) {
   const el = cueEls[cueIdx]; if (!el) return;
-  const box = $('#caps');
-  box.scrollTo({top: Math.max(0, el.offsetTop - box.clientHeight * 0.33), behavior: instant ? 'auto' : 'smooth'});
+  const box = $('#caps'), to = Math.max(0, Math.min(box.scrollHeight - box.clientHeight, el.offsetTop - box.clientHeight * 0.33));
+  let v = 0; if (capSp) { v = capSp.stop().v; capSp = null; }
+  if (instant || RM.matches || S.tab !== 'brief') { box.scrollTop = to; return; }
+  capSp = spring({from: box.scrollTop, to, v, ...SPR.follow, eps: .5, set: y => { box.scrollTop = y; }, done: () => { capSp = null; }});
 }
+for (const ev of ['touchstart', 'wheel']) $('#caps').addEventListener(ev, () => { if (capSp) { capSp.stop(); capSp = null; } }, {passive: true});
 function updateWords() {
   const c = cues[cueIdx], el = cueEls[cueIdx]; if (!c || !el || !c.ws) return;
   const t = posNow() + 0.08; let k = 0; while (k < c.ws.length && c.ws[k] <= t) k++;
@@ -1760,7 +2179,10 @@ function updateCue(instant) {
   if (follow && S.tab === 'brief') scrollToCue(instant);
 }
 
-function setPlayIcons() { for (const b of [$('#play'), $('#miniPlay')]) { b.setAttribute('aria-label', audio.paused ? 'Play' : 'Pause'); b.querySelector('.icPlay').toggleAttribute('hidden', !audio.paused); b.querySelector('.icPause').toggleAttribute('hidden', audio.paused); } }
+function setPlayIcons() {   // both glyphs stay in one slot; the one not in use is faded and shrunk (.off), so they morph
+  for (const b of [$('#play'), $('#miniPlay')]) { if (!b) continue; const p = audio.paused, a = b.querySelector('.icPlay'), z = b.querySelector('.icPause');
+    b.setAttribute('aria-label', p ? 'Play' : 'Pause'); if (!a || !z) continue;
+    a.removeAttribute('hidden'); z.removeAttribute('hidden'); a.classList.toggle('off', !p); z.classList.toggle('off', p); } }
 function updateBar() {
   const d = audio.duration || (cur ? cur.seconds : 0) || 0, t = posNow();
   if (!seeking) $('#seek').value = d ? Math.round(t / d * 1000) : 0;
@@ -1772,16 +2194,17 @@ function updateBar() {
 // mini player sub-line: chapter and time left ("01 Weather · 0:33 left")
 function miniMeta() {
   const ch = curChapter(), d = audio.duration || (cur ? cur.seconds : 0) || 0, left = d ? fmtT(d - posNow()) + ' left' : '';
-  return [ch ? (ch.n && ch.n !== '00' ? ch.n + ' ' : '') + ch.label : 'Daily Brief', left].filter(Boolean).join(' · ');
+  return [ch ? (ch.n && ch.n !== '00' ? ch.n + ' ' : '') + ch.label : 'Daily brief', left].filter(Boolean).join(' · ');
 }
 function updateMini() {
   // on Today the brief card is the remote; the mini player only takes over once the card has scrolled away
   const card = S.tab === 'today' && cur ? $('#tBrief') : null, cr = card && card.dataset.ep === cur.id ? card.getBoundingClientRect() : null;
   const cardOn = !!cr && cr.bottom > 80 && cr.top < innerHeight - 150;
   const show = !!cur && (cur.ready || cur.streaming) && S.tab !== 'brief' && (touched || !audio.paused) && !cardOn;
-  $('#mini').hidden = !show; document.body.classList.toggle('mini', show);
+  ilMini($('#mini'), show); document.body.classList.toggle('mini', show);
   if (show) { $('#miniT').textContent = epTitle(cur); $('#miniM').textContent = miniMeta(); }
 }
+ilMiniPress($('#mini'));
 $('#mini').onclick = e => { if (!e.target.closest('#miniPlay')) showTab('brief'); };
 $('#miniPlay').onclick = () => togglePlay();
 function savePos(force) {
@@ -1824,10 +2247,16 @@ $('#back').onclick = () => seekTo(Math.max(0, posNow() - 15), false);
 $('#fwd').onclick = () => seekTo(Math.min(audio.duration || (cur ? cur.seconds : 0) || 1e9, posNow() + 30), false);
 const SPEEDS = [1, 1.1, 1.25, 1.5, 0.9];
 const speed = () => LS.get('speed', 1);
-function showSpeed() { $('#speed').innerHTML = `<span>${speed()}×</span>`; }
-$('#speed').onclick = () => { const s = SPEEDS[(SPEEDS.indexOf(speed()) + 1) % SPEEDS.length]; LS.set('speed', s); audio.playbackRate = s; showSpeed(); };
-$('#seek').addEventListener('input', () => { seeking = true; const d = audio.duration || (cur ? cur.seconds : 0) || 0; $('#tCur').textContent = fmtT($('#seek').value / 1000 * d); $('#seek').style.setProperty('--p', $('#seek').value / 10 + '%'); });
-$('#seek').addEventListener('change', () => { const d = audio.duration || (cur ? cur.seconds : 0) || 0; seeking = false; seekTo($('#seek').value / 1000 * d, false); });
+function showSpeed() { let sp = $('#speed span'); if (!sp) { $('#speed').innerHTML = '<span></span>'; sp = $('#speed span'); } rollSet(sp, `<i>${speed()}×</i>`); }
+$('#speed').onclick = () => { const s = SPEEDS[(SPEEDS.indexOf(speed()) + 1) % SPEEDS.length]; LS.set('speed', s); audio.playbackRate = s; hap('selection'); showSpeed(); };
+let scrubCh = null;   // the chapter under the knob while scrubbing: crossing into another one ticks (selection haptic)
+const chapterAt = t => { let c = null; for (const ch of chapters) if (ch.t <= t) c = ch; return c; };
+$('#seek').addEventListener('input', () => { seeking = true; $('#seek').classList.add('scrub'); const d = audio.duration || (cur ? cur.seconds : 0) || 0, t = $('#seek').value / 1000 * d;
+  $('#tCur').textContent = fmtT(t); $('#seek').style.setProperty('--p', $('#seek').value / 10 + '%');
+  const ch = chapters.length ? chapterAt(t) : null; if (scrubCh !== null && ch !== scrubCh) hap('selection'); scrubCh = ch; });
+$('#seek').addEventListener('change', () => { const d = audio.duration || (cur ? cur.seconds : 0) || 0; seeking = false; scrubCh = null; $('#seek').classList.remove('scrub'); seekTo($('#seek').value / 1000 * d, false); });
+$('#seek').addEventListener('pointerdown', () => { $('#seek').classList.add('scrub'); scrubCh = chapters.length ? chapterAt(posNow()) : null; });
+for (const ev of ['pointerup', 'pointercancel', 'blur']) $('#seek').addEventListener(ev, () => { if (!seeking) { $('#seek').classList.remove('scrub'); scrubCh = null; } });
 
 if ('mediaSession' in navigator) {
   const ms = navigator.mediaSession;
@@ -1846,10 +2275,10 @@ async function openEpisode(ep, autoplay) {
   cur = {...ep, ready: false, streaming: false, restored: false, want: 0}; const me = cur; LS.set('ep', ep.id);
   audio.pause(); audio.removeAttribute('src'); audio.load();   // drop the previous episode; a tap can now start this one at once (ensureSrc)
   updateBar(); refreshPlay();
-  $('#epTitle').textContent = epTitle(ep);
+  ilText($('#epTitle'), epTitle(ep));
   const meta = mins(ep.seconds);
-  $('#epSub').textContent = meta;
-  $('#caps').innerHTML = capsSkel(); cues = []; cueEls = []; cueIdx = -1; chapters = []; follow = true; $('#follow').hidden = true; showChapter(); seekGaps();
+  ilText($('#epSub'), meta);
+  $('#caps').innerHTML = ilSkel.caps(); cues = []; cueEls = []; cueIdx = -1; chapters = []; follow = true; $('#follow').hidden = true; showChapter(); seekGaps();
   if ('mediaSession' in navigator) navigator.mediaSession.metadata = new MediaMetadata({title: epTitle(ep), artist: 'Daily Brief', album: 'Hub',
     artwork: [{src: 'icon-512.png', sizes: '512x512', type: 'image/png'}]});
   try {
@@ -1859,9 +2288,9 @@ async function openEpisode(ep, autoplay) {
     } else {
       const full = await api('episodes/' + ep.id);
       $('#caps').classList.add('plain');
-      $('#caps').innerHTML = (full.text || '').split(/\n\s*\n/).map(p => `<p>${esc(p)}</p>`).join('') + '<p class="meta">No captions for this one: it was made before captions existed.</p>';
+      ilReveal($('#caps'), (full.text || '').split(/\n\s*\n/).map(p => `<p>${esc(p)}</p>`).join('') + '<p class="meta">No captions for this one: it was made before captions existed.</p>');
     }
-  } catch { $('#caps').innerHTML = errLine('Couldn\'t load the captions.'); }
+  } catch { ilReveal($('#caps'), errLine('Can’t load the captions.')); }
   // inside the iPhone app, a blob: URL won't play in the web view: stream from the server instead
   let blob = NATIVE ? null : await cachedBlob(ep);
   if (!blob && !NATIVE) {
@@ -1891,17 +2320,18 @@ function listSheet(which) {
     const p = LS.get('pos:' + e.id, 0), done = LS.get('done:' + e.id, false), on = e.id === (cur && cur.id);
     const pos = on ? posNow() : p, dd = (on && audio.duration) || e.seconds || 0, prog = !done && dd && pos > 2 ? Math.min(1, pos / dd) : 0;
     const st = done ? 'Played' : prog ? `${fmtT(dd - pos)} left` : mins(e.seconds);
-    return `<button class="cell row${on ? ' on' : ''}" data-id="${e.id}"><img src="icon-180.png" alt=""><div class="main"><div class="t">${esc(epTitle(e))}</div><div class="m num">${st}${e.vtt ? '' : ' · no captions'}</div>${prog ? `<div class="prog"><i style="width:${(prog * 100).toFixed(1)}%"></i></div>` : ''}</div>${on ? IC.wave : ''}</button>`;
+    return `<button class="cell row${on ? ' on' : ''}" data-id="${e.id}"><img src="icon-180.png" width="44" height="44" alt=""><div class="main"><div class="t">${esc(epTitle(e))}</div><div class="m num">${st}${e.vtt ? '' : ' · no captions'}</div>${prog ? `<div class="prog"><i style="width:${(prog * 100).toFixed(1)}%"></i></div>` : ''}</div>${on ? IC.wave : ''}</button>`;
   }).join('');
-  const b = openSheet('Daily Brief', (has ? '<div class="seg" id="lsSeg"><button data-s="chapters">Chapters</button><button data-s="episodes">Episodes</button></div>' : '') + chs +
-    `<div id="lsE">${eps ? `<div class="group">${eps}</div>` : emptyBox('phones', 'No episodes yet', 'The next brief lands on a weekday morning.')}</div>`);
+  const b = openSheet('Daily brief', (has ? '<div class="seg" id="lsSeg"><button data-s="chapters">Chapters</button><button data-s="episodes">Episodes</button></div>' : '') + chs +
+    `<div id="lsE">${eps ? `<div class="group">${eps}</div>` : ilEmpty('brief', 'No episodes yet', 'The next brief lands on a weekday morning.')}</div>`);
   const show = t => { b.querySelectorAll('#lsSeg button').forEach(z => z.classList.toggle('on', z.dataset.s === t));
     if (has) b.querySelector('#lsC').hidden = t !== 'chapters'; b.querySelector('#lsE').hidden = t !== 'episodes'; b.scrollTop = 0; };
   b.querySelectorAll('#lsSeg button').forEach(z => z.onclick = () => show(z.dataset.s));
   show(has && which !== 'episodes' ? 'chapters' : 'episodes');
   b.querySelectorAll('[data-k]').forEach(x => x.onclick = () => { closeSheet(); seekTo(chapters[+x.dataset.k].t, true); });
   b.querySelectorAll('[data-id]').forEach(x => x.onclick = () => { closeSheet(); playEpisode(S.episodes.find(e => e.id === x.dataset.id)); });
-  const on = b.querySelector('#lsC:not([hidden]) .on'); if (on) on.scrollIntoView({block: 'center'});
+  const on = b.querySelector('#lsC:not([hidden]) .on');   // centre the current chapter inside the sheet only (scrollIntoView would also scroll the page behind)
+  if (on) b.scrollTop += on.getBoundingClientRect().top - b.getBoundingClientRect().top - (b.clientHeight - on.offsetHeight) / 2;
 }
 $('#eplist').onclick = () => listSheet('episodes');
 
@@ -2096,7 +2526,7 @@ async function loadWeek() {
   const sun = addDays(week, 6);
   $('#wLabel').innerHTML = `${iso(week) === iso(monday(new Date())) ? 'This week' : 'Week of ' + MON[week.getMonth()] + ' ' + week.getDate()}<small>${dayLabel(week)} – ${dayLabel(sun)}</small>`;
   try { weekLines = await api(`hours?from=${iso(week)}&to=${iso(sun)}`); renderWeek(); }
-  catch (e) { $('#hoursBody').innerHTML = `<div class="empty"><b>Couldn't load hours</b>${esc(e.message)}</div>`; }
+  catch (e) { $('#hoursBody').innerHTML = `<div class="empty"><b>Can’t load hours</b>${esc(e.message)}</div>`; }
 }
 $('#wPrev').onclick = () => { week = addDays(week, -7); loadWeek(); };
 $('#wNext').onclick = () => { week = addDays(week, 7); loadWeek(); };
@@ -2195,13 +2625,12 @@ function editLine(x) {
 }
 
 // =====================================================================  start
-const capsSkel = () => `<div class="capskel">${[92, 84, 96, 60, 0, 88, 94, 72].map(w => w ? `<div class="skel" style="width:${w}%"></div>` : '<br>').join('')}</div>`;
 async function loadState(first) {
   try { applyState(await api('state'), first, true); }
   catch (e) {
     S.stateDone = true; if (S.tab === 'news') renderNews();
     if (first && !S.cachedState && !cur) { $('#epTitle').textContent = ''; $('#epSub').textContent = ''; $('#v-brief').classList.add('noep'); }
-    if (first && !S.cachedState) { $('#caps').innerHTML = errLine("Can't reach the hub right now.", 'state'); toast("Can't reach the hub"); }
+    if (first && !S.cachedState) { ilReveal($('#caps'), errLine(NO_HUB + '.', 'state')); toast(NO_HUB); }
   }
 }
 function applyState(st, first, live) {
@@ -2216,7 +2645,7 @@ function applyState(st, first, live) {
       const want = first ? LS.get('ep', null) : null;
       const ep = (first && want && st.episodes.find(e => e.id === want && !LS.get('done:' + e.id, false))) || st.episodes[0];
       if (ep && (!cur || ep.id !== cur.id || ep.bytes !== cur.bytes)) openEpisode(ep, false);
-      else if (!ep) { $('#caps').innerHTML = emptyBox('phones', 'No episodes yet', 'The next brief lands on a weekday morning.'); $('#epTitle').textContent = ''; $('#epSub').textContent = ''; }
+      else if (!ep) { ilReveal($('#caps'), ilEmpty('brief', 'No episodes yet', 'The next brief lands on a weekday morning.')); $('#epTitle').textContent = ''; $('#epSub').textContent = ''; }
       $('#v-brief').classList.toggle('noep', !ep && !cur);
     }
   }
@@ -2238,33 +2667,39 @@ document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible') { setHeader(); loadState(false); loadToday(false); loadStatus(false); loadChangelog(false); if (S.tab === 'hours') loadWeek(); }
   else savePos(true);
 });
-// Pull down at the top of Today, Week or News: fresh calendar, reminders, weather and news.
+// Pull down at the top of Today, Week or News: fresh calendar, reminders, weather and news. The page follows the finger
+// on a rubber band (it gives less the further it goes); past the line it arms (light haptic) and, released, it springs
+// to the spinner's place and back with the finger's velocity.
 (() => {
-  const m = $('#main'), ptr = $('#ptr'), MAX = 120, GO = 72;
-  let y0 = null, d = 0, busy = false;
-  const set = (px, anim) => {
-    m.style.transition = anim ? 'transform .35s var(--spring)' : 'none';
-    m.style.transform = px ? `translateY(${px}px)` : '';
+  const m = $('#main'), ptr = $('#ptr'), GO = 72, HOLD = 52;
+  let y0 = null, d = 0, busy = false, armed = false, pts = [], sp = null;
+  const set = px => {
+    d = px; m.style.transform = px > .5 ? `translateY(${px}px)` : '';
     ptr.style.opacity = busy ? 1 : Math.min(1, px / GO);
     if (!busy) ptr.firstElementChild.style.transform = `rotate(${px * 4}deg)`;
   };
+  const go = (to, v = 0) => { if (sp) sp.stop(); sp = spring({from: d, to, v, ...SPR.ui, set, done: () => { sp = null; }}); };
   m.addEventListener('touchstart', e => {
-    y0 = (busy || S.tab === 'brief' || m.scrollTop > 0 || e.touches.length > 1) ? null : e.touches[0].clientY; d = 0;
+    y0 = (busy || S.tab === 'brief' || m.scrollTop > 0 || e.touches.length > 1) ? null : e.touches[0].clientY;
+    if (y0 !== null && sp) { const r = sp.stop(); sp = null; const o = Math.max(0, Math.min(r.x, 300)); y0 -= o * 360 / (.55 * (360 - o)); }   // caught on its way back: keep it where it is
+    pts = []; armed = false;
   }, {passive: true});
   m.addEventListener('touchmove', e => {
     if (y0 === null) return;
     const dy = e.touches[0].clientY - y0;
-    if (m.scrollTop > 0) { y0 = null; if (d) set(0); d = 0; return; }
-    if (dy <= 0) { if (d) set(0); d = 0; return; }
+    if (m.scrollTop > 0) { y0 = null; if (d) go(0); return; }
+    if (dy <= 0) { if (d) set(0); return; }
     e.preventDefault();
-    d = Math.min(MAX, dy * 0.5); set(d); ptr.classList.toggle('ready', d >= GO);
+    set(rubberband(dy, 360)); pts.push([performance.now(), d]); if (pts.length > 12) pts.shift();
+    const ready = d >= GO; ptr.classList.toggle('ready', ready);
+    if (ready && !armed) hap('light'); armed = ready;
   }, {passive: false});
   const end = async () => {
-    if (y0 === null) return; y0 = null;
-    if (d < GO) { set(0, true); d = 0; return; }
-    busy = true; ptr.firstElementChild.style.transform = ''; ptr.classList.add('spin'); set(52, true);
+    if (y0 === null) return; y0 = null; const v = velo(pts);
+    if (d < GO) { ptr.classList.remove('ready'); go(0, v); return; }
+    busy = true; ptr.firstElementChild.style.transform = ''; ptr.classList.add('spin'); go(HOLD, v);
     try { await Promise.all([loadToday(true), loadState(false), loadStatus(true)]); }
-    finally { busy = false; ptr.classList.remove('spin', 'ready'); set(0, true); d = 0; }
+    finally { busy = false; ptr.classList.remove('spin', 'ready'); go(0); }
   };
   m.addEventListener('touchend', end); m.addEventListener('touchcancel', end);
 })();
@@ -2292,6 +2727,7 @@ if (NATIVE) (() => {
 
 // relative times ("in 2 h 10 min") and the ranking move with the clock
 setInterval(() => { if (document.visibilityState !== 'visible') return; setHeader(); renderToday(); renderWk(); }, 60000);
+$('#caps').innerHTML = ilSkel.caps();   // the Brief's first-load skeleton (the real captions resolve over it)
 showSpeed(); showTab(S.tab); paintCached(); loadState(true); loadToday(false); loadStatus(false);
 requestAnimationFrame(() => setTimeout(() => loadChangelog(true), 0));   // What's new: after first paint, never in the way
 </script>
