@@ -1294,12 +1294,12 @@ const FOCUS = {
     closure: 95,            // the A-73 is closed somewhere (Québec 511 works/events): never hidden, above the drive row
     alert: 93,              // an official weather warning for Beauce or Québec City (Environment Canada): red, never hidden, below a closure, above the drive row
     drive: {soon: 92, later: 64, weather: [70, 82]},  // A-73 not bare [work-day morning, other times]; bad weather at the next drive [later, within FOCUS.drive.near h]
-    chore: {morning: 30, evening: 38},  // a chore due today (laundry, hair wash…): a light nudge, below every reminder, bin and drive row (above all-day events and tomorrow's first event)
+    chore: {morning: 30, evening: 38},  // a chore due today (laundry, hair wash…): a light nudge, below every reminder, bin and drive row (above all-day events and tomorrow's first event); a money check is this + 1
     notifyAsk: 36,          // app only, once: "Get bin and chore alerts" (iOS hasn't asked yet and an alert is due within 24 h); below an evening chore
     run: 68                 // "Run today" on a run day: just under a reminder due today, above the daytime bin row
   },
   notify: {bin: '19:00', chores: '10:00', days: 7},  // app notifications: bin night the evening before pickup, chores at 10 AM, this many days ahead
-  chores: {max: 2},         // at most this many chores in Focus; all of them show under their day in Week
+  chores: {max: 2, money: 1},  // at most this many chores in Focus, plus this many money checks (net worth first); all of them show under their day in Week
   run: {days: [2, 4], from: 14, until: 21},   // run days (0 = Sunday: Tue, Thu) and the hours "Run today" shows [from, until)
   drive: {workDays: [1, 2, 3, 4, 5], morningUntil: 9, eveningFrom: 19, ahead: 14, near: 3},  // days he drives (0 = Sunday), line hours, look-ahead h
   weather: {days: 3, snow: 5, rain: 10, low: -20, gust: 60},   // cm, mm, °C, km/h
@@ -1372,7 +1372,7 @@ function focusItems(t, now = new Date()) {
   try { const a = alertFocus(t, now); if (a) out.push(a); } catch (e) { /* the alerts never break Focus */ }
   try { const r = driveFocus(t, now); if (r) out.push(r); } catch (e) { /* the drive never breaks Focus */ }
 
-  // chores: light rows with a tick, never red, never "overdue" (they simply leave at midnight)
+  // chores and money checks: light rows with a tick, never red, never "overdue" (they simply leave at midnight)
   try { out.push(...choreFocus(now)); } catch (e) { /* chores never break Focus */ }
   try { const r = runFocus(t, now); if (r) out.push(r); } catch (e) { /* the run row never breaks Focus */ }
   try { const n = notifyFocus(t, now); if (n) out.push(n); } catch (e) { /* the alerts offer never breaks Focus */ }
@@ -1443,10 +1443,15 @@ function alertSheet() {
     : `<div class="cell wrap drs"><span class="mk ok">${IC.okc}</span><div class="main"><div class="t">No weather alerts right now</div><div class="m">Beauce and Québec City</div></div></div>`;
   openSheet('Weather alerts', `<div class="group">${body}</div><p class="foot">Source: Environment and Climate Change Canada</p>`);
 }
+// Chores (rule order, at most FOCUS.chores.max) and money checks (kind 'money': at most FOCUS.chores.money, the monthly one first,
+// one point above a chore) are capped apart, after the hidden ones are taken out. Same tick and store for both.
 function choreFocus(now) {
-  const P = FOCUS.score.chore, sc = now.getHours() >= FOCUS.evening ? P.evening : P.morning;
-  const hid = hideMap(now);
-  return choresOn(iso(now)).filter(r => hid['ch:' + r.id] !== iso(now)).slice(0, FOCUS.chores.max).map((r, i) => ({score: sc - i / 10, icon: 'ring', text: r.title, why: choreWhy(r), key: 'ch:' + r.id, chore: r.id}));
+  const P = FOCUS.score.chore, sc = now.getHours() >= FOCUS.evening ? P.evening : P.morning, today = iso(now);
+  const hid = hideMap(now), due = choresOn(today).filter(r => hid['ch:' + r.id] !== today);
+  const row = (r, score) => ({score, icon: 'ring', text: r.title, why: choreWhy(r), key: 'ch:' + r.id, chore: r.id});
+  const money = due.filter(r => r.kind === 'money').sort((a, b) => Number.isInteger(b.monthday) - Number.isInteger(a.monthday));
+  return [...due.filter(r => r.kind !== 'money').slice(0, FOCUS.chores.max).map((r, i) => row(r, sc - i / 10)),
+    ...money.slice(0, FOCUS.chores.money).map(r => row(r, sc + 1))];
 }
 // run days: one light row with a tick ("Run today"), never orange or red; the weather right now, not a forecast.
 // Silent once ticked today ('runDone'), on other days and hours, and when a run is already in the calendar (that event's row does the job).
@@ -1562,7 +1567,7 @@ function driveSheet() {
 RETRY.drive = () => loadToday(true);
 
 // ---------------------------------------------------------------------  CHORES (Hub routines store, /api/hub/routines)
-// {rules: [{id, title, weekday (Mon = 0) | every_days}], done: {id: last ISO date}, due: [ids due today], days: [{date, due}], now}.
+// {rules: [{id, title, weekday (Mon = 0) | every_days | monthday, kind? ('money')}], done: {id: last ISO date}, due: [ids due today], days: [{date, due}], now}.
 // Anything else (missing, null, {error}) shows nothing. A tick writes only to the Hub's own routines store.
 const rtOk = d => !!d && typeof d === 'object' && !d.error && Array.isArray(d.rules) && Array.isArray(d.days);
 S.choreHide = {};   // id -> date ticked here, while the tick is on its way (optimistic)
@@ -1574,6 +1579,7 @@ function choresOn(ds) {
   return ids.map(id => R.rules.find(r => r && r.id === id)).filter(r => r && r.title && S.choreHide[r.id] !== ds);
 }
 function choreWhy(r) {
+  if (r.kind === 'money') return Number.isInteger(r.monthday) ? 'Once a month' : 'Once a week';   // never "chore", no numbers
   if (Number.isInteger(r.weekday) && r.weekday >= 0 && r.weekday < 7) return DAY[(r.weekday + 1) % 7] + ' chore';
   const last = S.routines.done && typeof S.routines.done[r.id] === 'string' ? fromIso(S.routines.done[r.id]) : null;
   const every = r.every_days ? `Every ${r.every_days} days` : 'Chore';
