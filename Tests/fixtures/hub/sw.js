@@ -24,6 +24,12 @@ self.addEventListener('fetch', e => {
     fetch(r).then(res => {
       if (res.ok) { const cp = res.clone(); caches.open(V).then(c => c.put(r, cp)); }
       return res;
-    }).catch(() => caches.match(r).then(m => m || Response.error()))
+    }).catch(() => caches.match(r).then(m => {
+      if (!m) return Response.error();
+      if (!u.pathname.startsWith('/api/')) return m;
+      // data from the cache: say so, so the page can show how old it is ("Updated 05:02")
+      const h = new Headers(m.headers); h.set('X-Hub-Cached', '1');
+      return new Response(m.body, {status: m.status, statusText: m.statusText, headers: h});
+    }))
   );
 });

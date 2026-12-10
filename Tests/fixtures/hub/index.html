@@ -175,6 +175,7 @@ nav#tabs button.on{color:var(--accent-tx)}
 .retry{flex:none;position:relative;height:36px;padding:0 14px;border-radius:var(--r-s);background:var(--fill);color:var(--tx);font-size:.88rem;font-weight:600;transition:transform var(--t-press) var(--spring)}
 .retry::after{content:"";position:absolute;inset:-4px -2px}
 .foot.errl{padding:12px 4px 0}
+#fresh{padding-top:16px}
 /* empty state: icon, one bold line, one muted line */
 .empty{color:var(--mu);text-align:center;padding:64px 28px;font-size:.88rem;line-height:1.45;text-wrap:balance}
 .empty>svg{width:28px;height:28px;margin:0 auto 12px;color:var(--mu)}
@@ -997,6 +998,8 @@ async function api(path, o = {}) {
   const r = await fetch('/api/hub/' + path, {method: o.method || 'GET', headers: h, body});
   const d = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(d.error || ('HTTP ' + r.status));
+  // offline, the service worker answers from its cache and says so: marked here, never stored (not enumerable)
+  if (r.headers.get('X-Hub-Cached') && d && typeof d === 'object' && !Array.isArray(d)) Object.defineProperty(d, '_cached', {value: true});
   return d;
 }
 let toastT;
@@ -1846,11 +1849,25 @@ function restToday(t, used, now) {
   }
   return h;
 }
+// "Updated 05:02": how old Today's data is, only when that matters (older than 30 min, or the last refresh failed).
+// at and now in ms (or Dates); err = the last refresh failed or came from the service worker's cache.
+function freshText(at, now, err, online) {
+  if (!at) return '';
+  const a = new Date(at), n = new Date(now);
+  if (!err && n - a <= 30 * 60e3) return '';
+  const days = Math.round((new Date(n.getFullYear(), n.getMonth(), n.getDate()) - new Date(a.getFullYear(), a.getMonth(), a.getDate())) / 864e5);
+  return 'Updated ' + (days <= 0 ? hhmm(a) : days === 1 ? 'yesterday ' + hhmm(a) : days + ' days ago') + (err ? ' · ' + (online ? NO_HUB : 'No connection') : '');
+}
+function freshLine(now = Date.now()) {
+  if (S.todayTry && now - S.todayTry < 5000) return '';   // a refresh is under way: give it 5 s first
+  const t = freshText(S.todayAt, now, S.todayErr, navigator.onLine);
+  return t ? `<p class="foot" id="fresh">${esc(t)}</p>` : '';
+}
 function renderToday() {
   if (S.tab !== 'today') return;
   if (!S.today) { $('#today').innerHTML = ilSkel.today(); updateMini(); return; }   // first load only: the real rows resolve over it
   const t = S.today, now = new Date(), items = focusItems(t, now);
-  ilReveal($('#today'), focusCard(t, items) + briefCard() + weatherLine(t.weather) + driveLine(t, now) + restToday(t, new Set(items.map(x => x.key)), now) + sysRow());
+  ilReveal($('#today'), focusCard(t, items) + briefCard() + weatherLine(t.weather) + driveLine(t, now) + restToday(t, new Set(items.map(x => x.key)), now) + sysRow() + freshLine(+now));
   rollIfChanged('focusN', $('#today .sec-h.key .more')); rollIfChanged('temp', $('#tWx .temp'));   // a changed count or temperature rolls in
   const tp = $('#tPlay'); if (tp) tp.onclick = e => { e.stopPropagation(); tapPlay(() => togglePlay(cardEp())); };   // a remote for the one player
   const tb = $('#tBrief'); if (tb) tb.onclick = () => showTab('brief');
@@ -1891,8 +1908,17 @@ function updateBriefCard(throttled) {
 }
 async function loadToday(fresh) {
   loadRoutines();   // chores: in parallel, never waited on
-  try { S.today = await api('today' + (fresh ? '?fresh=1' : '')); LS.set('c:today', {at: Date.now(), d: S.today}); }
-  catch (e) { if (!S.today) S.today = {weather: {error: e.message}, calendar: {error: e.message}, reminders: {error: e.message}}; }
+  S.todayTry = Date.now();   // a refresh under way: no "Updated" line for its first 5 s, so a cold open never flashes it
+  setTimeout(() => { if (S.todayTry) renderToday(); }, 5200);   // still waiting after 5 s: say how old Today is
+  try {
+    const d = await api('today' + (fresh ? '?fresh=1' : ''));
+    if (d._cached) {   // the service worker's copy (offline): what's on screen is at least as new, and keeps its real age
+      if (!S.today || !S.todayAt) S.today = d;
+      S.todayAt = S.todayAt || (LS.get('c:today', null) || {}).at || null; S.todayErr = true;
+    } else { S.today = d; S.todayAt = Date.now(); S.todayErr = false; LS.set('c:today', {at: S.todayAt, d}); }
+  }
+  catch (e) { S.todayErr = true; if (!S.today) S.today = {weather: {error: e.message}, calendar: {error: e.message}, reminders: {error: e.message}}; }
+  S.todayTry = 0;
   if (NATIVE) await liveReminders(false);
   renderToday(); renderWk(); if (window._drBody) window._drBody();
   syncNotifySoon(); syncBadge();
@@ -2786,7 +2812,8 @@ function paintCached() {
   const st = LS.get('c:state', null);
   if (st && st.episodes) { S.cachedState = true; try { applyState(st, true, false); } catch (e) { console.log(e); } }
   const t = LS.get('c:today', null);
-  if (t && t.d && Date.now() - t.at < 36 * 3600e3) S.today = t.d;
+  if (t && t.d && Date.now() - t.at < 36 * 3600e3) { S.today = t.d; S.todayAt = t.at; }
+  S.todayTry = Date.now();   // loadToday() starts right after this: no "Updated" line before it answers
   S.status = LS.get('c:status', null);
   const rt = LS.get('c:routines', null);
   if (rt && rtOk(rt.d) && Date.now() - rt.at < 36 * 3600e3) S.routines = rt.d;
