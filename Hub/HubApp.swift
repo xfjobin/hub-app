@@ -16,7 +16,6 @@ struct HubApp: App {
         WindowGroup {
             RootView()
                 .environmentObject(store)
-                .preferredColorScheme(.dark)
         }
     }
 }
@@ -26,7 +25,7 @@ struct RootView: View {
 
     var body: some View {
         ZStack {
-            Color.black.ignoresSafeArea()
+            Color("LaunchBackground").ignoresSafeArea()   // follows light/dark, like the page
             if let link = store.link {
                 HubWebView(link: link) { store.problem = $0; store.link = nil }
                     .ignoresSafeArea()

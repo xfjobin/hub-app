@@ -1,7 +1,7 @@
 // Hub service worker: keeps the app and the last data usable with no signal.
 // Network first; the cached copy is only used when the network fails.
 // Episode audio is cached by the page itself (cache "hub-media"), not here.
-const V = 'hub-v1';
+const V = 'hub-v2';
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(V).then(c => c.addAll(['./', 'manifest.webmanifest', 'icon-180.png', 'icon-512.png'])));

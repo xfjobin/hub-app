@@ -37,8 +37,9 @@ struct HubWebView: UIViewRepresentable {
 
         let web = WKWebView(frame: .zero, configuration: cfg)
         web.isOpaque = false
-        web.backgroundColor = .black
-        web.scrollView.backgroundColor = .black
+        let bg = UIColor(named: "LaunchBackground") ?? .black   // the page's background, light or dark
+        web.backgroundColor = bg
+        web.scrollView.backgroundColor = bg
         web.scrollView.contentInsetAdjustmentBehavior = .never  // the page handles safe areas itself
         web.allowsBackForwardNavigationGestures = false
         web.allowsLinkPreview = false

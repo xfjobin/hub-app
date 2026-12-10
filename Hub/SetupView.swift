@@ -26,7 +26,7 @@ struct SetupView: View {
                 .keyboardType(.URL)
                 .focused($focused)
                 .padding(14)
-                .background(Color(white: 0.11), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
             if let error {
                 Text(error).font(.footnote).foregroundStyle(.orange)
             }
@@ -36,14 +36,14 @@ struct SetupView: View {
                 } label: {
                     Label("Paste", systemImage: "doc.on.clipboard")
                         .frame(maxWidth: .infinity).padding(.vertical, 14)
-                        .background(Color(white: 0.17), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                        .background(Color(.tertiarySystemFill), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                 }
                 Button(action: save) {
                     Text("Open")
                         .fontWeight(.semibold)
                         .frame(maxWidth: .infinity).padding(.vertical, 14)
-                        .background(Color.accentColor, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                        .foregroundStyle(.white)
+                        .background(Color("Amber"), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                        .foregroundStyle(Color(red: 0.106, green: 0.102, blue: 0.094))
                 }
             }
             .buttonStyle(.plain)

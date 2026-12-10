@@ -1,2 +1,3 @@
 out/
 app-debug.txt
+__pycache__/
