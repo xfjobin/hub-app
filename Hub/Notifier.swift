@@ -10,6 +10,10 @@ import UserNotifications
 ///                                            `ask` is true and iOS hasn't asked yet; not asked yet and no
 ///                                            `ask`: nothing is scheduled (and nothing removed).
 ///   notify.pending                        -> [{id, at, title, body}] sorted by time
+///   badge.set {count}                     -> {status, count}. Sets the app icon badge only when notifications
+///                                            are authorized or provisional (never asks); count is what was
+///                                            set, or the last stored count when not allowed.
+///   badge.get                             -> the last count set (0 if none), kept in UserDefaults
 /// Never asks for permission at launch: only a notify.set with ask: true does.
 /// Test hook: launch argument `-hubNotifyTest 1` asks for provisional permission instead
 /// (no system prompt, so the simulator test can schedule without a tap).
@@ -53,7 +57,7 @@ final class Notifier {
         if st == "notDetermined" {
             guard ask else { return ["status": st, "scheduled": 0] }
             let opts: UNAuthorizationOptions = UserDefaults.standard.bool(forKey: "hubNotifyTest")
-                ? [.alert, .sound, .provisional] : [.alert, .sound, .badge]
+                ? [.alert, .sound, .badge, .provisional] : [.alert, .sound, .badge]
             _ = try await center.requestAuthorization(options: opts)
             st = await status()
         }
@@ -92,5 +96,18 @@ final class Notifier {
             return (d, ["id": r.identifier, "at": at, "title": r.content.title, "body": r.content.body])
         }
         return found.sorted { $0.0 < $1.0 }.map(\.1)
+    }
+
+    private static let badgeKey = "hubBadgeCount"
+
+    var badge: Int { UserDefaults.standard.integer(forKey: Self.badgeKey) }
+
+    func setBadge(_ count: Int) async throws -> [String: Any] {
+        let st = await status()
+        guard st == "authorized" || st == "provisional" else { return ["status": st, "count": badge] }
+        let n = max(0, count)
+        try await center.setBadgeCount(n)
+        UserDefaults.standard.set(n, forKey: Self.badgeKey)
+        return ["status": st, "count": n]
     }
 }

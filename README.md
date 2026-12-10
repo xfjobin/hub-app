@@ -17,6 +17,10 @@ https://xavier-calendar-mcp.fly.dev/hub/<token>/.
     notification with the items still ahead (`at` is ISO 8601 with offset; earliest first, at most 60).
     Permission is asked only when `ask: true`; before that, nothing is scheduled. Never asked at launch.
   - `notify.pending` → `[{id, at, title, body}]`, soonest first.
+- Haptics and the app icon badge, same bridge:
+  - `haptic {style}` → `true`; style `"light"` (default), `"medium"` or `"success"`.
+  - `badge.set {count}` → `{status, count}`: sets the badge only when notifications are authorized or
+    provisional (never asks); otherwise `count` is the last one stored. `badge.get` → that last count (0 if none).
 - Links outside the Hub open in Safari; a rotated link asks for the new one.
 - Siri and Shortcuts: "Play today's brief in Hub" opens the app and plays the newest brief; "Open Hub today" opens Today.
   For the drive, put it on the Action button: Settings > Action Button > Shortcut > Hub > Play today's brief.
@@ -29,7 +33,7 @@ No Mac needed. Every push to `main` runs `.github/workflows/app.yml` on a GitHub
 2. **simulator**: `Tests/run_sim.sh` runs the app in an iPhone simulator against
    `Tests/mock_hub.py` (a copy of the Hub page in `Tests/fixtures/hub/` plus a 45-second test
    episode), presses play, and checks the audio position advances; the `notify` case schedules two
-   notifications through the bridge and reads them back. A failed case runs once more before it counts.
+   notifications through the bridge and reads them back; the `badge` case sets the badge to 3 and reads it back. A failed case runs once more before it counts.
 3. **testflight**: archives, signs with an Apple-managed certificate and uploads to App Store
    Connect; the build shows up in TestFlight ("Me" group). Needs the repo secrets
    `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8` (App Store Connect API key, Admin).

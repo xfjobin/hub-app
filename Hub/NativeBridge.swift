@@ -1,5 +1,6 @@
 import EventKit
 import Foundation
+import UIKit
 import WebKit
 
 /// What the Hub page can ask the app for, via
@@ -10,6 +11,9 @@ import WebKit
 ///   notify.set {items: [{id, at, title, body}], ask: Bool?} -> {status, scheduled: n}
 ///                         (replaces all pending local notifications; asks permission only with ask: true)
 ///   notify.pending     -> [{id, at, title, body}] sorted by time
+///   haptic {style?: "light" | "medium" | "success"} -> true (default light)
+///   badge.set {count}  -> {status, count} (only when notifications are authorized or provisional; never asks)
+///   badge.get          -> the last badge count set (0 if none)
 /// Details and the `-hubNotifyTest 1` simulator hook: Notifier.swift.
 final class NativeBridge: NSObject, WKScriptMessageHandlerWithReply {
     func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage,
@@ -33,12 +37,31 @@ final class NativeBridge: NSObject, WKScriptMessageHandlerWithReply {
                     replyHandler(try await Notifier.shared.set(items, ask: body["ask"] as? Bool ?? false), nil)
                 case "notify.pending":
                     replyHandler(await Notifier.shared.pending(), nil)
+                case "haptic":
+                    Self.haptic(body["style"] as? String ?? "light")
+                    replyHandler(true, nil)
+                case "badge.set":
+                    guard let count = (body["count"] as? NSNumber)?.intValue else { return replyHandler(nil, "no count") }
+                    replyHandler(try await Notifier.shared.setBadge(count), nil)
+                case "badge.get":
+                    replyHandler(Notifier.shared.badge, nil)
                 default:
                     replyHandler(nil, "unknown op \(op)")
                 }
             } catch {
                 replyHandler(nil, error.localizedDescription)
             }
+        }
+    }
+
+    @MainActor private static func haptic(_ style: String) {
+        switch style {
+        case "success":
+            UINotificationFeedbackGenerator().notificationOccurred(.success)
+        case "medium":
+            UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+        default:
+            UIImpactFeedbackGenerator(style: .light).impactOccurred()
         }
     }
 }

@@ -133,6 +133,30 @@ window.hubNotifyCase();
 JS
 )
 EXPECT='notify pending=2 scheduled=2' run_case notify hub 0 -hubNotifyTest 1 -hubTestJS "$NOTIFY"
+# 7. app icon badge through the bridge: allow notifications (provisional in test mode), set 3, read it back
+BADGE=$(cat <<'JS'
+(() => {
+  const t0 = Date.now();
+  const bridge = (op, args = {}) => window.webkit.messageHandlers.hub.postMessage({op, ...args});
+  const run = async () => {
+    try {
+      await bridge('notify.set', {ask: true, items: []});
+      const r = await bridge('badge.set', {count: 3});
+      await bridge('haptic', {style: 'success'});
+      const n = await bridge('badge.get');
+      window.hubLog(`badge=${n} set=${r.count} status=${r.status}`);
+    } catch (e) { window.hubLog('badge error ' + (e && e.message || e)); }
+  };
+  const wait = () => {
+    if (window.hubLog && window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.hub) return run();
+    if (Date.now() - t0 > 15000) return console.log('badge error page not ready');
+    setTimeout(wait, 300);
+  };
+  wait();
+})();
+JS
+)
+EXPECT='badge=3 ' run_case badge hub 0 -hubNotifyTest 1 -hubTestJS "$BADGE"
 
 echo "===== results ====="; printf "%s" "$RESULTS"
 if printf "%s" "$RESULTS" | grep -q ": FAIL"; then exit 1; fi
