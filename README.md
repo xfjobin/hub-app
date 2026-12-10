@@ -13,10 +13,21 @@ https://xavier-calendar-mcp.fly.dev/hub/<token>/.
   `webkit.messageHandlers.hub.postMessage({op: "reminders" | "complete", ...})`.
 - Local notifications the page schedules through the same bridge (`Hub/Notifier.swift`):
   - `notify.status` → `"authorized" | "provisional" | "denied" | "notDetermined"`.
-  - `notify.set {items: [{id, at, title, body}], ask}` → `{status, scheduled}`: replaces every pending
-    notification with the items still ahead (`at` is ISO 8601 with offset; earliest first, at most 60).
-    Permission is asked only when `ask: true`; before that, nothing is scheduled. Never asked at launch.
+  - `notify.set {items: [{id, at, title, body}], ask, skip}` → `{status, scheduled}`: replaces the pending
+    notifications with the items still ahead (`at` is ISO 8601 with offset; earliest first, at most 60 in all),
+    keeping the `drive:` ones only the background refresh makes. Permission is asked only when `ask: true`;
+    before that, nothing is scheduled. Never asked at launch. `skip` (optional, ids) is stored: the background
+    refresh won't schedule those ids (e.g. a bin night the page already knows is done).
   - `notify.pending` → `[{id, at, title, body}]`, soonest first.
+  - `notify.refresh` → `{status, scheduled, kept}` or `{error}`: runs the background refresh now.
+- Background refresh (`Hub/Refresher.swift`, background mode `fetch`, task `com.xfjobin.hub.refresh`): when
+  the app goes to the background it asks iOS for a refresh an hour later at the earliest. **iOS decides when
+  (and whether) it runs: it is not a guaranteed alert.** Each run fetches `GET <base>/api/hub/notify-plan`
+  (Bearer token) — `{items: [{id, at, title, body}], parts: {bins, chores, drive}, now}` — and, for each kind
+  whose part is `true` (ids `bin:`, `ch:`, `drive:`), replaces that kind's pending alerts with the plan's,
+  minus the stored `skip` ids; a kind that is `false` keeps what it has. Never asks for permission; nothing
+  changes when notifications aren't allowed, there's no link, or the server answers an error (an older
+  server answers 404).
 - Haptics and the app icon badge, same bridge:
   - `haptic {style}` → `true`; style `"light"` (default), `"medium"` or `"success"`.
   - `badge.set {count}` → `{status, count}`: sets the badge only when notifications are authorized or
@@ -33,7 +44,10 @@ No Mac needed. Every push to `main` runs `.github/workflows/app.yml` on a GitHub
 2. **simulator**: `Tests/run_sim.sh` runs the app in an iPhone simulator against
    `Tests/mock_hub.py` (a copy of the Hub page in `Tests/fixtures/hub/` plus a 45-second test
    episode), presses play, and checks the audio position advances; the `notify` case schedules two
-   notifications through the bridge and reads them back; the `badge` case sets the badge to 3 and reads it back. A failed case runs once more before it counts.
+   notifications through the bridge and reads them back; the `badge` case sets the badge to 3 and reads it back; the `bgrefresh` case schedules alerts through
+   the page, runs `notify.refresh` against the mock's plan and checks only the covered kinds were replaced.
+   The script also checks the built Info.plist has the refresh task id and the `fetch` background mode.
+   A failed case runs once more before it counts.
 3. **testflight**: archives, signs with an Apple-managed certificate and uploads to App Store
    Connect; the build shows up in TestFlight ("Me" group). Needs the repo secrets
    `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8` (App Store Connect API key, Admin).

@@ -3,12 +3,17 @@ import UserNotifications
 
 /// Local notifications the Hub page schedules through the bridge (NativeBridge):
 ///   notify.status                         -> "authorized" | "provisional" | "denied" | "notDetermined"
-///   notify.set {items: [{id, at, title, body}], ask: Bool?}
+///   notify.set {items: [{id, at, title, body}], ask: Bool?, skip: [id]?}
 ///                                         -> {status, scheduled: n}. Replaces every pending notification
 ///                                            with the items whose `at` (ISO 8601 with offset) is still ahead,
-///                                            earliest first, at most 60. Permission is asked only when
-///                                            `ask` is true and iOS hasn't asked yet; not asked yet and no
-///                                            `ask`: nothing is scheduled (and nothing removed).
+///                                            earliest first, at most 60 in all. Pending `drive:` alerts (only
+///                                            the background refresh makes them) are kept. Permission is asked
+///                                            only when `ask` is true and iOS hasn't asked yet; not asked yet
+///                                            and no `ask`: nothing is scheduled (and nothing removed). Not
+///                                            allowed: every pending one is removed. `skip` (ids the server's
+///                                            plan must not bring back) is kept for the background refresh.
+///   apply (background refresh, Refresher.swift): never asks; per kind the server's plan covers
+///                                            (`bin:`, `ch:`, `drive:`), replaces that kind's pending alerts.
 ///   notify.pending                        -> [{id, at, title, body}] sorted by time
 ///   badge.set {count}                     -> {status, count}. Sets the app icon badge only when notifications
 ///                                            are authorized or provisional (never asks); count is what was
@@ -22,6 +27,9 @@ final class Notifier {
     static let shared = Notifier()
     private let center = UNUserNotificationCenter.current()
     static let maxItems = 60   // iOS keeps at most 64 pending
+    private static let skipKey = "hubNotifySkip"
+    /// Kinds the server's notify plan covers: parts key -> id prefix.
+    private static let kinds = ["bins": "bin:", "chores": "ch:", "drive": "drive:"]
 
     private static func iso() -> ISO8601DateFormatter {
         let f = ISO8601DateFormatter()
@@ -52,7 +60,8 @@ final class Notifier {
         Self.name(await center.notificationSettings().authorizationStatus)
     }
 
-    func set(_ items: [[String: Any]], ask: Bool) async throws -> [String: Any] {
+    func set(_ items: [[String: Any]], ask: Bool, skip: [String]? = nil) async throws -> [String: Any] {
+        if let skip { UserDefaults.standard.set(skip, forKey: Self.skipKey) }
         var st = await status()
         if st == "notDetermined" {
             guard ask else { return ["status": st, "scheduled": 0] }
@@ -61,31 +70,68 @@ final class Notifier {
             _ = try await center.requestAuthorization(options: opts)
             st = await status()
         }
-        center.removeAllPendingNotificationRequests()
-        guard st == "authorized" || st == "provisional" else { return ["status": st, "scheduled": 0] }
-
-        let now = Date()
-        let due = items.compactMap { i -> (String, Date, String, String)? in
-            guard let id = i["id"] as? String, let at = i["at"] as? String, let d = Self.parse(at), d > now
-            else { return nil }
-            return (id, d, i["title"] as? String ?? "", i["body"] as? String ?? "")
+        guard st == "authorized" || st == "provisional" else {
+            center.removeAllPendingNotificationRequests()
+            return ["status": st, "scheduled": 0]
         }
-        .sorted { $0.1 < $1.1 }
-        .prefix(Self.maxItems)
+        // The page doesn't plan the drive alerts: keep the ones the background refresh scheduled.
+        let pending = await center.pendingNotificationRequests().map(\.identifier)
+        let kept = pending.filter { $0.hasPrefix("drive:") }
+        center.removePendingNotificationRequests(withIdentifiers: pending.filter { !$0.hasPrefix("drive:") })
 
-        let cal = Calendar.current   // current time zone
         var n = 0
-        for (id, d, title, body) in due {
-            let c = UNMutableNotificationContent()
-            c.title = title
-            c.body = body
-            c.sound = .default
-            let when = cal.dateComponents([.year, .month, .day, .hour, .minute, .second], from: d)
-            let trigger = UNCalendarNotificationTrigger(dateMatching: when, repeats: false)
-            try await center.add(UNNotificationRequest(identifier: id, content: c, trigger: trigger))
+        for i in Self.due(items).prefix(max(0, Self.maxItems - kept.count)) {
+            try await add(i)
             n += 1
         }
         return ["status": st, "scheduled": n]
+    }
+
+    /// The background refresh's plan (GET /api/hub/notify-plan): {items: [{id, at, title, body}],
+    /// parts: {bins, chores, drive}}. For each kind whose part is true, its pending alerts are replaced by
+    /// the plan's (minus the ids in the stored skip list); a kind that is false or missing is left alone.
+    /// Never asks: not allowed -> {status, scheduled: 0} and nothing changes. -> {status, scheduled, kept}
+    func apply(items: [[String: Any]], parts: [String: Any]) async -> [String: Any] {
+        let st = await status()
+        guard st == "authorized" || st == "provisional" else { return ["status": st, "scheduled": 0] }
+        let on = Self.kinds.filter { parts[$0.key] as? Bool == true }.map(\.value)
+        let covered = { (id: String) in on.contains { id.hasPrefix($0) } }
+        let skip = Set(UserDefaults.standard.stringArray(forKey: Self.skipKey) ?? [])
+
+        let pending = await center.pendingNotificationRequests().map(\.identifier)
+        let gone = pending.filter(covered)
+        center.removePendingNotificationRequests(withIdentifiers: gone)
+        let kept = pending.count - gone.count
+
+        var n = 0
+        let fresh = Self.due(items).filter { covered($0.id) && !skip.contains($0.id) }
+        for i in fresh.prefix(max(0, Self.maxItems - kept)) {
+            if (try? await add(i)) != nil { n += 1 }
+        }
+        return ["status": st, "scheduled": n, "kept": kept]
+    }
+
+    private typealias Item = (id: String, at: Date, title: String, body: String)
+
+    /// The items whose `at` is still ahead, earliest first.
+    private static func due(_ items: [[String: Any]]) -> [Item] {
+        let now = Date()
+        return items.compactMap { i -> Item? in
+            guard let id = i["id"] as? String, let at = i["at"] as? String, let d = parse(at), d > now
+            else { return nil }
+            return (id, d, i["title"] as? String ?? "", i["body"] as? String ?? "")
+        }
+        .sorted { $0.at < $1.at }
+    }
+
+    private func add(_ i: Item) async throws {
+        let c = UNMutableNotificationContent()
+        c.title = i.title
+        c.body = i.body
+        c.sound = .default
+        let when = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute, .second], from: i.at)   // current time zone
+        let trigger = UNCalendarNotificationTrigger(dateMatching: when, repeats: false)
+        try await center.add(UNNotificationRequest(identifier: i.id, content: c, trigger: trigger))
     }
 
     func pending() async -> [[String: Any]] {

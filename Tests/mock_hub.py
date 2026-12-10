@@ -13,9 +13,11 @@ GET /mock/day gives the sample date (MOCK_DAY=YYYY-MM-DD pins it; the harness pa
 Routines (chores): GET /api/hub/routines answers the sample scenario's chores or the routines.json fixture; with a
 scenario set, POST /api/hub/routines {id, done, date?} ticks a chore in memory (reset when the scenario changes).
 Sample /api/hub/today includes the A-73 "road" report and the "drive" windows (weather at drive time).
+GET /api/hub/notify-plan (any scenario) answers a fixed plan for the app's background refresh (sim case bgrefresh):
+bins and drive covered, chores not; bin:next, bin:skipme and drive:next tomorrow evening (local time).
 """
 import http.server
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 import json
 import os
 import re
@@ -50,6 +52,17 @@ def fixture(name):
                     ep["bytes"] = EP["bytes"]
             return data
     return None
+
+
+def notify_plan():
+    """The background refresh's plan: bins and drive covered (chores false: the app keeps its own)."""
+    now = datetime.now().astimezone()
+    at = lambda h, m: (now + timedelta(days=1)).replace(hour=h, minute=m, second=0, microsecond=0).isoformat(timespec="seconds")
+    items = [{"id": "bin:next", "at": at(19, 0), "title": "Put the blue bin out", "body": "Collecte bac bleu pickup tomorrow"},
+             {"id": "bin:skipme", "at": at(19, 5), "title": "Put the green bin out", "body": "Skipped by the page"},
+             {"id": "drive:next", "at": at(19, 30), "title": "Tomorrow\u2019s drive", "body": "A-73: test road report"}]
+    return {"items": items, "parts": {"bins": True, "chores": False, "drive": True},
+            "now": now.isoformat(timespec="seconds")}
 
 
 class H(http.server.BaseHTTPRequestHandler):
@@ -124,6 +137,8 @@ class H(http.server.BaseHTTPRequestHandler):
                               "now": "2026-12-09T06:00:00-05:00"})
         if p.startswith("/api/hub/episodes"):
             return self.json(dict(EP, text="Test episode.") if p.count("/") > 3 else [EP])
+        if p == "/api/hub/notify-plan":
+            return self.json(notify_plan())
         if p.startswith("/api/hub/"):
             return self.json({})
         return self.out(404, b"not found", "text/plain", head=head)

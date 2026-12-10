@@ -8,8 +8,10 @@ import WebKit
 ///   reminders          -> open reminders straight from the phone (live, no server)
 ///   complete {id}      -> mark one reminder done
 ///   notify.status      -> "authorized" | "provisional" | "denied" | "notDetermined"
-///   notify.set {items: [{id, at, title, body}], ask: Bool?} -> {status, scheduled: n}
-///                         (replaces all pending local notifications; asks permission only with ask: true)
+///   notify.set {items: [{id, at, title, body}], ask: Bool?, skip: [id]?} -> {status, scheduled: n}
+///                         (replaces the pending local notifications, keeping the background refresh's `drive:`
+///                         ones; asks permission only with ask: true; `skip` is stored for the refresh)
+///   notify.refresh     -> {status, scheduled, kept} or {error}: runs the background refresh now (Refresher.swift)
 ///   notify.pending     -> [{id, at, title, body}] sorted by time
 ///   haptic {style?: "light" | "medium" | "soft" | "rigid" | "selection" | "success" | "warning" | "error"}
 ///                      -> true (default and unknown styles: light)
@@ -35,7 +37,10 @@ final class NativeBridge: NSObject, WKScriptMessageHandlerWithReply {
                     replyHandler(await Notifier.shared.status(), nil)
                 case "notify.set":
                     let items = body["items"] as? [[String: Any]] ?? []
-                    replyHandler(try await Notifier.shared.set(items, ask: body["ask"] as? Bool ?? false), nil)
+                    replyHandler(try await Notifier.shared.set(items, ask: body["ask"] as? Bool ?? false,
+                                                               skip: body["skip"] as? [String]), nil)
+                case "notify.refresh":
+                    replyHandler(await Refresher.run(), nil)
                 case "notify.pending":
                     replyHandler(await Notifier.shared.pending(), nil)
                 case "haptic":

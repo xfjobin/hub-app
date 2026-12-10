@@ -4,6 +4,7 @@ import SwiftUI
 @main
 struct HubApp: App {
     @StateObject private var store = LinkStore()
+    @Environment(\.scenePhase) private var scenePhase
 
     init() {
         // Audio that keeps playing with the screen locked and with the silent switch on.
@@ -16,6 +17,14 @@ struct HubApp: App {
         WindowGroup {
             RootView()
                 .environmentObject(store)
+        }
+        // Background refresh of the alerts (Refresher.swift): iOS decides when it runs.
+        .backgroundTask(.appRefresh(Refresher.taskID)) {
+            Refresher.schedule()
+            await Refresher.runQuiet()
+        }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .background { Refresher.schedule() }
         }
     }
 }

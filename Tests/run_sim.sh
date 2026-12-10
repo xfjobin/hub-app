@@ -10,6 +10,11 @@ xcodebuild -project Hub.xcodeproj -scheme Hub -configuration Debug -sdk iphonesi
   -destination 'generic/platform=iOS Simulator' -derivedDataPath build/sim \
   CODE_SIGNING_ALLOWED=NO -quiet build
 APP=build/sim/Build/Products/Debug-iphonesimulator/Hub.app
+# Background refresh needs its task id and the fetch background mode in the built Info.plist.
+BGID=$(/usr/libexec/PlistBuddy -c 'Print :BGTaskSchedulerPermittedIdentifiers:0' "$APP/Info.plist" 2>/dev/null || true)
+[ "$BGID" = com.xfjobin.hub.refresh ] || { echo "Info.plist: BGTaskSchedulerPermittedIdentifiers is '$BGID'"; exit 1; }
+MODES=$(/usr/libexec/PlistBuddy -c 'Print :UIBackgroundModes' "$APP/Info.plist" 2>/dev/null || true)
+grep -qw fetch <<< "$MODES" || { echo "Info.plist: UIBackgroundModes lacks fetch: $MODES"; exit 1; }
 
 RUNTIME=$(xcrun simctl list runtimes -j | python3 -c '
 import json, sys
@@ -164,6 +169,43 @@ window.hubBadgeCase();
 JS
 )
 EXPECT='badge=3 ' run_case badge hub 0 -hubNotifyTest 1 -hubTestJS "$BADGE"
+# 8. background refresh through the bridge: the page schedules ch:keep, bin:stale, drive:old and skips bin:skipme;
+# notify.refresh fetches the mock's plan (bins and drive covered, chores not) and replaces bin: and drive: only.
+BG=$(cat <<'JS'
+window.hubBgCase = () => {
+  const t0 = Date.now(), pad = n => String(n).padStart(2, '0');
+  const iso = d => { const o = -d.getTimezoneOffset(), a = Math.abs(o);
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}:00` +
+      `${o >= 0 ? '+' : '-'}${pad(Math.floor(a / 60))}:${pad(a % 60)}`; };
+  const at = (h, m) => { const d = new Date(Date.now() + 864e5); d.setHours(h, m, 0, 0); return iso(d); };
+  // Each call gives up after 8 s, so a stuck op shows up in the log by name.
+  const bridge = (op, args = {}) => Promise.race([
+    window.webkit.messageHandlers.hub.postMessage({op, ...args}),
+    new Promise((_, no) => setTimeout(() => no(new Error('timeout ' + op)), 8000))]);
+  const run = async () => {
+    try {
+      const a = await bridge('notify.set', {ask: true, skip: ['bin:skipme'], items: [
+        {id: 'ch:keep', at: at(10, 0), title: 'Chores', body: 'bg test'},
+        {id: 'bin:stale', at: at(18, 0), title: 'Old bin', body: 'bg test'},
+        {id: 'drive:old', at: at(18, 30), title: 'Old drive', body: 'bg test'}]});
+      window.hubLog(`bg step set scheduled=${a.scheduled} status=${a.status}`);
+      const r = await bridge('notify.refresh');
+      window.hubLog(`bg step refresh ${JSON.stringify(r)}`);
+      const p = await bridge('notify.pending');
+      window.hubLog('bg ids=' + p.map(x => x.id).sort().join(','));
+    } catch (e) { window.hubLog('bg error ' + (e && e.message || e)); }
+  };
+  const wait = () => {
+    if (window.hubLog && window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.hub) return run();
+    if (Date.now() - t0 > 15000) return;
+    setTimeout(wait, 300);
+  };
+  wait();
+};
+window.hubBgCase();
+JS
+)
+EXPECT='bg ids=bin:next,ch:keep,drive:next ' run_case bgrefresh hub 0 -hubNotifyTest 1 -hubTestJS "$BG"
 
 echo "===== results ====="; printf "%s" "$RESULTS"
 if printf "%s" "$RESULTS" | grep -q ": FAIL"; then exit 1; fi
