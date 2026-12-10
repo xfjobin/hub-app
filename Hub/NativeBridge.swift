@@ -11,7 +11,8 @@ import WebKit
 ///   notify.set {items: [{id, at, title, body}], ask: Bool?} -> {status, scheduled: n}
 ///                         (replaces all pending local notifications; asks permission only with ask: true)
 ///   notify.pending     -> [{id, at, title, body}] sorted by time
-///   haptic {style?: "light" | "medium" | "success"} -> true (default light)
+///   haptic {style?: "light" | "medium" | "soft" | "rigid" | "selection" | "success" | "warning" | "error"}
+///                      -> true (default and unknown styles: light)
 ///   badge.set {count}  -> {status, count} (only when notifications are authorized or provisional; never asks)
 ///   badge.get          -> the last badge count set (0 if none)
 /// Details and the `-hubNotifyTest 1` simulator hook: Notifier.swift.
@@ -54,14 +55,25 @@ final class NativeBridge: NSObject, WKScriptMessageHandlerWithReply {
         }
     }
 
+    // Generators are kept and re-prepared after each use, so the tap lands on the same frame as
+    // the page's visual change (apple-design: causality and harmony).
+    @MainActor private static let light = UIImpactFeedbackGenerator(style: .light)
+    @MainActor private static let medium = UIImpactFeedbackGenerator(style: .medium)
+    @MainActor private static let soft = UIImpactFeedbackGenerator(style: .soft)
+    @MainActor private static let rigid = UIImpactFeedbackGenerator(style: .rigid)
+    @MainActor private static let selection = UISelectionFeedbackGenerator()
+    @MainActor private static let notice = UINotificationFeedbackGenerator()
+
     @MainActor private static func haptic(_ style: String) {
         switch style {
-        case "success":
-            UINotificationFeedbackGenerator().notificationOccurred(.success)
-        case "medium":
-            UIImpactFeedbackGenerator(style: .medium).impactOccurred()
-        default:
-            UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        case "success": notice.notificationOccurred(.success); notice.prepare()
+        case "warning": notice.notificationOccurred(.warning); notice.prepare()
+        case "error": notice.notificationOccurred(.error); notice.prepare()
+        case "selection": selection.selectionChanged(); selection.prepare()
+        case "medium": medium.impactOccurred(); medium.prepare()
+        case "soft": soft.impactOccurred(); soft.prepare()
+        case "rigid": rigid.impactOccurred(); rigid.prepare()
+        default: light.impactOccurred(); light.prepare()   // "light" and anything unknown
         }
     }
 }
