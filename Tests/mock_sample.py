@@ -20,6 +20,10 @@ done 3 days ago (due today) and last weekend's chores done; problems = hair wash
 done (on a Saturday or Sunday: two weekly chores + hair wash due); empty = everything done, nothing due today;
 error = the server's error shape. A POST tick changes the mock's in-memory state until the scenario is switched.
 
+Weather alerts (the "alerts" key of /api/hub/today, same shape as calendar-mcp alerts.fetch_alerts()): full = no alerts,
+problems = a snowfall warning for Beauce and the same warning for Québec City, plus a watch; empty = null;
+error = {"error": ...}.
+
 What's new (GET /api/hub/changelog): full = newest entry dated the sample day (the "New" pill shows),
 problems = newest entry 3 days old (no pill), empty = empty lists, error = the server's error shape.
 
@@ -273,6 +277,33 @@ def drive(d0: date, scenario: str) -> dict | None:
                         "notable": bool(why), "why": why})
     return {"windows": windows, "stats": {"places": 2, "hours": 48}, "source": "Open-Meteo", "fetched": at(d0, "05:02")}
 
+ALERT_SOURCE = "Environment Canada"
+
+
+def alerts(d0: date, scenario: str) -> dict | None:
+    """/api/hub/today "alerts", same shape as calendar-mcp alerts.fetch_alerts() (warnings first)."""
+    if scenario == "empty":
+        return None
+    if scenario == "error":
+        return {"error": "weather alerts can't be read (Beauce: alert data for Beauce took over 8 s; Québec: alert data for Québec took over 8 s)"}
+    items = []
+    if scenario == "problems":
+        end = at(d0 + timedelta(days=1), "18:00")
+        text = ("Snowfall, with total amounts of 15 to 25 cm is expected.\n"
+                "Where: {where}.\n"
+                "When: tonight to tomorrow evening.\n"
+                "Rapidly accumulating snow could make travel difficult over some locations. Visibility may be suddenly reduced at times in heavy snow.")
+        items = [
+            {"place": "Beauce", "kind": "warning", "title": "Snowfall warning", "text": text.format(where="Saint-Georges and Beauceville"),
+             "issued": at(d0, "04:47"), "expires": end, "area": "Beauce", "colour": "yellow", "code": "SFW"},
+            {"place": "Québec", "kind": "warning", "title": "Snowfall warning", "text": text.format(where="Québec City and Lévis"),
+             "issued": at(d0, "04:47"), "expires": end, "area": "Québec", "colour": "yellow", "code": "SFW"},
+            {"place": "Québec", "kind": "watch", "title": "Freezing rain watch",
+             "text": "Freezing rain is possible.\nWhen: tomorrow night.\nSurfaces such as highways, roads, walkways and parking lots may become icy and slippery.",
+             "issued": at(d0, "04:47"), "expires": at(d0 + timedelta(days=2), "06:00"), "area": "Québec", "colour": None, "code": "FRWA"},
+        ]
+    return {"items": items, "source": ALERT_SOURCE, "fetched": at(d0, "05:02")}
+
 
 def today_payload(scenario: str) -> dict:
     d0 = today()
@@ -280,13 +311,14 @@ def today_payload(scenario: str) -> dict:
     if scenario == "error":
         e = {"error": "Couldn't reach iCloud"}
         return {"weather": {"error": "Open-Meteo timed out"}, "calendar": e, "reminders": {"error": "No snapshot yet"},
-                "hours": {}, "road": road(d0, scenario), "works": works(d0, scenario), "drive": drive(d0, scenario), "now": nowiso}
+                "hours": {}, "road": road(d0, scenario), "works": works(d0, scenario), "drive": drive(d0, scenario),
+                "alerts": alerts(d0, scenario), "now": nowiso}
     if scenario == "empty":
         return {"weather": weather(d0), "calendar": {"events": [], "days": 15},
-                "reminders": {"items": [], "received_at": nowiso}, "hours": {}, "road": None, "works": None, "drive": None, "now": nowiso}
+                "reminders": {"items": [], "received_at": nowiso}, "hours": {}, "road": None, "works": None, "drive": None, "alerts": None, "now": nowiso}
     return {"weather": weather(d0), "calendar": {"events": events(d0), "days": 15},
             "reminders": reminders(d0), "hours": {}, "road": road(d0, scenario), "works": works(d0, scenario),
-            "drive": drive(d0, scenario),
+            "drive": drive(d0, scenario), "alerts": alerts(d0, scenario),
             "now": nowiso}
 
 

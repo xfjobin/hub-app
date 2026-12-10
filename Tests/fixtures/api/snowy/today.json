@@ -625,5 +625,22 @@
    "route_73": 1
   },
   "fetched": "2026-12-16T05:10:00-05:00"
+ },
+ "alerts": {
+  "items": [
+   {
+    "place": "Beauce",
+    "kind": "warning",
+    "title": "Snowfall warning",
+    "text": "Snowfall, with total amounts of 20 to 30 cm is expected.\nWhere: Saint-Georges and Beauceville.\nWhen: tonight to Thursday afternoon.\nRapidly accumulating snow could make travel difficult over some locations.",
+    "issued": "2026-12-16T04:47:00-05:00",
+    "expires": "2026-12-17T15:00:00-05:00",
+    "area": "Beauce",
+    "colour": "yellow",
+    "code": "SFW"
+   }
+  ],
+  "source": "Environment Canada",
+  "fetched": "2026-12-16T05:02:00-05:00"
  }
 }
