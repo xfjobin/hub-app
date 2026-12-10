@@ -24,6 +24,18 @@
    "id": "hair-wash",
    "title": "Hair wash",
    "every_days": 3
+  },
+  {
+   "id": "savings-rate",
+   "title": "Savings-rate check",
+   "weekday": 6,
+   "kind": "money"
+  },
+  {
+   "id": "net-worth",
+   "title": "Net worth check",
+   "monthday": 1,
+   "kind": "money"
   }
  ],
  "done": {
@@ -31,7 +43,9 @@
   "meal-prep": "2026-12-13",
   "groceries": "2026-12-12",
   "cat-litter": "2026-12-12",
-  "hair-wash": "2026-12-12"
+  "hair-wash": "2026-12-12",
+  "savings-rate": null,
+  "net-worth": null
  },
  "due": [],
  "days": [
@@ -76,7 +90,8 @@
    "due": [
     "laundry",
     "meal-prep",
-    "hair-wash"
+    "hair-wash",
+    "savings-rate"
    ]
   },
   {
@@ -122,7 +137,8 @@
    "due": [
     "laundry",
     "meal-prep",
-    "hair-wash"
+    "hair-wash",
+    "savings-rate"
    ]
   },
   {

@@ -17,7 +17,8 @@ empty = both null (nothing reported); error = both {"error": ...}.
 
 Chores (GET/POST /api/hub/routines, same shape and rules as calendar-mcp hub.routines_data()): full = hair wash last
 done 3 days ago (due today) and last weekend's chores done; problems = hair wash last done 9 days ago, nothing else
-done (on a Saturday or Sunday: two weekly chores + hair wash due); empty = everything done, nothing due today;
+done (on a Saturday or Sunday: two weekly chores + hair wash due); empty = every chore done, nothing due today
+except a money check on its day (savings-rate check on a Sunday, net worth check on the 1st: just that row);
 error = the server's error shape. A POST tick changes the mock's in-memory state until the scenario is switched.
 
 Weather alerts (the "alerts" key of /api/hub/today, same shape as calendar-mcp alerts.fetch_alerts()): full = no alerts,
@@ -370,6 +371,8 @@ ROUTINES = [
     {"id": "groceries", "title": "Groceries", "weekday": 5},
     {"id": "cat-litter", "title": "Cat litter", "weekday": 5},
     {"id": "hair-wash", "title": "Hair wash", "every_days": 3},
+    {"id": "savings-rate", "title": "Savings-rate check", "weekday": 6, "kind": "money"},
+    {"id": "net-worth", "title": "Net worth check", "monthday": 1, "kind": "money"},
 ]
 
 
@@ -377,6 +380,8 @@ def _due(rule: dict, done: list, day: date) -> bool:
     ds = day.isoformat()
     if "weekday" in rule:
         return day.weekday() == rule["weekday"] and ds not in done
+    if "monthday" in rule:
+        return day.day == rule["monthday"] and ds not in done
     past = [d for d in done if d <= ds]
     return not past or (day - date.fromisoformat(max(past))).days >= rule["every_days"]
 
@@ -390,8 +395,8 @@ def routines_done(scenario: str) -> dict:
                 "hair-wash": [(d0 - timedelta(days=3)).isoformat()]}
     if scenario == "problems":
         return {"hair-wash": [(d0 - timedelta(days=9)).isoformat()]}
-    if scenario == "empty":
-        return {r["id"]: [d0.isoformat()] for r in ROUTINES}
+    if scenario == "empty":   # chores only: the money checks stay due on their day (a Sunday, the 1st)
+        return {r["id"]: [d0.isoformat()] for r in ROUTINES if "kind" not in r}
     return {}
 
 
