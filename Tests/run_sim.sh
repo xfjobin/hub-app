@@ -134,8 +134,9 @@ JS
 )
 EXPECT='notify pending=2 scheduled=2' run_case notify hub 0 -hubNotifyTest 1 -hubTestJS "$NOTIFY"
 # 7. app icon badge through the bridge: allow notifications (provisional in test mode), set 3, read it back
+# (The script must not start with "(" or "{": launch arguments are read as property lists, so it would not be a string.)
 BADGE=$(cat <<'JS'
-(() => {
+window.hubBadgeCase = () => {
   const t0 = Date.now();
   // Each call gives up after 8 s, so a stuck op shows up in the log by name.
   const bridge = (op, args = {}) => Promise.race([
@@ -158,7 +159,8 @@ BADGE=$(cat <<'JS'
     setTimeout(wait, 300);
   };
   wait();
-})();
+};
+window.hubBadgeCase();
 JS
 )
 EXPECT='badge=3 ' run_case badge hub 0 -hubNotifyTest 1 -hubTestJS "$BADGE"
