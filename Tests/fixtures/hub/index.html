@@ -294,6 +294,17 @@ nav#tabs button.on{color:var(--accent-tx)}
 .wxc .sub{display:block;font-size:.76rem;line-height:1.35;color:var(--mu);margin-top:4px}
 .wxc .sub .warn,.warn{color:var(--orange);font-weight:600}
 .warn svg{display:inline-block;width:1.05em;height:1.05em;vertical-align:-.17em;margin-right:3px}
+/* the drive: orange Focus row (triangle), one muted line under the weather, the Drive sheet's road and weather rows */
+.fo.orange .ic{color:var(--orange)}
+.drv{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:4px;text-align:left;font-size:.82rem;line-height:1.3;color:var(--mu);border-radius:var(--r-s);transition:background var(--t-press)}
+.drv .main{flex:1;min-width:0}
+.drv:active{background:var(--fill)}
+.drs .mk{flex:none;width:22px;height:22px;margin-top:1px;display:grid;place-items:center}
+.drs .mk svg{width:22px;height:22px}
+.drs .mk.ok{color:var(--green)}
+.drs .mk.bad{color:var(--orange)}
+.drs .m+.m{margin-top:1px}
+.drs .m.warn{color:var(--orange)}
 
 /* ---------- week */
 .wd{margin-top:28px}
@@ -888,8 +899,10 @@ const FOCUS = {
     tomorrowFirst: [20, 75], // first timed event tomorrow                         [daytime, evening]
     connectorDown: 58,      // one of his connectors isn't answering
     claudeMajor: 85,        // Claude has a major or critical outage
-    claudeMinor: 52         // Claude has a minor incident or degraded parts
+    claudeMinor: 52,        // Claude has a minor incident or degraded parts
+    drive: {soon: 92, later: 64, weather: [70, 82]}  // A-73 not bare [work-day morning, other times]; bad weather at the next drive [later, within FOCUS.drive.near h]
   },
+  drive: {workDays: [1, 2, 3, 4, 5], morningUntil: 9, eveningFrom: 19, ahead: 14, near: 3},  // days he drives (0 = Sunday), line hours, look-ahead h
   weather: {days: 3, snow: 5, rain: 10, low: -20, gust: 60},   // cm, mm, °C, km/h
   binCalendar: /collecte/i,
   bins: [[/bleu|blue/i, 'blue', [10, 132, 255]], [/brun|brown/i, 'brown', [172, 142, 104]], [/vert|green/i, 'green', [48, 209, 88]], [/noir|black|gris|gr[ae]y/i, 'black', [142, 142, 147]]]
@@ -954,7 +967,23 @@ function focusItems(t, now = new Date()) {
       why: inc ? inc.name : 'See Status', key: 'claude', go: 'status'});
   }
 
+  // the drive: a road that isn't bare (or bad weather at the next drive) rises to the top; a good road stays silent
+  try { const r = driveFocus(t, now); if (r) out.push(r); } catch (e) { /* the drive never breaks Focus */ }
+
   return out.sort((a, b) => b.score - a.score).slice(0, FOCUS.max);
+}
+// At most one row for the drive. road = Québec 511 (roads.py), drive = weather at drive time (drive_weather.py).
+function driveFocus(t, now) {
+  const D = FOCUS.drive, P = FOCUS.score.drive, worst = roadWorst(t.road);
+  const next = driveWins(t.drive, now).find(w => winAt(w, w.from) - now <= D.ahead * 36e5 && isWork(fromIso(w.date)));
+  const wx = next && next.notable && next.why ? next : null;
+  if (worst) return {score: isWork(now) && now.getHours() < D.morningUntil ? P.soon : P.later, tone: 'orange', icon: 'tri',
+    text: `A-73: ${roadHead(worst)}`, key: 'drive', go: 'drive',
+    why: [worst.from && worst.to ? `${place(worst.from)} to ${place(worst.to)}` : '', wx || visHead(worst) ? '' : visWord(worst),   // at most 2 lines
+          wx ? wx.why : worst.since && reported(worst.since, now) ? 'since ' + reported(worst.since, now) : ''].filter(Boolean).join(' · ')};   // bad weather ahead replaces 'since'
+  if (wx) return {score: P.weather[winAt(wx, wx.from) - now <= D.near * 36e5 ? 1 : 0], tone: 'orange', icon: 'tri',
+    text: String(wx.why), why: `Drive ${winWord(wx, now)} ${wx.from}–${wx.to}`, key: 'drive', go: 'drive'};
+  return null;
 }
 // ---------------------------------------------------------------------  end of focus rules
 
@@ -970,9 +999,81 @@ function focusCard(t, items) {
   if (S.today && !items.length && off.length > 1) return section('Focus', '', `<div class="card">${errLine('Calendar and Reminders are unavailable right now.', 'today')}</div>`, '', ' first key');
   return section('Focus', items.length || '', `<div class="card glist">${body}</div>`, off.length ? errLine(`${off.join(' and ')} ${off.length > 1 ? 'are' : 'is'} unavailable right now.`, 'today', ' foot') : '', ' first key');
 }
+// ---------------------------------------------------------------------  DRIVE (A-73 road report + weather at drive time)
+// /api/hub/today road: null (nothing reported), {error}, {pending} or {segments: [...south to north], worst, source};
+// drive: {windows: [{date, part, from, to, places, notable, why}]}. Anything else shows nothing; it never breaks Today.
+const segOk = s => !!(s && typeof s === 'object' && (s.surface || s.from));   // a segment with neither is junk: absent
+const roadOk = r => !!(r && typeof r === 'object' && Array.isArray(r.segments) && r.segments.some(segOk));
+const roadSegs = r => roadOk(r) ? r.segments.filter(segOk) : [];
+const segBad = s => s.bare === false || s.level > 0;
+const roadWorst = r => { if (!roadOk(r)) return null; const w = segOk(r.worst) && segBad(r.worst) ? r.worst : null;
+  return w || roadSegs(r).find(segBad) || null; };
+const isWork = d => FOCUS.drive.workDays.includes(d.getDay());
+const HM = /^\d{2}:\d{2}$/, winAt = (w, hm) => { const d = fromIso(w.date); d.setMinutes(toMin(hm)); return d; };
+function driveWins(dv, now) {   // windows not over yet (a cached report can hold one that ended), soonest first
+  if (!dv || typeof dv !== 'object' || !Array.isArray(dv.windows)) return [];
+  return dv.windows.filter(w => w && /^\d{4}-\d{2}-\d{2}$/.test(w.date) && HM.test(w.from) && HM.test(w.to) && winAt(w, w.to) > now)
+    .sort((a, b) => winAt(a, a.from) - winAt(b, b.from));
+}
+const winPm = w => w.part === 'pm' || toMin(w.from) >= 720;
+const winWord = (w, now) => { const n = dayDiff(fromIso(w.date), now), pm = winPm(w) ? 'afternoon' : 'morning';
+  return n === 0 ? 'this ' + pm : n === 1 ? 'tomorrow ' + pm : `${DAY[fromIso(w.date).getDay()]} ${pm}`; };
+const winLabel = (w, now) => (dayDiff(fromIso(w.date), now) === 1 && !winPm(w) ? 'Tomorrow' : cap1(winWord(w, now))) + ` ${w.from}–${w.to}`;
+// shorter place names for his stretch (the A-73 is implied); unknown wording passes through unchanged
+const place = s => String(s || '').replace(/^junction of highway \d+ and route (\d+) in (.+)$/i, '$2 (route $1)').replace(/,\s*highway 73$/i, '').trim();
+const reported = (s, now) => { const d = new Date(s); return isNaN(d) ? '' : (iso(d) === iso(now) ? '' : DOW[d.getDay()] + ' ') + hhmm(d); };
+// a bare surface with poor visibility (roads.py level = max of both): the visibility is the headline
+const surfBare = s => /^(DS|DM)$/i.test(String(s.surface_code || '').trim()) || (!String(s.surface_code || '').trim() && /^bare\b/i.test(String(s.surface || '')));
+const visHead = s => { const v = String(s.visibility_code || '').trim().toUpperCase();
+  return surfBare(s) && v && v !== 'B' ? (v === 'N' ? 'No visibility' : v === 'R' ? 'Reduced visibility' : visWord(s)) : ''; };
+const roadHead = s => visHead(s) || s.surface || 'not bare';
+const visWord = s => s.visibility && String(s.visibility_code || '').toUpperCase() !== 'B' ? (/visib/i.test(s.visibility) ? s.visibility : s.visibility + ' visibility') : '';
+const facts = a => a.filter(Boolean).map(x => `<span class="nw">${esc(x)}</span>`).join(' · ');   // never split one fact over two lines
+const isNum = v => typeof v === 'number' && isFinite(v);
+function placeWx(p) {
+  const f = [p.name];
+  if (isNum(p.snow_cm) && p.snow_cm > 0) f.push(`${Math.round(p.snow_cm) || '<1'} cm snow`);
+  if (isNum(p.feels_min)) f.push(`feels ${deg(p.feels_min)}`);
+  if (isNum(p.gust_max)) f.push(`gusts ${Math.round(p.gust_max)} km/h`);
+  if (p.freezing_rain === true) f.push('freezing rain');
+  if (isNum(p.vis_min_m) && p.vis_min_m < 1000) f.push(`visibility ${Math.round(p.vis_min_m)} m`);
+  return facts(f);
+}
+// one muted line under the weather: work-day mornings, and the evening before a work day
+function driveLine(t, now) {
+  try {
+    const D = FOCUS.drive, h = now.getHours(), segs = roadSegs(t.road);
+    if (!segs.length || !((isWork(now) && h < D.morningUntil) || (h >= D.eveningFrom && isWork(addDays(now, 1))))) return '';
+    const worst = roadWorst(t.road), newest = segs.map(s => new Date(s.since)).filter(d => !isNaN(d)).sort((a, b) => b - a)[0];
+    const txt = worst ? `<span class="warn">${IC.tri}Drive · A-73: ${esc(roadHead(worst))}</span>`
+      : `Drive · A-73 bare and ${segs.some(s => String(s.surface_code || '').toUpperCase() === 'DM') ? 'wet' : 'dry'}`;
+    return `<button class="drv" id="tDrive" aria-label="Drive: open the road report"><span class="main">${txt}${newest ? ` · <span class="nw">reported ${reported(newest, now)}</span>` : ''}</span>${IC.chev}</button>`;
+  } catch (e) { return ''; }
+}
+function driveSheet() {
+  const body = () => {
+    const t = S.today || {}, now = new Date(), road = t.road, segs = roadSegs(road), mk = bad => `<span class="mk ${bad ? 'bad' : 'ok'}">${bad ? IC.tri : IC.okc}</span>`;
+    let h = '<div class="sec-h"><h2>A-73 · Saint-Georges to Québec</h2></div><div class="group">';
+    if (segs.length) h += segs.map(s => `<div class="cell wrap drs">${mk(segBad(s))}<div class="main"><div class="t">${esc(place(s.from) || '?')} → ${esc(place(s.to) || '?')}</div>
+      <div class="m">${facts([s.surface, visWord(s), s.since && reported(s.since, now) ? 'since ' + reported(s.since, now) : ''])}</div></div></div>`).join('');
+    else if (road === null && S.today) h += `<div class="cell wrap"><div class="main"><div class="t">Nothing reported on the A-73</div><div class="m">Québec 511 has no conditions for your stretch right now.</div></div></div>`;
+    else h += errLine(road && road.pending ? 'The road report is still loading.' : 'The road report is unavailable.', 'drive');
+    h += '</div>';
+    const wins = driveWins(t.drive, now).slice(0, 2);
+    if (wins.length) h += '<div class="sec-h"><h2>Weather at drive time</h2></div><div class="group">' + wins.map(w => { const bad = !!(w.notable && w.why);
+      const places = (Array.isArray(w.places) ? w.places : []).filter(p => p && p.name).map(p => `<div class="m">${placeWx(p)}</div>`).join('');
+      return `<div class="cell wrap drs">${mk(bad)}<div class="main"><div class="t">${esc(winLabel(w, now))}</div>${bad ? `<div class="m warn">${esc(w.why)}</div>` : ''}${places}</div></div>`; }).join('') + '</div>';
+    const src = [segs.length && road.source ? 'Source: ' + road.source : '', wins.length ? 'Weather: ' + ((t.drive && t.drive.source) || 'Open-Meteo') : ''].filter(Boolean).join(' · ');
+    return h + (src ? `<p class="foot">${esc(src)}</p>` : '');
+  };
+  const b = openSheet('Drive', body());
+  window._drBody = () => { if ($('#sheet').hidden || $('#shT').textContent !== 'Drive') { window._drBody = null; return; } b.innerHTML = body(); };
+}
+RETRY.drive = () => loadToday(true);
+
 function weatherLine(w) {
-  if (!w) return `<div class="wxc"><span class="temp"><div class="skel" style="height:30px;width:80%"></div></span><span class="main"><div class="skel" style="width:50%"></div><div class="skel" style="width:85%"></div></span></div>`;
-  if (w.error || !w.now || !w.days || !w.days.length) return `<div class="card" style="margin-top:20px">${errLine('Weather is unavailable.', 'today')}</div>`;
+  if (!w && !S.today) return `<div class="wxc"><span class="temp"><div class="skel" style="height:30px;width:80%"></div></span><span class="main"><div class="skel" style="width:50%"></div><div class="skel" style="width:85%"></div></span></div>`;
+  if (!w || w.error || !w.now || !w.days || !w.days.length) return `<div class="card" style="margin-top:20px">${errLine('Weather is unavailable.', 'today')}</div>`;
   const n = w.now, t0 = w.days[0], [label, icon] = wx(n.code, n.day);
   const W = FOCUS.weather, warn = (on, txt) => on ? `<span class="warn">${IC.tri}${txt}</span>` : txt;
   const precip = t0.snow >= 0.5 ? warn(t0.snow >= W.snow, `${Math.round(t0.snow) || '<1'} cm snow`) : t0.rain >= 0.5 ? warn(t0.rain >= W.rain, `${Math.round(t0.rain) || '<1'} mm rain`) : `${t0.pop ?? 0}% precip`;
@@ -1104,11 +1205,12 @@ function restToday(t, used, now) {
 function renderToday() {
   if (S.tab !== 'today') return;
   const t = S.today || {}, now = new Date(), items = S.today ? focusItems(t, now) : [];
-  $('#today').innerHTML = focusCard(t, items) + briefCard() + weatherLine(t.weather) + restToday(t, new Set(items.map(x => x.key)), now) + sysRow();
+  $('#today').innerHTML = focusCard(t, items) + briefCard() + weatherLine(t.weather) + driveLine(t, now) + restToday(t, new Set(items.map(x => x.key)), now) + sysRow();
   const tp = $('#tPlay'); if (tp) tp.onclick = e => { e.stopPropagation(); togglePlay(cardEp()); };   // a remote for the one player
   const tb = $('#tBrief'); if (tb) tb.onclick = () => showTab('brief');
   const tw = $('#tWx'); if (tw) tw.onclick = () => showTab('week');
-  $$('#today [data-go]').forEach(b => b.onclick = () => b.dataset.go === 'status' ? statusSheet() : showTab(b.dataset.go));
+  $$('#today [data-go]').forEach(b => b.onclick = () => b.dataset.go === 'status' ? statusSheet() : b.dataset.go === 'drive' ? driveSheet() : showTab(b.dataset.go));
+  const td = $('#tDrive'); if (td) td.onclick = () => driveSheet();
   const ts = $('#tSys'); if (ts) ts.onclick = () => statusSheet();
   updateBriefCard(); updateMini();
 }
@@ -1143,7 +1245,7 @@ async function loadToday(fresh) {
   try { S.today = await api('today' + (fresh ? '?fresh=1' : '')); LS.set('c:today', {at: Date.now(), d: S.today}); }
   catch (e) { if (!S.today) S.today = {weather: {error: e.message}, calendar: {error: e.message}, reminders: {error: e.message}}; }
   if (NATIVE) await liveReminders(false);
-  renderToday(); renderWk();
+  renderToday(); renderWk(); if (window._drBody) window._drBody();
 }
 
 // ---------- inside the iPhone app: reminders come live from the phone (EventKit), and can be checked off

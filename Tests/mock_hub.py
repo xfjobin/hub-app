@@ -9,7 +9,8 @@ answers fixtures/api/<name>/<x>.json, else the shared fixtures/api/<x>.json, and
 manifest and icons are served. Without it, nothing changes (the simulator test).
 MOCK_SCENARIO=full, problems, empty or error instead generate sample data around today's date
 (mock_sample.py, for design previews); GET /mock/scenario/<name> switches scenario while running,
-GET /mock/day gives the sample date.
+GET /mock/day gives the sample date (MOCK_DAY=YYYY-MM-DD pins it; the harness passes a weekday).
+Sample /api/hub/today includes the A-73 "road" report and the "drive" windows (weather at drive time).
 """
 import http.server
 import json

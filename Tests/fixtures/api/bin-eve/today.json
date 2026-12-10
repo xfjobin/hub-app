@@ -421,5 +421,126 @@
   "target": 40,
   "pending": 0
  },
+ "road": {
+  "segments": [
+   {
+    "id": 6211,
+    "from": "Junction of highway 73 and route 204 in Saint-Georges",
+    "to": "Beauceville, highway 73",
+    "surface": "Bare and Dry",
+    "surface_code": "DS",
+    "visibility": "Good",
+    "visibility_code": "B",
+    "since": "2026-12-15T17:48:00-05:00",
+    "level": 0,
+    "bare": true
+   },
+   {
+    "id": 6161,
+    "from": "Beauceville, highway 73",
+    "to": "Scott",
+    "surface": "Bare and Dry",
+    "surface_code": "DS",
+    "visibility": "Good",
+    "visibility_code": "B",
+    "since": "2026-12-15T18:05:00-05:00",
+    "level": 0,
+    "bare": true
+   },
+   {
+    "id": 6141,
+    "from": "Scott",
+    "to": "Lévis Charny sector",
+    "surface": "Bare and Dry",
+    "surface_code": "DS",
+    "visibility": "Good",
+    "visibility_code": "B",
+    "since": "2026-12-15T18:20:00-05:00",
+    "level": 0,
+    "bare": true
+   },
+   {
+    "id": 6121,
+    "from": "Lévis Charny sector",
+    "to": "Pierre-Laporte Bridge in Québec",
+    "surface": "Bare and Dry",
+    "surface_code": "DS",
+    "visibility": "Good",
+    "visibility_code": "B",
+    "since": "2026-12-15T18:41:00-05:00",
+    "level": 0,
+    "bare": true
+   }
+  ],
+  "worst": null,
+  "source": "Québec 511 (MTMD), CC-BY 4.0",
+  "stats": {
+   "features": 1204,
+   "route_73": 9
+  },
+  "fetched": "2026-12-15T19:22:40-05:00"
+ },
+ "drive": {
+  "windows": [
+   {
+    "date": "2026-12-16",
+    "part": "am",
+    "from": "04:00",
+    "to": "07:00",
+    "places": [
+     {
+      "name": "Saint-Georges",
+      "snow_cm": 4.6,
+      "feels_min": -17,
+      "gust_max": 52,
+      "vis_min_m": 1800,
+      "freezing_rain": false
+     },
+     {
+      "name": "Québec City",
+      "snow_cm": 2.9,
+      "feels_min": -16,
+      "gust_max": 48,
+      "vis_min_m": 3000,
+      "freezing_rain": false
+     }
+    ],
+    "notable": true,
+    "why": "4.6 cm of snow near Saint-Georges"
+   },
+   {
+    "date": "2026-12-16",
+    "part": "pm",
+    "from": "14:00",
+    "to": "18:00",
+    "places": [
+     {
+      "name": "Saint-Georges",
+      "snow_cm": 6.1,
+      "feels_min": -15,
+      "gust_max": 71,
+      "vis_min_m": 900,
+      "freezing_rain": false
+     },
+     {
+      "name": "Québec City",
+      "snow_cm": 4.8,
+      "feels_min": -14,
+      "gust_max": 66,
+      "vis_min_m": 1200,
+      "freezing_rain": false
+     }
+    ],
+    "notable": true,
+    "why": "6.1 cm of snow near Saint-Georges"
+   }
+  ],
+  "stats": {
+   "places": 2,
+   "hours": 48
+  },
+  "source": "Open-Meteo",
+  "fetched": "2026-12-15T19:22:40-05:00"
+ },
  "now": "2026-12-15T19:30:00-05:00"
 }
