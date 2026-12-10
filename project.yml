@@ -37,6 +37,27 @@ targets:
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         TARGETED_DEVICE_FAMILY: "1"
         GENERATE_INFOPLIST_FILE: NO
+    dependencies:
+      - target: HubWidgets
+        embed: true
+  HubWidgets:
+    type: app-extension
+    platform: iOS
+    sources: [HubWidgets]
+    info:
+      path: HubWidgets/Info.plist
+      properties:
+        CFBundleDisplayName: Hub
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.xfjobin.hub.widgets
+        TARGETED_DEVICE_FAMILY: "1"
+        GENERATE_INFOPLIST_FILE: NO
+        SKIP_INSTALL: YES
 schemes:
   Hub:
     build:
