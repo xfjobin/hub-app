@@ -322,6 +322,10 @@ nav#tabs button.on{color:var(--accent-tx)}
 .wd-h .w .hi{font-size:.84rem}
 .wd-h .w b{font-weight:600;color:var(--tx)}
 .wd.none{margin-top:18px}
+/* Week: chores due that day, one quiet line (a small ring, no tick) */
+.chl{display:flex;align-items:baseline;gap:7px;margin:-2px 0 8px;padding:0 4px;font-size:.8rem;line-height:1.35;color:var(--mu)}
+.chl i{flex:none;width:9px;height:9px;border-radius:50%;border:1.3px solid var(--dim);transform:translateY(.5px)}
+.wd.none .chl{margin:2px 0 0}
 .wd.none+.wd.none{margin-top:10px}
 .wd.none .wd-h{margin-bottom:0}
 .wd.none .l b{font-size:1rem;font-weight:600;letter-spacing:0;color:var(--mu)}
@@ -900,8 +904,10 @@ const FOCUS = {
     connectorDown: 58,      // one of his connectors isn't answering
     claudeMajor: 85,        // Claude has a major or critical outage
     claudeMinor: 52,        // Claude has a minor incident or degraded parts
-    drive: {soon: 92, later: 64, weather: [70, 82]}  // A-73 not bare [work-day morning, other times]; bad weather at the next drive [later, within FOCUS.drive.near h]
+    drive: {soon: 92, later: 64, weather: [70, 82]},  // A-73 not bare [work-day morning, other times]; bad weather at the next drive [later, within FOCUS.drive.near h]
+    chore: {morning: 30, evening: 55}  // a chore due today (laundry, hair wash…): a light nudge, below every reminder, event, bin and drive row
   },
+  chores: {max: 2},         // at most this many chores in Focus; all of them show under their day in Week
   drive: {workDays: [1, 2, 3, 4, 5], morningUntil: 9, eveningFrom: 19, ahead: 14, near: 3},  // days he drives (0 = Sunday), line hours, look-ahead h
   weather: {days: 3, snow: 5, rain: 10, low: -20, gust: 60},   // cm, mm, °C, km/h
   binCalendar: /collecte/i,
@@ -970,6 +976,9 @@ function focusItems(t, now = new Date()) {
   // the drive: a road that isn't bare (or bad weather at the next drive) rises to the top; a good road stays silent
   try { const r = driveFocus(t, now); if (r) out.push(r); } catch (e) { /* the drive never breaks Focus */ }
 
+  // chores: light rows with a tick, never red, never "overdue" (they simply leave at midnight)
+  try { out.push(...choreFocus(now)); } catch (e) { /* chores never break Focus */ }
+
   return out.sort((a, b) => b.score - a.score).slice(0, FOCUS.max);
 }
 // At most one row for the drive. road = Québec 511 (roads.py), drive = weather at drive time (drive_weather.py).
@@ -985,6 +994,10 @@ function driveFocus(t, now) {
     text: String(wx.why), why: `Drive ${winWord(wx, now)} ${wx.from}–${wx.to}`, key: 'drive', go: 'drive'};
   return null;
 }
+function choreFocus(now) {
+  const P = FOCUS.score.chore, sc = now.getHours() >= FOCUS.evening ? P.evening : P.morning;
+  return choresOn(iso(now)).slice(0, FOCUS.chores.max).map((r, i) => ({score: sc - i / 10, icon: 'ring', text: r.title, why: choreWhy(r), key: 'ch:' + r.id, chore: r.id}));
+}
 // ---------------------------------------------------------------------  end of focus rules
 
 const section = (title, more, inner, foot = '', cls = '') => `<section><div class="sec-h${cls}"><h2>${title}</h2>${more ? `<span class="more">${more}</span>` : ''}</div>${inner}${foot}</section>`;
@@ -993,7 +1006,7 @@ function focusCard(t, items) {
   if (!S.today) body = [70, 55, 62].map(w => `<div class="skrow"><i></i><div><div class="skel" style="width:${w}%"></div><div class="skel" style="width:${w - 25}%"></div></div></div>`).join('');
   else if (!items.length) body = `<div class="fo calm"><span class="ic">${IC.okc}</span><span class="main"><span class="t">Nothing urgent</span><span class="m">No deadlines, events or alerts.</span></span></div>`;
   else body = items.map(x => { const tag = x.go ? 'button' : 'div';
-    const lead = x.rid && NATIVE ? ckBtn(x.rid) : `<span class="ic">${IC[x.icon] || IC.ring}</span>`;
+    const lead = x.chore ? choreBtn(x.chore, x.text) : x.rid && NATIVE ? ckBtn(x.rid) : `<span class="ic">${IC[x.icon] || IC.ring}</span>`;
     return `<${tag} class="fo${x.tone ? ' ' + x.tone : ''}${x.tone === 'red' && x.rid ? ' late' : ''}"${x.go ? ` data-go="${x.go}"` : ''}>${lead}<span class="main"><span class="t">${esc(x.text)}</span><span class="m num">${esc(x.why)}</span></span></${tag}>`; }).join('');
   const off = [t.calendar && t.calendar.error && 'Calendar', t.reminders && t.reminders.error && 'Reminders'].filter(Boolean);
   if (S.today && !items.length && off.length > 1) return section('Focus', '', `<div class="card">${errLine('Calendar and Reminders are unavailable right now.', 'today')}</div>`, '', ' first key');
@@ -1070,6 +1083,57 @@ function driveSheet() {
   window._drBody = () => { if ($('#sheet').hidden || $('#shT').textContent !== 'Drive') { window._drBody = null; return; } b.innerHTML = body(); };
 }
 RETRY.drive = () => loadToday(true);
+
+// ---------------------------------------------------------------------  CHORES (Hub routines store, /api/hub/routines)
+// {rules: [{id, title, weekday (Mon = 0) | every_days}], done: {id: last ISO date}, due: [ids due today], days: [{date, due}], now}.
+// Anything else (missing, null, {error}) shows nothing. A tick writes only to the Hub's own routines store.
+const rtOk = d => !!d && typeof d === 'object' && !d.error && Array.isArray(d.rules) && Array.isArray(d.days);
+S.choreHide = {};   // id -> date ticked here, while the tick is on its way (optimistic)
+S.rtSeq = 0;
+function choresOn(ds) {
+  const R = S.routines; if (!rtOk(R)) return [];
+  const day = R.days.find(x => x && x.date === ds);
+  const ids = Array.isArray(R.due) && String(R.now || '').slice(0, 10) === ds ? R.due : day && Array.isArray(day.due) ? day.due : [];
+  return ids.map(id => R.rules.find(r => r && r.id === id)).filter(r => r && r.title && S.choreHide[r.id] !== ds);
+}
+function choreWhy(r) {
+  if (Number.isInteger(r.weekday) && r.weekday >= 0 && r.weekday < 7) return DAY[(r.weekday + 1) % 7] + ' chore';
+  const last = S.routines.done && typeof S.routines.done[r.id] === 'string' ? fromIso(S.routines.done[r.id]) : null;
+  const every = r.every_days ? `Every ${r.every_days} days` : 'Chore';
+  return last && !isNaN(last) ? `${every} · last done ${MON[last.getMonth()]} ${last.getDate()}` : every;
+}
+// Week: one quiet line per day. An every-N-days chore is listed on the day it comes due, not every day after.
+function choreLine(ds) {
+  let names;
+  try {
+    const prev = new Set(choresOn(iso(addDays(fromIso(ds), -1))).map(r => r.id)), first = ds === iso(new Date());
+    names = choresOn(ds).filter(r => !r.every_days || first || !prev.has(r.id)).map(r => r.title);
+  } catch (e) { return ''; }
+  return names.length ? `<p class="chl"><i></i><span>Chores · ${esc(names.join(', '))}</span></p>` : '';
+}
+const choreBtn = (id, title) => `<button class="ck" data-chore="${esc(id)}" aria-label="${esc(title)}: mark as done">${ckSvg}</button>`;
+function loadRoutines() {
+  const seq = ++S.rtSeq;
+  return api('routines?days=15').then(d => {
+    if (seq !== S.rtSeq) return;   // a tick answered meanwhile: its answer is newer
+    S.routines = rtOk(d) ? d : null; LS.set('c:routines', {at: Date.now(), d: S.routines});
+  }).catch(() => { /* chores just don't show */ }).finally(() => { S.rtAt = Date.now(); if (seq === S.rtSeq) { renderToday(); renderWk(); } });
+}
+async function tickChore(b) {
+  const id = b.dataset.chore, ds = iso(new Date()), row = b.closest('.fo');
+  if (b.classList.contains('done')) return;
+  b.classList.add('done'); if (row) row.classList.add('gone');
+  S.choreHide[id] = ds; const seq = ++S.rtSeq;
+  setTimeout(() => { renderToday(); renderWk(); }, 450);   // the row leaves at once
+  try {
+    const d = await api('routines', {method: 'POST', json: {id, done: true, date: ds}});
+    if (seq === S.rtSeq && rtOk(d)) { S.routines = d; LS.set('c:routines', {at: Date.now(), d}); }
+  } catch (e) {
+    delete S.choreHide[id];   // it comes back, quietly
+    toast(navigator.onLine ? 'Couldn’t save that. Try again.' : 'No connection');
+    setTimeout(() => { renderToday(); renderWk(); }, 460);
+  }
+}
 
 function weatherLine(w) {
   if (!w && !S.today) return `<div class="wxc"><span class="temp"><div class="skel" style="height:30px;width:80%"></div></span><span class="main"><div class="skel" style="width:50%"></div><div class="skel" style="width:85%"></div></span></div>`;
@@ -1242,6 +1306,7 @@ function updateBriefCard(throttled) {
   if (b.dataset.st !== st) { b.dataset.st = st; b.innerHTML = playing ? pauseSvg : playSvg; b.setAttribute('aria-label', playing ? 'Pause' : 'Play'); }
 }
 async function loadToday(fresh) {
+  loadRoutines();   // chores: in parallel, never waited on
   try { S.today = await api('today' + (fresh ? '?fresh=1' : '')); LS.set('c:today', {at: Date.now(), d: S.today}); }
   catch (e) { if (!S.today) S.today = {weather: {error: e.message}, calendar: {error: e.message}, reminders: {error: e.message}}; }
   if (NATIVE) await liveReminders(false);
@@ -1259,6 +1324,7 @@ window.hubNativeChanged = () => liveReminders(true);   // the app calls this whe
 document.addEventListener('click', async e => {
   const b = e.target.closest('.ck'); if (!b) return;
   e.preventDefault(); e.stopPropagation();
+  if (b.dataset.chore) return tickChore(b);
   if (b.classList.contains('done')) return;
   b.classList.add('done'); const row = b.closest('.rem,.fo'); if (row) row.classList.add('gone');
   try { await native('complete', {id: b.dataset.rid}); }
@@ -1308,7 +1374,7 @@ function renderWk() {
       if (amt || g) warnh = `<p class="wwarn warn">${IC.tri}${[amt, g].filter(Boolean).join(', ')}</p>`; }   // notable weather: its own line, never cut
     const sub = i < 2 ? dayLabel(d) : `${MON[d.getMonth()]} ${d.getDate()}`;
     h += `<div class="wd${none ? ' none' : ''}"><div class="wd-h"><div class="l"><b>${name}</b><span>${sub}</span>${none && i < span ? '<small>Free</small>' : ''}</div>${wxh}</div>${warnh}` +
-      (none ? '' : `<div class="card glist">${dayRows(es, rs, i === 0 ? now : null, now)}</div>`) +
+      choreLine(ds) + (none ? '' : `<div class="card glist">${dayRows(es, rs, i === 0 ? now : null, now)}</div>`) +
       (i === 0 && wd && wd.sunrise ? `<p class="foot num">Sunrise ${wd.sunrise.slice(11, 16)} · sunset ${wd.sunset.slice(11, 16)} · ${dur(wd.daylight)} of daylight</p>` : '') + '</div>';
   }
   const off = [c.error && 'Calendar', r.error && 'Reminders', t.weather && t.weather.error && 'Weather'].filter(Boolean);
@@ -2047,6 +2113,8 @@ function paintCached() {
   const t = LS.get('c:today', null);
   if (t && t.d && Date.now() - t.at < 36 * 3600e3) S.today = t.d;
   S.status = LS.get('c:status', null);
+  const rt = LS.get('c:routines', null);
+  if (rt && rtOk(rt.d) && Date.now() - rt.at < 36 * 3600e3) S.routines = rt.d;
   const cl = LS.get('c:changelog', null);
   if (cl && clOk(cl.d)) { S.changelog = cl.d; S.clAt = cl.at; renderNewPill(); }
   if (S.today) { renderToday(); renderWk(); if (NATIVE) liveReminders(true); }

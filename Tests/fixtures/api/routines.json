@@ -1,0 +1,136 @@
+{
+ "rules": [
+  {
+   "id": "laundry",
+   "title": "Laundry",
+   "weekday": 6
+  },
+  {
+   "id": "meal-prep",
+   "title": "Meal prep",
+   "weekday": 6
+  },
+  {
+   "id": "groceries",
+   "title": "Groceries",
+   "weekday": 5
+  },
+  {
+   "id": "cat-litter",
+   "title": "Cat litter",
+   "weekday": 5
+  },
+  {
+   "id": "hair-wash",
+   "title": "Hair wash",
+   "every_days": 3
+  }
+ ],
+ "done": {
+  "laundry": "2026-12-13",
+  "meal-prep": "2026-12-13",
+  "groceries": "2026-12-12",
+  "cat-litter": "2026-12-12",
+  "hair-wash": "2026-12-12"
+ },
+ "due": [],
+ "days": [
+  {
+   "date": "2026-12-14",
+   "due": []
+  },
+  {
+   "date": "2026-12-15",
+   "due": [
+    "hair-wash"
+   ]
+  },
+  {
+   "date": "2026-12-16",
+   "due": [
+    "hair-wash"
+   ]
+  },
+  {
+   "date": "2026-12-17",
+   "due": [
+    "hair-wash"
+   ]
+  },
+  {
+   "date": "2026-12-18",
+   "due": [
+    "hair-wash"
+   ]
+  },
+  {
+   "date": "2026-12-19",
+   "due": [
+    "groceries",
+    "cat-litter",
+    "hair-wash"
+   ]
+  },
+  {
+   "date": "2026-12-20",
+   "due": [
+    "laundry",
+    "meal-prep",
+    "hair-wash"
+   ]
+  },
+  {
+   "date": "2026-12-21",
+   "due": [
+    "hair-wash"
+   ]
+  },
+  {
+   "date": "2026-12-22",
+   "due": [
+    "hair-wash"
+   ]
+  },
+  {
+   "date": "2026-12-23",
+   "due": [
+    "hair-wash"
+   ]
+  },
+  {
+   "date": "2026-12-24",
+   "due": [
+    "hair-wash"
+   ]
+  },
+  {
+   "date": "2026-12-25",
+   "due": [
+    "hair-wash"
+   ]
+  },
+  {
+   "date": "2026-12-26",
+   "due": [
+    "groceries",
+    "cat-litter",
+    "hair-wash"
+   ]
+  },
+  {
+   "date": "2026-12-27",
+   "due": [
+    "laundry",
+    "meal-prep",
+    "hair-wash"
+   ]
+  },
+  {
+   "date": "2026-12-28",
+   "due": [
+    "hair-wash"
+   ]
+  }
+ ],
+ "now": "2026-12-14T05:00:00-05:00"
+}
