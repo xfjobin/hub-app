@@ -1,0 +1,44 @@
+{
+ "episodes": [
+  {
+   "id": "2026-12-16",
+   "title": "Daily Brief 2026-12-16",
+   "published": "2026-12-16T05:00:00-05:00",
+   "seconds": 45,
+   "bytes": null,
+   "vtt": true
+  },
+  {
+   "id": "2026-12-15",
+   "title": "Daily Brief 2026-12-15",
+   "published": "2026-12-15T05:00:00-05:00",
+   "seconds": 45,
+   "bytes": null,
+   "vtt": true
+  }
+ ],
+ "notes": [
+  {
+   "id": "650cea7b90",
+   "title": "News 2026-12-16",
+   "folder": "News",
+   "body": "episode: 2026-12-16\n\n## Local\n\n### Snow-clearing crews out early on Route 173\nPlows started at 3 AM ahead of the storm; the city asks drivers to avoid street parking tonight.\n**Why it matters to you:** leave a few minutes early for the job site.\nSources: Test Gazette\n\n## Tech and AI\n\n### A new open model tops coding benchmarks\nA lab released weights for a mid-size model that scores well on code tasks.\n**Why it matters to you:** worth a try for the Hub's nightly runs.\nSources: Test Tech Daily\n\n## Questions from the drive\n\n### Why does snow squeak when it's very cold?\nBelow about −10 °C the ice crystals stay rigid and crack against each other instead of melting a little.\n",
+   "pinned": false,
+   "created": "2026-12-16T05:01:00-05:00",
+   "updated": "2026-12-16T05:01:00-05:00"
+  },
+  {
+   "id": "98d913d8ee",
+   "title": "News 2026-12-15",
+   "folder": "News",
+   "body": "episode: 2026-12-15\n\n## Local\n\n### Snow-clearing crews out early on Route 173\nPlows started at 3 AM ahead of the storm; the city asks drivers to avoid street parking tonight.\n**Why it matters to you:** leave a few minutes early for the job site.\nSources: Test Gazette\n\n## Tech and AI\n\n### A new open model tops coding benchmarks\nA lab released weights for a mid-size model that scores well on code tasks.\n**Why it matters to you:** worth a try for the Hub's nightly runs.\nSources: Test Tech Daily\n\n## Questions from the drive\n\n### Why does snow squeak when it's very cold?\nBelow about −10 °C the ice crystals stay rigid and crack against each other instead of melting a little.\n",
+   "pinned": false,
+   "created": "2026-12-15T05:01:00-05:00",
+   "updated": "2026-12-15T05:01:00-05:00"
+  }
+ ],
+ "files": [],
+ "projects": [],
+ "target": 40,
+ "now": "2026-12-16T05:10:00-05:00"
+}

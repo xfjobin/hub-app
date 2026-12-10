@@ -1,0 +1,423 @@
+{
+ "weather": {
+  "now": {
+   "temp": -9.4,
+   "feels": -18.1,
+   "code": 73,
+   "wind": 31.0,
+   "gust": 62.3,
+   "day": false
+  },
+  "yesterday": {
+   "date": "2026-12-15",
+   "code": 3,
+   "hi": -3,
+   "lo": -9,
+   "pop": 40,
+   "rain": 0,
+   "snow": 0.4,
+   "sunrise": "2026-12-15T07:14",
+   "sunset": "2026-12-15T16:04",
+   "daylight": 31817.0,
+   "gust": 38
+  },
+  "days": [
+   {
+    "date": "2026-12-16",
+    "code": 75,
+    "hi": -6,
+    "lo": -12,
+    "pop": 95,
+    "rain": 0,
+    "snow": 18.2,
+    "sunrise": "2026-12-16T07:14",
+    "sunset": "2026-12-16T16:04",
+    "daylight": 31817.0,
+    "gust": 71
+   },
+   {
+    "date": "2026-12-17",
+    "code": 71,
+    "hi": -8,
+    "lo": -15,
+    "pop": 60,
+    "rain": 0,
+    "snow": 3.1,
+    "sunrise": "2026-12-17T07:14",
+    "sunset": "2026-12-17T16:04",
+    "daylight": 31817.0,
+    "gust": 48
+   },
+   {
+    "date": "2026-12-18",
+    "code": 2,
+    "hi": -10,
+    "lo": -21,
+    "pop": 5,
+    "rain": 0,
+    "snow": 0,
+    "sunrise": "2026-12-18T07:15",
+    "sunset": "2026-12-18T16:04",
+    "daylight": 31757.0,
+    "gust": 25
+   },
+   {
+    "date": "2026-12-19",
+    "code": 1,
+    "hi": -7,
+    "lo": -18,
+    "pop": 0,
+    "rain": 0,
+    "snow": 0,
+    "sunrise": "2026-12-19T07:15",
+    "sunset": "2026-12-19T16:04",
+    "daylight": 31757.0,
+    "gust": 20
+   },
+   {
+    "date": "2026-12-20",
+    "code": 3,
+    "hi": -2,
+    "lo": -9,
+    "pop": 30,
+    "rain": 0,
+    "snow": 0.6,
+    "sunrise": "2026-12-20T07:15",
+    "sunset": "2026-12-20T16:04",
+    "daylight": 31757.0,
+    "gust": 32
+   },
+   {
+    "date": "2026-12-21",
+    "code": 73,
+    "hi": -1,
+    "lo": -6,
+    "pop": 80,
+    "rain": 1.2,
+    "snow": 6.4,
+    "sunrise": "2026-12-21T07:15",
+    "sunset": "2026-12-21T16:04",
+    "daylight": 31757.0,
+    "gust": 44
+   },
+   {
+    "date": "2026-12-22",
+    "code": 61,
+    "hi": 2,
+    "lo": -3,
+    "pop": 70,
+    "rain": 8.5,
+    "snow": 0.2,
+    "sunrise": "2026-12-22T07:16",
+    "sunset": "2026-12-22T16:04",
+    "daylight": 31697.0,
+    "gust": 52
+   },
+   {
+    "date": "2026-12-23",
+    "code": 3,
+    "hi": -4,
+    "lo": -10,
+    "pop": 20,
+    "rain": 0,
+    "snow": 0,
+    "sunrise": "2026-12-23T07:16",
+    "sunset": "2026-12-23T16:04",
+    "daylight": 31697.0,
+    "gust": 30
+   },
+   {
+    "date": "2026-12-24",
+    "code": 71,
+    "hi": -6,
+    "lo": -13,
+    "pop": 55,
+    "rain": 0,
+    "snow": 2.5,
+    "sunrise": "2026-12-24T07:16",
+    "sunset": "2026-12-24T16:05",
+    "daylight": 31757.0,
+    "gust": 28
+   },
+   {
+    "date": "2026-12-25",
+    "code": 0,
+    "hi": -9,
+    "lo": -19,
+    "pop": 0,
+    "rain": 0,
+    "snow": 0,
+    "sunrise": "2026-12-25T07:16",
+    "sunset": "2026-12-25T16:05",
+    "daylight": 31757.0,
+    "gust": 15
+   },
+   {
+    "date": "2026-12-26",
+    "code": 2,
+    "hi": -7,
+    "lo": -16,
+    "pop": 10,
+    "rain": 0,
+    "snow": 0,
+    "sunrise": "2026-12-26T07:17",
+    "sunset": "2026-12-26T16:05",
+    "daylight": 31697.0,
+    "gust": 22
+   },
+   {
+    "date": "2026-12-27",
+    "code": 3,
+    "hi": -3,
+    "lo": -10,
+    "pop": 35,
+    "rain": 0,
+    "snow": 0.8,
+    "sunrise": "2026-12-27T07:17",
+    "sunset": "2026-12-27T16:06",
+    "daylight": 31757.0,
+    "gust": 35
+   },
+   {
+    "date": "2026-12-28",
+    "code": 73,
+    "hi": -5,
+    "lo": -12,
+    "pop": 75,
+    "rain": 0,
+    "snow": 7.0,
+    "sunrise": "2026-12-28T07:17",
+    "sunset": "2026-12-28T16:06",
+    "daylight": 31757.0,
+    "gust": 40
+   },
+   {
+    "date": "2026-12-29",
+    "code": 2,
+    "hi": -11,
+    "lo": -22,
+    "pop": 5,
+    "rain": 0,
+    "snow": 0,
+    "sunrise": "2026-12-29T07:17",
+    "sunset": "2026-12-29T16:06",
+    "daylight": 31757.0,
+    "gust": 18
+   },
+   {
+    "date": "2026-12-30",
+    "code": 3,
+    "hi": -8,
+    "lo": -15,
+    "pop": 25,
+    "rain": 0,
+    "snow": 0,
+    "sunrise": "2026-12-30T07:18",
+    "sunset": "2026-12-30T16:07",
+    "daylight": 31757.0,
+    "gust": 26
+   }
+  ]
+ },
+ "calendar": {
+  "events": [
+   {
+    "title": "Collecte bac bleu (recyclage)",
+    "start": "2026-12-16T00:00:00-05:00",
+    "end": "2026-12-17T00:00:00-05:00",
+    "all_day": true,
+    "location": "",
+    "calendar": "Collecte"
+   },
+   {
+    "title": "Installation — Clinique du Parc",
+    "start": "2026-12-16T07:00:00-05:00",
+    "end": "2026-12-16T15:30:00-05:00",
+    "all_day": false,
+    "location": "Saint-Joseph",
+    "calendar": "Travail"
+   },
+   {
+    "title": "Dentiste",
+    "start": "2026-12-16T16:30:00-05:00",
+    "end": "2026-12-16T17:15:00-05:00",
+    "all_day": false,
+    "location": "Clinique dentaire Centre",
+    "calendar": "Personnel"
+   },
+   {
+    "title": "Hockey",
+    "start": "2026-12-16T19:30:00-05:00",
+    "end": "2026-12-16T21:00:00-05:00",
+    "all_day": false,
+    "location": "Aréna municipal",
+    "calendar": "Personnel"
+   },
+   {
+    "title": "Formation sécurité",
+    "start": "2026-12-17T08:00:00-05:00",
+    "end": "2026-12-17T12:00:00-05:00",
+    "all_day": false,
+    "location": "Bureau",
+    "calendar": "Travail"
+   },
+   {
+    "title": "Inspection panneau — Résidence Lacroix",
+    "start": "2026-12-17T13:00:00-05:00",
+    "end": "2026-12-17T15:30:00-05:00",
+    "all_day": false,
+    "location": "Vallée-Jonction",
+    "calendar": "Travail"
+   },
+   {
+    "title": "Installation — Quincaillerie Roy",
+    "start": "2026-12-18T07:00:00-05:00",
+    "end": "2026-12-18T15:30:00-05:00",
+    "all_day": false,
+    "location": "Saint-Georges",
+    "calendar": "Travail"
+   },
+   {
+    "title": "Souper de Noël de l'équipe",
+    "start": "2026-12-19T18:00:00-05:00",
+    "end": "2026-12-19T22:00:00-05:00",
+    "all_day": false,
+    "location": "Restaurant Le Moulin",
+    "calendar": "Personnel"
+   },
+   {
+    "title": "Changement de pneus",
+    "start": "2026-12-21T10:00:00-05:00",
+    "end": "2026-12-21T11:00:00-05:00",
+    "all_day": false,
+    "location": "Garage",
+    "calendar": "Personnel"
+   },
+   {
+    "title": "Installation — Bureau municipal",
+    "start": "2026-12-22T07:00:00-05:00",
+    "end": "2026-12-22T15:30:00-05:00",
+    "all_day": false,
+    "location": "Beauceville",
+    "calendar": "Travail"
+   },
+   {
+    "title": "Collecte bac noir (ordures)",
+    "start": "2026-12-23T00:00:00-05:00",
+    "end": "2026-12-24T00:00:00-05:00",
+    "all_day": true,
+    "location": "",
+    "calendar": "Collecte"
+   },
+   {
+    "title": "Réveillon",
+    "start": "2026-12-24T00:00:00-05:00",
+    "end": "2026-12-25T00:00:00-05:00",
+    "all_day": true,
+    "location": "Chez maman",
+    "calendar": "Famille"
+   },
+   {
+    "title": "Noël",
+    "start": "2026-12-25T00:00:00-05:00",
+    "end": "2026-12-26T00:00:00-05:00",
+    "all_day": true,
+    "location": "",
+    "calendar": "Famille"
+   },
+   {
+    "title": "Collecte bac bleu (recyclage)",
+    "start": "2026-12-30T00:00:00-05:00",
+    "end": "2026-12-31T00:00:00-05:00",
+    "all_day": true,
+    "location": "",
+    "calendar": "Collecte"
+   }
+  ],
+  "days": 15
+ },
+ "reminders": {
+  "received_at": "2026-12-16T04:58:12-05:00",
+  "items": [
+   {
+    "title": "Renouveler l'immatriculation",
+    "due": "2026-12-14T09:00:00-05:00",
+    "list": "Personnel",
+    "priority": ""
+   },
+   {
+    "title": "Envoyer la feuille de temps",
+    "due": "2026-12-16T12:00:00-05:00",
+    "list": "Travail",
+    "priority": ""
+   },
+   {
+    "title": "Acheter du lave-glace",
+    "due": "2026-12-17T00:00:00-05:00",
+    "list": "Épicerie",
+    "priority": ""
+   },
+   {
+    "title": "Appeler le garage pour les pneus d'hiver",
+    "due": null,
+    "list": "Personnel",
+    "priority": "high"
+   },
+   {
+    "title": "Cadeau pour l'échange de Noël",
+    "due": "2026-12-19T00:00:00-05:00",
+    "list": "Personnel",
+    "priority": ""
+   },
+   {
+    "title": "Lire le manuel du nouveau panneau",
+    "due": null,
+    "list": "Travail",
+    "priority": ""
+   }
+  ]
+ },
+ "hours": {
+  "monday": "2026-12-14",
+  "days": [
+   {
+    "date": "2026-12-14",
+    "work": 8.5,
+    "transport": 1.0
+   },
+   {
+    "date": "2026-12-15",
+    "work": 8.5,
+    "transport": 1.0
+   },
+   {
+    "date": "2026-12-16",
+    "work": 0,
+    "transport": 0
+   },
+   {
+    "date": "2026-12-17",
+    "work": 0,
+    "transport": 0
+   },
+   {
+    "date": "2026-12-18",
+    "work": 0,
+    "transport": 0
+   },
+   {
+    "date": "2026-12-19",
+    "work": 0,
+    "transport": 0
+   },
+   {
+    "date": "2026-12-20",
+    "work": 0,
+    "transport": 0
+   }
+  ],
+  "target": 40,
+  "pending": 0
+ },
+ "now": "2026-12-16T05:10:00-05:00"
+}

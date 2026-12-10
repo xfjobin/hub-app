@@ -1,0 +1,40 @@
+{
+ "entries": [
+  {
+   "id": "b84f95a5e4",
+   "date": "2026-12-15",
+   "text": "The Week tab shows wind gusts next to the snow."
+  },
+  {
+   "id": "ec49847b5f",
+   "date": "2026-12-10",
+   "text": "Today shows a short note when a connector stops answering."
+  },
+  {
+   "id": "43d9f30b69",
+   "date": "2026-12-09",
+   "text": "New features are now checked on screenshots of a test Hub before they ship."
+  },
+  {
+   "id": "5f056306e5",
+   "date": "2026-12-09",
+   "text": "Roadmap and nightly team set up."
+  }
+ ],
+ "next": [
+  {
+   "title": "What's new, page part",
+   "why": "he sees what the nightly runs added, without reading a changelog"
+  },
+  {
+   "title": "Server tests gate the deploy",
+   "why": "an unattended push cannot ship a server that does not start"
+  },
+  {
+   "title": "Snow day card",
+   "why": "a big snowfall shows up early with the time to leave"
+  }
+ ],
+ "newest": "2026-12-15",
+ "now": "2026-12-16T05:10:00-05:00"
+}

@@ -3,6 +3,10 @@
 page's "App debug" notes (audio state over time) so the CI log shows whether playback advances.
 
 Usage: python3 mock_hub.py <port>   ->   http://127.0.0.1:<port>/hub/<TOKEN>/
+
+With MOCK_SCENARIO=<name> (the screenshot harness, calendar-mcp tests/shoot.py), GET /api/hub/<x>
+answers fixtures/api/<name>/<x>.json, else the shared fixtures/api/<x>.json, and the page's
+manifest and icons are served. Without it, nothing changes (the simulator test).
 """
 import http.server
 import json
@@ -18,6 +22,25 @@ VTT = os.path.join(HERE, "fixtures", "test.vtt")
 EP = {"id": "2026-12-09", "title": "Brief test", "published": "2026-12-09T05:00:00-05:00",
       "seconds": 45, "bytes": os.path.getsize(MP3), "vtt": True}
 NOTES = {}
+SCENARIO = os.environ.get("MOCK_SCENARIO", "").strip()
+API = os.path.join(HERE, "fixtures", "api")
+ICONS = os.path.join(HERE, "fixtures", "icons")
+
+
+def fixture(name):
+    """fixtures/api/<scenario>/<name>.json, else fixtures/api/<name>.json, else None."""
+    if not re.fullmatch(r"[a-z0-9-]+", name):
+        return None
+    for d in (os.path.join(API, SCENARIO), API):
+        f = os.path.join(d, name + ".json")
+        if os.path.isfile(f):
+            with open(f, encoding="utf-8") as fh:
+                data = json.load(fh)
+            for ep in (data.get("episodes") or []) if isinstance(data, dict) else []:
+                if ep.get("bytes") is None:   # every episode plays the test mp3
+                    ep["bytes"] = EP["bytes"]
+            return data
+    return None
 
 
 class H(http.server.BaseHTTPRequestHandler):
@@ -59,8 +82,20 @@ class H(http.server.BaseHTTPRequestHandler):
             return self.file(MP3, "audio/mpeg", head)
         if p.startswith(base + "ep/") and p.endswith(".vtt"):
             return self.file(VTT, "text/vtt", head)
+        if SCENARIO and p == base + "manifest.webmanifest":
+            man = {"name": "Hub", "short_name": "Hub", "start_url": base, "scope": base, "display": "standalone",
+                   "background_color": "#0b0d17", "theme_color": "#0b0d17",
+                   "icons": [{"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
+                             {"src": "icon-180.png", "sizes": "180x180", "type": "image/png"}]}
+            return self.out(200, json.dumps(man).encode(), "application/manifest+json", head=head)
+        if SCENARIO and p in (base + "icon-180.png", base + "icon-512.png"):
+            return self.out(200, open(os.path.join(ICONS, p[len(base):]), "rb").read(), "image/png", head=head)
         if p.startswith(base):
             return self.out(404, b"not found", "text/plain", head=head)
+        if SCENARIO and p.startswith("/api/hub/"):
+            d = fixture(p[len("/api/hub/"):].strip("/"))
+            if d is not None:
+                return self.json(d)
         if p == "/api/hub/state":
             return self.json({"episodes": [EP], "notes": [], "files": [], "projects": [], "target": 40,
                               "now": "2026-12-09T06:00:00-05:00"})

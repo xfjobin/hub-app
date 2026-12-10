@@ -1,0 +1,50 @@
+{
+ "connectors": {
+  "items": [
+   {
+    "name": "PC",
+    "ok": true,
+    "detail": "Running",
+    "ms": 212
+   },
+   {
+    "name": "Calendar & Hub",
+    "ok": true,
+    "detail": "Running"
+   },
+   {
+    "name": "Spotify",
+    "ok": true,
+    "detail": "Running",
+    "ms": 148
+   },
+   {
+    "name": "Onshape",
+    "ok": true,
+    "detail": "Running",
+    "ms": 163
+   },
+   {
+    "name": "Garmin",
+    "ok": true,
+    "detail": "Running",
+    "ms": 190
+   },
+   {
+    "name": "Intervals.icu",
+    "ok": true,
+    "detail": "Running",
+    "ms": 171
+   }
+  ],
+  "checked": "2026-12-16T05:05:00-05:00"
+ },
+ "claude": {
+  "indicator": "none",
+  "description": "All Systems Operational",
+  "components": [],
+  "incidents": [],
+  "checked": "2026-12-16T05:09:30-05:00"
+ },
+ "now": "2026-12-16T05:10:00-05:00"
+}
