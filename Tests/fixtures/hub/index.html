@@ -978,8 +978,8 @@ function driveFocus(t, now) {
   const next = driveWins(t.drive, now).find(w => winAt(w, w.from) - now <= D.ahead * 36e5 && isWork(fromIso(w.date)));
   const wx = next && next.notable && next.why ? next : null;
   if (worst) return {score: isWork(now) && now.getHours() < D.morningUntil ? P.soon : P.later, tone: 'orange', icon: 'tri',
-    text: `A-73: ${worst.surface || 'not bare'}`, key: 'drive', go: 'drive',
-    why: [worst.from && worst.to ? `${place(worst.from)} to ${place(worst.to)}` : '', visWord(worst),
+    text: `A-73: ${roadHead(worst)}`, key: 'drive', go: 'drive',
+    why: [worst.from && worst.to ? `${place(worst.from)} to ${place(worst.to)}` : '', wx || visHead(worst) ? '' : visWord(worst),   // at most 2 lines
           wx ? wx.why : worst.since && reported(worst.since, now) ? 'since ' + reported(worst.since, now) : ''].filter(Boolean).join(' · ')};   // bad weather ahead replaces 'since'
   if (wx) return {score: P.weather[winAt(wx, wx.from) - now <= D.near * 36e5 ? 1 : 0], tone: 'orange', icon: 'tri',
     text: String(wx.why), why: `Drive ${winWord(wx, now)} ${wx.from}–${wx.to}`, key: 'drive', go: 'drive'};
@@ -1002,10 +1002,11 @@ function focusCard(t, items) {
 // ---------------------------------------------------------------------  DRIVE (A-73 road report + weather at drive time)
 // /api/hub/today road: null (nothing reported), {error}, {pending} or {segments: [...south to north], worst, source};
 // drive: {windows: [{date, part, from, to, places, notable, why}]}. Anything else shows nothing; it never breaks Today.
-const roadOk = r => !!(r && typeof r === 'object' && Array.isArray(r.segments) && r.segments.some(s => s && typeof s === 'object'));
-const roadSegs = r => roadOk(r) ? r.segments.filter(s => s && typeof s === 'object') : [];
+const segOk = s => !!(s && typeof s === 'object' && (s.surface || s.from));   // a segment with neither is junk: absent
+const roadOk = r => !!(r && typeof r === 'object' && Array.isArray(r.segments) && r.segments.some(segOk));
+const roadSegs = r => roadOk(r) ? r.segments.filter(segOk) : [];
 const segBad = s => s.bare === false || s.level > 0;
-const roadWorst = r => { if (!roadOk(r)) return null; const w = r.worst && typeof r.worst === 'object' && segBad(r.worst) ? r.worst : null;
+const roadWorst = r => { if (!roadOk(r)) return null; const w = segOk(r.worst) && segBad(r.worst) ? r.worst : null;
   return w || roadSegs(r).find(segBad) || null; };
 const isWork = d => FOCUS.drive.workDays.includes(d.getDay());
 const HM = /^\d{2}:\d{2}$/, winAt = (w, hm) => { const d = fromIso(w.date); d.setMinutes(toMin(hm)); return d; };
@@ -1021,6 +1022,11 @@ const winLabel = (w, now) => (dayDiff(fromIso(w.date), now) === 1 && !winPm(w) ?
 // shorter place names for his stretch (the A-73 is implied); unknown wording passes through unchanged
 const place = s => String(s || '').replace(/^junction of highway \d+ and route (\d+) in (.+)$/i, '$2 (route $1)').replace(/,\s*highway 73$/i, '').trim();
 const reported = (s, now) => { const d = new Date(s); return isNaN(d) ? '' : (iso(d) === iso(now) ? '' : DOW[d.getDay()] + ' ') + hhmm(d); };
+// a bare surface with poor visibility (roads.py level = max of both): the visibility is the headline
+const surfBare = s => /^(DS|DM)$/i.test(String(s.surface_code || '').trim()) || (!String(s.surface_code || '').trim() && /^bare\b/i.test(String(s.surface || '')));
+const visHead = s => { const v = String(s.visibility_code || '').trim().toUpperCase();
+  return surfBare(s) && v && v !== 'B' ? (v === 'N' ? 'No visibility' : v === 'R' ? 'Reduced visibility' : visWord(s)) : ''; };
+const roadHead = s => visHead(s) || s.surface || 'not bare';
 const visWord = s => s.visibility && String(s.visibility_code || '').toUpperCase() !== 'B' ? (/visib/i.test(s.visibility) ? s.visibility : s.visibility + ' visibility') : '';
 const facts = a => a.filter(Boolean).map(x => `<span class="nw">${esc(x)}</span>`).join(' · ');   // never split one fact over two lines
 const isNum = v => typeof v === 'number' && isFinite(v);
@@ -1039,7 +1045,7 @@ function driveLine(t, now) {
     const D = FOCUS.drive, h = now.getHours(), segs = roadSegs(t.road);
     if (!segs.length || !((isWork(now) && h < D.morningUntil) || (h >= D.eveningFrom && isWork(addDays(now, 1))))) return '';
     const worst = roadWorst(t.road), newest = segs.map(s => new Date(s.since)).filter(d => !isNaN(d)).sort((a, b) => b - a)[0];
-    const txt = worst ? `<span class="warn">${IC.tri}Drive · A-73: ${esc(worst.surface || 'not bare')}</span>`
+    const txt = worst ? `<span class="warn">${IC.tri}Drive · A-73: ${esc(roadHead(worst))}</span>`
       : `Drive · A-73 bare and ${segs.some(s => String(s.surface_code || '').toUpperCase() === 'DM') ? 'wet' : 'dry'}`;
     return `<button class="drv" id="tDrive" aria-label="Drive: open the road report"><span class="main">${txt}${newest ? ` · <span class="nw">reported ${reported(newest, now)}</span>` : ''}</span>${IC.chev}</button>`;
   } catch (e) { return ''; }
@@ -1050,7 +1056,7 @@ function driveSheet() {
     let h = '<div class="sec-h"><h2>A-73 · Saint-Georges to Québec</h2></div><div class="group">';
     if (segs.length) h += segs.map(s => `<div class="cell wrap drs">${mk(segBad(s))}<div class="main"><div class="t">${esc(place(s.from) || '?')} → ${esc(place(s.to) || '?')}</div>
       <div class="m">${facts([s.surface, visWord(s), s.since && reported(s.since, now) ? 'since ' + reported(s.since, now) : ''])}</div></div></div>`).join('');
-    else if (road === null && S.today) h += `<div class="cell"><div class="main"><div class="t">Nothing reported on the A-73</div><div class="m">Québec 511 has no conditions for your stretch right now.</div></div></div>`;
+    else if (road === null && S.today) h += `<div class="cell wrap"><div class="main"><div class="t">Nothing reported on the A-73</div><div class="m">Québec 511 has no conditions for your stretch right now.</div></div></div>`;
     else h += errLine(road && road.pending ? 'The road report is still loading.' : 'The road report is unavailable.', 'drive');
     h += '</div>';
     const wins = driveWins(t.drive, now).slice(0, 2);
