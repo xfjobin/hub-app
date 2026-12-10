@@ -1,6 +1,6 @@
 // Hub widgets (H-18 spike): one small widget with "Hub" and today's date.
 // No network, no App Group, no entitlements: it only proves an extension
-// survives CI and TestFlight. Colours follow roadmap/DESIGN.md (Sodium).
+// survives CI and TestFlight. Colours follow roadmap/DESIGN.md (Cobalt).
 import SwiftUI
 import UIKit
 import WidgetKit
@@ -17,11 +17,11 @@ private extension Color {
         self.init(uiColor: UIColor { $0.userInterfaceStyle == .dark ? ui(dark) : ui(light) })
     }
 
-    static let hubBackground = Color(light: 0xFAF8F4, dark: 0x000000)  // LaunchBackground
-    static let hubAccent = Color(light: 0xF5A800, dark: 0xFFC043)      // Amber (fills, non-text)
-    static let hubAccentText = Color(light: 0x8F5300, dark: 0xFFC043)  // --accent-tx
-    static let hubText = Color(light: 0x1B1A18, dark: 0xEDE8E0)        // --tx
-    static let hubMuted = Color(light: 0x68625A, dark: 0xA39D94)       // --mu
+    static let hubBackground = Color(light: 0xF4F5F8, dark: 0x000000)  // LaunchBackground
+    static let hubAccent = Color(light: 0x2563F0, dark: 0x3D7BFF)      // Accent (fills, non-text)
+    static let hubAccentText = Color(light: 0x1D5EEB, dark: 0x4D86FF)  // --accent-tx
+    static let hubText = Color(light: 0x101218, dark: 0xEEF0F5)        // --tx
+    static let hubMuted = Color(light: 0x5C6170, dark: 0x9A9EA9)       // --mu
 }
 
 struct DayEntry: TimelineEntry {

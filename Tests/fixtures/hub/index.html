@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
-<meta name="theme-color" content="#FAF8F4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#F4F5F8" media="(prefers-color-scheme: light)">
 <meta name="color-scheme" content="light dark">
 <meta name="referrer" content="no-referrer">
 <link rel="manifest" href="manifest.webmanifest">
@@ -16,22 +16,22 @@
 <link rel="icon" href="icon-180.png">
 <title>Hub</title>
 <style>
-/* ===== Hub design system: "Sodium" (amber on true black). Tokens: roadmap/DESIGN.md ===== */
+/* ===== Hub design system: "Cobalt" (electric blue on true black). Tokens: roadmap/DESIGN.md ===== */
 :root{
   color-scheme:light dark;
-  --bg:#000; --c1:#141312; --c2:#211F1D; --c3:#2E2B28; --sheet:#1A1917;
-  --fill:rgba(237,232,224,.09); --fill2:rgba(237,232,224,.15);
-  --tx:#EDE8E0; --tx2:#CFC8BD; --mu:#A39D94; --dim:#6E6961;
-  --sep:rgba(237,232,224,.11); --rule:rgba(237,232,224,.20);
-  --accent:#FFC043; --accent-tx:#FFC043; --accent-ink:#1B1200; --accent-wash:rgba(255,192,67,.13);
-  --link:#6FA8DC;
+  --bg:#000; --c1:#131418; --c2:#1E2026; --c3:#2B2E35; --sheet:#191A1F;
+  --fill:rgba(225,232,255,.08); --fill2:rgba(225,232,255,.14);
+  --tx:#EEF0F5; --tx2:#C8CBD3; --mu:#9A9EA9; --dim:#646873;
+  --sep:rgba(225,232,255,.10); --rule:rgba(225,232,255,.19);
+  --accent:#3D7BFF; --accent-tx:#4D86FF; --accent-ink:#FFFFFF; --accent-wash:rgba(61,123,255,.16);
+  --link:#4D86FF;
   --red:#FF5257; --on-red:#1C0402; --red-wash:rgba(255,82,87,.15);
   --orange:#FF8A3D; --green:#3DD68C;
-  --cap-said:var(--tx); --cap-cur:var(--mu); --cap-past:#7C766E; --cap-next:#67625B;
-  --chrome:rgba(22,21,19,.90); --chrome-edge:rgba(237,232,224,.10);
+  --cap-said:var(--tx); --cap-cur:var(--mu); --cap-past:#767A85; --cap-next:#61656F;
+  --chrome:rgba(19,20,24,.88); --chrome-edge:rgba(225,232,255,.10);
   --blur:blur(22px) saturate(160%);
   --lift:0 12px 32px rgba(0,0,0,.62); --scrim:rgba(0,0,0,.6);
-  --art:#1A1815;
+  --art:#16171C;
   --r:12px; --r-s:8px; --r-chrome:18px; --r-mini:14px; --r-sheet:22px;
   --edge:20px;
   --st:env(safe-area-inset-top,0px); --sb:env(safe-area-inset-bottom,0px);
@@ -41,21 +41,21 @@
   --spring:cubic-bezier(.32,.72,0,1); --t-press:140ms; --t-state:220ms; --t-move:420ms;
   /* list geometry: row padding, time column, text edge (time 52 + 4 + bar 3 + 12) */
   --rp:12px; --tmw:3.06rem; --te:calc(var(--rp) + var(--tmw) + 19px);
-  --cardline:none; --knob:#EDE8E0;
+  --cardline:none; --knob:#EEF0F5;
 }
 @media (prefers-color-scheme:light){:root{
-  --bg:#FAF8F4; --c1:#FFFFFF; --c2:#F1EEE8; --c3:#E5E0D7; --sheet:#FFFFFF;
-  --fill:rgba(27,26,24,.06); --fill2:rgba(27,26,24,.11);
-  --tx:#1B1A18; --tx2:#3A3733; --mu:#68625A; --dim:#A39D94;
-  --sep:rgba(27,26,24,.11); --rule:rgba(27,26,24,.22);
-  --accent:#F5A800; --accent-tx:#8F5300; --accent-ink:#1B1A18; --accent-wash:rgba(245,168,0,.16);
-  --link:#2B67A0;
+  --bg:#F4F5F8; --c1:#FFFFFF; --c2:#EDEFF3; --c3:#E0E3E9; --sheet:#FFFFFF;
+  --fill:rgba(16,24,48,.05); --fill2:rgba(16,24,48,.10);
+  --tx:#101218; --tx2:#343844; --mu:#5C6170; --dim:#A0A4AF;
+  --sep:rgba(16,24,48,.10); --rule:rgba(16,24,48,.20);
+  --accent:#2563F0; --accent-tx:#1D5EEB; --accent-ink:#FFFFFF; --accent-wash:rgba(37,99,240,.11);
+  --link:#1D5EEB;
   --red:#C8261B; --on-red:#FFFFFF; --red-wash:rgba(200,38,27,.10);
   --orange:#B4430A; --green:#117A45;
-  --cap-past:#827C73; --cap-next:#918B82;
-  --chrome:rgba(252,251,248,.92); --chrome-edge:rgba(27,26,24,.10);
-  --lift:0 10px 28px rgba(70,52,20,.14),0 1px 2px rgba(70,52,20,.08); --scrim:rgba(27,26,24,.32);
-  --cardline:inset 0 0 0 .5px rgba(27,26,24,.11); --knob:#FFFFFF;
+  --cap-past:#747985; --cap-next:#8D919C;
+  --chrome:rgba(250,251,253,.90); --chrome-edge:rgba(16,24,48,.10);
+  --lift:0 10px 28px rgba(20,32,70,.13),0 1px 2px rgba(20,32,70,.08); --scrim:rgba(16,18,24,.32);
+  --cardline:inset 0 0 0 .5px rgba(16,24,48,.10); --knob:#FFFFFF;
 }}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{font-size:17px}
@@ -90,7 +90,7 @@ body[data-tab=brief] .lt,body[data-tab=brief] #bar{display:none}
 #barT{position:absolute;left:70px;right:70px;top:var(--st);height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:1rem;line-height:1.15;font-weight:600;opacity:var(--nt,0)}
 #barT small{font-size:.66rem;line-height:1.2;font-weight:500;color:var(--mu);letter-spacing:.04em;text-transform:uppercase;margin-top:1px}
 .lt h1{opacity:calc(1 - var(--nt,0))}
-/* the "New" pill next to the Today title (What's new): small amber wash, 44 pt tap target via slop */
+/* the "New" pill next to the Today title (What's new): small accent wash, 44 pt tap target via slop */
 .ltr{display:flex;align-items:center;gap:10px;min-width:0}
 .newp{position:relative;flex:none;height:24px;padding:0 9px;margin-top:3px;border-radius:var(--r-s);background:var(--accent-wash);color:var(--accent-tx);
   font-size:.76rem;line-height:24px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;opacity:calc(1 - var(--nt,0));transition:transform var(--t-press) var(--spring)}
@@ -107,7 +107,7 @@ body[data-tab=brief] .lt,body[data-tab=brief] #bar{display:none}
 /* ---------- floating tab bar + mini player */
 nav#tabs{position:fixed;left:50%;bottom:var(--tabb);transform:translateX(-50%);z-index:12;display:flex;padding:0 6px;height:var(--tabh);width:min(calc(100% - 40px),350px);
   border-radius:var(--r-chrome);background:var(--chrome);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);box-shadow:inset 0 0 0 .5px var(--chrome-edge),var(--lift)}
-/* the amber "LED" on the active tab: one bar that slides between tabs (--i) */
+/* the accent bar on the active tab: one bar that slides between tabs (--i) */
 nav#tabs::before{content:"";position:absolute;top:0;width:22px;height:3px;border-radius:0 0 3px 3px;background:var(--accent);
   left:calc(6px + (100% - 12px) * (var(--i,0) * 2 + 1) / 8 - 11px);transition:left var(--t-move) var(--spring)}
 body[data-tab=notes] nav#tabs::before,body[data-tab=hours] nav#tabs::before{opacity:0}
@@ -202,12 +202,12 @@ nav#tabs button.on{color:var(--accent-tx)}
 .brief.live .m span:first-child{color:var(--tx)}
 .pbar{height:3px;border-radius:2px;background:var(--fill2);margin-top:8px;overflow:hidden}
 .pbar i{display:block;height:100%;background:var(--accent);border-radius:2px}
-/* play button: amber ring on a wash in dark (never a bright disc at 5 AM), solid amber disc in light */
+/* play button: accent ring on a wash in dark (never a bright disc at 5 AM), solid accent disc in light */
 .pbtn,#play{border-radius:50%;display:grid;place-items:center;flex:none;color:var(--accent-tx);background:var(--accent-wash);box-shadow:inset 0 0 0 1.5px var(--accent);transition:transform var(--t-press) var(--spring),background var(--t-state)}
 .pbtn{width:48px;height:48px}
 .pbtn svg{width:20px;height:20px}
 .pbtn svg path,#play .icPlay,#mini .icPlay{transform:translateX(1px)}
-@media (prefers-color-scheme:light){.pbtn,#play{background:var(--accent);color:var(--accent-ink);box-shadow:0 2px 6px rgba(120,80,0,.18)}}
+@media (prefers-color-scheme:light){.pbtn,#play{background:var(--accent);color:var(--accent-ink);box-shadow:0 2px 8px rgba(37,99,240,.28)}}
 .dayh{font-size:.76rem;font-weight:600;color:var(--mu);padding:12px 16px 2px}
 /* event row: strict time column, calendar bar, title */
 .ev{display:flex;padding:11px var(--rp) 11px var(--rp);align-items:stretch;position:relative;min-height:58px}
@@ -494,7 +494,7 @@ input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and
 .seg button{flex:1;height:36px;border-radius:6px;font-size:.88rem;font-weight:500;color:var(--mu);position:relative;transition:background var(--t-state),color var(--t-state)}
 .seg button::after{content:"";position:absolute;inset:-4px 0}
 .seg button.on{background:var(--c3);color:var(--tx);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.25)}
-@media (prefers-color-scheme:light){.seg button.on{background:var(--c1);box-shadow:0 1px 3px rgba(27,26,24,.14)}}
+@media (prefers-color-scheme:light){.seg button.on{background:var(--c1);box-shadow:0 1px 3px rgba(16,24,48,.14)}}
 .btn{display:grid;place-items:center;width:100%;height:50px;border-radius:var(--r);background:var(--fill);color:var(--tx);font-weight:600;text-align:center;transition:transform var(--t-press) var(--spring)}
 .btn.pri{background:var(--accent);color:var(--accent-ink)}
 .btn.bad{color:var(--red)}

@@ -1,13 +1,13 @@
-"""Draws the Hub app icon (three-node glyph, amber top node) as 1024 px RGB PNGs, no alpha.
+"""Draws the Hub app icon (three-node glyph, electric blue top node) as 1024 px RGB PNGs, no alpha.
 Run from the repo root: python3 Tools/draw_icon.py  (needs Pillow). Colours match the Hub page
-(roadmap/DESIGN.md in calendar-mcp): bg #12100E, centre #EDE8E0, top node amber #FFC043,
-lower nodes #8A847B, spokes #3A3632."""
+(roadmap/DESIGN.md in calendar-mcp): bg #0F1014, centre #EEF0F5, top node blue #3D7BFF,
+lower nodes #8B8F99, spokes #33363E."""
 import math
 import os
 from PIL import Image, ImageDraw
 
 S, K = 1024, 4                      # final size, supersampling
-BG, CENTRE, TOP, LOW, SPOKE = "#12100E", "#EDE8E0", "#FFC043", "#8A847B", "#3A3632"
+BG, CENTRE, TOP, LOW, SPOKE = "#0F1014", "#EEF0F5", "#3D7BFF", "#8B8F99", "#33363E"
 C = (512, 512)
 R_CENTRE, R_NODE, DIST, SPOKE_W = 123, 61, 297, 30
 

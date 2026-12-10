@@ -42,8 +42,8 @@ struct SetupView: View {
                     Text("Open")
                         .fontWeight(.semibold)
                         .frame(maxWidth: .infinity).padding(.vertical, 14)
-                        .background(Color("Amber"), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                        .foregroundStyle(Color(red: 0.106, green: 0.102, blue: 0.094))
+                        .background(Color("Accent"), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                        .foregroundStyle(.white)
                 }
             }
             .buttonStyle(.plain)
