@@ -911,8 +911,10 @@ const FOCUS = {
     closure: 95,            // the A-73 is closed somewhere (Québec 511 works/events): never hidden, above the drive row
     alert: 93,              // an official weather warning for Beauce or Québec City (Environment Canada): red, never hidden, below a closure, above the drive row
     drive: {soon: 92, later: 64, weather: [70, 82]},  // A-73 not bare [work-day morning, other times]; bad weather at the next drive [later, within FOCUS.drive.near h]
-    chore: {morning: 30, evening: 38}  // a chore due today (laundry, hair wash…): a light nudge, below every reminder, bin and drive row (above all-day events and tomorrow's first event)
+    chore: {morning: 30, evening: 38},  // a chore due today (laundry, hair wash…): a light nudge, below every reminder, bin and drive row (above all-day events and tomorrow's first event)
+    notifyAsk: 36           // app only, once: "Get bin and chore alerts" (iOS hasn't asked yet and an alert is due within 24 h); below an evening chore
   },
+  notify: {bin: '19:00', chores: '10:00', days: 7},  // app notifications: bin night the evening before pickup, chores at 10 AM, this many days ahead
   chores: {max: 2},         // at most this many chores in Focus; all of them show under their day in Week
   drive: {workDays: [1, 2, 3, 4, 5], morningUntil: 9, eveningFrom: 19, ahead: 14, near: 3},  // days he drives (0 = Sunday), line hours, look-ahead h
   weather: {days: 3, snow: 5, rain: 10, low: -20, gust: 60},   // cm, mm, °C, km/h
@@ -986,6 +988,7 @@ function focusItems(t, now = new Date()) {
 
   // chores: light rows with a tick, never red, never "overdue" (they simply leave at midnight)
   try { out.push(...choreFocus(now)); } catch (e) { /* chores never break Focus */ }
+  try { const n = notifyFocus(t, now); if (n) out.push(n); } catch (e) { /* the alerts offer never breaks Focus */ }
 
   return out.sort((a, b) => b.score - a.score).slice(0, FOCUS.max);
 }
@@ -1166,7 +1169,7 @@ function loadRoutines() {
   return api('routines?days=15').then(d => {
     if (seq !== S.rtSeq) return;   // a tick answered meanwhile: its answer is newer
     S.routines = rtOk(d) ? d : null; LS.set('c:routines', {at: Date.now(), d: S.routines});
-  }).catch(() => { /* chores just don't show */ }).finally(() => { S.rtAt = Date.now(); if (seq === S.rtSeq) { renderToday(); renderWk(); } });
+  }).catch(() => { /* chores just don't show */ }).finally(() => { S.rtAt = Date.now(); if (seq === S.rtSeq) { renderToday(); renderWk(); syncNotifySoon(); } });
 }
 async function tickChore(b) {
   const id = b.dataset.chore, ds = iso(new Date()), row = b.closest('.fo');
@@ -1177,11 +1180,72 @@ async function tickChore(b) {
   try {
     const d = await api('routines', {method: 'POST', json: {id, done: true, date: ds}});
     if (seq === S.rtSeq && rtOk(d)) { S.routines = d; LS.set('c:routines', {at: Date.now(), d}); }
+    syncNotifySoon();   // today's 10 AM chore alert goes once everything is ticked
   } catch (e) {
     delete S.choreHide[id];   // it comes back, quietly
     toast(navigator.onLine ? 'Couldn’t save that. Try again.' : 'No connection');
     setTimeout(() => { renderToday(); renderWk(); }, 460);
   }
+}
+
+// ---------------------------------------------------------------------  NOTIFICATIONS (iPhone app only: Hub/Notifier.swift)
+// notify.status -> "authorized" | "provisional" | "denied" | "notDetermined"; notify.set {items: [{id, at, title, body}], ask?}
+// -> {status, scheduled} replaces every pending one. An older app build answers "unknown op": then nothing shows, anywhere.
+// The plan only covers bin night and chores (FOCUS.notify); iOS asks for permission only after a tap on the Focus row.
+let NOTIFY = null, NOTIFY_N = null, ntLast = '', ntT = 0;   // status from the app (null: not in the app, or an older build); last count
+const ntOk = s => s === 'authorized' || s === 'provisional';
+const isoAt = (d, hm) => { const [h, m] = hm.split(':').map(Number), x = new Date(d.getFullYear(), d.getMonth(), d.getDate(), h, m), o = -x.getTimezoneOffset();
+  return `${iso(x)}T${pad(h)}:${pad(m)}:00${o < 0 ? '-' : '+'}${pad(Math.floor(Math.abs(o) / 60))}:${pad(Math.abs(o) % 60)}`; };
+function notifyPlan(t, now = new Date()) {
+  const N = FOCUS.notify, out = [], today = fromIso(iso(now)), bins = {};
+  for (const e of (t.calendar && !t.calendar.error && t.calendar.events) || []) {   // bin night: the evening before pickup
+    if (!e || !e.start || !FOCUS.binCalendar.test(e.calendar || '')) continue;
+    const day = evDay(e), n = Math.round((fromIso(day) - today) / 864e5); if (n < 1 || n > N.days) continue;
+    const b = bins[day] || (bins[day] = {cols: [], names: []}), col = (FOCUS.bins.find(x => x[0].test(e.title || '')) || [])[1];
+    if (col && !b.cols.includes(col)) b.cols.push(col);
+    const nm = plainTitle(e.title || ''); if (nm && !b.names.includes(nm)) b.names.push(nm);
+  }
+  for (const [day, b] of Object.entries(bins))
+    out.push({id: 'bin:' + day, at: isoAt(addDays(fromIso(day), -1), N.bin), title: `Put the ${b.cols.length ? andList(b.cols) + ' ' : ''}bin${b.cols.length > 1 ? 's' : ''} out`,
+      body: `${b.names.join(', ') || 'Collection'} pickup tomorrow`});
+  for (let i = 0; i < N.days; i++) {   // chores: one alert at 10 AM on each day that has some (ticked ones are gone from choresOn)
+    const ds = iso(addDays(today, i)), names = choresOn(ds).map(r => r.title);
+    if (names.length) out.push({id: 'ch:' + ds, at: isoAt(fromIso(ds), N.chores), title: names.join(', '), body: "Today's chores"});
+  }
+  return out.filter(x => new Date(x.at) > now).sort((a, b) => new Date(a.at) - new Date(b.at)).slice(0, 20);
+}
+function syncNotifySoon() { if (!NATIVE) return; clearTimeout(ntT); ntT = setTimeout(() => syncNotify(false), 1000); }
+async function syncNotify(ask = false) {
+  if (!NATIVE) return;
+  const was = NOTIFY;
+  try {
+    const st = await native('notify.status'); if (typeof st !== 'string') return;
+    NOTIFY = st;
+    const t = S.today;   // a plan without the calendar or the chores would wipe good alerts: wait for both (a tap sends what's there)
+    if (!ask && (!ntOk(st) || !t || !t.calendar || t.calendar.error || !rtOk(S.routines))) return;
+    const items = notifyPlan(t || {}, new Date()), key = JSON.stringify(items);
+    if (!ask && key === ntLast) return;
+    const r = await native('notify.set', {items, ask: !!ask});
+    if (r && typeof r === 'object') { if (typeof r.status === 'string') NOTIFY = r.status; if (Number.isInteger(r.scheduled)) NOTIFY_N = r.scheduled; }
+    ntLast = ntOk(NOTIFY) ? key : '';
+  } catch (e) { /* an older app ("unknown op") or no answer: no row, no error */ }
+  finally { if (NOTIFY !== was) renderToday(); if (window._stBody) window._stBody(); }
+}
+async function askNotify() {   // only ever from a tap: the row goes for good, whatever he answers
+  LS.set('notifyAsked', true); renderToday();
+  await syncNotify(true);
+}
+function notifyFocus(t, now) {
+  if (!NATIVE || NOTIFY !== 'notDetermined' || LS.get('notifyAsked', false)) return null;
+  if (!notifyPlan(t, now).some(x => new Date(x.at) - now <= 864e5)) return null;
+  return {score: FOCUS.score.notifyAsk, icon: 'ring', text: 'Get bin and chore alerts', why: 'Tap to allow notifications', key: 'notify', go: 'notify'};
+}
+function notifyRow() {   // Status sheet, app only
+  if (!NATIVE || !NOTIFY) return '';
+  const row = NOTIFY === 'notDetermined'
+    ? `<button class="cell" id="stNotify"><div class="main"><div class="t">Notifications</div></div><span class="x">Tap to allow</span>${IC.chev}</button>`
+    : `<div class="cell"><div class="main"><div class="t">Notifications</div></div><span class="x">${ntOk(NOTIFY) ? 'On' + (NOTIFY_N !== null ? ` · ${NOTIFY_N} scheduled` : '') : 'Off · allow in Settings > Hub'}</span></div>`;
+  return `<div class="group">${row}</div>`;
 }
 
 function weatherLine(w) {
@@ -1238,12 +1302,13 @@ function statusSheet() {
     return `<div class="sec-h"><h2>Claude</h2></div><div class="group">${claudeRows}</div>
       <div class="sec-h"><h2>Your connectors</h2></div><div class="group">${connRows}</div>
       <p class="foot">${when ? 'Checked at ' + when + '. ' : ''}A connector that answers can still need signing in again in Claude.</p>
-      <div class="group"><button class="cell" id="stAgain"><div class="main"><div class="t acc">Check again</div></div></button></div>
+      ${notifyRow()}<div class="group"><button class="cell" id="stAgain"><div class="main"><div class="t acc">Check again</div></div></button></div>
       <div class="group"><button class="cell" id="stNew"><div class="main"><div class="t">What's new</div></div>${IC.chev}</button></div>`;
   };
   const b = openSheet('Status', body());
   const wire = () => { const a = b.querySelector('#stAgain'); if (a) a.onclick = async () => { a.querySelector('.t').textContent = 'Checking…'; await loadStatus(true); };
-    const n = b.querySelector('#stNew'); if (n) n.onclick = () => whatsNewSheet(); };
+    const n = b.querySelector('#stNew'); if (n) n.onclick = () => whatsNewSheet();
+    const k = b.querySelector('#stNotify'); if (k) k.onclick = () => askNotify(); };
   window._stBody = () => { if ($('#sheet').hidden || $('#shT').textContent !== 'Status') { window._stBody = null; return; } b.innerHTML = body(); wire(); };
   wire();
 }
@@ -1322,7 +1387,7 @@ function renderToday() {
   const tp = $('#tPlay'); if (tp) tp.onclick = e => { e.stopPropagation(); togglePlay(cardEp()); };   // a remote for the one player
   const tb = $('#tBrief'); if (tb) tb.onclick = () => showTab('brief');
   const tw = $('#tWx'); if (tw) tw.onclick = () => showTab('week');
-  $$('#today [data-go]').forEach(b => b.onclick = () => b.dataset.go === 'status' ? statusSheet() : b.dataset.go === 'drive' ? driveSheet() : b.dataset.go === 'alert' ? alertSheet() : showTab(b.dataset.go));
+  $$('#today [data-go]').forEach(b => b.onclick = () => b.dataset.go === 'status' ? statusSheet() : b.dataset.go === 'drive' ? driveSheet() : b.dataset.go === 'alert' ? alertSheet() : b.dataset.go === 'notify' ? askNotify() : showTab(b.dataset.go));
   const td = $('#tDrive'); if (td) td.onclick = () => driveSheet();
   const ts = $('#tSys'); if (ts) ts.onclick = () => statusSheet();
   updateBriefCard(); updateMini();
@@ -1360,6 +1425,7 @@ async function loadToday(fresh) {
   catch (e) { if (!S.today) S.today = {weather: {error: e.message}, calendar: {error: e.message}, reminders: {error: e.message}}; }
   if (NATIVE) await liveReminders(false);
   renderToday(); renderWk(); if (window._drBody) window._drBody();
+  syncNotifySoon();
 }
 
 // ---------- inside the iPhone app: reminders come live from the phone (EventKit), and can be checked off
