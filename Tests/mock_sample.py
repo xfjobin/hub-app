@@ -10,21 +10,31 @@ Scenarios:
   empty    nothing planned, no reminders, no episodes, no news (empty states)
   error    every Today card fails (calendar, reminders, weather unavailable)
 
+A-73 road report and weather at drive time (the "road" and "drive" keys of /api/hub/today, same shapes as
+calendar-mcp roads.py and drive_weather.py): full = four bare segments and calm drive windows; problems = the
+Beauceville-Scott segment snow covered with reduced visibility, and freezing rain near Québec City this morning;
+empty = both null (nothing reported); error = both {"error": ...}.
+
 What's new (GET /api/hub/changelog): full = newest entry dated the sample day (the "New" pill shows),
 problems = newest entry 3 days old (no pill), empty = empty lists, error = the server's error shape.
 
-The data is built around the Toronto date the request is made on; GET /mock/day returns it, so a
+The data is built around the Toronto date the request is made on (or MOCK_DAY=YYYY-MM-DD when set: the
+screenshot harness passes a weekday, so the drive line shows); GET /mock/day returns it, so a
 Playwright script can freeze the page clock there: page.clock.setFixedTime(day + 'T05:10:00-05:00')
 with timezoneId 'America/Toronto'.
 """
 # (The fixed fixture scenarios "snowy" and "bin-eve" in fixtures/api/ are separate: calendar-mcp's tests/shoot.py uses them.)
+from __future__ import annotations
+
+import os
 from datetime import date, datetime, timedelta, timezone
 
 TZ = timezone(timedelta(hours=-5))   # Toronto in winter (EST)
 
 
 def today() -> date:
-    return datetime.now(TZ).date()
+    day = os.environ.get("MOCK_DAY", "").strip()
+    return date.fromisoformat(day) if day else datetime.now(TZ).date()
 
 
 def at(d: date, hm: str) -> str:
@@ -185,18 +195,75 @@ def status(scenario: str) -> dict:
     return s
 
 
+# A-73, south to north (the live Québec 511 names). (id, from, to)
+SEGMENTS = [(6211, "Junction of highway 73 and route 204 in Saint-Georges", "Beauceville, highway 73"),
+            (6161, "Beauceville, highway 73", "Scott"),
+            (6141, "Scott", "Lévis Charny sector"),
+            (6121, "Lévis Charny sector", "Pierre-Laporte Bridge in Québec")]
+ROAD_SOURCE = "Québec 511 (MTMD), CC-BY 4.0"
+
+
+def road(d0: date, scenario: str) -> dict | None:
+    """/api/hub/today "road", same shape as calendar-mcp roads.parse_conditions() + fetched."""
+    if scenario == "empty":
+        return None
+    if scenario == "error":
+        return {"error": "road data took over 8 s"}
+    since = ["03:58", "04:12", "04:31", "04:52"]
+    segs = []
+    for (sid, a, b), hm in zip(SEGMENTS, since):
+        segs.append({"id": sid, "from": a, "to": b, "surface": "Bare and Dry", "surface_code": "DS",
+                     "visibility": "Good", "visibility_code": "B", "since": at(d0, hm), "level": 0, "bare": True})
+    if scenario == "problems":
+        segs[1].update(surface="Snow Covered", surface_code="E", visibility="Reduced", visibility_code="R",
+                       since=at(d0, "04:40"), level=2, bare=False)
+    worst = next((s for s in segs if s["level"] > 0), None)
+    return {"segments": segs, "worst": worst, "source": ROAD_SOURCE,
+            "stats": {"features": 1312, "route_73": 9}, "fetched": at(d0, "05:02")}
+
+
+def drive(d0: date, scenario: str) -> dict | None:
+    """/api/hub/today "drive", same shape as calendar-mcp drive_weather.fetch(): today's and tomorrow's windows."""
+    if scenario == "empty":
+        return None
+    if scenario == "error":
+        return {"error": "weather service error: timeout"}
+
+    def p(name, snow=0.0, feels=-21, gust=31, vis=9000, fr=False):
+        return {"name": name, "snow_cm": snow, "feels_min": feels, "gust_max": gust, "vis_min_m": vis, "freezing_rain": fr}
+
+    plan = [(d0, "am", "04:00", "07:00", [p("Saint-Georges", 0.2, -22, 28), p("Québec City", 0, -20, 34)]),
+            (d0, "pm", "14:00", "18:00", [p("Saint-Georges", 0, -13, 36), p("Québec City", 0, -12, 40)]),
+            (d0 + timedelta(days=1), "am", "04:00", "07:00", [p("Saint-Georges", 1.4, -16, 41), p("Québec City", 0.8, -15, 45)]),
+            (d0 + timedelta(days=1), "pm", "14:00", "18:00", [p("Saint-Georges", 1.6, -9, 52, 2400), p("Québec City", 1.1, -8, 49)])]
+    if scenario == "problems":
+        plan[0] = (d0, "am", "04:00", "07:00", [p("Saint-Georges", 0.4, -9, 38), p("Québec City", 0, -7, 44, 800, True)])
+    windows = []
+    for day, part, a, b, places in plan:
+        why = ""
+        if any(x["freezing_rain"] for x in places):
+            why = "Freezing rain near " + next(x["name"] for x in places if x["freezing_rain"])
+        elif max(x["snow_cm"] for x in places) >= 2:
+            top = max(places, key=lambda x: x["snow_cm"])
+            why = f"{top['snow_cm']:g} cm of snow near {top['name']}"
+        windows.append({"date": day.isoformat(), "part": part, "from": a, "to": b, "places": places,
+                        "notable": bool(why), "why": why})
+    return {"windows": windows, "stats": {"places": 2, "hours": 48}, "source": "Open-Meteo", "fetched": at(d0, "05:02")}
+
+
 def today_payload(scenario: str) -> dict:
     d0 = today()
     nowiso = datetime.now(TZ).isoformat()
     if scenario == "error":
         e = {"error": "Couldn't reach iCloud"}
         return {"weather": {"error": "Open-Meteo timed out"}, "calendar": e, "reminders": {"error": "No snapshot yet"},
-                "hours": {}, "now": nowiso}
+                "hours": {}, "road": road(d0, scenario), "drive": drive(d0, scenario), "now": nowiso}
     if scenario == "empty":
         return {"weather": weather(d0), "calendar": {"events": [], "days": 15},
-                "reminders": {"items": [], "received_at": nowiso}, "hours": {}, "now": nowiso}
+                "reminders": {"items": [], "received_at": nowiso}, "hours": {}, "road": None, "drive": None, "now": nowiso}
     return {"weather": weather(d0), "calendar": {"events": events(d0), "days": 15},
-            "reminders": reminders(d0), "hours": {}, "now": nowiso}
+            "reminders": reminders(d0), "hours": {}, "road": road(d0, scenario), "drive": drive(d0, scenario),
+            "now": nowiso}
 
 
 def state_payload(scenario: str, size: int) -> dict:

@@ -419,5 +419,189 @@
   "target": 40,
   "pending": 0
  },
+ "road": {
+  "segments": [
+   {
+    "id": 6211,
+    "from": "Junction of highway 73 and route 204 in Saint-Georges",
+    "to": "Beauceville, highway 73",
+    "surface": "Snow Covered",
+    "surface_code": "E",
+    "visibility": "Reduced",
+    "visibility_code": "R",
+    "since": "2026-12-16T04:22:00-05:00",
+    "level": 2,
+    "bare": false
+   },
+   {
+    "id": 6161,
+    "from": "Beauceville, highway 73",
+    "to": "Scott",
+    "surface": "Partly Snow Covered",
+    "surface_code": "PE",
+    "visibility": "Reduced",
+    "visibility_code": "R",
+    "since": "2026-12-16T04:22:00-05:00",
+    "level": 1,
+    "bare": false
+   },
+   {
+    "id": 6141,
+    "from": "Scott",
+    "to": "Lévis Charny sector",
+    "surface": "Partly Snow Covered",
+    "surface_code": "PE",
+    "visibility": "Good",
+    "visibility_code": "B",
+    "since": "2026-12-16T03:47:00-05:00",
+    "level": 1,
+    "bare": false
+   },
+   {
+    "id": 6121,
+    "from": "Lévis Charny sector",
+    "to": "Pierre-Laporte Bridge in Québec",
+    "surface": "Bare and Wet",
+    "surface_code": "DM",
+    "visibility": "Good",
+    "visibility_code": "B",
+    "since": "2026-12-16T03:15:00-05:00",
+    "level": 0,
+    "bare": true
+   }
+  ],
+  "worst": {
+   "id": 6211,
+   "from": "Junction of highway 73 and route 204 in Saint-Georges",
+   "to": "Beauceville, highway 73",
+   "surface": "Snow Covered",
+   "surface_code": "E",
+   "visibility": "Reduced",
+   "visibility_code": "R",
+   "since": "2026-12-16T04:22:00-05:00",
+   "level": 2,
+   "bare": false
+  },
+  "source": "Québec 511 (MTMD), CC-BY 4.0",
+  "stats": {
+   "features": 1290,
+   "route_73": 11
+  },
+  "fetched": "2026-12-16T05:01:12-05:00"
+ },
+ "drive": {
+  "windows": [
+   {
+    "date": "2026-12-16",
+    "part": "am",
+    "from": "04:00",
+    "to": "07:00",
+    "places": [
+     {
+      "name": "Saint-Georges",
+      "snow_cm": 5.2,
+      "feels_min": -18,
+      "gust_max": 63,
+      "vis_min_m": 600,
+      "freezing_rain": false
+     },
+     {
+      "name": "Québec City",
+      "snow_cm": 3.4,
+      "feels_min": -17,
+      "gust_max": 58,
+      "vis_min_m": 1400,
+      "freezing_rain": false
+     }
+    ],
+    "notable": true,
+    "why": "5.2 cm of snow near Saint-Georges"
+   },
+   {
+    "date": "2026-12-16",
+    "part": "pm",
+    "from": "14:00",
+    "to": "18:00",
+    "places": [
+     {
+      "name": "Saint-Georges",
+      "snow_cm": 6.1,
+      "feels_min": -15,
+      "gust_max": 71,
+      "vis_min_m": 900,
+      "freezing_rain": false
+     },
+     {
+      "name": "Québec City",
+      "snow_cm": 4.8,
+      "feels_min": -14,
+      "gust_max": 66,
+      "vis_min_m": 1200,
+      "freezing_rain": false
+     }
+    ],
+    "notable": true,
+    "why": "6.1 cm of snow near Saint-Georges"
+   },
+   {
+    "date": "2026-12-17",
+    "part": "am",
+    "from": "04:00",
+    "to": "07:00",
+    "places": [
+     {
+      "name": "Saint-Georges",
+      "snow_cm": 1.2,
+      "feels_min": -22,
+      "gust_max": 48,
+      "vis_min_m": 6000,
+      "freezing_rain": false
+     },
+     {
+      "name": "Québec City",
+      "snow_cm": 0.6,
+      "feels_min": -21,
+      "gust_max": 44,
+      "vis_min_m": 9000,
+      "freezing_rain": false
+     }
+    ],
+    "notable": false,
+    "why": ""
+   },
+   {
+    "date": "2026-12-17",
+    "part": "pm",
+    "from": "14:00",
+    "to": "18:00",
+    "places": [
+     {
+      "name": "Saint-Georges",
+      "snow_cm": 0,
+      "feels_min": -14,
+      "gust_max": 35,
+      "vis_min_m": 20000,
+      "freezing_rain": false
+     },
+     {
+      "name": "Québec City",
+      "snow_cm": 0,
+      "feels_min": -13,
+      "gust_max": 38,
+      "vis_min_m": 20000,
+      "freezing_rain": false
+     }
+    ],
+    "notable": false,
+    "why": ""
+   }
+  ],
+  "stats": {
+   "places": 2,
+   "hours": 48
+  },
+  "source": "Open-Meteo",
+  "fetched": "2026-12-16T05:01:12-05:00"
+ },
  "now": "2026-12-16T05:10:00-05:00"
 }
