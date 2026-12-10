@@ -6,6 +6,11 @@ import WebKit
 /// `await webkit.messageHandlers.hub.postMessage({op: ..., ...})`.
 ///   reminders          -> open reminders straight from the phone (live, no server)
 ///   complete {id}      -> mark one reminder done
+///   notify.status      -> "authorized" | "provisional" | "denied" | "notDetermined"
+///   notify.set {items: [{id, at, title, body}], ask: Bool?} -> {status, scheduled: n}
+///                         (replaces all pending local notifications; asks permission only with ask: true)
+///   notify.pending     -> [{id, at, title, body}] sorted by time
+/// Details and the `-hubNotifyTest 1` simulator hook: Notifier.swift.
 final class NativeBridge: NSObject, WKScriptMessageHandlerWithReply {
     func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage,
                                replyHandler: @escaping (Any?, String?) -> Void) {
@@ -21,6 +26,13 @@ final class NativeBridge: NSObject, WKScriptMessageHandlerWithReply {
                     guard let id = body["id"] as? String else { return replyHandler(nil, "no id") }
                     try await Reminders.shared.complete(id)
                     replyHandler(true, nil)
+                case "notify.status":
+                    replyHandler(await Notifier.shared.status(), nil)
+                case "notify.set":
+                    let items = body["items"] as? [[String: Any]] ?? []
+                    replyHandler(try await Notifier.shared.set(items, ask: body["ask"] as? Bool ?? false), nil)
+                case "notify.pending":
+                    replyHandler(await Notifier.shared.pending(), nil)
                 default:
                     replyHandler(nil, "unknown op \(op)")
                 }

@@ -32,6 +32,7 @@ xcrun simctl install "$UDID" "$APP"
 xcrun simctl privacy "$UDID" grant reminders com.xfjobin.hub || true
 
 # One case: a page (fixtures dir), launch arguments, and the least audio position the run must reach.
+# With EXPECT='<regex>' set (EXPECT=... run_case ...), the app log must match it instead of the audio check.
 # A failed case runs once more (one timing flake must not turn main red): "PASS (retry)" or "FAIL (twice)";
 # the first attempt's log is kept as Tests/out/<name>-debug-try1.txt.
 # The result of each case is posted as a commit status (sim/<name>) so it can be read without the logs.
@@ -51,10 +52,16 @@ attempt() {
   sleep 20; xcrun simctl io "$UDID" screenshot "Tests/out/$name-2.png"
   cp Tests/app-debug.txt "Tests/out/$name-debug.txt" 2>/dev/null || echo "(no app debug log)" > "Tests/out/$name-debug.txt"
   echo "----- app audio log ($name) -----"; cat "Tests/out/$name-debug.txt"
-  VERDICT=$(python3 - "$name" "$need" <<'PY'
+  VERDICT=$(python3 - "$name" "$need" "${EXPECT:-}" <<'PY'
 import re, sys
-name, need = sys.argv[1], float(sys.argv[2])
+name, need, expect = sys.argv[1], float(sys.argv[2]), sys.argv[3]
 log = open(f"Tests/out/{name}-debug.txt").read()
+if expect:
+    m = re.search(expect, log)
+    seen = [l.split(" | ")[0][:80] for l in log.splitlines() if re.search(expect.split()[0], l)]
+    saw = (seen[-1] if seen else "nothing").replace('"', "'").replace("\\", "/")
+    print(("PASS" if m else "FAIL") + f" expect '{expect}'" + ("" if m else f", saw {saw}"))
+    raise SystemExit
 ts = [float(x) for x in re.findall(r"(?:snapshot|timeupdate#\d+) \| t=([\d.]+)", log)]
 wd = log.count("watchdog:")
 ok = "playing |" in log and ts and max(ts) >= need
@@ -65,7 +72,8 @@ PY
 
 run_case() {
   local name=$1 page=$2 need=$3; shift 3
-  echo "===== case $name (page $page, needs t >= $need) ====="
+  local needs="t >= $need"; [ -n "${EXPECT:-}" ] && needs="log matching '$EXPECT'"
+  echo "===== case $name (page $page, needs $needs) ====="
   attempt "$name" "$page" "$need" "$@"
   local verdict=$VERDICT
   if [[ $verdict == FAIL* ]]; then
@@ -96,6 +104,35 @@ run_case paused-seek hub 33 -hubTestJS "setTimeout(() => { showTab('brief'); see
 run_case playing-seek hub 33 -hubTestJS "$PLAY setTimeout(() => seekTo(30, false), 10000);"
 # 5. "Play today's brief" (Siri / Action button) on a cold launch: no test script, the app's own intent path plays it
 run_case intent-play hub 5 -hubIntent play
+# 6. local notifications through the bridge: ask (provisional in test mode), schedule two for tomorrow, read them back
+NOTIFY=$(cat <<'JS'
+window.hubNotifyCase = () => {
+  const t0 = Date.now(), pad = n => String(n).padStart(2, '0');
+  const iso = d => { const o = -d.getTimezoneOffset(), a = Math.abs(o);
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}:00` +
+      `${o >= 0 ? '+' : '-'}${pad(Math.floor(a / 60))}:${pad(a % 60)}`; };
+  const at = h => { const d = new Date(Date.now() + 864e5); d.setHours(h, 0, 0, 0); return iso(d); };
+  const bridge = (op, args = {}) => window.webkit.messageHandlers.hub.postMessage({op, ...args});
+  const run = async () => {
+    try {
+      const r = await bridge('notify.set', {ask: true, items: [
+        {id: 'test-10', at: at(10), title: 'Test at 10:00', body: 'notify test'},
+        {id: 'test-19', at: at(19), title: 'Test at 19:00', body: 'notify test'}]});
+      const p = await bridge('notify.pending');
+      window.hubLog(`notify pending=${p.length} scheduled=${r.scheduled} status=${r.status} first=${p[0] && p[0].at}`);
+    } catch (e) { window.hubLog('notify error ' + (e && e.message || e)); }
+  };
+  const wait = () => {
+    if (window.hubLog && window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.hub) return run();
+    if (Date.now() - t0 > 15000) return console.log('notify error page not ready');
+    setTimeout(wait, 300);
+  };
+  wait();
+};
+window.hubNotifyCase();
+JS
+)
+EXPECT='notify pending=2 scheduled=2' run_case notify hub 0 -hubNotifyTest 1 -hubTestJS "$NOTIFY"
 
 echo "===== results ====="; printf "%s" "$RESULTS"
 if printf "%s" "$RESULTS" | grep -q ": FAIL"; then exit 1; fi
