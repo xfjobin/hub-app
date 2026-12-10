@@ -80,6 +80,8 @@ run_case resume hub 20 -hubTestJS "$RESUME $PLAY"
 run_case paused-seek hub 33 -hubTestJS "setTimeout(() => { showTab('brief'); seekTo(30, false); }, 4000); setTimeout(() => togglePlay(), 6000);"
 # 4. seek while playing
 run_case playing-seek hub 33 -hubTestJS "$PLAY setTimeout(() => seekTo(30, false), 10000);"
+# 5. "Play today's brief" (Siri / Action button) on a cold launch: no test script, the app's own intent path plays it
+run_case intent-play hub 5 -hubIntent play
 
 echo "===== results ====="; printf "%s" "$RESULTS"
 if printf "%s" "$RESULTS" | grep -q "FAIL"; then exit 1; fi

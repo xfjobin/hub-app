@@ -12,6 +12,8 @@ https://xavier-calendar-mcp.fly.dev/hub/<token>/.
 - Live Reminders from the phone (EventKit) through a small bridge the page calls:
   `webkit.messageHandlers.hub.postMessage({op: "reminders" | "complete", ...})`.
 - Links outside the Hub open in Safari; a rotated link asks for the new one.
+- Siri and Shortcuts: "Play today's brief in Hub" opens the app and plays the newest brief; "Open Hub today" opens Today.
+  For the drive, put it on the Action button: Settings > Action Button > Shortcut > Hub > Play today's brief.
 
 ## Build and ship
 
@@ -30,5 +32,6 @@ When the Hub page changes in calendar-mcp, refresh the test copy:
 
 ## Test hooks
 
-`-hubLink <url>` (an http://127.0.0.1 link is allowed for tests), `-hubAutoplay YES` and `-hubTestJS '<script>'`
+`-hubLink <url>` (an http://127.0.0.1 link is allowed for tests), `-hubAutoplay YES`, `-hubTestJS '<script>'` and
+`-hubIntent play|today` (acts as if the Siri intent had just run)
 are launch arguments used only by the simulator test.
