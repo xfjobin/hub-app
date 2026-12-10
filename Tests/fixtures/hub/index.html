@@ -306,6 +306,9 @@ nav#tabs button.on{color:var(--accent-tx)}
 .drs .mk.stop,.drv .warn.stop{color:var(--red)}
 .drs .m+.m{margin-top:1px}
 .drs .m.warn{color:var(--orange)}
+/* weather alerts sheet: the official text as body copy under each alert */
+.drs .md.alt{margin-top:8px;color:var(--tx2);font-size:.94rem;line-height:1.42}
+.drs .md.alt p{margin:0 0 .6em}.drs .md.alt p:last-child{margin-bottom:0}
 
 /* ---------- week */
 .wd{margin-top:28px}
@@ -906,6 +909,7 @@ const FOCUS = {
     claudeMajor: 85,        // Claude has a major or critical outage
     claudeMinor: 52,        // Claude has a minor incident or degraded parts
     closure: 95,            // the A-73 is closed somewhere (Québec 511 works/events): never hidden, above the drive row
+    alert: 93,              // an official weather warning for Beauce or Québec City (Environment Canada): red, never hidden, below a closure, above the drive row
     drive: {soon: 92, later: 64, weather: [70, 82]},  // A-73 not bare [work-day morning, other times]; bad weather at the next drive [later, within FOCUS.drive.near h]
     chore: {morning: 30, evening: 38}  // a chore due today (laundry, hair wash…): a light nudge, below every reminder, bin and drive row (above all-day events and tomorrow's first event)
   },
@@ -977,6 +981,7 @@ function focusItems(t, now = new Date()) {
 
   // the drive: a road that isn't bare (or bad weather at the next drive) rises to the top; a good road stays silent
   try { const c = closureFocus(t); if (c) out.push(c); } catch (e) { /* the works never break Focus */ }
+  try { const a = alertFocus(t, now); if (a) out.push(a); } catch (e) { /* the alerts never break Focus */ }
   try { const r = driveFocus(t, now); if (r) out.push(r); } catch (e) { /* the drive never breaks Focus */ }
 
   // chores: light rows with a tick, never red, never "overdue" (they simply leave at midnight)
@@ -1004,6 +1009,32 @@ const closedText = c => 'A-73 closed' + (c.where ? ' near ' + c.where : '');
 function closureFocus(t) {   // one red row, only for a full closure; no tick, never hidden
   const c = worksClosure(t.works);
   return c ? {score: FOCUS.score.closure, tone: 'red', icon: 'tri', text: closedText(c), why: String(c.text), key: 'closure', go: 'drive'} : null;
+}
+// alerts (Environment Canada, alerts.py): {items: [{place, kind (warning|watch|advisory|statement), title, text, issued, expires, area, colour, code}], source};
+// null, {pending}, {error} or anything else: nothing
+const AL_KINDS = ['warning', 'watch', 'advisory', 'statement'];
+const alertItems = a => a && typeof a === 'object' && !a.error && Array.isArray(a.items) ? a.items.filter(i => i && typeof i === 'object' && (i.title || i.text)) : [];
+const alertTitle = i => String(i.title || 'Weather alert');
+const alertEnd = i => { const d = i.expires ? new Date(i.expires) : null; return d && !isNaN(d) ? d : null; };
+const alertUntil = (d, now) => d ? 'until ' + (iso(d) === iso(now) ? '' : DOW[d.getDay()] + ' ') + hhmm(d) : '';
+const andList = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
+function alertFocus(t, now = new Date()) {   // one red row, only for a warning (not a watch or a statement); no tick, never hidden
+  const warn = alertItems(t.alerts).filter(i => i.kind === 'warning'); if (!warn.length) return null;
+  const titles = [...new Set(warn.map(alertTitle))], same = warn.filter(i => alertTitle(i) === titles[0]);
+  const places = [...new Set(same.map(i => String(i.place || '').trim()).filter(Boolean))];
+  const end = same.map(alertEnd).filter(Boolean).sort((a, b) => b - a)[0];
+  return {score: FOCUS.score.alert, tone: 'red', icon: 'tri', text: titles[0] + (places.length ? ' · ' + andList(places) : ''),
+    why: (end ? cap1(alertUntil(end, now)) : 'Environment Canada') + (titles.length > 1 ? ` · +${titles.length - 1} more` : ''), key: 'alert', go: 'alert'};
+}
+function alertSheet() {
+  const now = new Date(), rank = i => { const k = AL_KINDS.indexOf(i.kind); return k < 0 ? AL_KINDS.length : k; };
+  const items = alertItems((S.today || {}).alerts).map((x, n) => [x, n]).sort((p, q) => rank(p[0]) - rank(q[0]) || p[1] - q[1]).map(p => p[0]);
+  const body = items.length ? items.map(i => {
+    const paras = String(i.text || '').split(/\n+/).map(s => s.trim()).filter(Boolean).map(s => `<p>${esc(s)}</p>`).join('');
+    return `<div class="cell wrap drs"><span class="mk ${i.kind === 'warning' ? 'stop' : 'bad'}">${IC.tri}</span><div class="main"><div class="t">${esc(alertTitle(i))}</div>
+      <div class="m">${facts([i.place, alertUntil(alertEnd(i), now)])}</div>${paras ? `<div class="md alt">${paras}</div>` : ''}</div></div>`; }).join('')
+    : `<div class="cell wrap drs"><span class="mk ok">${IC.okc}</span><div class="main"><div class="t">No weather alerts right now</div><div class="m">Beauce and Québec City</div></div></div>`;
+  openSheet('Weather alerts', `<div class="group">${body}</div><p class="foot">Data source: Environment and Climate Change Canada</p>`);
 }
 function choreFocus(now) {
   const P = FOCUS.score.chore, sc = now.getHours() >= FOCUS.evening ? P.evening : P.morning;
@@ -1291,7 +1322,7 @@ function renderToday() {
   const tp = $('#tPlay'); if (tp) tp.onclick = e => { e.stopPropagation(); togglePlay(cardEp()); };   // a remote for the one player
   const tb = $('#tBrief'); if (tb) tb.onclick = () => showTab('brief');
   const tw = $('#tWx'); if (tw) tw.onclick = () => showTab('week');
-  $$('#today [data-go]').forEach(b => b.onclick = () => b.dataset.go === 'status' ? statusSheet() : b.dataset.go === 'drive' ? driveSheet() : showTab(b.dataset.go));
+  $$('#today [data-go]').forEach(b => b.onclick = () => b.dataset.go === 'status' ? statusSheet() : b.dataset.go === 'drive' ? driveSheet() : b.dataset.go === 'alert' ? alertSheet() : showTab(b.dataset.go));
   const td = $('#tDrive'); if (td) td.onclick = () => driveSheet();
   const ts = $('#tSys'); if (ts) ts.onclick = () => statusSheet();
   updateBriefCard(); updateMini();
