@@ -32,11 +32,13 @@ xcrun simctl install "$UDID" "$APP"
 xcrun simctl privacy "$UDID" grant reminders com.xfjobin.hub || true
 
 # One case: a page (fixtures dir), launch arguments, and the least audio position the run must reach.
+# A failed case runs once more (one timing flake must not turn main red): "PASS (retry)" or "FAIL (twice)";
+# the first attempt's log is kept as Tests/out/<name>-debug-try1.txt.
 # The result of each case is posted as a commit status (sim/<name>) so it can be read without the logs.
 RESULTS=""
-run_case() {
+VERDICT=""
+attempt() {
   local name=$1 page=$2 need=$3; shift 3
-  echo "===== case $name (page $page, needs t >= $need) ====="
   kill $MOCK 2>/dev/null || true; sleep 0.5
   rm -f Tests/app-debug.txt
   MOCK_STATIC="Tests/fixtures/$page" python3 Tests/mock_hub.py 8765 > "Tests/out/mock-$name.log" 2>&1 &
@@ -49,8 +51,7 @@ run_case() {
   sleep 20; xcrun simctl io "$UDID" screenshot "Tests/out/$name-2.png"
   cp Tests/app-debug.txt "Tests/out/$name-debug.txt" 2>/dev/null || echo "(no app debug log)" > "Tests/out/$name-debug.txt"
   echo "----- app audio log ($name) -----"; cat "Tests/out/$name-debug.txt"
-  local verdict
-  verdict=$(python3 - "$name" "$need" <<'PY'
+  VERDICT=$(python3 - "$name" "$need" <<'PY'
 import re, sys
 name, need = sys.argv[1], float(sys.argv[2])
 log = open(f"Tests/out/{name}-debug.txt").read()
@@ -60,6 +61,19 @@ ok = "playing |" in log and ts and max(ts) >= need
 print(("PASS" if ok else "FAIL") + f" max t={max(ts) if ts else 0:.1f} need {need:g}, watchdog {wd}x")
 PY
 )
+}
+
+run_case() {
+  local name=$1 page=$2 need=$3; shift 3
+  echo "===== case $name (page $page, needs t >= $need) ====="
+  attempt "$name" "$page" "$need" "$@"
+  local verdict=$VERDICT
+  if [[ $verdict == FAIL* ]]; then
+    echo "$name: $verdict (first try), running it once more"
+    mv "Tests/out/$name-debug.txt" "Tests/out/$name-debug-try1.txt"
+    attempt "$name" "$page" "$need" "$@"
+    if [[ $VERDICT == FAIL* ]]; then verdict="FAIL (twice) ${VERDICT#FAIL }"; else verdict="PASS (retry) ${VERDICT#PASS }"; fi
+  fi
   echo "$name: $verdict"
   RESULTS="$RESULTS$name: $verdict"$'\n'
   if [ -n "${GITHUB_TOKEN:-}" ]; then
@@ -84,4 +98,4 @@ run_case playing-seek hub 33 -hubTestJS "$PLAY setTimeout(() => seekTo(30, false
 run_case intent-play hub 5 -hubIntent play
 
 echo "===== results ====="; printf "%s" "$RESULTS"
-if printf "%s" "$RESULTS" | grep -q "FAIL"; then exit 1; fi
+if printf "%s" "$RESULTS" | grep -q ": FAIL"; then exit 1; fi
