@@ -137,7 +137,9 @@ class H(http.server.BaseHTTPRequestHandler):
             return self.json(dict(e, text="Sample episode.") if e else {"error": "episode not found"})
         if p == "/api/hub/episodes":
             return self.json(M.state_payload(SCENARIO, EP["bytes"])["episodes"])
-        return None   # manifest, icons, changelog: the fixture scenarios' handling below
+        if p == "/api/hub/changelog":
+            return self.json(M.changelog(SCENARIO))
+        return None   # manifest, icons: the fixture scenarios' handling below
 
     def json(self, d):
         self.out(200, json.dumps(d).encode(), "application/json", {"Cache-Control": "no-store"})
