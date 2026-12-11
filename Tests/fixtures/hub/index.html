@@ -413,19 +413,24 @@ body[data-tab=news].stuck #bar::before{bottom:0;-webkit-mask-image:none;mask-ima
 .sh-play svg{width:18px;height:18px;flex:none}
 .sh-play .x{font-weight:500;opacity:.85}
 @media (prefers-color-scheme:light){.sh-play{background:var(--accent);color:var(--accent-ink);box-shadow:0 2px 8px rgba(37,99,240,.28)}}
-.sh-hero{text-align:left;margin-top:24px;cursor:pointer;transition:transform var(--t-press) var(--spring)}
 .sh-k{font-size:.8rem;line-height:1.3;font-weight:600;letter-spacing:.01em;color:var(--mu);font-variant-numeric:tabular-nums}
 .sh-t{font-size:1.18rem;line-height:1.3;font-weight:700;letter-spacing:-.01em;margin-top:3px;text-wrap:balance}
 .sh-d{margin:6px 0 0;color:var(--tx2);font-size:.94rem;line-height:1.45;text-wrap:pretty;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .sh-pw{text-align:center;margin-top:18px;padding:0 4px}
 .sh-pw .sh-play{margin-top:0}
 .il-skel .sh-play{background:var(--fill2);box-shadow:none}
-.sh-rest{padding:0 4px}
-.sh-ep{display:block;padding:14px 0 12px;border-top:.5px solid var(--sep);cursor:pointer;transition:transform var(--t-press) var(--spring)}
-.sh-ep:first-child{border-top:0}
-.sh-ep .sh-t{font-size:1rem;font-weight:600;letter-spacing:0;margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.sh-ep .sh-d{font-size:.88rem;line-height:1.4;color:var(--mu);-webkit-line-clamp:2;margin-top:3px}
-.sh-ef{display:flex;align-items:center;margin-top:10px}
+.sh-rest{padding:0}
+.sh-list{display:flex;flex-direction:column;gap:10px}
+.sh-ep{display:block;padding:14px 14px 12px;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background var(--t-press),transform var(--t-press) var(--spring)}
+.sh-ep:active{background:var(--c2);transform:scale(.985)}
+.sh-eh{display:flex;gap:12px;align-items:center}
+.sh-eh img{width:56px;height:56px;border-radius:var(--r-s);flex:none;background:var(--art)}
+.sh-eh>div{flex:1;min-width:0}
+.sh-ep .sh-t{font-size:1rem;line-height:1.3;font-weight:600;letter-spacing:0;margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-wrap:pretty}
+.sh-ep .sh-d{font-size:.88rem;line-height:1.42;color:var(--mu);-webkit-line-clamp:2;margin-top:10px}
+.sh-ep.lead .sh-t{font-size:1.1rem;font-weight:700}
+.sh-ep.lead .sh-d{color:var(--tx2);-webkit-line-clamp:3}
+.sh-ef{display:flex;align-items:center;justify-content:space-between;margin-top:12px}
 .sh-pp{position:relative;display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 13px 0 10px;border-radius:16px;background:var(--fill);color:var(--accent-tx);
   font-size:.8rem;font-weight:600;font-variant-numeric:tabular-nums;transition:transform var(--t-press) var(--spring)}
 .sh-pp::after{content:"";position:absolute;inset:-6px -6px}
@@ -878,14 +883,14 @@ const ilSkel = {
     + '</section></div></div>',
   // the Brief show page under its art and name: the Play pill, today's episode (overline, title, three lines)
   show: () => `<div class="il-skel" data-at="${Date.now()}"><div class="sh-pw il-row"><span class="sh-play"></span></div>`
-    + `<div class="sh-hero il-row"><div class="sh-k">${ilB('7em')}</div><div class="sh-t">${ilB('72%')}</div><p class="sh-d">${ilB('96%')}${ilB('92%')}${ilB('58%')}</p></div></div>`,
+    + `<div class="sec-h"><h2>${ilB('7em')}</h2></div><div class="sh-ep card lead il-row"><div class="sh-eh"><img alt=""><div><div class="sh-k">${ilB('5em')}</div><div class="sh-t">${ilB('72%')}</div></div></div><p class="sh-d">${ilB('96%')}${ilB('92%')}${ilB('58%')}</p></div></div>`,
   // the Brief captions: a paragraph, a chapter heading, two more
   caps: () => `<div class="il-skel" data-at="${Date.now()}">${[[94, 88, 52], 'h', [96, 90, 93, 64], 'h', [91, 95, 48]].map(p => p === 'h'
     ? `<h3 class="il-row"><em>${ilB('1.6em')}</em><span>${ilB('5em')}</span></h3>`
     : `<p class="il-row">${p.map(w => ilB(w + '%')).join('')}</p>`).join('')}</div>`,
 };
 // What resolves as one row in real content (outermost match only)
-const IL_ROWS = '.sh-pw,.sh-hero,.sh-ep,.sec-h,.fo,.ev,.rem,.now,.brief,.wxc,.drv,.cell,.wd-h,.chl,.wwarn,.foot,.nchips,.nsec>h2,.nsec>.over,.story>*,.qa,.errl,.empty,#caps>p,#caps>h3';
+const IL_ROWS = '.sh-pw,.sh-ep,.sec-h,.fo,.ev,.rem,.now,.brief,.wxc,.drv,.cell,.wd-h,.chl,.wwarn,.foot,.nchips,.nsec>h2,.nsec>.over,.story>*,.qa,.errl,.empty,#caps>p,#caps>h3';
 function ilReveal(box, html) {
   const sk = box.querySelector(':scope > .il-skel:not(.il-ghost)');
   // no fade when reduced motion asks, or when the skeleton was up under 150 ms (data already cached): it would only cut through the text
@@ -1235,6 +1240,7 @@ const FR = {
   'Chapters': 'Chapitres',
   'Episodes': 'Épisodes',
   'Past episodes': 'Épisodes précédents',
+  'Latest episode': 'Dernier épisode',
   'News, weekday mornings': 'Nouvelles, les matins de semaine',
   'Resume': 'Reprendre',
   'Play again': 'Réécouter',
@@ -2779,6 +2785,7 @@ function updateBar() {
 }
 // mini player sub-line: chapter and time left ("01 Weather · 0:33 left")
 function miniMeta() {
+  if (audio.paused && cur && (audio.ended || LS.get('done:' + cur.id, false))) return L('Played');   // finished: not "Wrap-up · 0:00 left"
   const ch = curChapter(), d = audio.duration || (cur ? cur.seconds : 0) || 0, left = d ? L('{t} left', {t: fmtT(d - posNow())}) : '';
   return [ch ? (ch.n && ch.n !== '00' ? ch.n + ' ' : '') + ch.label : L('Daily brief'), left].filter(Boolean).join(' · ');
 }
@@ -2788,7 +2795,7 @@ function updateMini() {
   const cardOn = !!cr && cr.bottom > 80 && cr.top < innerHeight - 150;
   const show = !!cur && (cur.ready || cur.streaming) && !npOn && (touched || !audio.paused) && !cardOn;
   ilMini($('#mini'), show); document.body.classList.toggle('mini', show);
-  if (show) { $('#miniT').textContent = epTitle(cur); $('#miniM').textContent = miniMeta(); }
+  if (show) { $('#miniT').textContent = shTitle(cur); $('#miniM').textContent = miniMeta(); }
 }
 ilMiniPress($('#mini'));
 $('#mini').onclick = e => { if (!e.target.closest('#miniPlay')) openNP(); };
@@ -2904,8 +2911,8 @@ async function openEpisode(ep, autoplay) {
 // the newest episode, its show notes (the explainer topic as its title, the opening of the script as its description),
 // then past episodes (the server keeps the last 14 with their audio), each with a small play pill. A tap on an episode
 // opens Now Playing (the captions and the full player); the pills play and pause in place, and the mini player follows.
-const shText = s => LANG === 'fr' ? tx(s, 'en', 'fr', false) : String(s || '');   // on the phone's translator only (the audio stays English)
-const shTitle = ep => ep.topic ? shText(ep.topic) : epTitle(ep);
+function shText(s) { return LANG === 'fr' ? tx(s, 'en', 'fr', false) : String(s || ''); }   // on the phone's translator only (the audio stays English)
+function shTitle(ep) { return ep.topic ? shText(ep.topic) : epTitle(ep); }
 function shDay(ep) {
   if (!/^\d{4}-\d\d-\d\d$/.test(ep.id)) return when(ep.published);
   const days = Math.round((fromIso(iso(new Date())) - fromIso(ep.id)) / 864e5);
@@ -2943,12 +2950,13 @@ function renderShow() {
     navFade(); return;
   }
   const past = eps.slice(1);
+  const card = (e, lead) => `<div class="sh-ep card${lead ? ' lead' : ''}" data-open="${esc(e.id)}" role="button" tabindex="0">`
+    + `<div class="sh-eh"><img src="icon-180.png" width="56" height="56" alt=""><div>${shK(e)}<div class="sh-t">${esc(shTitle(e))}</div></div></div>`
+    + `${e.blurb ? `<p class="sh-d">${esc(shText(e.blurb))}</p>` : ''}`
+    + `<div class="sh-ef"><button class="sh-pp${shState(e).done ? ' done' : ''}" data-play="${esc(e.id)}" aria-label="${esc(shAria(e))}">${shPillHtml(e)}</button>${IC.chev}</div></div>`;
   ilReveal(box, `<div class="sh-pw"><button class="sh-play" id="shPlay" data-play="${esc(ep.id)}" aria-label="${esc(shAria(ep))}">${shPlayHtml(ep)}</button></div>`
-    + `<div class="sh-hero" data-open="${esc(ep.id)}" role="button" tabindex="0">${shK(ep)}<div class="sh-t">${esc(shTitle(ep))}</div>${ep.blurb ? `<p class="sh-d">${esc(shText(ep.blurb))}</p>` : ''}</div>`
-    + (past.length ? `<div class="sec-h"><h2>${esc(L('Past episodes'))}</h2><span class="more">${past.length}</span></div><div class="sh-list">`
-      + past.map(e => { const st = shState(e);
-        return `<div class="sh-ep" data-open="${esc(e.id)}" role="button" tabindex="0">${shK(e)}<div class="sh-t">${esc(shTitle(e))}</div>`
-          + `${e.blurb ? `<p class="sh-d">${esc(shText(e.blurb))}</p>` : ''}<div class="sh-ef"><button class="sh-pp${st.done ? ' done' : ''}" data-play="${esc(e.id)}" aria-label="${esc(shAria(e))}">${shPillHtml(e)}</button></div></div>`; }).join('') + '</div>' : ''));
+    + `<div class="sec-h"><h2>${esc(L('Latest episode'))}</h2></div>${card(ep, true)}`
+    + (past.length ? `<div class="sec-h"><h2>${esc(L('Past episodes'))}</h2></div><div class="sh-list">${past.map(e => card(e)).join('')}</div>` : ''));
   navFade();
 }
 // the pills follow playback without redrawing the page (a second at most between updates while it plays)

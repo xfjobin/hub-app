@@ -111,15 +111,12 @@ def reminders(d0: date) -> dict:
 
 
 # show notes as the server derives them from each script (hub.ep_topic / hub.ep_blurb): the Brief page shows them
-SHOW_NOTES = [
-    ("Data centre power rates", "It's a short day: you finish at noon. Here's the map. Weather, the roads, daylight, "
-     "your day, your money, exam prep, then local, Canada, world, and tech and AI news. After that, an explainer on "
-     "data centre power rates, what's coming up, and one surprising fact."),
-    ("How Quebec decides how much wood it can cut", "Here's the map. Weather, then the roads, then daylight. Then your "
-     "day. Then the news: local, Canada, the world, and tech and AI. Then an explainer on how Quebec decides how much "
-     "wood it can cut."),
-    ("Today's big interest rate call", "Here's the map. Weather, then the roads, then daylight. Then your day. Then "
-     "the news: local, Canada, the world, and tech and AI. Then an explainer on today's big interest rate call."),
+SHOW_NOTES = [   # what the server sends: the explainer's opening as the description
+    ("Data centre power rates", "Why would data centres get their own electricity rate? Start with the size of the load."),
+    ("How Quebec decides how much wood it can cut", "The idea is called the allowable cut, or possibilités forestières. "
+     "Think of a forest like a savings account."),
+    ("Today's big interest rate call", "Why would the Bank of Canada raise rates because oil got expensive? "
+     "Let's build it up."),
     ("", "Here's your brief, in eleven sections. Weather, the roads, daylight, and your day. Then local news, Canada, "
      "the world, and tech and AI."),
 ]
