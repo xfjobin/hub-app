@@ -132,6 +132,8 @@ body[data-tab=week] nav#tabs{--i:1} body[data-tab=brief] nav#tabs{--i:2} body[da
 nav#tabs button{flex:1;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:.62rem;font-weight:600;letter-spacing:.02em;color:var(--mu);transition:color var(--t-state) var(--ease-out)}
 nav#tabs button svg{width:24px;height:24px;transition:transform var(--t-press) var(--spring)}
 nav#tabs button.on{color:var(--accent-tx)}
+/* H-30: a new News write-up is waiting (renderNewsDot): a dot just off the icon's top-right corner, clear of the glyph (follows the label's text size) */
+nav#tabs button.unread::after{content:"";position:absolute;top:calc(50% - 18px - .4rem);left:calc(50% + 7.5px);width:8px;height:8px;border-radius:50%;background:var(--accent);pointer-events:none}
 @keyframes rise{from{opacity:0;transform:translate(-50%,12px)}}
 
 /* ---------- section labels, grouped lists */
@@ -1653,6 +1655,14 @@ let NOTIFY = null, NOTIFY_N = null, ntLast = '', ntT = 0, bdLast = null;   // st
 const ntOk = s => s === 'authorized' || s === 'provisional';
 const isoAt = (d, hm) => { const [h, m] = hm.split(':').map(Number), x = new Date(d.getFullYear(), d.getMonth(), d.getDate(), h, m), o = -x.getTimezoneOffset();
   return `${iso(x)}T${pad(h)}:${pad(m)}:00${o < 0 ? '-' : '+'}${pad(Math.floor(Math.abs(o) / 60))}:${pad(Math.abs(o) % 60)}`; };
+// an every-N chore's N (a whole number above 0), else 0; the day it comes due = its last tick + N, or null when never
+// ticked or the date doesn't read (hub.py _every_n / _first_due)
+const choreEvery = r => Number.isInteger(r.every_days) && r.every_days > 0 ? r.every_days : 0;
+function choreFirstDue(r) {
+  const last = S.routines && S.routines.done && S.routines.done[r.id];
+  if (typeof last !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(last) || iso(fromIso(last)) !== last) return null;
+  return iso(addDays(fromIso(last), choreEvery(r)));
+}
 function notifyPlan(t, now = new Date()) {
   const N = FOCUS.notify, out = [], today = fromIso(iso(now)), bins = {}, isOut = binOut(now);
   for (const e of (t.calendar && !t.calendar.error && t.calendar.events) || []) {   // bin night: the evening before pickup
@@ -1665,9 +1675,22 @@ function notifyPlan(t, now = new Date()) {
   for (const [day, b] of Object.entries(bins))
     out.push({id: 'bin:' + day, at: isoAt(addDays(fromIso(day), -1), N.bin), title: `Put the ${b.cols.length ? andList(b.cols) + ' ' : ''}bin${b.cols.length > 1 ? 's' : ''} out`,
       body: `${b.names.join(', ') || 'Collection'} pickup tomorrow`});
-  for (let i = 0; i < N.days; i++) {   // chores: one alert at 10 AM on each day that has some (ticked ones are gone from choresOn)
-    const ds = iso(addDays(today, i)), names = choresOn(ds).map(r => r.title);
-    if (names.length) out.push({id: 'ch:' + ds, at: isoAt(fromIso(ds), N.chores), title: names.join(', '), body: 'Today’s chores'});
+  // chores: one alert at 10 AM on each day that has some (ticked ones are gone from choresOn). H-36, same rule as
+  // _plan_chores() in hub.py (tests/shoot.py compares the two): an every-N chore (hair wash) is named on the day it comes
+  // due (last tick + N), not on each day after while it stays due; never ticked, only on the first day of the plan where
+  // it is due. The body follows the content: chores, a money check (kind 'money'), or both. Focus and Week are unchanged.
+  const named = new Set();   // never-ticked every-N chores already named on an earlier day
+  for (let i = 0; i < N.days; i++) {
+    const ds = iso(addDays(today, i)), rs = choresOn(ds).filter(r => {
+      if (!choreEvery(r)) return true;
+      const first = choreFirstDue(r);
+      if (first !== null) return first === ds;
+      if (named.has(r.id)) return false;
+      named.add(r.id); return true;
+    });
+    const money = rs.some(r => r.kind === 'money'), chores = rs.some(r => r.kind !== 'money');
+    if (rs.length) out.push({id: 'ch:' + ds, at: isoAt(fromIso(ds), N.chores), title: rs.map(r => r.title).join(', '),
+      body: chores && money ? 'Chores and a money check' : money ? 'Money check' : 'Today’s chores'});
   }
   return out.filter(x => new Date(x.at) > now).sort((a, b) => new Date(a.at) - new Date(b.at)).slice(0, 20);
 }
@@ -2091,6 +2114,13 @@ function parseNews(n) {
 }
 function buildNews() { S.news = S.notes.filter(n => n.folder === 'News').map(parseNews).sort((a, b) => b.sort.localeCompare(a.sort)); }
 const newsCur = () => (S.news || []).find(n => n.id === S.newsId) || (S.news || [])[0] || null;
+// H-30: the newest News page is from today or yesterday and hasn't been opened here (LS 'newsSeen' = its id)
+function newsUnread(now = new Date()) { const n = (S.news || [])[0]; return !!n && n.sort >= iso(addDays(now, -1)) && LS.get('newsSeen', null) !== n.id; }
+function renderNewsDot() {
+  const b = $('#tabs button[data-tab="news"]'); if (!b) return;
+  const on = newsUnread(); b.classList.toggle('unread', on);
+  if (on) b.setAttribute('aria-label', 'News, new write-up'); else b.removeAttribute('aria-label');
+}
 // the News section that goes deeper on a Brief chapter (same episode, same name)
 function newsSection(epId, label) {
   const n = (S.news || []).find(x => x.ep === epId), a = nkey(label); if (!n || !a) return null;
@@ -2107,6 +2137,8 @@ function renderNews() {
   const box = $('#newsBody'), n = newsCur(); setHeader();
   if (!n && !S.stateDone) { if (!box.querySelector('.il-skel')) box.innerHTML = ilSkel.news(); return; }
   if (!n) { ilReveal(box, ilEmpty('news', 'No news yet', 'It shows up after the morning brief.')); return; }
+  if (n.id === S.news[0].id) LS.set('newsSeen', n.id);   // the newest page is on screen: the dot goes
+  renderNewsDot();
   const chips = n.secs.length > 1 ? `<div class="nchips" id="nChips">${n.secs.map((s, i) => `<button class="chip${i ? '' : ' on'}" data-k="${s.key}">${esc(s.chip)}</button>`).join('')}</div>` : '';
   let ix = 0;
   const over = s => s.stories.length ? `<p class="over">${s.stories.length} ${s.isQ ? 'question' : 'stor'}${s.isQ ? (s.stories.length > 1 ? 's' : '') : (s.stories.length > 1 ? 'ies' : 'y')}</p>` : '';
@@ -2795,7 +2827,7 @@ function applyState(st, first, live) {
     if (live) { try { LS.set('c:state', st); } catch {} }
     const newest = S.episodes[0] && S.episodes[0].id;
     Object.assign(S, {episodes: st.episodes, notes: st.notes, files: st.files, projects: st.projects, target: st.target, stateDone: true});
-    buildNews();
+    buildNews(); renderNewsDot();
     if (S.tab === 'notes') renderNotes();
     renderToday(); renderNews(); markReadMore();
     if (first || (st.episodes[0] && st.episodes[0].id !== newest && audio.paused)) {
@@ -2884,7 +2916,7 @@ if (NATIVE) (() => {
 })();
 
 // relative times ("in 2 h 10 min") and the ranking move with the clock
-setInterval(() => { if (document.visibilityState !== 'visible') return; setHeader(); renderToday(); renderWk(); syncBadge(); }, 60000);
+setInterval(() => { if (document.visibilityState !== 'visible') return; setHeader(); renderToday(); renderWk(); syncBadge(); renderNewsDot(); }, 60000);
 $('#caps').innerHTML = ilSkel.caps();   // the Brief's first-load skeleton (the real captions resolve over it)
 showSpeed(); showTab(S.tab); paintCached(); loadState(true); loadToday(false); loadStatus(false);
 requestAnimationFrame(() => setTimeout(() => loadChangelog(true), 0));   // What's new: after first paint, never in the way
