@@ -118,6 +118,7 @@ body[data-tab=brief] .lt,body[data-tab=brief] #bar{display:none}
 /* H-39: the language button (top right, Today, Week and News), the Language sheet's translator, the News translation bar */
 #lang{position:absolute;right:16px;top:calc(var(--st) + 4px);width:36px;height:36px;pointer-events:auto;background:var(--fill);backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;color:var(--accent-tx)}
 #lang::after{content:"";position:absolute;inset:-4px}
+#lang{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}
 #lang svg{width:20px;height:20px}
 body[data-tab=notes] #lang,body[data-tab=hours] #lang{display:none}
 .trdir{display:grid;grid-template-columns:1fr 44px 1fr;align-items:center;padding:4px 6px;min-height:48px}
@@ -3486,7 +3487,20 @@ function languageSheet() {
   grow(); trPaint();
   if (TRS.text.trim() && !TRS.out && !TRS.err) trRun();
 }
-$('#lang').onclick = () => { hap('light'); languageSheet(); };
+// the globe: a tap opens the Language sheet; a hold (450 ms) switches English ⇄ Français in place, with a tap of the
+// haptic engine and a toast naming the new language, and never opens the sheet. Moving the finger 10 px cancels the hold.
+{
+  const g = $('#lang'); let t = 0, held = false, x0 = 0, y0 = 0;
+  const cancel = () => { clearTimeout(t); t = 0; };
+  g.addEventListener('pointerdown', e => {
+    if (e.button > 0) return; held = false; x0 = e.clientX; y0 = e.clientY; cancel();
+    t = setTimeout(() => { t = 0; held = true; hap('medium'); setLang(LANG === 'fr' ? 'en' : 'fr'); toast(LANG === 'fr' ? 'Français' : 'English'); }, 450);
+  });
+  g.addEventListener('pointermove', e => { if (t && Math.hypot(e.clientX - x0, e.clientY - y0) > 10) cancel(); });
+  for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) g.addEventListener(ev, cancel);
+  g.addEventListener('contextmenu', e => e.preventDefault());
+  g.onclick = e => { if (held) { held = false; e.preventDefault(); return; } hap('light'); languageSheet(); };
+}
 
 // relative times ("in 2 h 10 min") and the ranking move with the clock
 setInterval(() => { if (document.visibilityState !== 'visible') return; setHeader(); renderToday(); renderWk(); syncBadge(); renderNewsDot(); }, 60000);
