@@ -1689,7 +1689,7 @@ const FOCUS = {
   },
   notify: {bin: '19:00', chores: '10:00', days: 7},  // app notifications: bin night the evening before pickup, chores at 10 AM, this many days ahead
   chores: {max: 2, money: 1},  // at most this many chores in Focus, plus this many money checks (net worth first); all of them show under their day in Week
-  run: {days: [2, 4], from: 14, until: 21},   // run days (0 = Sunday: Tue, Thu) and the hours "Run today" shows [from, until)
+  run: {calendar: /^running$/i, until: 21},   // a run day = a timed run in the Running calendar today (or one titled as a run); "Run today" shows once it has ended, until this hour
   drive: {workDays: [1, 2, 3, 4, 5], morningUntil: 9, eveningFrom: 19, ahead: 14, near: 3},  // days he drives (0 = Sunday), line hours, look-ahead h
   weather: {days: 3, snow: 5, rain: 10, low: -20, gust: 60},   // cm, mm, °C, km/h
   binCalendar: /collecte/i,
@@ -1844,13 +1844,16 @@ function choreFocus(now) {
     ...money.slice(0, FOCUS.chores.money).map(r => row(r, sc + 1))];
 }
 // run days: one light row with a tick ("Run today"), never orange or red; the weather right now, not a forecast.
-// Silent once ticked today ('runDone'), on other days and hours, and when a run is already in the calendar (that event's row does the job).
+// A run day is a day with a timed run on the calendar: an event in his Running calendar, or one titled as a run.
+// While that run is still ahead or under way its own event row does the job; once it has ended, "Run today" asks for the tick.
+// Silent once ticked today ('runDone'), on days with no run, and from FOCUS.run.until.
 const RUN_EV = /\b(run|running|jog\w*|course \u00e0 pied|course a pied)\b/i;  // not plain 'courses' (groceries in French)
 function runFocus(t, now = new Date()) {
   const R = FOCUS.run, h = now.getHours(), today = iso(now);
-  if (!R.days.includes(now.getDay()) || h < R.from || h >= R.until || LS.get('runDone', null) === today) return null;
+  if (h >= R.until || LS.get('runDone', null) === today) return null;
   const evs = (t && t.calendar && t.calendar.events) || [];
-  if (evs.some(e => e && !e.all_day && e.start && iso(new Date(e.start)) === today && new Date(e.end || e.start) > now && RUN_EV.test(e.title || ''))) return null;
+  const runs = evs.filter(e => e && !e.all_day && e.start && iso(new Date(e.start)) === today && (R.calendar.test(e.calendar || '') || RUN_EV.test(e.title || '')));
+  if (!runs.length || runs.some(e => new Date(e.end || e.start) > now)) return null;
   const w = t && t.weather && !t.weather.error ? t.weather : null, n = (w && w.now) || {}, why = [];
   const num = x => typeof x === 'number' && isFinite(x);
   if (num(n.feels)) why.push(L('Feels {t}', {t: deg(n.feels)}));
