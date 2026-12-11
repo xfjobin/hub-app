@@ -115,28 +115,12 @@ body[data-tab=brief] .lt,body[data-tab=brief] #bar{display:none}
 #act{position:absolute;right:16px;top:calc(var(--st) + 4px);width:36px;height:36px;pointer-events:auto;background:var(--fill);backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;color:var(--accent-tx)}
 #act::after{content:"";position:absolute;inset:-4px}
 #act svg{width:19px;height:19px}
-/* H-39: the language button (top right, Today, Week and News), the Language sheet's translator, the News translation bar */
+/* H-39: the language button (top right, Today, Week and News) and the News translation bar */
 #lang{position:absolute;right:16px;top:calc(var(--st) + 4px);width:36px;height:36px;pointer-events:auto;background:var(--fill);backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;color:var(--accent-tx)}
 #lang::after{content:"";position:absolute;inset:-4px}
 #lang{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}
 #lang svg{width:20px;height:20px}
 body[data-tab=notes] #lang,body[data-tab=hours] #lang{display:none}
-.trdir{display:grid;grid-template-columns:1fr 44px 1fr;align-items:center;padding:4px 6px;min-height:48px}
-.trdir span{font-weight:600;font-size:.94rem;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.trdir button{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--accent-tx);transition:transform var(--t-press) var(--spring)}
-.trdir button svg{width:20px;height:20px}
-.trdir button.pr{scale:.9}
-.trbox{position:relative}
-.trbox::before{content:"";position:absolute;top:0;left:14px;right:0;height:.5px;background:var(--sep)}
-#trIn{min-height:104px;max-height:38vh;margin:0;padding:12px 44px 14px 14px;overflow-y:auto;line-height:1.4}
-#trClr{position:absolute;right:6px;top:6px;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:var(--mu)}
-#trClr svg{width:18px;height:18px}
-.trout{padding:12px 14px 14px;min-height:56px;position:relative}
-.trout::before{content:"";position:absolute;top:0;left:14px;right:0;height:.5px;background:var(--sep)}
-.trout .r{font-size:1.06rem;line-height:1.4;color:var(--accent-tx);white-space:pre-wrap;word-wrap:break-word;-webkit-user-select:text;user-select:text}
-.trout .r.ph{color:var(--mu);font-size:1rem}
-.trout .r.bad{color:var(--red);font-size:.94rem}
-.trout .acts{display:flex;justify-content:flex-end;gap:8px;margin-top:10px}
 .trbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:10px 4px 2px;padding:9px 12px;border-radius:var(--r-s);background:var(--fill);color:var(--mu);font-size:.8rem;line-height:1.3}
 .trbar button{flex:none;font-weight:600;color:var(--accent-tx);position:relative}
 .trbar button::after{content:"";position:absolute;inset:-12px -8px}
@@ -801,7 +785,7 @@ main{overscroll-behavior-y:none}
   </section>
 </main>
 
-<header id="bar"><div id="barT"></div><button class="gbtn" id="act" aria-label="Add" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button><button class="gbtn" id="lang" aria-label="Language and translator" data-la><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.3 2.4 3.5 5.2 3.5 8.5s-1.2 6.1-3.5 8.5c-2.3-2.4-3.5-5.2-3.5-8.5s1.2-6.1 3.5-8.5z"/></svg></button></header>
+<header id="bar"><div id="barT"></div><button class="gbtn" id="act" aria-label="Add" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button><button class="gbtn" id="lang" aria-label="Language" data-la><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.3 2.4 3.5 5.2 3.5 8.5s-1.2 6.1-3.5 8.5c-2.3-2.4-3.5-5.2-3.5-8.5s1.2-6.1 3.5-8.5z"/></svg></button></header>
 
 <div id="mini" class="il-mini" hidden><div class="il-mini-c">
   <img class="il-mini-art" src="icon-180.png" width="40" height="40" alt="">
@@ -1224,28 +1208,16 @@ const FR = {
   'The next brief lands on a weekday morning.': 'Le prochain brief arrive un matin de semaine.',
   // H-39: the Language sheet, its translator, and translated content
   'Language': 'Langue',
-  'Language and translator': 'Langue et traducteur',
-  'Hub language': 'Langue du Hub',
   'The Hub’s words, dates and alerts. Your events, reminders and the audio brief stay as they are.': 'Les mots, les dates et les alertes du Hub. Tes événements, tes rappels et le brief audio restent tels quels.',
   'Translate': 'Traduire',
-  'French': 'Français',
-  'English': 'Anglais',
-  'Swap languages': 'Inverser les langues',
-  'Type or paste text': 'Écris ou colle du texte',
-  'Clear text': 'Effacer le texte',
-  'Copy': 'Copier',
-  'Copied': 'Copié',
-  'The translation shows up here.': 'La traduction s’affiche ici.',
-  'Translating…': 'Traduction…',
   'Can’t translate right now.': 'Impossible de traduire pour le moment.',
   'The free online translator has used up today’s limit. It resets tomorrow.': 'Le traducteur en ligne gratuit a atteint sa limite du jour. Elle revient demain.',
-  'Translated on your iPhone. It stays on the phone.': 'Traduit sur ton iPhone. Rien ne quitte le téléphone.',
-  'Translated online with MyMemory, about 5,000 characters a day.': 'Traduit en ligne avec MyMemory, environ 5 000 caractères par jour.',
   'This page is in English.': 'Cette page est en anglais.',
   'Translated from English': 'Traduit de l’anglais',
   'Translating from English…': 'Traduction de l’anglais…',
   'Show original': 'Voir l’original',
   'Show translation': 'Voir la traduction',
+  'Tip: hold the globe to switch without opening this.': 'Astuce' + NB + ': tiens le globe enfoncé pour changer sans ouvrir ceci.',
   'Can’t translate this page right now.': 'Impossible de traduire cette page pour le moment.',
   'Try again': 'Réessayer',
   'Headlines translated. The app translates the whole page.': 'Titres traduits. L’app traduit la page au complet.',
@@ -3425,79 +3397,14 @@ function wireNewsTr(box) {
   });
 }
 
-// ---------- the Language sheet: the Hub's language (English / Français) and a translator, French ⇄ English.
-// The direction follows what is typed (a guess from common words and accents) until the swap button is used.
-const TRS = {text: '', from: 'fr', to: 'en', out: '', err: '', eng: '', busy: false, manual: false, seq: 0};
-const FRW = new Set('le la les une des du de et est sont pas pour que qui avec dans sur je tu il elle nous vous ils elles ce cette ces mais ou au aux ne plus mon ma mes ton ta tes son sa ses leur être avoir fait très aussi bonjour merci oui non'.split(' '));
-const ENW = new Set('the an and is are not for that which with in i you he she we they this these but or to of it my your be have has was will what how hello thanks yes no'.split(' '));
-function guessLang(s) {
-  let fr = /[àâçéèêëîïôûùüœ]/i.test(s) ? 2 : 0, en = 0;
-  for (const w of String(s).toLowerCase().match(/[a-zàâçéèêëîïôûùüœ]+/g) || []) { if (FRW.has(w)) fr++; if (ENW.has(w)) en++; }
-  return fr > en ? 'fr' : en > fr ? 'en' : null;
-}
-const langName = l => L(l === 'fr' ? 'French' : 'English');
-let trT = 0;
-async function trRun() {
-  const text = TRS.text.trim(), seq = ++TRS.seq;
-  if (!text) { TRS.out = ''; TRS.err = ''; TRS.busy = false; trPaint(); return; }
-  const k = txKey(text, TRS.from, TRS.to);
-  if (k in TX) { TRS.out = TX[k]; TRS.err = ''; TRS.busy = false; trPaint(); return; }
-  TRS.busy = true; trPaint();
-  try {
-    const r = await trText([text], TRS.from, TRS.to);
-    if (seq !== TRS.seq) return;
-    TRS.out = r.texts[0]; TRS.eng = r.engine; TRS.err = ''; TX[k] = TRS.out; LS.set('tx', TX);
-  } catch (e) { if (seq !== TRS.seq) return; TRS.out = ''; TRS.err = trErr(e); }
-  TRS.busy = false; trPaint();
-}
-function trPaint() {
-  const b = $('#shB'); if (!b || !b.querySelector('#trOut')) return;
-  const dir = b.querySelector('.trdir');
-  dir.children[0].textContent = langName(TRS.from); dir.children[2].textContent = langName(TRS.to);
-  const r = b.querySelector('#trOut .r'), acts = b.querySelector('#trOut .acts');
-  r.className = 'r' + (TRS.err ? ' bad' : TRS.out && !TRS.busy ? '' : ' ph');
-  r.textContent = TRS.err || (TRS.busy ? L('Translating…') : TRS.out || L('The translation shows up here.'));
-  acts.hidden = !(TRS.out && !TRS.busy && !TRS.err);
-  b.querySelector('#trClr').hidden = !TRS.text;
-  b.querySelector('#trEng').textContent = TRS.eng && TRS.out ? L(TRS.eng === 'phone' ? 'Translated on your iPhone. It stays on the phone.' : 'Translated online with MyMemory, about 5,000 characters a day.') : '';
-}
+// ---------- the Language sheet: the Hub's language, English / Français (each name in its own language)
 function languageSheet() {
-  const swap = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5h15M15.5 5l3.5 3.5-3.5 3.5"/><path d="M20 15.5H5M8.5 12 5 15.5 8.5 19"/></svg>';
-  const x = '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="9" opacity=".22"/><path d="M9 9l6 6M15 9l-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
   SHEET_RE = languageSheet;
-  const b = openSheet(L('Language'), `<div class="sec-h first"><h2>${L('Hub language')}</h2></div>
-    <div class="seg" id="lgSeg" role="radiogroup">${[['en', 'English'], ['fr', 'Français']].map(([l, t]) =>
+  const b = openSheet(L('Language'), `<div class="seg" id="lgSeg" role="radiogroup" style="margin-top:8px">${[['en', 'English'], ['fr', 'Français']].map(([l, t]) =>
       `<button data-lg="${l}" role="radio" aria-checked="${LANG === l}" class="${LANG === l ? 'on' : ''}" lang="${l}">${t}</button>`).join('')}</div>
     <p class="foot" style="margin:-10px 0 0">${L('The Hub’s words, dates and alerts. Your events, reminders and the audio brief stay as they are.')}</p>
-    <div class="sec-h"><h2>${L('Translate')}</h2></div>
-    <div class="group">
-      <div class="trdir"><span></span><button id="trSwap" aria-label="${L('Swap languages')}">${swap}</button><span></span></div>
-      <div class="trbox"><textarea id="trIn" rows="4" placeholder="${L('Type or paste text')}" aria-label="${L('Type or paste text')}" autocapitalize="sentences" spellcheck="true">${esc(TRS.text)}</textarea>
-        <button id="trClr" aria-label="${L('Clear text')}" hidden>${x}</button></div>
-      <div class="trout" id="trOut" aria-live="polite"><div class="r ph"></div><div class="acts" hidden><button class="pill" id="trCopy">${L('Copy')}</button></div></div>
-    </div>
-    <p class="foot" id="trEng" style="margin-top:-14px"></p>`);
+    <p class="foot">${L('Tip: hold the globe to switch without opening this.')}</p>`);
   b.querySelectorAll('#lgSeg button').forEach(btn => btn.onclick = () => { if (btn.dataset.lg === LANG) return; hap('selection'); setLang(btn.dataset.lg); });
-  const inp = b.querySelector('#trIn');
-  const grow = () => { inp.style.height = 'auto'; inp.style.height = Math.min(inp.scrollHeight, innerHeight * .38) + 'px'; };
-  inp.oninput = () => {
-    TRS.text = inp.value;
-    if (!TRS.text.trim()) TRS.manual = false;
-    if (!TRS.manual) { const g = guessLang(TRS.text); if (g) { TRS.from = g; TRS.to = g === 'fr' ? 'en' : 'fr'; } }
-    grow(); clearTimeout(trT); trT = setTimeout(trRun, TXN === true ? 350 : 800); trPaint();
-  };
-  b.querySelector('#trSwap').onclick = () => {
-    hap('selection'); TRS.manual = true; [TRS.from, TRS.to] = [TRS.to, TRS.from];
-    if (TRS.out && !TRS.err) { TRS.text = TRS.out; inp.value = TRS.text; grow(); }
-    TRS.out = ''; trPaint(); trRun();
-  };
-  b.querySelector('#trClr').onclick = () => { TRS.text = ''; TRS.out = ''; TRS.err = ''; TRS.manual = false; inp.value = ''; grow(); trPaint(); inp.focus(); };
-  b.querySelector('#trCopy').onclick = async () => {
-    try { await navigator.clipboard.writeText(TRS.out); hap('success'); toast(L('Copied')); }
-    catch (e) { const r = document.createRange(); r.selectNodeContents(b.querySelector('#trOut .r')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); }
-  };
-  grow(); trPaint();
-  if (TRS.text.trim() && !TRS.out && !TRS.err) trRun();
 }
 // the globe: a tap opens the Language sheet; a hold (450 ms) switches English ⇄ Français in place, with a tap of the
 // haptic engine and a toast naming the new language, and never opens the sheet. Moving the finger 10 px cancels the hold.
