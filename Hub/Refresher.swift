@@ -25,7 +25,8 @@ enum Refresher {
 
     static func run() async -> [String: Any] {
         guard let link = link() else { return ["error": "no link"] }
-        guard let url = URL(string: "\(link.base)/api/hub/notify-plan") else { return ["error": "bad link"] }
+        let lang = UserDefaults.standard.string(forKey: "hubLang") == "fr" ? "?lang=fr" : ""
+        guard let url = URL(string: "\(link.base)/api/hub/notify-plan\(lang)") else { return ["error": "bad link"] }
         var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 20)
         request.setValue("Bearer \(link.token)", forHTTPHeaderField: "Authorization")
         let answer: (Data, URLResponse)

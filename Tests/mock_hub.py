@@ -179,7 +179,20 @@ class H(http.server.BaseHTTPRequestHandler):
     def do_POST(self):
         if SCENARIO and self.path.split("?")[0] == "/api/hub/routines":
             return self.tick()
+        if self.path.split("?")[0] == "/api/hub/translate":
+            return self.translate()
         self.note()
+
+    def translate(self):
+        """POST /api/hub/translate {texts, from, to}: a stand-in for the server's MyMemory call, "[EN] text" or "[FR] text",
+        so a test can see what went through the translator. "MOCK_TRANSLATE=limit" answers the daily-limit 503."""
+        n = int(self.headers.get("Content-Length") or 0)
+        b = json.loads(self.rfile.read(n) or b"{}")
+        if os.environ.get("MOCK_TRANSLATE") == "limit":
+            return self.out(503, json.dumps({"error": "The free translator's daily limit is used up. It resets tomorrow."}).encode(),
+                            "application/json")
+        tag = "[" + str(b.get("to", "")).upper() + "] "
+        return self.json({"texts": [tag + t for t in b.get("texts") or []], "engine": "mymemory"})
 
     def tick(self):
         """POST /api/hub/routines {id, done, date?}: tick or untick in memory, answer the routines object."""

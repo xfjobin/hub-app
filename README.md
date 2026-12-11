@@ -32,6 +32,12 @@ https://xavier-calendar-mcp.fly.dev/hub/<token>/.
   - `haptic {style}` → `true`; style `"light"` (default), `"medium"` or `"success"`.
   - `badge.set {count}` → `{status, count}`: sets the badge only when notifications are authorized or
     provisional (never asks); otherwise `count` is the last one stored. `badge.get` → that last count (0 if none).
+- French and English (`Hub/Translator.swift`), same bridge:
+  - `translate {texts, from, to}` → the texts translated on the phone with Apple's Translation framework
+    (iOS 18 and later; `from: ""` detects the language). The first use of a language pair can show iOS's
+    download sheet. On iOS 17, or on any error, the page asks the server (`POST /api/hub/translate`) instead.
+  - `lang.set {lang}` → `true`: stores the Hub's language (`"en"` or `"fr"`) so the background refresh asks
+    for `notify-plan?lang=fr` and the alerts it schedules are in French too.
 - Links outside the Hub open in Safari; a rotated link asks for the new one.
 - Siri and Shortcuts: "Play today's brief in Hub" opens the app and plays the newest brief; "Open Hub today" opens Today.
   For the drive, put it on the Action button: Settings > Action Button > Shortcut > Hub > Play today's brief.

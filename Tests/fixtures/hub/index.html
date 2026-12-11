@@ -115,6 +115,30 @@ body[data-tab=brief] .lt,body[data-tab=brief] #bar{display:none}
 #act{position:absolute;right:16px;top:calc(var(--st) + 4px);width:36px;height:36px;pointer-events:auto;background:var(--fill);backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;color:var(--accent-tx)}
 #act::after{content:"";position:absolute;inset:-4px}
 #act svg{width:19px;height:19px}
+/* H-39: the language button (top right, Today, Week and News), the Language sheet's translator, the News translation bar */
+#lang{position:absolute;right:16px;top:calc(var(--st) + 4px);width:36px;height:36px;pointer-events:auto;background:var(--fill);backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;color:var(--accent-tx)}
+#lang::after{content:"";position:absolute;inset:-4px}
+#lang svg{width:20px;height:20px}
+body[data-tab=notes] #lang,body[data-tab=hours] #lang{display:none}
+.trdir{display:grid;grid-template-columns:1fr 44px 1fr;align-items:center;padding:4px 6px;min-height:48px}
+.trdir span{font-weight:600;font-size:.94rem;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.trdir button{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--accent-tx);transition:transform var(--t-press) var(--spring)}
+.trdir button svg{width:20px;height:20px}
+.trdir button.pr{scale:.9}
+.trbox{position:relative}
+.trbox::before{content:"";position:absolute;top:0;left:14px;right:0;height:.5px;background:var(--sep)}
+#trIn{min-height:104px;max-height:38vh;margin:0;padding:12px 44px 14px 14px;overflow-y:auto;line-height:1.4}
+#trClr{position:absolute;right:6px;top:6px;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:var(--mu)}
+#trClr svg{width:18px;height:18px}
+.trout{padding:12px 14px 14px;min-height:56px;position:relative}
+.trout::before{content:"";position:absolute;top:0;left:14px;right:0;height:.5px;background:var(--sep)}
+.trout .r{font-size:1.06rem;line-height:1.4;color:var(--accent-tx);white-space:pre-wrap;word-wrap:break-word;-webkit-user-select:text;user-select:text}
+.trout .r.ph{color:var(--mu);font-size:1rem}
+.trout .r.bad{color:var(--red);font-size:.94rem}
+.trout .acts{display:flex;justify-content:flex-end;gap:8px;margin-top:10px}
+.trbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:10px 4px 2px;padding:9px 12px;border-radius:var(--r-s);background:var(--fill);color:var(--mu);font-size:.8rem;line-height:1.3}
+.trbar button{flex:none;font-weight:600;color:var(--accent-tx);position:relative}
+.trbar button::after{content:"";position:absolute;inset:-12px -8px}
 .view{padding:0 16px}
 /* bottom scroll edge: rows fade as they pass under the floating tab bar (material, not decoration) */
 body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(var(--tabb) + var(--tabh) + 28px);z-index:11;pointer-events:none;
@@ -618,7 +642,7 @@ main{overscroll-behavior-y:none}
    buttons .92, play .94. Down in 100 ms, back on the spring in 220 ms. */
 .pr{scale:.97;transition:scale var(--t-press) var(--ease-out),background-color 0s!important}
 .rel{transition:scale 220ms var(--spring),background-color var(--t-state) var(--ease-out),color var(--t-state) var(--ease-out),box-shadow var(--t-state) var(--ease-out)!important}
-.gbtn.pr,#act.pr,#shL.pr,.ctrls button.pr,.ck.pr,.weeknav button.pr,.fmt button.pr,nav#tabs button.pr{scale:.92}
+.gbtn.pr,#act.pr,#lang.pr,#shL.pr,.ctrls button.pr,.ck.pr,.weeknav button.pr,.fmt button.pr,nav#tabs button.pr{scale:.92}
 #play.pr,.pbtn.pr{scale:.94}
 .cell.pr,button.fo.pr,.wxc.pr,.drv.pr,.day-h.pr,.ln.pr{background:var(--fill);border-radius:var(--r-s)}
 /* play and pause share one slot and morph (160 ms) */
@@ -736,7 +760,7 @@ main{overscroll-behavior-y:none}
 <body data-tab="today">
 <div id="ptr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="2.5" x2="12" y2="6.5" transform="rotate(0 12 12)" opacity="0.12"/><line x1="12" y1="2.5" x2="12" y2="6.5" transform="rotate(45 12 12)" opacity="0.25"/><line x1="12" y1="2.5" x2="12" y2="6.5" transform="rotate(90 12 12)" opacity="0.38"/><line x1="12" y1="2.5" x2="12" y2="6.5" transform="rotate(135 12 12)" opacity="0.50"/><line x1="12" y1="2.5" x2="12" y2="6.5" transform="rotate(180 12 12)" opacity="0.62"/><line x1="12" y1="2.5" x2="12" y2="6.5" transform="rotate(225 12 12)" opacity="0.75"/><line x1="12" y1="2.5" x2="12" y2="6.5" transform="rotate(270 12 12)" opacity="0.88"/><line x1="12" y1="2.5" x2="12" y2="6.5" transform="rotate(315 12 12)" opacity="1.00"/></svg></div>
 <main id="main">
-  <div class="lt"><span class="kick" id="kick"></span><div class="ltr"><h1 id="title"></h1><button class="newp" id="newPill" aria-label="What’s new" hidden>New</button></div></div>
+  <div class="lt"><span class="kick" id="kick"></span><div class="ltr"><h1 id="title"></h1><button class="newp" id="newPill" aria-label="What’s new" data-la data-l hidden>New</button></div></div>
   <section id="v-today" class="view"><div id="today"></div></section>
 
   <section id="v-week" class="view" hidden><div id="wkBody"></div></section>
@@ -744,19 +768,19 @@ main{overscroll-behavior-y:none}
   <section id="v-news" class="view" hidden><div id="newsBody"></div></section>
 
   <section id="v-brief" hidden>
-    <div class="ep-head"><img src="icon-180.png" width="52" height="52" alt=""><div class="main"><div class="ep-k">Daily brief</div><div class="ep-title" id="epTitle"><span class="il-l"><span class="il-b" style="--w:70%"></span></span></div><div class="ep-sub" id="epSub"><span class="il-l"><span class="il-b" style="--w:30%"></span></span></div></div></div>
+    <div class="ep-head"><img src="icon-180.png" width="52" height="52" alt=""><div class="main"><div class="ep-k" data-l>Daily brief</div><div class="ep-title" id="epTitle"><span class="il-l"><span class="il-b" style="--w:70%"></span></span></div><div class="ep-sub" id="epSub"><span class="il-l"><span class="il-b" style="--w:30%"></span></span></div></div></div>
     <div class="caps-wrap"><div id="caps"></div></div></div>
     <div class="player">
-      <button id="follow" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg>Follow along</button>
-      <div class="chrow"><button class="chap" id="chap" aria-label="Chapters" hidden></button><button class="chap rm" id="readMore" hidden><span>Read story</span></button></div>
-      <input type="range" id="seek" min="0" max="1000" value="0" step="1" aria-label="Position">
+      <button id="follow" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg><span data-l>Follow along</span></button>
+      <div class="chrow"><button class="chap" id="chap" aria-label="Chapters" data-la hidden></button><button class="chap rm" id="readMore" hidden><span data-l>Read story</span></button></div>
+      <input type="range" id="seek" min="0" max="1000" value="0" step="1" aria-label="Position" data-la>
       <div class="times"><span id="tCur">0:00</span><span id="tLeft">0:00</span></div>
       <div class="ctrls">
-        <button id="speed" aria-label="Playback speed">1×</button>
-        <button id="back" aria-label="Back 15 seconds"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 3.8v4.6h4.6"/><text x="12.4" y="15.3" font-size="6.6" text-anchor="middle" fill="currentColor" stroke="none" font-weight="700" font-family="-apple-system,system-ui,sans-serif">15</text></svg></button>
+        <button id="speed" aria-label="Playback speed" data-la>1×</button>
+        <button id="back" aria-label="Back 15 seconds" data-la><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 3.8v4.6h4.6"/><text x="12.4" y="15.3" font-size="6.6" text-anchor="middle" fill="currentColor" stroke="none" font-weight="700" font-family="-apple-system,system-ui,sans-serif">15</text></svg></button>
         <button id="play" aria-label="Play"><svg class="icPlay" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.6v12.8a1 1 0 0 0 1.52.85l10.2-6.4a1 1 0 0 0 0-1.7L9.52 4.75A1 1 0 0 0 8 5.6z"/></svg><svg class="icPause" viewBox="0 0 24 24" fill="currentColor" hidden><rect x="6.5" y="5" width="3.8" height="14" rx="1.2"/><rect x="13.7" y="5" width="3.8" height="14" rx="1.2"/></svg></button>
-        <button id="fwd" aria-label="Forward 30 seconds"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 3.8v4.6h-4.6"/><text x="11.6" y="15.3" font-size="6.6" text-anchor="middle" fill="currentColor" stroke="none" font-weight="700" font-family="-apple-system,system-ui,sans-serif">30</text></svg></button>
-        <button id="eplist" aria-label="Chapters and episodes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6.5h11M9 12h11M9 17.5h11"/><path d="M4.5 6.5h.01M4.5 12h.01M4.5 17.5h.01" stroke-width="2.6"/></svg></button>
+        <button id="fwd" aria-label="Forward 30 seconds" data-la><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 3.8v4.6h-4.6"/><text x="11.6" y="15.3" font-size="6.6" text-anchor="middle" fill="currentColor" stroke="none" font-weight="700" font-family="-apple-system,system-ui,sans-serif">30</text></svg></button>
+        <button id="eplist" aria-label="Chapters and episodes" data-la><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6.5h11M9 12h11M9 17.5h11"/><path d="M4.5 6.5h.01M4.5 12h.01M4.5 17.5h.01" stroke-width="2.6"/></svg></button>
       </div>
     </div>
     <audio id="audio" preload="auto" playsinline></audio>
@@ -764,19 +788,19 @@ main{overscroll-behavior-y:none}
 
   <section id="v-notes" class="view" hidden>
     <div class="lt-sub" id="nCount">&nbsp;</div>
-    <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M20 20l-4.6-4.6"/></svg><input id="q" type="search" placeholder="Search" aria-label="Search notes and files" autocomplete="off"></div>
+    <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M20 20l-4.6-4.6"/></svg><input id="q" type="search" placeholder="Search" aria-label="Search notes and files" data-lp data-la autocomplete="off"></div>
     <div class="chips" id="folders"></div>
     <div id="items"></div>
     <input type="file" id="fileIn" multiple hidden>
   </section>
 
   <section id="v-hours" class="view" hidden>
-    <div class="weeknav"><button id="wPrev" aria-label="Previous week"><svg viewBox="0 0 10 17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 1.5L1.5 8.5 8 15.5"/></svg></button><div id="wLabel"></div><button id="wNext" aria-label="Next week"><svg viewBox="0 0 10 17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 1.5l6.5 7L2 15.5"/></svg></button></div>
+    <div class="weeknav"><button id="wPrev" aria-label="Previous week" data-la><svg viewBox="0 0 10 17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 1.5L1.5 8.5 8 15.5"/></svg></button><div id="wLabel"></div><button id="wNext" aria-label="Next week" data-la><svg viewBox="0 0 10 17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 1.5l6.5 7L2 15.5"/></svg></button></div>
     <div id="hoursBody"></div>
   </section>
 </main>
 
-<header id="bar"><div id="barT"></div><button class="gbtn" id="act" aria-label="Add" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></header>
+<header id="bar"><div id="barT"></div><button class="gbtn" id="act" aria-label="Add" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button><button class="gbtn" id="lang" aria-label="Language and translator" data-la><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.3 2.4 3.5 5.2 3.5 8.5s-1.2 6.1-3.5 8.5c-2.3-2.4-3.5-5.2-3.5-8.5s1.2-6.1 3.5-8.5z"/></svg></button></header>
 
 <div id="mini" class="il-mini" hidden><div class="il-mini-c">
   <img class="il-mini-art" src="icon-180.png" width="40" height="40" alt="">
@@ -785,10 +809,10 @@ main{overscroll-behavior-y:none}
   <span class="il-mini-track"><i class="il-mini-line" id="miniLine"></i></span></div></div>
 
 <nav id="tabs">
-  <button data-tab="today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5v2.2M5.9 6.9l1.5 1.5M18.1 6.9l-1.5 1.5M3.5 13H5.5M18.5 13h2"/><path d="M7.5 16.5a4.5 4.5 0 0 1 9 0"/><path d="M3.5 20h17"/></svg><span>Today</span></button>
-  <button data-tab="week"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14.5h.01M12 14.5h.01M16 14.5h.01M8 17.5h.01M12 17.5h.01" stroke-width="2.3"/></svg><span>Week</span></button>
-  <button data-tab="brief"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 14.5V12a8.5 8.5 0 0 1 17 0v2.5"/><rect x="3.5" y="14" width="4.5" height="6.5" rx="1.8"/><rect x="16" y="14" width="4.5" height="6.5" rx="1.8"/></svg><span>Brief</span></button>
-  <button data-tab="news"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="3.5" width="15" height="17" rx="3"/><path d="M8.5 8h7M8.5 12h7M8.5 16h4"/></svg><span>News</span></button>
+  <button data-tab="today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5v2.2M5.9 6.9l1.5 1.5M18.1 6.9l-1.5 1.5M3.5 13H5.5M18.5 13h2"/><path d="M7.5 16.5a4.5 4.5 0 0 1 9 0"/><path d="M3.5 20h17"/></svg><span data-l>Today</span></button>
+  <button data-tab="week"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14.5h.01M12 14.5h.01M16 14.5h.01M8 17.5h.01M12 17.5h.01" stroke-width="2.3"/></svg><span data-l>Week</span></button>
+  <button data-tab="brief"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 14.5V12a8.5 8.5 0 0 1 17 0v2.5"/><rect x="3.5" y="14" width="4.5" height="6.5" rx="1.8"/><rect x="16" y="14" width="4.5" height="6.5" rx="1.8"/></svg><span data-l>Brief</span></button>
+  <button data-tab="news"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="3.5" width="15" height="17" rx="3"/><path d="M8.5 8h7M8.5 12h7M8.5 16h4"/></svg><span data-l>News</span></button>
 </nav>
 
 <div id="sheet" hidden>
@@ -812,7 +836,7 @@ const ilEv = i => `<div class="ev il-row"><div class="tm">${ilB('86%')}<small>${
 const ilCard = rows => `<div class="card glist">${rows.join('')}</div>`;
 const ilSkel = {
   // Focus (its label is real: it never changes), the brief card, the weather line, one more section
-  today: () => `<div class="il-skel" data-at="${Date.now()}"><section><div class="sec-h first key il-keep"><h2>Focus</h2></div>${ilCard([0, 1, 2, 3].map(ilFo))}</section>`
+  today: () => `<div class="il-skel" data-at="${Date.now()}"><section><div class="sec-h first key il-keep"><h2>${L('Focus')}</h2></div>${ilCard([0, 1, 2, 3].map(ilFo))}</section>`
     + `<div class="card brief il-row"><span class="il-tile"></span><div class="main"><div class="t">${ilB('58%')}</div><div class="m">${ilB('4.6em')}</div></div><span class="il-pb"></span></div>`
     + `<div class="wxc il-row"><span class="temp">${ilB('72%')}</span><span class="main"><span class="cond">${ilB('6.5em')}</span><span class="sub">${ilB('74%')}</span></span></div>`
     + `<section><div class="sec-h il-row"><h2>${ilB('6.5em')}</h2></div>${ilCard([4, 5].map(ilEv))}</section></div>`,
@@ -920,6 +944,317 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const LS = {get(k, d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch{return d}},
             set(k, v){try{localStorage.setItem(k, JSON.stringify(v))}catch{}},
             del(k){try{localStorage.removeItem(k)}catch{}}};
+// ---------- language. Every word the page writes goes through L(english, {placeholders}): in French it is looked up in
+// FR (keyed by the exact English), in English it is the English itself, so English output never changes. A missing
+// French entry falls back to the English. Plurals are separate keys ('{n} problem' / '{n} problems'). Data is never
+// translated: event and reminder titles, News text, captions, calendar names, changelog entries. setLang() switches.
+let LANG = LS.get('lang', 'en') === 'fr' ? 'fr' : 'en';
+const NB = ' ';   // French puts a no-break space before ":" and "%"
+const FR = {
+  // tabs, header, sheets, shared buttons
+  'Today': 'Aujourd’hui',
+  'Week': 'Semaine',
+  'Brief': 'Brief',
+  'News': 'Nouvelles',
+  'Notes': 'Notes',
+  'Hours': 'Heures',
+  'Close': 'Fermer',
+  'Back': 'Retour',
+  'Save': 'Enregistrer',
+  'Retry': 'Réessayer',
+  'Add': 'Ajouter',
+  'Add hours': 'Ajouter des heures',
+  'Add a note or a file': 'Ajouter une note ou un fichier',
+  'Search': 'Rechercher',
+  'Search notes and files': 'Rechercher dans les notes et les fichiers',
+  'Previous week': 'Semaine précédente',
+  'Next week': 'Semaine prochaine',
+  'New': 'Nouveau',
+  'What’s new': 'Nouveautés',
+  'Mark as completed': 'Marquer comme terminé',
+  'No connection': 'Pas de connexion',
+  'Can’t reach the hub': 'Le Hub ne répond pas',
+  'Yesterday': 'Hier',
+  'under 1 min': 'moins de 1 min',
+  // weather words
+  'Clear': 'Dégagé',
+  'Mostly clear': 'Plutôt dégagé',
+  'Partly cloudy': 'Partiellement nuageux',
+  'Cloudy': 'Nuageux',
+  'Fog': 'Brouillard',
+  'Freezing drizzle': 'Bruine verglaçante',
+  'Drizzle': 'Bruine',
+  'Freezing rain': 'Pluie verglaçante',
+  'Heavy rain': 'Forte pluie',
+  'Rain': 'Pluie',
+  'Heavy snow': 'Neige abondante',
+  'Snow': 'Neige',
+  'Showers': 'Averses',
+  'Snow showers': 'Averses de neige',
+  'Thunderstorms': 'Orages',
+  '{n} cm of snow': '{n} cm de neige',
+  '{n} mm of rain': '{n} mm de pluie',
+  '{n} cm snow': '{n} cm de neige',
+  '{n} mm rain': '{n} mm de pluie',
+  '{n}% precip': '{n}' + NB + '% précip.',
+  'Gusts {n} km/h': 'Rafales de {n} km/h',
+  'gusts {n} km/h': 'rafales de {n} km/h',
+  'gusts {n}': 'rafales de {n}',
+  'Low {t}': 'Min. {t}',
+  'H {t}': 'Max. {t}',
+  'L {t}': 'Min. {t}',
+  'Feels {t}': 'Ressenti {t}',
+  'feels {t}': 'ressenti {t}',
+  '{label}, high {hi}, low {lo}': '{label}, max. {hi}, min. {lo}',
+  'Weather, open the week': 'Météo, ouvrir la semaine',
+  'Can’t load the weather.': 'Impossible de charger la météo.',
+  // Focus: reminders and events
+  'Focus': 'Priorités',
+  'Overdue {n} day': 'En retard de {n} jour',
+  'Overdue {n} days': 'En retard de {n} jours',
+  'Overdue since {time}': 'En retard depuis {time}',
+  'now': 'maintenant',
+  'in {m} min': 'dans {m} min',
+  'in {h} h': 'dans {h} h',
+  'in {h} h {m} min': 'dans {h} h {m} min',
+  'today': 'aujourd’hui',
+  'tomorrow': 'demain',
+  'Due today': 'Pour aujourd’hui',
+  'Due today at {time}': 'Pour aujourd’hui à {time}',
+  'Due tomorrow': 'Pour demain',
+  'Due tomorrow at {time}': 'Pour demain à {time}',
+  'High priority': 'Priorité haute',
+  'All day today': 'Toute la journée aujourd’hui',
+  'Now · until {time}': 'En cours · jusqu’à {time}',
+  'Tomorrow {from}–{to}': 'Demain {from}–{to}',
+  '{name} connector is down': 'Le connecteur {name} ne répond pas',
+  'Claude: {what}': 'Claude' + NB + ': {what}',
+  'having problems': 'a des problèmes',
+  'See Status': 'Voir l’état',
+  'Nothing urgent': 'Rien d’urgent',
+  'No deadlines, events or alerts.': 'Pas d’échéance, d’événement ni d’alerte.',
+  '{n} hidden until tomorrow · ': 'Masqués jusqu’à demain' + NB + ': {n} · ',
+  'Show': 'Afficher',
+  'Calendar': 'Calendrier',
+  'Reminders': 'Rappels',
+  'the weather': 'la météo',
+  '{a} and {b}': '{a} et {b}',
+  'Can’t load {what}.': 'Impossible de charger {what}.',
+  'Can’t load Calendar and Reminders.': 'Impossible de charger Calendrier et Rappels.',
+  // Focus: bins (the colour picks the bin; Saint-Georges: blue = recycling, brown = compost)
+  'bin': 'bac',
+  'blue bin': 'bac de recyclage',
+  'brown bin': 'bac brun',
+  'green bin': 'bac vert',
+  'black bin': 'bac à déchets',
+  'the {bin}': 'le {bin}',
+  'Tonight: put the {bin} out': 'Ce soir' + NB + ': sortir le {bin}',
+  '{Bin} goes out this morning': 'Sortir le {bin} ce matin',
+  '{names} pickup tomorrow': '{names} demain',
+  '{names} pickup today': '{names} aujourd’hui',
+  'Collection': 'Collecte',
+  'Put out {bins}': 'Sortir {bins}',
+  'Bin is out: mark as done': 'Bac sorti' + NB + ': marquer comme fait',
+  // Focus: drive, closures, weather alerts
+  'A-73: {road}': 'A-73' + NB + ': {road}',
+  '{from} to {to}': 'de {from} à {to}',
+  'since {time}': 'depuis {time}',
+  'Drive {when} {from}–{to}': 'Trajet {when}, {from}–{to}',
+  'this morning': 'ce matin',
+  'this afternoon': 'cet après-midi',
+  'tomorrow morning': 'demain matin',
+  'tomorrow afternoon': 'demain après-midi',
+  '{day} morning': '{day} matin',
+  '{day} afternoon': '{day} après-midi',
+  'Tomorrow': 'Demain',
+  'No visibility': 'Aucune visibilité',
+  'Reduced visibility': 'Visibilité réduite',
+  'not bare': 'chaussée non dégagée',
+  '{v} visibility': 'visibilité {v}',
+  'visibility {n} m': 'visibilité {n} m',
+  'freezing rain': 'pluie verglaçante',
+  'A-73 closed': 'A-73 fermée',
+  'A-73 closed near {where}': 'A-73 fermée près de {where}',
+  'Weather alert': 'Alerte météo',
+  'until {time}': 'jusqu’à {time}',
+  'until {date}': 'jusqu’au {date}',
+  'Environment Canada': 'Environnement Canada',
+  ' · +{n} more': ' · +{n} autres',
+  'Weather alerts': 'Alertes météo',
+  'No weather alerts right now': 'Aucune alerte météo en ce moment',
+  'Beauce and Québec City': 'Beauce et ville de Québec',
+  'Source: Environment and Climate Change Canada': 'Source' + NB + ': Environnement et Changement climatique Canada',
+  'Drive': 'Trajet',
+  'Drive · {what}': 'Trajet · {what}',
+  'Drive · A-73: {road}': 'Trajet · A-73' + NB + ': {road}',
+  'Drive · A-73 bare and wet': 'Trajet · A-73 dégagée et mouillée',
+  'Drive · A-73 bare and dry': 'Trajet · A-73 dégagée et sèche',
+  'reported {time}': 'relevé {time}',
+  'Drive: open the road report': 'Trajet' + NB + ': ouvrir l’état des routes',
+  'A-73 · Saint-Georges to Québec': 'A-73 · Saint-Georges à Québec',
+  'Nothing reported on the A-73': 'Rien de signalé sur l’A-73',
+  'Québec 511 has no conditions for your stretch right now.': 'Québec 511 n’indique rien pour ton tronçon en ce moment.',
+  'The road report is still loading.': 'L’état des routes se charge encore.',
+  'Can’t load the road report.': 'Impossible de charger l’état des routes.',
+  'On the A-73': 'Sur l’A-73',
+  'Weather at drive time': 'Météo pendant le trajet',
+  'Source: {s}': 'Source' + NB + ': {s}',
+  'Weather: {s}': 'Météo' + NB + ': {s}',
+  // Focus: run, chores, notifications
+  'Run today': 'Course aujourd’hui',
+  '{day} run': 'Course du {day}',
+  'wind {n} km/h': 'vent {n} km/h',
+  'dark since {time}': 'nuit depuis {time}',
+  '{n} min of light': '{n} min de clarté',
+  'light until {time}': 'clair jusqu’à {time}',
+  'Run: mark as done': 'Course' + NB + ': marquer comme faite',
+  'Once a month': 'Une fois par mois',
+  'Once a week': 'Une fois par semaine',
+  '{day} chore': 'Tâche du {day}',
+  'Every {n} days': 'Aux {n} jours',
+  'Chore': 'Tâche',
+  ' · last done {date}': ' · faite le {date}',
+  'Chores · {names}': 'Tâches · {names}',
+  '{title}: mark as done': '{title}' + NB + ': marquer comme fait',
+  'Can’t save that. Try again.': 'Impossible d’enregistrer. Réessaie.',
+  'Today’s chores': 'Tâches du jour',
+  'Money check': 'Vérif. des finances',
+  'Chores and a money check': 'Tâches et vérif. des finances',
+  'Get bin and chore alerts': 'Alertes pour les bacs et les tâches',
+  'Tap to allow notifications': 'Touche pour autoriser les notifications',
+  'Notifications': 'Notifications',
+  'Tap to allow': 'Touche pour autoriser',
+  'On': 'Activées',
+  ' · {n} scheduled': ' · {n} prévues',
+  'Off · allow in Settings > Hub': 'Désactivées · autorise-les dans Réglages > Hub',
+  // the rest of Today
+  'All day': 'Journée',
+  'No date': 'Sans date',
+  'Also today': 'Aussi aujourd’hui',
+  'Other reminders': 'Autres rappels',
+  '{n} open': '{n} à faire',
+  '{n} more in Reminders. ': '{n} de plus dans Rappels. ',
+  'Reminders last synced {n} h ago': 'Rappels synchronisés il y a {n} h',
+  'Updated {time}': 'Mis à jour à {time}',
+  'Updated yesterday {time}': 'Mis à jour hier à {time}',
+  'Updated {n} days ago': 'Mis à jour il y a {n} jours',
+  'Today’s brief': 'Brief du jour',
+  'Starting…': 'Démarrage…',
+  'Now: {name}': 'En cours' + NB + ': {name}',
+  'Now playing': 'En lecture',
+  'Played': 'Écouté',
+  'Paused at {name}': 'En pause' + NB + ': {name}',
+  'Paused': 'En pause',
+  'Play': 'Lire',
+  'Pause': 'Pause',
+  'Not today': 'Pas aujourd’hui',
+  'Hide until tomorrow': 'Masquer jusqu’à demain',
+  'Only hides it here. Nothing changes in Reminders or Calendar.': 'Masqué ici seulement. Rien ne change dans Rappels ni dans Calendrier.',
+  'Hidden until tomorrow': 'Masqué jusqu’à demain',
+  // Status sheet and What's new
+  'All good': 'Tout va bien',
+  'Minor problems': 'Problèmes mineurs',
+  'Major outage': 'Panne majeure',
+  'Critical outage': 'Panne critique',
+  'Maintenance': 'Maintenance',
+  'System': 'Système',
+  'Connectors and Claude': 'Connecteurs et Claude',
+  '{n} problem': '{n} problème',
+  '{n} problems': '{n} problèmes',
+  'All running': 'Tout fonctionne',
+  'Checking…': 'Vérification…',
+  'All systems running': 'Tous les systèmes fonctionnent',
+  'Can’t check the connectors': 'Impossible de vérifier les connecteurs',
+  'Your connectors': 'Tes connecteurs',
+  'Checked at {time}. ': 'Vérifié à {time}. ',
+  'A connector that answers can still need signing in again in Claude.': 'Un connecteur qui répond peut quand même demander de te reconnecter dans Claude.',
+  'Check again': 'Vérifier de nouveau',
+  'Status': 'État',
+  'Can’t load what’s new.': 'Impossible de charger les nouveautés.',
+  'Recently added': 'Ajouts récents',
+  'Nothing new yet': 'Rien de nouveau pour l’instant',
+  'What the nightly runs add shows up here.': 'Ce que les tâches de nuit ajoutent s’affiche ici.',
+  'Coming next': 'À venir',
+  // Week
+  'Now {time}': 'Maintenant {time}',
+  'Overdue': 'En retard',
+  'Week of {date}': 'Semaine du {date}',
+  'Free': 'Libre',
+  'Sunrise {a} · sunset {b} · {d} of daylight': 'Lever {a} · coucher {b} · {d} de clarté',
+  // News
+  'Tech': 'Techno',
+  'Explainer': 'Explication',
+  'Questions': 'Questions',
+  'Top': 'À la une',
+  '{n} story': '{n} nouvelle',
+  '{n} stories': '{n} nouvelles',
+  '{n} question': '{n} question',
+  '{n} questions': '{n} questions',
+  'News, new write-up': 'Nouvelles, nouveau résumé',
+  'Why it matters to you': 'Pourquoi ça te concerne',
+  'No news yet': 'Pas encore de nouvelles',
+  'It shows up after the morning brief.': 'Elles arrivent après le brief du matin.',
+  'No answer yet.': 'Pas encore de réponse.',
+  'Earlier': 'Plus tôt',
+  'Other days': 'Autres jours',
+  // Brief
+  'Daily brief': 'Brief quotidien',
+  'Daily Brief': 'Brief quotidien',
+  'Follow along': 'Suivre la lecture',
+  'Chapters': 'Chapitres',
+  'Episodes': 'Épisodes',
+  'Read story': 'Lire l’article',
+  'Position': 'Position',
+  'Playback speed': 'Vitesse de lecture',
+  'Back 15 seconds': 'Reculer de 15 secondes',
+  'Forward 30 seconds': 'Avancer de 30 secondes',
+  'Chapters and episodes': 'Chapitres et épisodes',
+  'Intro': 'Intro',
+  'Wrap-up': 'Conclusion',
+  'Section {n}': 'Section {n}',
+  '{t} left': 'reste {t}',
+  'No captions for this one: it was made before captions existed.': 'Pas de sous-titres pour celui-ci' + NB + ': il date d’avant les sous-titres.',
+  'Can’t load the captions.': 'Impossible de charger les sous-titres.',
+  ' · downloading {p}%': ' · téléchargement {p}' + NB + '%',
+  ' · streaming': ' · en continu',
+  ' · not saved for offline yet': ' · pas encore enregistré hors ligne',
+  ' · no captions': ' · sans sous-titres',
+  'No episodes yet': 'Pas encore d’épisode',
+  'The next brief lands on a weekday morning.': 'Le prochain brief arrive un matin de semaine.',
+  // H-39: the Language sheet, its translator, and translated content
+  'Language': 'Langue',
+  'Language and translator': 'Langue et traducteur',
+  'Hub language': 'Langue du Hub',
+  'The Hub’s words, dates and alerts. Your events, reminders and the audio brief stay as they are.': 'Les mots, les dates et les alertes du Hub. Tes événements, tes rappels et le brief audio restent tels quels.',
+  'Translate': 'Traduire',
+  'French': 'Français',
+  'English': 'Anglais',
+  'Swap languages': 'Inverser les langues',
+  'Type or paste text': 'Écris ou colle du texte',
+  'Clear text': 'Effacer le texte',
+  'Copy': 'Copier',
+  'Copied': 'Copié',
+  'The translation shows up here.': 'La traduction s’affiche ici.',
+  'Translating…': 'Traduction…',
+  'Can’t translate right now.': 'Impossible de traduire pour le moment.',
+  'The free online translator has used up today’s limit. It resets tomorrow.': 'Le traducteur en ligne gratuit a atteint sa limite du jour. Elle revient demain.',
+  'Translated on your iPhone. It stays on the phone.': 'Traduit sur ton iPhone. Rien ne quitte le téléphone.',
+  'Translated online with MyMemory, about 5,000 characters a day.': 'Traduit en ligne avec MyMemory, environ 5 000 caractères par jour.',
+  'This page is in English.': 'Cette page est en anglais.',
+  'Translated from English': 'Traduit de l’anglais',
+  'Translating from English…': 'Traduction de l’anglais…',
+  'Show original': 'Voir l’original',
+  'Show translation': 'Voir la traduction',
+  'Can’t translate this page right now.': 'Impossible de traduire cette page pour le moment.',
+  'Try again': 'Réessayer',
+};
+const L = (s, v) => {
+  let t = LANG === 'fr' && FR[s] !== undefined ? FR[s] : s;
+  if (v) t = t.replace(/\{(\w+)\}/g, (m, k) => k in v ? String(v[k]) : m);
+  return t;
+};
+const binName = c => L(c ? c + ' bin' : 'bin');   // 'blue' -> blue bin / bac de recyclage (the colour tokens stay English inside)
+let SHEET_RE = null;   // reopens the sheet on screen, in the new language (each sheet sets it as it opens)
 const TABS = ['today','week','brief','news'];
 const S = {tab: TABS.includes(LS.get('tab','today')) ? LS.get('tab','today') : 'today', news:[], newsId:null, episodes:[], notes:[], files:[], projects:[], target:40, folder:'All', q:'', today:null};
 // inside the iPhone app (see liveReminders)
@@ -991,12 +1326,13 @@ function rollSet(el, html) {
   for (const ev of ['pointerup', 'pointercancel', 'dragstart']) document.addEventListener(ev, off, {capture: true, passive: true});
   document.addEventListener('scroll', off, {capture: true, passive: true});
 }
-const ckBtn = id => `<button class="ck" data-rid="${esc(id)}" aria-label="Mark as completed">${ckSvg}</button>`;
+const ckBtn = id => `<button class="ck" data-rid="${esc(id)}" aria-label="${L('Mark as completed')}">${ckSvg}</button>`;
 
 async function api(path, o = {}) {
   const h = {'Authorization': 'Bearer ' + TOKEN, ...(o.headers || {})};
   let body = o.body;
   if (o.json !== undefined) { h['Content-Type'] = 'application/json'; body = JSON.stringify(o.json); }
+  if (LANG === 'fr') path += (path.includes('?') ? '&' : '?') + 'lang=fr';   // the server answers in French (its own wording only, never the data)
   const r = await fetch('/api/hub/' + path, {method: o.method || 'GET', headers: h, body});
   const d = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(d.error || ('HTTP ' + r.status));
@@ -1008,7 +1344,7 @@ let toastT;
 function toast(msg, kind) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); if (kind === 'error') hap('error'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2600); }
 // one wording per fact: offline = "No connection"; the server not answering = "Can’t reach the hub"
 const NO_HUB = 'Can’t reach the hub';
-const fail = e => toast(!navigator.onLine ? 'No connection' : e instanceof TypeError || /^HTTP 5/.test(e && e.message) ? NO_HUB : (e.message || String(e)), 'error');
+const fail = e => toast(!navigator.onLine ? L('No connection') : e instanceof TypeError || /^HTTP 5/.test(e && e.message) ? L(NO_HUB) : (e.message || String(e)), 'error');
 
 // ---------- dates and numbers
 const pad = n => String(n).padStart(2, '0');
@@ -1016,19 +1352,32 @@ const iso = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`
 const fromIso = s => { const [y,m,d] = s.slice(0,10).split('-').map(Number); return new Date(y, m-1, d); };
 const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
 const monday = d => addDays(d, -((d.getDay() + 6) % 7));
-const DOW = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], DAY = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
-const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'], MONTH = ['January','February','March','April','May','June','July','August','September','October','November','December'];
-const dayLabel = d => `${DOW[d.getDay()]} ${MON[d.getMonth()]} ${d.getDate()}`;
+// Day and month names follow LANG (setDateNames swaps them). Every date on screen goes through one of the helpers below,
+// because French puts the day before the month: "Thu Dec 10" / "jeu. 10 déc.", "Dec 10" / "10 déc.",
+// "Thursday, December 10" / "jeudi 10 décembre". Times stay 24 h in both.
+const DATE_NAMES = {
+  en: {dow: ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], day: ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],
+       mon: ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'], month: ['January','February','March','April','May','June','July','August','September','October','November','December']},
+  fr: {dow: ['dim.','lun.','mar.','mer.','jeu.','ven.','sam.'], day: ['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'],
+       mon: ['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'], month: ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre']}};
+let DOW, DAY, MON, MONTH;
+const setDateNames = () => { ({dow: DOW, day: DAY, mon: MON, month: MONTH} = DATE_NAMES[LANG]); };
+setDateNames();
+const mdDay = d => LANG === 'fr' ? `${d.getDate()} ${MON[d.getMonth()]}` : `${MON[d.getMonth()]} ${d.getDate()}`;   // Dec 10 / 10 déc.
+const dayLabel = d => `${DOW[d.getDay()]} ${mdDay(d)}`;   // Thu Dec 10 / jeu. 10 déc.
+const longDate = d => LANG === 'fr' ? `${DAY[d.getDay()]} ${d.getDate()} ${MONTH[d.getMonth()]}` : `${DAY[d.getDay()]}, ${MONTH[d.getMonth()]} ${d.getDate()}`;   // Thursday, December 10 / jeudi 10 décembre
+const dayName = d => cap1(DAY[d.getDay()]);   // a day name standing alone (a Week heading): Thursday / Jeudi
+const dec = x => LANG === 'fr' ? String(x).replace('.', ',') : String(x);   // a decimal number on screen: 1.25 / 1,25
 const hhmm = d => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
 const when = s => { if (!s) return ''; const d = new Date(s), t = new Date(); const days = Math.round((fromIso(iso(t)) - fromIso(iso(d))) / 864e5);
-  return days === 0 ? hhmm(d) : days === 1 ? 'Yesterday' : days < 7 ? DOW[d.getDay()] : `${MON[d.getMonth()]} ${d.getDate()}`; };
+  return days === 0 ? hhmm(d) : days === 1 ? L('Yesterday') : days < 7 ? DOW[d.getDay()] : mdDay(d); };
 const fmtT = s => { s = Math.max(0, Math.floor(s || 0)); const h = Math.floor(s/3600), m = Math.floor(s%3600/60), x = s%60; return h ? `${h}:${pad(m)}:${pad(x)}` : `${m}:${pad(x)}`; };
 const toMin = hm => { const [h, m] = hm.split(':').map(Number); return h*60 + m; };
 const fromMin = m => `${pad(Math.floor(m/60))}:${pad(m%60)}`;
-const hrs = n => (Math.round(n * 100) / 100).toString();
-const kb = n => n > 1048576 ? (n/1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n/1024)) + ' KB';
+const hrs = n => dec(Math.round(n * 100) / 100);
+const kb = n => n > 1048576 ? dec((n/1048576).toFixed(1)) + ' MB' : Math.max(1, Math.round(n/1024)) + ' KB';
 const deg = n => `${Math.round(n)}°`.replace('-', '−');
-const mins = s => s < 60 ? 'under 1 min' : `${Math.round(s / 60)} min`;
+const mins = s => s < 60 ? L('under 1 min') : `${Math.round(s / 60)} min`;
 
 // ---------- calendar colours (stable per calendar name, iOS system palette)
 const FCOL = [[10,132,255],[48,209,88],[255,159,10],[191,90,242],[255,69,58],[100,210,255],[255,214,10]];
@@ -1056,8 +1405,9 @@ function shFade(to, done) { shStop(); shSet(0); const a = +(shPanel.style.opacit
   sh.sp = spring({from: a, to, eps: .01, set: v => { shPanel.style.opacity = v; shEl.style.setProperty('--so', v); }, done: () => { sh.sp = null; done && done(); }}); }
 function openSheet(title, html, {left = 'Close', right = '', onLeft = null, onRight = null, page = false} = {}) {
   const el = shEl, panel = shPanel;
+  el._re = SHEET_RE; SHEET_RE = null;   // how to reopen this sheet after a language switch (null: it stays as it is)
   const fresh = el.hidden || shPage() !== page;
-  $('#shT').textContent = title; $('#shL').setAttribute('aria-label', page && left === 'Close' ? 'Back' : left); $('#shR').textContent = right;
+  $('#shT').textContent = title; $('#shL').setAttribute('aria-label', L(page && left === 'Close' ? 'Back' : left)); $('#shR').textContent = L(right);
   $('#shR').style.visibility = right ? 'visible' : 'hidden';
   $('#shR').className = 'pill' + (right === 'Save' ? ' pri' : '');
   sheet.onL = onLeft; sheet.onR = onRight;
@@ -1132,9 +1482,9 @@ $('#sheet').addEventListener('click', e => { if (e.target === e.currentTarget) s
 function setHeader() {
   const t = S.tab, d = new Date();
   const n = t === 'news' ? newsCur() : null;
-  const kick = t === 'today' ? `${DAY[d.getDay()]}, ${MONTH[d.getMonth()]} ${d.getDate()}` : t === 'week' ? weekRange() : n ? n.label + (n.count ? ' · ' + n.count : '') : '';
+  const kick = t === 'today' ? cap1(longDate(d)) : t === 'week' ? weekRange() : n ? n.label + (n.count ? ' · ' + n.count : '') : '';
   $('#kick').hidden = !kick; $('#kick').innerHTML = kick.split(' · ').map((x, i, a) => t === 'news' && i > 1 ? '' : `<span class="nw">${esc(t === 'news' && i === 1 ? a.slice(1).join(' · ') : x)}</span>`).filter(Boolean).join(' · ');
-  const name = {today: 'Today', week: 'Week', brief: 'Brief', news: 'News', notes: 'Notes', hours: 'Hours'}[t];
+  const name = L({today: 'Today', week: 'Week', brief: 'Brief', news: 'News', notes: 'Notes', hours: 'Hours'}[t] || '');
   $('#title').textContent = name;
   $('#barT').innerHTML = esc(name) + (t === 'week' ? `<small>${esc(weekRange())}</small>` : '');
   renderNewPill();
@@ -1165,7 +1515,7 @@ function showTab(t) {
   for (const v of ['today','week','brief','news','notes','hours']) $('#v-' + v).hidden = v !== t;
   setHeader();
   $('#act').hidden = !(t === 'notes' || t === 'hours');
-  $('#act').setAttribute('aria-label', t === 'hours' ? 'Add hours' : 'Add a note or a file');
+  $('#act').setAttribute('aria-label', L(t === 'hours' ? 'Add hours' : 'Add a note or a file'));
   $('#main').style.overflow = t === 'brief' ? 'hidden' : 'auto';
   $('#main').scrollTop = 0; navFade();
   if (t === 'today') renderToday();
@@ -1215,10 +1565,10 @@ const IC = {
 };
 // error line (warning triangle, one line, Retry) and empty state (icon, bold line, muted line)
 const RETRY = {today: () => loadToday(true), state: () => loadState(true), status: () => loadStatus(true), changelog: () => loadChangelog(true)};
-const errLine = (msg, retry, cls = '') => `<div class="errl${cls}">${IC.tri}<span>${esc(msg)}</span>${retry ? `<button class="retry" data-retry="${retry}">Retry</button>` : ''}</div>`;
+const errLine = (msg, retry, cls = '') => `<div class="errl${cls}">${IC.tri}<span>${esc(msg)}</span>${retry ? `<button class="retry" data-retry="${retry}">${L('Retry')}</button>` : ''}</div>`;
 const emptyBox = (icon, title, line) => `<div class="empty">${IC[icon] || ''}<b>${esc(title)}</b>${line}</div>`;
 document.addEventListener('click', e => { const b = e.target.closest('[data-retry]'); if (!b || b.disabled) return;
-  e.stopPropagation(); b.disabled = true; b.textContent = '…'; Promise.resolve(RETRY[b.dataset.retry] && RETRY[b.dataset.retry]()).finally(() => { b.disabled = false; b.textContent = 'Retry'; }); });
+  e.stopPropagation(); b.disabled = true; b.textContent = '…'; Promise.resolve(RETRY[b.dataset.retry] && RETRY[b.dataset.retry]()).finally(() => { b.disabled = false; b.textContent = L('Retry'); }); });
 Object.assign(IC, {
   folder: SV('<path d="M3 7.5A2.5 2.5 0 0 1 5.5 5h3.6a2 2 0 0 1 1.5.7l.9 1a2 2 0 0 0 1.5.7h5.5A2.5 2.5 0 0 1 21 9.900v7.600a2.5 2.5 0 0 1-2.5 2.500h-13A2.5 2.5 0 0 1 3 17.500z"/>'),
   chev: '<svg class="chev" viewBox="0 0 8 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 1.5L6.5 7l-5 5.5"/></svg>',
@@ -1236,18 +1586,18 @@ Object.assign(IC, {
 });
 function wx(code, day = true) {
   const c = +code;
-  if (c === 0) return ['Clear', day ? 'sun' : 'moon', 'warm'];
-  if (c <= 2) return [c === 1 ? 'Mostly clear' : 'Partly cloudy', day ? 'partly' : 'moon', 'warm'];
-  if (c === 3) return ['Cloudy', 'cloud', 'cool'];
-  if (c <= 48) return ['Fog', 'fog', 'cool'];
-  if (c === 56 || c === 57) return ['Freezing drizzle', 'sleet', 'storm'];
-  if (c <= 57) return ['Drizzle', 'rain', 'cool'];
-  if (c === 66 || c === 67) return ['Freezing rain', 'sleet', 'storm'];
-  if (c <= 65) return [c >= 65 ? 'Heavy rain' : 'Rain', 'rain', 'cool'];
-  if (c <= 77) return [c >= 75 ? 'Heavy snow' : 'Snow', 'snow', 'cool'];
-  if (c <= 82) return ['Showers', 'rain', 'cool'];
-  if (c <= 86) return ['Snow showers', 'snow', 'cool'];
-  return ['Thunderstorms', 'storm', 'storm'];
+  if (c === 0) return [L('Clear'), day ? 'sun' : 'moon', 'warm'];
+  if (c <= 2) return [L(c === 1 ? 'Mostly clear' : 'Partly cloudy'), day ? 'partly' : 'moon', 'warm'];
+  if (c === 3) return [L('Cloudy'), 'cloud', 'cool'];
+  if (c <= 48) return [L('Fog'), 'fog', 'cool'];
+  if (c === 56 || c === 57) return [L('Freezing drizzle'), 'sleet', 'storm'];
+  if (c <= 57) return [L('Drizzle'), 'rain', 'cool'];
+  if (c === 66 || c === 67) return [L('Freezing rain'), 'sleet', 'storm'];
+  if (c <= 65) return [L(c >= 65 ? 'Heavy rain' : 'Rain'), 'rain', 'cool'];
+  if (c <= 77) return [L(c >= 75 ? 'Heavy snow' : 'Snow'), 'snow', 'cool'];
+  if (c <= 82) return [L('Showers'), 'rain', 'cool'];
+  if (c <= 86) return [L('Snow showers'), 'snow', 'cool'];
+  return [L('Thunderstorms'), 'storm', 'storm'];
 }
 const dur = s => `${Math.floor(s / 3600)} h ${pad(Math.round(s % 3600 / 60))}`;
 const playSvg = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>';
@@ -1260,10 +1610,10 @@ const evDay = e => e.all_day ? e.start.slice(0, 10) : iso(new Date(e.start));
 const evOn = (e, ds) => { if (e.all_day) { const a = e.start.slice(0, 10), z = (e.end || e.start).slice(0, 10); return ds === a || (a < ds && ds < z); }
   const s = new Date(e.start), en = new Date(e.end || e.start), d = fromIso(ds); return iso(s) === ds || (s < d && en > d); };
 const isLate = (r, now) => { if (!r.due) return false; const d = new Date(r.due); return d < now && (dayDiff(d, now) < 0 || hasTime(d)); };
-const lateText = (r, now) => { const d = new Date(r.due), n = -dayDiff(d, now); return n > 0 ? `Overdue ${n} day${n > 1 ? 's' : ''}` : `Overdue since ${hhmm(d)}`; };
-const inTime = m => m < 1 ? 'now' : m < 60 ? `in ${Math.round(m)} min` : `in ${Math.floor(m / 60)} h${Math.round(m % 60) ? ' ' + Math.round(m % 60) + ' min' : ''}`;
+const lateText = (r, now) => { const d = new Date(r.due), n = -dayDiff(d, now); return n > 0 ? L(n > 1 ? 'Overdue {n} days' : 'Overdue {n} day', {n}) : L('Overdue since {time}', {time: hhmm(d)}); };
+const inTime = m => m < 1 ? L('now') : m < 60 ? L('in {m} min', {m: Math.round(m)}) : Math.round(m % 60) ? L('in {h} h {m} min', {h: Math.floor(m / 60), m: Math.round(m % 60)}) : L('in {h} h', {h: Math.floor(m / 60)});
 const plainTitle = s => String(s).replace(/\([^)]*\)/g, '').replace(/[^\p{L}\p{N}\s'’\-&.,:]/gu, '').replace(/\s+/g, ' ').trim();
-const dayWord = (i, d) => i === 0 ? 'today' : i === 1 ? 'tomorrow' : DAY[d.getDay()];
+const dayWord = (i, d) => i === 0 ? L('today') : i === 1 ? L('tomorrow') : DAY[d.getDay()];
 
 // ---------------------------------------------------------------------  FOCUS RULES
 // Everything that decides what shows in the "Focus" group at the top of Today lives here.
@@ -1315,10 +1665,10 @@ const FOCUS = {
 // notable weather facts for one forecast day (shared with the Week tab). gust is optional per day; today falls back to the current gust.
 function wxFacts(d, nowGust) {
   const W = FOCUS.weather, f = [], g = d.gust ?? nowGust;
-  if (d.snow >= W.snow) f.push(`${Math.round(d.snow)} cm of snow`);
-  if (d.rain >= W.rain) f.push(`${Math.round(d.rain)} mm of rain`);
-  if (g >= W.gust) f.push(`Gusts ${Math.round(g)} km/h`);
-  if (d.lo <= W.low) f.push(`Low ${deg(d.lo)}`);
+  if (d.snow >= W.snow) f.push(L('{n} cm of snow', {n: Math.round(d.snow)}));
+  if (d.rain >= W.rain) f.push(L('{n} mm of rain', {n: Math.round(d.rain)}));
+  if (g >= W.gust) f.push(L('Gusts {n} km/h', {n: Math.round(g)}));
+  if (d.lo <= W.low) f.push(L('Low {t}', {t: deg(d.lo)}));
   return f;
 }
 function focusItems(t, now = new Date()) {
@@ -1329,11 +1679,11 @@ function focusItems(t, now = new Date()) {
   const rKey = r => 'r:' + r.title + '|' + r.due, eKey = e => 'e:' + e.title + '|' + e.start;
 
   for (const r of rems) {
-    const d = r.due ? new Date(r.due) : null, dd = d ? dayDiff(d, now) : null, at = d && hasTime(d) ? ' at ' + hhmm(d) : '';
+    const d = r.due ? new Date(r.due) : null, dd = d ? dayDiff(d, now) : null, at = d && hasTime(d) ? hhmm(d) : '';
     if (isLate(r, now)) out.push({score: P.overdue + Math.min(30, -dd), tone: 'red', icon: 'bang', text: r.title, why: lateText(r, now), key: rKey(r), rid: r.id, pin: true});
-    else if (dd === 0) out.push({score: P.dueToday, icon: 'ring', text: r.title, why: 'Due today' + at, key: rKey(r), rid: r.id});
-    else if (dd === 1) out.push({score: P.dueTomorrow[late], icon: 'ring', text: r.title, why: 'Due tomorrow' + at, key: rKey(r), rid: r.id});
-    else if (!d && /high/i.test(r.priority || '')) out.push({score: P.highPriority, icon: 'flag', text: r.title, why: 'High priority' + (r.list ? ' · ' + r.list : ''), key: rKey(r), rid: r.id});
+    else if (dd === 0) out.push({score: P.dueToday, icon: 'ring', text: r.title, why: at ? L('Due today at {time}', {time: at}) : L('Due today'), key: rKey(r), rid: r.id});
+    else if (dd === 1) out.push({score: P.dueTomorrow[late], icon: 'ring', text: r.title, why: at ? L('Due tomorrow at {time}', {time: at}) : L('Due tomorrow'), key: rKey(r), rid: r.id});
+    else if (!d && /high/i.test(r.priority || '')) out.push({score: P.highPriority, icon: 'flag', text: r.title, why: L('High priority') + (r.list ? ' · ' + r.list : ''), key: rKey(r), rid: r.id});
   }
 
   let firstTomorrow = null;
@@ -1342,35 +1692,35 @@ function focusItems(t, now = new Date()) {
     const s = new Date(e.start), en = new Date(e.end || e.start), isBin = FOCUS.binCalendar.test(e.calendar || '');
     const bin = isBin && (FOCUS.bins.find(b => b[0].test(e.title)) || [0, '', [142, 142, 147]]);
     if (isBin && e.all_day && evDay(e) === tomorrow) { if (!out0.includes(tomorrow))
-      out.push({score: P.binTonight[late], color: bin[2], icon: 'bin', text: `Tonight: put the ${bin[1] ? bin[1] + ' ' : ''}bin out`, why: `${plainTitle(e.title)} pickup tomorrow`, key: eKey(e), bin: tomorrow}); }
+      out.push({score: P.binTonight[late], color: bin[2], icon: 'bin', text: L('Tonight: put the {bin} out', {bin: binName(bin[1])}), why: L('{names} pickup tomorrow', {names: plainTitle(e.title)}), key: eKey(e), bin: tomorrow}); }
     else if (isBin && e.all_day && evDay(e) === today) { if (now.getHours() < 8 && !out0.includes(today))
-      out.push({score: P.binMorning, color: bin[2], icon: 'bin', text: `${bin[1] ? bin[1][0].toUpperCase() + bin[1].slice(1) + ' bin' : 'Bin'} goes out this morning`, why: `${plainTitle(e.title)} pickup today`, key: eKey(e), bin: today}); }
-    else if (e.all_day && evOn(e, today)) out.push({score: P.allDayToday, tone: 'blue', icon: 'cal', text: e.title, why: 'All day today', key: eKey(e), go: 'week'});
+      out.push({score: P.binMorning, color: bin[2], icon: 'bin', text: L('{Bin} goes out this morning', {Bin: cap1(binName(bin[1])), bin: binName(bin[1])}), why: L('{names} pickup today', {names: plainTitle(e.title)}), key: eKey(e), bin: today}); }
+    else if (e.all_day && evOn(e, today)) out.push({score: P.allDayToday, tone: 'blue', icon: 'cal', text: e.title, why: L('All day today'), key: eKey(e), go: 'week'});
     else if (!e.all_day && iso(s) === today && en > now) {
       const m = (s - now) / 6e4, span = `${hhmm(s)}–${hhmm(en)}`;
-      if (m <= 0) out.push({score: P.eventNow, tone: 'blue', icon: 'cal', text: e.title, why: `Now · until ${hhmm(en)}`, key: eKey(e), go: 'week'});
+      if (m <= 0) out.push({score: P.eventNow, tone: 'blue', icon: 'cal', text: e.title, why: L('Now · until {time}', {time: hhmm(en)}), key: eKey(e), go: 'week'});
       else out.push({score: P.eventToday - Math.min(30, m / 10), tone: 'blue', icon: 'cal', text: e.title, why: `${inTime(m)} · ${span}`, key: eKey(e), go: 'week'});
     }
     else if (!e.all_day && iso(s) === tomorrow && (!firstTomorrow || s < new Date(firstTomorrow.start))) firstTomorrow = e;
   }
   if (firstTomorrow) { const s = new Date(firstTomorrow.start);
-    out.push({score: P.tomorrowFirst[late], tone: 'blue', icon: 'cal', text: firstTomorrow.title, why: `Tomorrow ${hhmm(s)}–${hhmm(new Date(firstTomorrow.end || firstTomorrow.start))}`, key: eKey(firstTomorrow), go: 'week'}); }
+    out.push({score: P.tomorrowFirst[late], tone: 'blue', icon: 'cal', text: firstTomorrow.title, why: L('Tomorrow {from}–{to}', {from: hhmm(s), to: hhmm(new Date(firstTomorrow.end || firstTomorrow.start))}), key: eKey(firstTomorrow), go: 'week'}); }
 
   if (w) w.days.slice(0, FOCUS.weather.days).forEach(d => {
     const i = dayDiff(fromIso(d.date), now); if (i < 0) return;
     const f = wxFacts(d, i === 0 && w.now ? w.now.gust : undefined); if (!f.length) return;
     out.push({score: i === 0 ? P.weatherToday : i === 1 ? P.weatherTomorrow[late] : P.weatherLater, icon: wx(d.code)[1], text: `${f[0]} ${dayWord(i, fromIso(d.date))}`,
-      why: f.slice(1).concat(`${wx(d.code)[0]}, high ${deg(d.hi)}, low ${deg(d.lo)}`).join(' · '), key: 'w:' + d.date, go: 'week'});
+      why: f.slice(1).concat(L('{label}, high {hi}, low {lo}', {label: wx(d.code)[0], hi: deg(d.hi), lo: deg(d.lo)})).join(' · '), key: 'w:' + d.date, go: 'week'});
   });
 
   // connectors and Claude: they only show up here when something's wrong
   const st = S.status;
   if (st && st.connectors && st.connectors.items) for (const c of st.connectors.items) if (!c.ok)
-    out.push({score: P.connectorDown, tone: 'red', icon: 'plug', text: `${c.name} connector is down`, why: c.detail, key: 'c:' + c.name, go: 'status'});
+    out.push({score: P.connectorDown, tone: 'red', icon: 'plug', text: L('{name} connector is down', {name: c.name}), why: c.detail, key: 'c:' + c.name, go: 'status'});
   if (st && st.claude && st.claude.indicator && st.claude.indicator !== 'none') {
     const inc = (st.claude.incidents || [])[0], big = /major|critical/.test(st.claude.indicator);
-    out.push({score: big ? P.claudeMajor : P.claudeMinor, tone: big ? 'red' : '', icon: 'bolt', text: 'Claude: ' + (st.claude.description || 'having problems'),
-      why: inc ? inc.name : 'See Status', key: 'claude', go: 'status'});
+    out.push({score: big ? P.claudeMajor : P.claudeMinor, tone: big ? 'red' : '', icon: 'bolt', text: L('Claude: {what}', {what: st.claude.description || L('having problems')}),
+      why: inc ? inc.name : L('See Status'), key: 'claude', go: 'status'});
   }
 
   // the drive: a road that isn't bare (or bad weather at the next drive) rises to the top; a good road stays silent
@@ -1408,36 +1758,36 @@ function driveFocus(t, now) {
   const next = driveWins(t.drive, now).find(w => winAt(w, w.from) - now <= D.ahead * 36e5 && isWork(fromIso(w.date)));
   const wx = next && next.notable && next.why ? next : null;
   if (worst) return {score: isWork(now) && now.getHours() < D.morningUntil ? P.soon : P.later, tone: 'orange', icon: 'tri',
-    text: `A-73: ${roadHead(worst)}`, key: 'drive', go: 'drive',
-    why: [worst.from && worst.to ? `${place(worst.from)} to ${place(worst.to)}` : '', wx || visHead(worst) ? '' : visWord(worst),   // at most 2 lines
-          wx ? wx.why : worst.since && reported(worst.since, now) ? 'since ' + reported(worst.since, now) : ''].filter(Boolean).join(' · ')};   // bad weather ahead replaces 'since'
+    text: L('A-73: {road}', {road: roadHead(worst)}), key: 'drive', go: 'drive',
+    why: [worst.from && worst.to ? L('{from} to {to}', {from: place(worst.from), to: place(worst.to)}) : '', wx || visHead(worst) ? '' : visWord(worst),   // at most 2 lines
+          wx ? wx.why : worst.since && reported(worst.since, now) ? L('since {time}', {time: reported(worst.since, now)}) : ''].filter(Boolean).join(' · ')};   // bad weather ahead replaces 'since'
   if (wx) return {score: P.weather[winAt(wx, wx.from) - now <= D.near * 36e5 ? 1 : 0], tone: 'orange', icon: 'tri',
-    text: String(wx.why), why: `Drive ${winWord(wx, now)} ${wx.from}–${wx.to}`, key: 'drive', go: 'drive'};
+    text: String(wx.why), why: L('Drive {when} {from}–{to}', {when: winWord(wx, now), from: wx.from, to: wx.to}), key: 'drive', go: 'drive'};
   return null;
 }
 // works: {items: [{kind, text (French), where, direction, since, until, closure}], closure, source} south to north; anything else: nothing
 const worksItems = w => w && typeof w === 'object' && !w.error && Array.isArray(w.items) ? w.items.filter(i => i && typeof i === 'object' && i.text) : [];
 const worksClosure = w => w && w.closure === true ? worksItems(w).find(i => i.closure === true) || null : null;
-const closedText = c => 'A-73 closed' + (c.where ? ' near ' + c.where : '');
+const closedText = c => c.where ? L('A-73 closed near {where}', {where: c.where}) : L('A-73 closed');
 function closureFocus(t) {   // one red row, only for a full closure; no tick, never hidden
   const c = worksClosure(t.works);
-  return c ? {score: FOCUS.score.closure, tone: 'red', icon: 'tri', text: closedText(c), why: String(c.text), key: 'closure', go: 'drive', pin: true} : null;
+  return c ? {score: FOCUS.score.closure, tone: 'red', icon: 'tri', text: closedText(c), why: worksText(c.text), key: 'closure', go: 'drive', pin: true} : null;
 }
 // alerts (Environment Canada, alerts.py): {items: [{place, kind (warning|watch|advisory|statement), title, text, issued, expires, area, colour, code}], source};
 // null, {pending}, {error} or anything else: nothing
 const AL_KINDS = ['warning', 'watch', 'advisory', 'statement'];
 const alertItems = a => a && typeof a === 'object' && !a.error && Array.isArray(a.items) ? a.items.filter(i => i && typeof i === 'object' && (i.title || i.text)) : [];
-const alertTitle = i => String(i.title || 'Weather alert');
+const alertTitle = i => String(i.title || L('Weather alert'));
 const alertEnd = i => { const d = i.expires ? new Date(i.expires) : null; return d && !isNaN(d) ? d : null; };
-const alertUntil = (d, now) => d ? 'until ' + (iso(d) === iso(now) ? '' : DOW[d.getDay()] + ' ') + hhmm(d) : '';
-const andList = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
+const alertUntil = (d, now) => d ? L('until {time}', {time: (iso(d) === iso(now) ? '' : DOW[d.getDay()] + ' ') + hhmm(d)}) : '';
+const andList = a => a.length < 2 ? a.join('') : L('{a} and {b}', {a: a.slice(0, -1).join(', '), b: a[a.length - 1]});
 function alertFocus(t, now = new Date()) {   // one red row, only for a warning (not a watch or a statement); no tick, never hidden
   const warn = alertItems(t.alerts).filter(i => i.kind === 'warning'); if (!warn.length) return null;
   const titles = [...new Set(warn.map(alertTitle))], same = warn.filter(i => alertTitle(i) === titles[0]);
   const places = [...new Set(same.map(i => String(i.place || '').trim()).filter(Boolean))];
   const end = same.map(alertEnd).filter(Boolean).sort((a, b) => b - a)[0];
   return {score: FOCUS.score.alert, tone: 'red', icon: 'tri', text: titles[0] + (places.length ? ' · ' + andList(places) : ''),
-    why: (end ? cap1(alertUntil(end, now)) : 'Environment Canada') + (titles.length > 1 ? ` · +${titles.length - 1} more` : ''), key: 'alert', go: 'alert', pin: true};
+    why: (end ? cap1(alertUntil(end, now)) : L('Environment Canada')) + (titles.length > 1 ? L(' · +{n} more', {n: titles.length - 1}) : ''), key: 'alert', go: 'alert', pin: true};
 }
 function alertSheet() {
   const now = new Date(), rank = i => { const k = AL_KINDS.indexOf(i.kind); return k < 0 ? AL_KINDS.length : k; };
@@ -1446,8 +1796,9 @@ function alertSheet() {
     const paras = String(i.text || '').split(/\n+/).map(s => s.trim()).filter(Boolean).map(s => `<p>${esc(s)}</p>`).join('');
     return `<div class="cell wrap drs"><span class="mk ${i.kind === 'warning' ? 'stop' : 'bad'}">${IC.tri}</span><div class="main"><div class="t">${esc(alertTitle(i))}</div>
       <div class="m">${facts([i.place, alertUntil(alertEnd(i), now)])}</div>${paras ? `<div class="md alt">${paras}</div>` : ''}</div></div>`; }).join('')
-    : `<div class="cell wrap drs"><span class="mk ok">${IC.okc}</span><div class="main"><div class="t">No weather alerts right now</div><div class="m">Beauce and Québec City</div></div></div>`;
-  openSheet('Weather alerts', `<div class="group">${body}</div><p class="foot">Source: Environment and Climate Change Canada</p>`);
+    : `<div class="cell wrap drs"><span class="mk ok">${IC.okc}</span><div class="main"><div class="t">${L('No weather alerts right now')}</div><div class="m">${L('Beauce and Québec City')}</div></div></div>`;
+  SHEET_RE = alertSheet;
+  openSheet(L('Weather alerts'), `<div class="group">${body}</div><p class="foot">${L('Source: Environment and Climate Change Canada')}</p>`);
 }
 // Chores (rule order, at most FOCUS.chores.max) and money checks (kind 'money': at most FOCUS.chores.money, the monthly one first,
 // one point above a chore) are capped apart, after the hidden ones are taken out. Same tick and store for both.
@@ -1469,15 +1820,15 @@ function runFocus(t, now = new Date()) {
   if (evs.some(e => e && !e.all_day && e.start && iso(new Date(e.start)) === today && new Date(e.end || e.start) > now && RUN_EV.test(e.title || ''))) return null;
   const w = t && t.weather && !t.weather.error ? t.weather : null, n = (w && w.now) || {}, why = [];
   const num = x => typeof x === 'number' && isFinite(x);
-  if (num(n.feels)) why.push(`Feels ${deg(n.feels)}`);
-  if (num(n.wind)) why.push(`wind ${Math.round(n.wind)} km/h`);
+  if (num(n.feels)) why.push(L('Feels {t}', {t: deg(n.feels)}));
+  if (num(n.wind)) why.push(L('wind {n} km/h', {n: Math.round(n.wind)}));
   const d = w && Array.isArray(w.days) ? w.days.find(x => x && x.date === today) : null;
   if (d && typeof d.sunset === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(d.sunset)) {
     const hm = d.sunset.slice(11, 16), set = fromIso(d.sunset); set.setHours(0, toMin(hm), 0, 0);   // local time, like Week
     const m = (set - now) / 6e4;
-    why.push(m <= 0 ? `dark since ${hm}` : m < 90 ? `${Math.max(1, Math.round(m))} min of light` : `light until ${hm}`);
+    why.push(m <= 0 ? L('dark since {time}', {time: hm}) : m < 90 ? L('{n} min of light', {n: Math.max(1, Math.round(m))}) : L('light until {time}', {time: hm}));
   }
-  return {score: FOCUS.score.run, icon: 'ring', text: 'Run today', why: why.length ? why.map(s => s.replace(/ /g, '\u00a0')).join(' · ') : `${DAY[now.getDay()]} run`, key: 'run', run: today};
+  return {score: FOCUS.score.run, icon: 'ring', text: L('Run today'), why: why.length ? why.map(s => s.replace(/ /g, '\u00a0')).join(' · ') : L('{day} run', {day: DAY[now.getDay()]}), key: 'run', run: today};
 }
 // ---------------------------------------------------------------------  end of focus rules
 
@@ -1485,13 +1836,13 @@ const section = (title, more, inner, foot = '', cls = '') => `<section><div clas
 function focusCard(t, items) {
   let body;
   if (items.length) body = items.map(x => { const tag = x.go ? 'button' : 'div';
-    const lead = x.bin ? binBtn(x.bin) : x.chore ? choreBtn(x.chore, x.text) : x.run ? runBtn : x.rid && NATIVE ? ckBtn(x.rid) : `<span class="ic">${IC[x.icon] || IC.ring}</span>`;
+    const lead = x.bin ? binBtn(x.bin) : x.chore ? choreBtn(x.chore, x.text) : x.run ? runBtn() : x.rid && NATIVE ? ckBtn(x.rid) : `<span class="ic">${IC[x.icon] || IC.ring}</span>`;
     return `<${tag} class="fo${x.tone ? ' ' + x.tone : ''}${x.tone === 'red' && x.rid ? ' late' : ''}" data-key="${esc(x.key)}"${x.pin ? ' data-pin="1"' : ''}${x.go ? ` data-go="${x.go}"` : ''}>${lead}<span class="main"><span class="t">${esc(x.text)}</span><span class="m num">${esc(x.why)}</span></span></${tag}>`; }).join('');
-  const off = [t.calendar && t.calendar.error && 'Calendar', t.reminders && t.reminders.error && 'Reminders'].filter(Boolean);
-  if (S.today && !items.length && off.length > 1) return section('Focus', '', `<div class="card">${errLine('Can’t load Calendar and Reminders.', 'today')}</div>`, '', ' first key');
-  const inner = items.length ? `<div class="card glist">${body}</div>` : ilEmpty('today', 'Nothing urgent', 'No deadlines, events or alerts.', 'il-empty-in');   // nothing to do: a picture, no card
-  const nh = hiddenN(), hid = nh ? `<p class="foot" id="hideFoot">${nh} hidden until tomorrow · <button class="t acc" id="hideShow">Show</button></p>` : '';
-  return section('Focus', items.length || '', inner, (off.length ? errLine(`Can’t load ${off.join(' and ')}.`, 'today', ' foot') : '') + hid, ' first key');
+  const off = [t.calendar && t.calendar.error && L('Calendar'), t.reminders && t.reminders.error && L('Reminders')].filter(Boolean);
+  if (S.today && !items.length && off.length > 1) return section(L('Focus'), '', `<div class="card">${errLine(L('Can’t load Calendar and Reminders.'), 'today')}</div>`, '', ' first key');
+  const inner = items.length ? `<div class="card glist">${body}</div>` : ilEmpty('today', L('Nothing urgent'), L('No deadlines, events or alerts.'), 'il-empty-in');   // nothing to do: a picture, no card
+  const nh = hiddenN(), hid = nh ? `<p class="foot" id="hideFoot">${L('{n} hidden until tomorrow · ', {n: nh})}<button class="t acc" id="hideShow">${L('Show')}</button></p>` : '';
+  return section(L('Focus'), items.length || '', inner, (off.length ? errLine(L('Can’t load {what}.', {what: andList(off)}), 'today', ' foot') : '') + hid, ' first key');
 }
 // ---------------------------------------------------------------------  DRIVE (A-73 road report + weather at drive time)
 // /api/hub/today road: null (nothing reported), {error}, {pending} or {segments: [...south to north], worst, source};
@@ -1510,27 +1861,28 @@ function driveWins(dv, now) {   // windows not over yet (a cached report can hol
     .sort((a, b) => winAt(a, a.from) - winAt(b, b.from));
 }
 const winPm = w => w.part === 'pm' || toMin(w.from) >= 720;
-const winWord = (w, now) => { const n = dayDiff(fromIso(w.date), now), pm = winPm(w) ? 'afternoon' : 'morning';
-  return n === 0 ? 'this ' + pm : n === 1 ? 'tomorrow ' + pm : `${DAY[fromIso(w.date).getDay()]} ${pm}`; };
-const winLabel = (w, now) => (dayDiff(fromIso(w.date), now) === 1 && !winPm(w) ? 'Tomorrow' : cap1(winWord(w, now))) + ` ${w.from}–${w.to}`;
+const winWord = (w, now) => { const n = dayDiff(fromIso(w.date), now), pm = winPm(w);
+  return n === 0 ? L(pm ? 'this afternoon' : 'this morning') : n === 1 ? L(pm ? 'tomorrow afternoon' : 'tomorrow morning')
+    : L(pm ? '{day} afternoon' : '{day} morning', {day: DAY[fromIso(w.date).getDay()]}); };
+const winLabel = (w, now) => (dayDiff(fromIso(w.date), now) === 1 && !winPm(w) ? L('Tomorrow') : cap1(winWord(w, now))) + ` ${w.from}–${w.to}`;
 // shorter place names for his stretch (the A-73 is implied); unknown wording passes through unchanged
 const place = s => String(s || '').replace(/^junction of highway \d+ and route (\d+) in (.+)$/i, '$2 (route $1)').replace(/,\s*highway 73$/i, '').trim();
 const reported = (s, now) => { const d = new Date(s); return isNaN(d) ? '' : (iso(d) === iso(now) ? '' : DOW[d.getDay()] + ' ') + hhmm(d); };
 // a bare surface with poor visibility (roads.py level = max of both): the visibility is the headline
 const surfBare = s => /^(DS|DM)$/i.test(String(s.surface_code || '').trim()) || (!String(s.surface_code || '').trim() && /^bare\b/i.test(String(s.surface || '')));
 const visHead = s => { const v = String(s.visibility_code || '').trim().toUpperCase();
-  return surfBare(s) && v && v !== 'B' ? (v === 'N' ? 'No visibility' : v === 'R' ? 'Reduced visibility' : visWord(s)) : ''; };
-const roadHead = s => visHead(s) || s.surface || 'not bare';
-const visWord = s => s.visibility && String(s.visibility_code || '').toUpperCase() !== 'B' ? (/visib/i.test(s.visibility) ? s.visibility : s.visibility + ' visibility') : '';
+  return surfBare(s) && v && v !== 'B' ? (v === 'N' ? L('No visibility') : v === 'R' ? L('Reduced visibility') : visWord(s)) : ''; };
+const roadHead = s => visHead(s) || s.surface || L('not bare');
+const visWord = s => s.visibility && String(s.visibility_code || '').toUpperCase() !== 'B' ? (/visib/i.test(s.visibility) ? s.visibility : L('{v} visibility', {v: s.visibility})) : '';
 const facts = a => a.filter(Boolean).map(x => `<span class="nw">${esc(x)}</span>`).join(' · ');   // never split one fact over two lines
 const isNum = v => typeof v === 'number' && isFinite(v);
 function placeWx(p) {
   const f = [p.name];
-  if (isNum(p.snow_cm) && p.snow_cm > 0) f.push(`${Math.round(p.snow_cm) || '<1'} cm snow`);
-  if (isNum(p.feels_min)) f.push(`feels ${deg(p.feels_min)}`);
-  if (isNum(p.gust_max)) f.push(`gusts ${Math.round(p.gust_max)} km/h`);
-  if (p.freezing_rain === true) f.push('freezing rain');
-  if (isNum(p.vis_min_m) && p.vis_min_m < 1000) f.push(`visibility ${Math.round(p.vis_min_m)} m`);
+  if (isNum(p.snow_cm) && p.snow_cm > 0) f.push(L('{n} cm snow', {n: Math.round(p.snow_cm) || '<1'}));
+  if (isNum(p.feels_min)) f.push(L('feels {t}', {t: deg(p.feels_min)}));
+  if (isNum(p.gust_max)) f.push(L('gusts {n} km/h', {n: Math.round(p.gust_max)}));
+  if (p.freezing_rain === true) f.push(L('freezing rain'));
+  if (isNum(p.vis_min_m) && p.vis_min_m < 1000) f.push(L('visibility {n} m', {n: Math.round(p.vis_min_m)}));
   return facts(f);
 }
 // one muted line under the weather: work-day mornings, and the evening before a work day
@@ -1540,35 +1892,36 @@ function driveLine(t, now) {
     const closed = worksClosure(t.works);
     if (!(segs.length || closed) || !((isWork(now) && h < D.morningUntil) || (h >= D.eveningFrom && isWork(addDays(now, 1))))) return '';
     const worst = roadWorst(t.road), newest = segs.map(s => new Date(s.since)).filter(d => !isNaN(d)).sort((a, b) => b - a)[0];
-    const txt = closed ? `<span class="warn stop">${IC.triS}Drive · ${esc(closedText(closed))}</span>`
-      : worst ? `<span class="warn">${IC.triS}Drive · A-73: ${esc(roadHead(worst))}</span>`
-      : `Drive · A-73 bare and ${segs.some(s => String(s.surface_code || '').toUpperCase() === 'DM') ? 'wet' : 'dry'}`;
-    return `<button class="drv" id="tDrive" aria-label="Drive: open the road report"><span class="main">${txt}${newest ? ` · <span class="nw">reported ${reported(newest, now)}</span>` : ''}</span>${IC.chev}</button>`;
+    const txt = closed ? `<span class="warn stop">${IC.triS}${esc(L('Drive · {what}', {what: closedText(closed)}))}</span>`
+      : worst ? `<span class="warn">${IC.triS}${esc(L('Drive · A-73: {road}', {road: roadHead(worst)}))}</span>`
+      : L(segs.some(s => String(s.surface_code || '').toUpperCase() === 'DM') ? 'Drive · A-73 bare and wet' : 'Drive · A-73 bare and dry');
+    return `<button class="drv" id="tDrive" aria-label="${L('Drive: open the road report')}"><span class="main">${txt}${newest ? ` · <span class="nw">${L('reported {time}', {time: reported(newest, now)})}</span>` : ''}</span>${IC.chev}</button>`;
   } catch (e) { return ''; }
 }
 function driveSheet() {
   const body = () => {
     const t = S.today || {}, now = new Date(), road = t.road, segs = roadSegs(road), mk = bad => `<span class="mk ${bad ? 'bad' : 'ok'}">${bad ? IC.tri : IC.okc}</span>`;
-    let h = '<div class="sec-h"><h2>A-73 · Saint-Georges to Québec</h2></div><div class="group">';
+    let h = `<div class="sec-h"><h2>${L('A-73 · Saint-Georges to Québec')}</h2></div><div class="group">`;
     if (segs.length) h += segs.map(s => `<div class="cell wrap drs">${mk(segBad(s))}<div class="main"><div class="t">${esc(place(s.from) || '?')} → ${esc(place(s.to) || '?')}</div>
-      <div class="m">${facts([s.surface, visWord(s), s.since && reported(s.since, now) ? 'since ' + reported(s.since, now) : ''])}</div></div></div>`).join('');
-    else if (road === null && S.today) h += `<div class="cell wrap"><div class="main"><div class="t">Nothing reported on the A-73</div><div class="m">Québec 511 has no conditions for your stretch right now.</div></div></div>`;
-    else h += errLine(road && road.pending ? 'The road report is still loading.' : 'Can’t load the road report.', 'drive');
+      <div class="m">${facts([s.surface, visWord(s), s.since && reported(s.since, now) ? L('since {time}', {time: reported(s.since, now)}) : ''])}</div></div></div>`).join('');
+    else if (road === null && S.today) h += `<div class="cell wrap"><div class="main"><div class="t">${L('Nothing reported on the A-73')}</div><div class="m">${L('Québec 511 has no conditions for your stretch right now.')}</div></div></div>`;
+    else h += errLine(L(road && road.pending ? 'The road report is still loading.' : 'Can’t load the road report.'), 'drive');
     h += '</div>';
     const works = worksItems(t.works);
-    if (works.length) h += '<div class="sec-h"><h2>On the A-73</h2></div><div class="group">' + works.map(i => {
-      const u = i.until ? new Date(i.until) : null, until = u && !isNaN(u) ? `until ${MON[u.getMonth()]} ${u.getDate()}` : '';
-      return `<div class="cell wrap drs"><span class="mk ${i.closure === true ? 'stop' : 'bad'}">${IC.tri}</span><div class="main"><div class="t">${esc(i.text)}</div>
+    if (works.length) h += `<div class="sec-h"><h2>${L('On the A-73')}</h2></div><div class="group">` + works.map(i => {
+      const u = i.until ? new Date(i.until) : null, until = u && !isNaN(u) ? L('until {date}', {date: mdDay(u)}) : '';
+      return `<div class="cell wrap drs"><span class="mk ${i.closure === true ? 'stop' : 'bad'}">${IC.tri}</span><div class="main"><div class="t">${esc(worksText(i.text))}</div>
       <div class="m">${facts([i.where, i.direction, until])}</div></div></div>`; }).join('') + '</div>';
     const wins = driveWins(t.drive, now).slice(0, 2);
-    if (wins.length) h += '<div class="sec-h"><h2>Weather at drive time</h2></div><div class="group">' + wins.map(w => { const bad = !!(w.notable && w.why);
+    if (wins.length) h += `<div class="sec-h"><h2>${L('Weather at drive time')}</h2></div><div class="group">` + wins.map(w => { const bad = !!(w.notable && w.why);
       const places = (Array.isArray(w.places) ? w.places : []).filter(p => p && p.name).map(p => `<div class="m">${placeWx(p)}</div>`).join('');
       return `<div class="cell wrap drs">${mk(bad)}<div class="main"><div class="t">${esc(winLabel(w, now))}</div>${bad ? `<div class="m warn">${esc(w.why)}</div>` : ''}${places}</div></div>`; }).join('') + '</div>';
-    const src = [segs.length && road.source ? 'Source: ' + road.source : '', wins.length ? 'Weather: ' + ((t.drive && t.drive.source) || 'Open-Meteo') : ''].filter(Boolean).join(' · ');
+    const src = [segs.length && road.source ? L('Source: {s}', {s: road.source}) : '', wins.length ? L('Weather: {s}', {s: (t.drive && t.drive.source) || 'Open-Meteo'}) : ''].filter(Boolean).join(' · ');
     return h + (src ? `<p class="foot">${esc(src)}</p>` : '');
   };
-  const b = openSheet('Drive', body());
-  window._drBody = () => { if ($('#sheet').hidden || $('#shT').textContent !== 'Drive') { window._drBody = null; return; } b.innerHTML = body(); };
+  SHEET_RE = driveSheet;
+  const b = openSheet(L('Drive'), body());
+  window._drBody = () => { if ($('#sheet').hidden || $('#shT').textContent !== L('Drive')) { window._drBody = null; return; } b.innerHTML = body(); };
 }
 RETRY.drive = () => loadToday(true);
 
@@ -1585,11 +1938,11 @@ function choresOn(ds) {
   return ids.map(id => R.rules.find(r => r && r.id === id)).filter(r => r && r.title && S.choreHide[r.id] !== ds);
 }
 function choreWhy(r) {
-  if (r.kind === 'money') return Number.isInteger(r.monthday) ? 'Once a month' : 'Once a week';   // never "chore", no numbers
-  if (Number.isInteger(r.weekday) && r.weekday >= 0 && r.weekday < 7) return DAY[(r.weekday + 1) % 7] + ' chore';
+  if (r.kind === 'money') return L(Number.isInteger(r.monthday) ? 'Once a month' : 'Once a week');   // never "chore", no numbers
+  if (Number.isInteger(r.weekday) && r.weekday >= 0 && r.weekday < 7) return L('{day} chore', {day: DAY[(r.weekday + 1) % 7]});
   const last = S.routines.done && typeof S.routines.done[r.id] === 'string' ? fromIso(S.routines.done[r.id]) : null;
-  const every = r.every_days ? `Every ${r.every_days} days` : 'Chore';
-  return last && !isNaN(last) ? `${every} · last done ${MON[last.getMonth()]} ${last.getDate()}` : every;
+  const every = r.every_days ? L('Every {n} days', {n: r.every_days}) : L('Chore');
+  return last && !isNaN(last) ? every + L(' · last done {date}', {date: mdDay(last)}) : every;
 }
 // Week: one quiet line per day. An every-N-days chore is listed on the day it comes due, not every day after.
 function choreLine(ds) {
@@ -1598,11 +1951,11 @@ function choreLine(ds) {
     const prev = new Set(choresOn(iso(addDays(fromIso(ds), -1))).map(r => r.id)), first = ds === iso(new Date());
     names = choresOn(ds).filter(r => !r.every_days || first || !prev.has(r.id)).map(r => r.title);
   } catch (e) { return ''; }
-  return names.length ? `<p class="chl"><i></i><span>Chores · ${esc(names.join(', '))}</span></p>` : '';
+  return names.length ? `<p class="chl"><i></i><span>${esc(L('Chores · {names}', {names: names.join(', ')}))}</span></p>` : '';
 }
-const choreBtn = (id, title) => `<button class="ck" data-chore="${esc(id)}" aria-label="${esc(title)}: mark as done">${ckSvg}</button>`;
-const binBtn = day => `<button class="ck" data-bin="${esc(day)}" aria-label="Bin is out: mark as done">${ckSvg}</button>`;
-const runBtn = `<button class="ck" data-run="1" aria-label="Run: mark as done">${ckSvg}</button>`;
+const choreBtn = (id, title) => `<button class="ck" data-chore="${esc(id)}" aria-label="${esc(L('{title}: mark as done', {title}))}">${ckSvg}</button>`;
+const binBtn = day => `<button class="ck" data-bin="${esc(day)}" aria-label="${L('Bin is out: mark as done')}">${ckSvg}</button>`;
+const runBtn = () => `<button class="ck" data-run="1" aria-label="${L('Run: mark as done')}">${ckSvg}</button>`;
 // the run row's tick: stored on this device ('runDone' = today), nothing is sent; the row is back on the next run day
 async function tickRun(b) {
   if (b.classList.contains('done')) return;
@@ -1639,7 +1992,7 @@ async function tickChore(b) {
     syncNotifySoon();   // today's 10 AM chore alert goes once everything is ticked
   } catch (e) {
     delete S.choreHide[id];   // it comes back, quietly
-    toast(navigator.onLine ? 'Can’t save that. Try again.' : 'No connection', 'error');
+    toast(L(navigator.onLine ? 'Can’t save that. Try again.' : 'No connection'), 'error');
     renderToday(); renderWk();
   }
 }
@@ -1673,8 +2026,10 @@ function notifyPlan(t, now = new Date()) {
     const nm = plainTitle(e.title || ''); if (nm && !b.names.includes(nm)) b.names.push(nm);
   }
   for (const [day, b] of Object.entries(bins))
-    out.push({id: 'bin:' + day, at: isoAt(addDays(fromIso(day), -1), N.bin), title: `Put the ${b.cols.length ? andList(b.cols) + ' ' : ''}bin${b.cols.length > 1 ? 's' : ''} out`,
-      body: `${b.names.join(', ') || 'Collection'} pickup tomorrow`});
+    out.push({id: 'bin:' + day, at: isoAt(addDays(fromIso(day), -1), N.bin),
+      title: LANG === 'fr' ? L('Put out {bins}', {bins: andList((b.cols.length ? b.cols : ['']).map(c => L('the {bin}', {bin: binName(c)})))})
+        : `Put the ${b.cols.length ? andList(b.cols) + ' ' : ''}bin${b.cols.length > 1 ? 's' : ''} out`,
+      body: L('{names} pickup tomorrow', {names: b.names.join(', ') || L('Collection')})});
   // chores: one alert at 10 AM on each day that has some (ticked ones are gone from choresOn). H-36, same rule as
   // _plan_chores() in hub.py (tests/shoot.py compares the two): an every-N chore (hair wash) is named on the day it comes
   // due (last tick + N), not on each day after while it stays due; never ticked, only on the first day of the plan where
@@ -1690,7 +2045,7 @@ function notifyPlan(t, now = new Date()) {
     });
     const money = rs.some(r => r.kind === 'money'), chores = rs.some(r => r.kind !== 'money');
     if (rs.length) out.push({id: 'ch:' + ds, at: isoAt(fromIso(ds), N.chores), title: rs.map(r => r.title).join(', '),
-      body: chores && money ? 'Chores and a money check' : money ? 'Money check' : 'Today’s chores'});
+      body: L(chores && money ? 'Chores and a money check' : money ? 'Money check' : 'Today’s chores')});
   }
   return out.filter(x => new Date(x.at) > now).sort((a, b) => new Date(a.at) - new Date(b.at)).slice(0, 20);
 }
@@ -1730,35 +2085,35 @@ async function askNotify() {   // only ever from a tap: the row goes for good, w
 function notifyFocus(t, now) {
   if (!NATIVE || NOTIFY !== 'notDetermined' || LS.get('notifyAsked', false)) return null;
   if (!notifyPlan(t, now).some(x => new Date(x.at) - now <= 864e5)) return null;
-  return {score: FOCUS.score.notifyAsk, icon: 'ring', text: 'Get bin and chore alerts', why: 'Tap to allow notifications', key: 'notify', go: 'notify'};
+  return {score: FOCUS.score.notifyAsk, icon: 'ring', text: L('Get bin and chore alerts'), why: L('Tap to allow notifications'), key: 'notify', go: 'notify'};
 }
 function notifyRow() {   // Status sheet, app only
   if (!NATIVE || !NOTIFY) return '';
   const row = NOTIFY === 'notDetermined'
-    ? `<button class="cell" id="stNotify"><div class="main"><div class="t">Notifications</div></div><span class="x">Tap to allow</span>${IC.chev}</button>`
-    : `<div class="cell"><div class="main"><div class="t">Notifications</div></div><span class="x">${ntOk(NOTIFY) ? 'On' + (NOTIFY_N !== null ? ` · ${NOTIFY_N} scheduled` : '') : 'Off · allow in Settings > Hub'}</span></div>`;
+    ? `<button class="cell" id="stNotify"><div class="main"><div class="t">${L('Notifications')}</div></div><span class="x">${L('Tap to allow')}</span>${IC.chev}</button>`
+    : `<div class="cell"><div class="main"><div class="t">${L('Notifications')}</div></div><span class="x">${esc(ntOk(NOTIFY) ? L('On') + (NOTIFY_N !== null ? L(' · {n} scheduled', {n: NOTIFY_N}) : '') : L('Off · allow in Settings > Hub'))}</span></div>`;
   return `<div class="group">${row}</div>`;
 }
 
 function weatherLine(w) {
-  if (!w || w.error || !w.now || !w.days || !w.days.length) return `<div class="card" style="margin-top:20px">${errLine('Can’t load the weather.', 'today')}</div>`;
+  if (!w || w.error || !w.now || !w.days || !w.days.length) return `<div class="card" style="margin-top:20px">${errLine(L('Can’t load the weather.'), 'today')}</div>`;
   const n = w.now, t0 = w.days[0], [label, icon] = wx(n.code, n.day);
   const W = FOCUS.weather, warn = (on, txt) => on ? `<span class="warn">${IC.triS}${txt}</span>` : txt;
-  const precip = t0.snow >= 0.5 ? warn(t0.snow >= W.snow, `${Math.round(t0.snow) || '<1'} cm snow`) : t0.rain >= 0.5 ? warn(t0.rain >= W.rain, `${Math.round(t0.rain) || '<1'} mm rain`) : `${t0.pop ?? 0}% precip`;
-  return `<button class="wxc" id="tWx" aria-label="Weather, open the week"><span class="temp">${deg(n.temp).replace('−', '<span class="mn">−</span>')}</span>
-    <span class="main"><span class="cond">${IC[icon]}${label}<span class="hl hi">H ${deg(t0.hi)} <em>L ${deg(t0.lo)}</em></span></span>
-    <span class="sub num">${[`Feels ${deg(n.feels)}`, precip, warn(n.gust >= W.gust, `Gusts ${Math.round(n.gust)} km/h`)].map(x => `<span class="nw">${x}</span>`).join(' · ')}</span></span></button>`;
+  const precip = t0.snow >= 0.5 ? warn(t0.snow >= W.snow, L('{n} cm snow', {n: Math.round(t0.snow) || '<1'})) : t0.rain >= 0.5 ? warn(t0.rain >= W.rain, L('{n} mm rain', {n: Math.round(t0.rain) || '<1'})) : L('{n}% precip', {n: t0.pop ?? 0});
+  return `<button class="wxc" id="tWx" aria-label="${L('Weather, open the week')}"><span class="temp">${deg(n.temp).replace('−', '<span class="mn">−</span>')}</span>
+    <span class="main"><span class="cond">${IC[icon]}${label}<span class="hl hi">${L('H {t}', {t: deg(t0.hi)})} <em>${L('L {t}', {t: deg(t0.lo)})}</em></span></span>
+    <span class="sub num">${[L('Feels {t}', {t: deg(n.feels)}), precip, warn(n.gust >= W.gust, L('Gusts {n} km/h', {n: Math.round(n.gust)}))].map(x => `<span class="nw">${x}</span>`).join(' · ')}</span></span></button>`;
 }
 function evRow(e, now) {
   const s = new Date(e.start), en = new Date(e.end || e.start), col = fcol(e.calendar), past = now && !e.all_day && en < now;
-  return `<div class="ev${past ? ' past' : ''}"><div class="tm${e.all_day ? ' ad' : ''}">${e.all_day ? 'All day' : hhmm(s)}${e.all_day ? '' : `<small>${hhmm(en)}</small>`}</div><i class="bar" style="background:${rgb(col)}"></i>
+  return `<div class="ev${past ? ' past' : ''}"><div class="tm${e.all_day ? ' ad' : ''}">${e.all_day ? L('All day') : hhmm(s)}${e.all_day ? '' : `<small>${hhmm(en)}</small>`}</div><i class="bar" style="background:${rgb(col)}"></i>
     <div class="main"><div class="t">${esc(e.title)}</div><div class="m">${esc(e.location || e.calendar)}</div></div></div>`;
 }
 function remRow(x, now, short) {
   const d = x.due ? new Date(x.due) : null, late = isLate(x, now), tm = d && hasTime(d) ? hhmm(d) : '';
   const col = short && tm && !late;   // Week: a timed reminder shares the events' time column
-  const m = late ? lateText(x, now) : !d ? (x.list || 'No date') : short ? (col ? x.list || '' : [tm, x.list].filter(Boolean).join(' · '))
-    : `${iso(d) === iso(now) ? 'Today' : iso(d) === iso(addDays(now, 1)) ? 'Tomorrow' : dayLabel(d)}${tm ? ' ' + tm : ''}`;
+  const m = late ? lateText(x, now) : !d ? (x.list || L('No date')) : short ? (col ? x.list || '' : [tm, x.list].filter(Boolean).join(' · '))
+    : `${iso(d) === iso(now) ? L('Today') : iso(d) === iso(addDays(now, 1)) ? L('Tomorrow') : dayLabel(d)}${tm ? ' ' + tm : ''}`;
   return `<div class="rem${late ? ' late' : ''}${col ? ' tmd' : ''}">${col ? `<div class="tm">${tm}</div>` : ''}${x.id && NATIVE ? ckBtn(x.id) : '<i class="o"></i>'}<div class="t">${esc(x.title)}${m ? `<div class="m num">${esc(m)}</div>` : ''}</div></div>`;
 }
 // ---------------------------------------------------------------------  STATUS (connectors + Claude)
@@ -1775,32 +2130,33 @@ function sysProblems() {
 }
 function sysRow() {
   const n = sysProblems(); if (n === null) return '';
-  return section('System', '', `<div class="card glist"><button class="cell" id="tSys"><div class="main"><div class="t">Connectors and Claude</div></div>
-    <span class="x${n ? ' bad' : ' ok'}">${n ? IC.tri + n + (n > 1 ? ' problems' : ' problem') : IC.okc + 'All running'}</span>${IC.chev}</button></div>`);
+  return section(L('System'), '', `<div class="card glist"><button class="cell" id="tSys"><div class="main"><div class="t">${L('Connectors and Claude')}</div></div>
+    <span class="x${n ? ' bad' : ' ok'}">${n ? IC.tri + L(n > 1 ? '{n} problems' : '{n} problem', {n}) : IC.okc + L('All running')}</span>${IC.chev}</button></div>`);
 }
 function statusSheet() {
   const body = () => {
     const st = S.status;
-    if (!st) return '<div class="empty">Checking…</div>';
+    if (!st) return `<div class="empty">${L('Checking…')}</div>`;
     const cl = st.claude || {}, items = (st.connectors && st.connectors.items) || [];
     const claudeRows = cl.error ? `<div class="cell"><div class="main"><div class="t">Claude</div><div class="m">${esc(cl.error)}</div></div></div>`
-      : `<div class="cell"><div class="main"><div class="t">Claude</div><div class="m${cl.indicator && cl.indicator !== 'none' ? ' bad' : ''}">${esc(cl.indicator === 'none' ? 'All systems running' : (cl.description || STATUS_WORD[cl.indicator] || ''))}</div></div></div>` +
+      : `<div class="cell"><div class="main"><div class="t">Claude</div><div class="m${cl.indicator && cl.indicator !== 'none' ? ' bad' : ''}">${esc(cl.indicator === 'none' ? L('All systems running') : (cl.description || L(STATUS_WORD[cl.indicator] || '')))}</div></div></div>` +
         (cl.components || []).map(c => `<div class="cell"><div class="main"><div class="t">${esc(c.name)}</div><div class="m bad">${esc(String(c.status || '').replace(/_/g, ' '))}</div></div></div>`).join('') +
         (cl.incidents || []).map(i => `<a class="cell" href="${esc(i.url || 'https://status.claude.com')}" target="_blank" rel="noopener"><div class="main"><div class="t">${esc(i.name)}</div><div class="m">${esc(String(i.status || '').replace(/_/g, ' '))}${i.updated ? ' · ' + hhmm(new Date(i.updated)) : ''}</div></div>${IC.chev}</a>`).join('');
-    const connRows = (st.connectors && st.connectors.error) ? `<div class="cell"><div class="main"><div class="t">Can’t check the connectors</div></div></div>`
+    const connRows = (st.connectors && st.connectors.error) ? `<div class="cell"><div class="main"><div class="t">${L('Can’t check the connectors')}</div></div></div>`
       : items.map(c => `<div class="cell"><div class="main"><div class="t">${esc(c.name)}</div></div><span class="x${c.ok ? '' : ' bad'}">${esc(c.detail)}</span></div>`).join('');
     const when = st.connectors && st.connectors.checked ? hhmm(new Date(st.connectors.checked)) : '';
     return `<div class="sec-h"><h2>Claude</h2></div><div class="group">${claudeRows}</div>
-      <div class="sec-h"><h2>Your connectors</h2></div><div class="group">${connRows}</div>
-      <p class="foot">${when ? 'Checked at ' + when + '. ' : ''}A connector that answers can still need signing in again in Claude.</p>
-      ${notifyRow()}<div class="group"><button class="cell" id="stAgain"><div class="main"><div class="t acc">Check again</div></div></button></div>
-      <div class="group"><button class="cell" id="stNew"><div class="main"><div class="t">What’s new</div></div>${IC.chev}</button></div>`;
+      <div class="sec-h"><h2>${L('Your connectors')}</h2></div><div class="group">${connRows}</div>
+      <p class="foot">${when ? L('Checked at {time}. ', {time: when}) : ''}${L('A connector that answers can still need signing in again in Claude.')}</p>
+      ${notifyRow()}<div class="group"><button class="cell" id="stAgain"><div class="main"><div class="t acc">${L('Check again')}</div></div></button></div>
+      <div class="group"><button class="cell" id="stNew"><div class="main"><div class="t">${L(WN_TITLE)}</div></div>${IC.chev}</button></div>`;
   };
-  const b = openSheet('Status', body());
-  const wire = () => { const a = b.querySelector('#stAgain'); if (a) a.onclick = async () => { a.querySelector('.t').textContent = 'Checking…'; await loadStatus(true); };
+  SHEET_RE = statusSheet;
+  const b = openSheet(L('Status'), body());
+  const wire = () => { const a = b.querySelector('#stAgain'); if (a) a.onclick = async () => { a.querySelector('.t').textContent = L('Checking…'); await loadStatus(true); };
     const n = b.querySelector('#stNew'); if (n) n.onclick = () => whatsNewSheet();
     const k = b.querySelector('#stNotify'); if (k) k.onclick = () => askNotify(); };
-  window._stBody = () => { if ($('#sheet').hidden || $('#shT').textContent !== 'Status') { window._stBody = null; return; } b.innerHTML = body(); wire(); };
+  window._stBody = () => { if ($('#sheet').hidden || $('#shT').textContent !== L('Status')) { window._stBody = null; return; } b.innerHTML = body(); wire(); };
   wire();
 }
 
@@ -1836,22 +2192,23 @@ function whatsNewSheet() {
   const c0 = S.changelog;
   if (clOk(c0) && c0.entries[0] && c0.entries[0].id) LS.set('seen:changelog', c0.entries[0].id);
   renderNewPill();
-  const failed = () => `<div class="group">${errLine('Can’t load what’s new.', 'changelog')}</div>`;
+  const failed = () => `<div class="group">${errLine(L('Can’t load what’s new.'), 'changelog')}</div>`;
   const body = () => {
     const cl = S.changelog;
     if (!clOk(cl)) return S.clErr ? failed() : `<div class="group">${[72, 58, 66].map(w => `<div class="skrow"><div><div class="skel" style="width:${w}%"></div></div></div>`).join('')}</div>`;
     const ents = cl.entries.filter(e => e && e.text), next = (Array.isArray(cl.next) ? cl.next : []).filter(x => x && x.title).slice(0, 3);
     let h, last = '';
-    if (ents.length) h = `<div class="sec-h"><h2>Recently added</h2></div><div class="group">` + ents.map(e => {
-      const d = clDate(e.date), lbl = d ? `${MON[d.getMonth()]} ${d.getDate()}` : '', same = !!lbl && lbl === last; last = lbl;
-      return `<div class="wn${same ? ' nd' : ''}"><div class="tm">${same ? '' : esc(lbl)}</div><div class="t">${esc(e.text)}</div></div>`; }).join('') + '</div>';
-    else h = cl.error ? failed() : emptyBox('spark', 'Nothing new yet', 'What the nightly runs add shows up here.');
-    if (next.length) h += `<div class="sec-h"><h2>Coming next</h2></div><div class="group">` + next.map(x =>
-      `<div class="cell wrap"><div class="main"><div class="t">${esc(x.title)}</div>${x.why ? `<div class="m">${esc(cap1(x.why))}</div>` : ''}</div></div>`).join('') + '</div>';
+    if (ents.length) h = `<div class="sec-h"><h2>${L('Recently added')}</h2></div><div class="group">` + ents.map(e => {
+      const d = clDate(e.date), lbl = d ? mdDay(d) : '', same = !!lbl && lbl === last; last = lbl;
+      return `<div class="wn${same ? ' nd' : ''}"><div class="tm">${same ? '' : esc(lbl)}</div><div class="t">${esc(enText(e.text))}</div></div>`; }).join('') + '</div>';
+    else h = cl.error ? failed() : emptyBox('spark', L('Nothing new yet'), L('What the nightly runs add shows up here.'));
+    if (next.length) h += `<div class="sec-h"><h2>${L('Coming next')}</h2></div><div class="group">` + next.map(x =>
+      `<div class="cell wrap"><div class="main"><div class="t">${esc(enText(x.title))}</div>${x.why ? `<div class="m">${esc(cap1(enText(x.why)))}</div>` : ''}</div></div>`).join('') + '</div>';
     return h;
   };
-  const b = openSheet(WN_TITLE, body());
-  window._wnBody = () => { if ($('#sheet').hidden || $('#shT').textContent !== WN_TITLE) { window._wnBody = null; return; } b.innerHTML = body(); };
+  SHEET_RE = whatsNewSheet;
+  const b = openSheet(L(WN_TITLE), body());
+  window._wnBody = () => { if ($('#sheet').hidden || $('#shT').textContent !== L(WN_TITLE)) { window._wnBody = null; return; } b.innerHTML = body(); };
   if (!clOk(S.changelog)) loadChangelog(true);
 }
 $('#newPill').onclick = () => whatsNewSheet();
@@ -1861,14 +2218,14 @@ function restToday(t, used, now) {
   const c = t.calendar, r = t.reminders, today = iso(now);
   if (c && !c.error) {
     const evs = (c.events || []).filter(e => evOn(e, today) && (e.all_day || new Date(e.end || e.start) > now) && !used.has('e:' + e.title + '|' + e.start));
-    if (evs.length) h += section(used.size ? 'Also today' : 'Today', '', `<div class="card glist">${evs.map(e => evRow(e)).join('')}</div>`);
+    if (evs.length) h += section(L(used.size ? 'Also today' : 'Today'), '', `<div class="card glist">${evs.map(e => evRow(e)).join('')}</div>`);
   }
   if (r && !r.error) {
     const all = r.items || [], rest = all.filter(x => !used.has('r:' + x.title + '|' + x.due))
       .sort((a, b) => (a.due ? 0 : 1) - (b.due ? 0 : 1) || String(a.due).localeCompare(String(b.due)));
     const age = r.received_at && !r.live ? Math.round((now - new Date(r.received_at)) / 36e5) : null;
-    if (rest.length) h += section(rest.length < all.length ? 'Other reminders' : 'Reminders', rest.length < all.length ? rest.length : `${all.length} open`, `<div class="card glist">${rest.slice(0, 6).map(x => remRow(x, now)).join('')}</div>`,
-      `<p class="foot">${rest.length > 6 ? `${rest.length - 6} more in Reminders. ` : ''}${age !== null && age >= 6 ? `Reminders last synced ${age} h ago` : ''}</p>`);
+    if (rest.length) h += section(L(rest.length < all.length ? 'Other reminders' : 'Reminders'), rest.length < all.length ? rest.length : L('{n} open', {n: all.length}), `<div class="card glist">${rest.slice(0, 6).map(x => remRow(x, now)).join('')}</div>`,
+      `<p class="foot">${rest.length > 6 ? L('{n} more in Reminders. ', {n: rest.length - 6}) : ''}${age !== null && age >= 6 ? L('Reminders last synced {n} h ago', {n: age}) : ''}</p>`);
   }
   return h;
 }
@@ -1879,7 +2236,7 @@ function freshText(at, now, err, online) {
   const a = new Date(at), n = new Date(now);
   if (!err && n - a <= 30 * 60e3) return '';
   const days = Math.round((new Date(n.getFullYear(), n.getMonth(), n.getDate()) - new Date(a.getFullYear(), a.getMonth(), a.getDate())) / 864e5);
-  return 'Updated ' + (days <= 0 ? hhmm(a) : days === 1 ? 'yesterday ' + hhmm(a) : days + ' days ago') + (err ? ' · ' + (online ? NO_HUB : 'No connection') : '');
+  return (days <= 0 ? L('Updated {time}', {time: hhmm(a)}) : days === 1 ? L('Updated yesterday {time}', {time: hhmm(a)}) : L('Updated {n} days ago', {n: days})) + (err ? ' · ' + L(online ? NO_HUB : 'No connection') : '');
 }
 function freshLine(now = Date.now()) {
   if (S.todayTry && now - S.todayTry < 5000) return '';   // a refresh is under way: give it 5 s first
@@ -1907,7 +2264,7 @@ function briefCard() {
   const ep = cardEp(); if (!ep) return '';
   return `<div class="card brief" id="tBrief" data-ep="${esc(ep.id)}"><img src="icon-180.png" width="52" height="52" alt=""><div class="main"><div class="t" id="tbT"></div><div class="m num"><span id="tbM"></span><span id="tbR"></span></div>
     <div class="pbar" id="tbBar" hidden><i id="tbLine"></i></div></div>
-    <button class="pbtn" id="tPlay" aria-label="Play"></button></div>`;
+    <button class="pbtn" id="tPlay" aria-label="${L('Play')}"></button></div>`;
 }
 let cardT = 0;
 function updateBriefCard(throttled) {
@@ -1919,14 +2276,14 @@ function updateBriefCard(throttled) {
   const done = LS.get('done:' + ep.id, false) && !playing;
   const pos = isCur ? posNow() : posOf(ep), d = (isCur && audio.duration) || ep.seconds || 0;
   const started = !done && (playing || pos > 2), ch = isCur ? curChapter() : null, name = ch ? ch.label : '';
-  $('#tbT').textContent = ep.id === iso(new Date()) ? 'Today’s brief' : epTitle(ep);
-  $('#tbM').textContent = playing ? (audio.readyState < 3 && audio.currentTime < 0.3 ? 'Starting…' : name ? 'Now: ' + name : 'Now playing')
-    : done ? 'Played' : started ? (name ? 'Paused at ' + name : 'Paused') : mins(ep.seconds);
+  $('#tbT').textContent = ep.id === iso(new Date()) ? L('Today’s brief') : epTitle(ep);
+  $('#tbM').textContent = playing ? (audio.readyState < 3 && audio.currentTime < 0.3 ? L('Starting…') : name ? L('Now: {name}', {name}) : L('Now playing'))
+    : done ? L('Played') : started ? (name ? L('Paused at {name}', {name}) : L('Paused')) : mins(ep.seconds);
   $('#tbR').textContent = started && d ? '−' + fmtT(d - pos) : '';
   $('#tbBar').hidden = !started; $('#tbLine').style.width = (d ? Math.min(100, pos / d * 100) : 0) + '%';
   el.classList.toggle('live', playing);
   const b = $('#tPlay'), st = playing ? 'pause' : 'play';
-  if (b.dataset.st !== st) { const was = b.dataset.st; b.dataset.st = st; b.innerHTML = playing ? pauseSvg : playSvg; b.setAttribute('aria-label', playing ? 'Pause' : 'Play');
+  if (b.dataset.st !== st) { const was = b.dataset.st; b.dataset.st = st; b.innerHTML = playing ? pauseSvg : playSvg; b.setAttribute('aria-label', L(playing ? 'Pause' : 'Play'));
     if (was && !RM.matches) b.firstElementChild.animate([{opacity: 0, scale: .6}, {opacity: 1, scale: 1}], {duration: 160, easing: EASE}); }   // play/pause morph in one slot
 }
 async function loadToday(fresh) {
@@ -2010,11 +2367,12 @@ document.addEventListener('click', async e => {
 function notToday(key) {
   if (!key || !S.today) return false;
   const x = focusItems(S.today, new Date()).find(i => i.key === key); if (!x || x.pin) return false;
-  if (!$('#sheet').hidden && $('#shT').textContent === 'Not today') return true;   // already open (hold and contextmenu both fired)
-  const b = openSheet('Not today', `<div class="group"><div class="cell wrap"><div class="main"><div class="t">${esc(x.text)}</div>${x.why ? `<div class="m">${esc(x.why)}</div>` : ''}</div></div></div>
-    <div class="group"><button class="cell" id="hideGo"><div class="main"><div class="t acc">Hide until tomorrow</div></div></button></div>
-    <p class="foot">Only hides it here. Nothing changes in Reminders or Calendar.</p>`);
-  b.querySelector('#hideGo').onclick = () => { hideKey(key); closeSheet(); tickRender(); toast('Hidden until tomorrow'); };
+  if (!$('#sheet').hidden && $('#shT').textContent === L('Not today')) return true;   // already open (hold and contextmenu both fired)
+  SHEET_RE = () => notToday(key);
+  const b = openSheet(L('Not today'), `<div class="group"><div class="cell wrap"><div class="main"><div class="t">${esc(x.text)}</div>${x.why ? `<div class="m">${esc(x.why)}</div>` : ''}</div></div></div>
+    <div class="group"><button class="cell" id="hideGo"><div class="main"><div class="t acc">${L('Hide until tomorrow')}</div></div></button></div>
+    <p class="foot">${L('Only hides it here. Nothing changes in Reminders or Calendar.')}</p>`);
+  b.querySelector('#hideGo').onclick = () => { hideKey(key); closeSheet(); tickRender(); toast(L('Hidden until tomorrow')); };
   return true;
 }
 {
@@ -2038,7 +2396,8 @@ function notToday(key) {
 }
 
 // =====================================================================  WEEK
-const weekRange = () => { const a = new Date(), z = addDays(a, 13); return `${MON[a.getMonth()]} ${a.getDate()} – ${z.getMonth() === a.getMonth() ? '' : MON[z.getMonth()] + ' '}${z.getDate()}`; };
+const weekRange = () => { const a = new Date(), z = addDays(a, 13), same = z.getMonth() === a.getMonth();
+  return LANG === 'fr' ? `${same ? a.getDate() : mdDay(a)} – ${mdDay(z)}` : `${MON[a.getMonth()]} ${a.getDate()} – ${same ? '' : MON[z.getMonth()] + ' '}${z.getDate()}`; };   // Dec 10 – 23 / 10 – 23 déc.
 // one Week day: all-day events, then timed events and timed reminders in time order (one time column), then the rest.
 // On today, a thin "now" line sits between what's over and what's ahead.
 function dayRows(es, rs, today, now) {
@@ -2048,7 +2407,7 @@ function dayRows(es, rs, today, now) {
     .sort((a, b) => a.at - b.at);
   if (today && items.some(x => x.at > -Infinity)) {
     let k = items.findIndex(x => x.at > +today); if (k < 0) k = items.length;
-    items.splice(k, 0, {h: `<div class="now" aria-label="Now ${hhmm(today)}"><span>${hhmm(today)}</span><i></i><b></b></div>`});
+    items.splice(k, 0, {h: `<div class="now" aria-label="${L('Now {time}', {time: hhmm(today)})}"><span>${hhmm(today)}</span><i></i><b></b></div>`});
   }
   return items.map(x => x.h).join('') + rs.filter(x => !timed(x)).map(x => remRow(x, now, true)).join('');
 }
@@ -2057,7 +2416,7 @@ function renderWk() {
   const box = $('#wkBody'), t = S.today;
   if (!t) {   // first load: the next three day headers are real (they come from the clock), their rows are bars
     const d0 = fromIso(iso(new Date()));
-    box.innerHTML = ilSkel.week([4, 3, 2].map((rows, i) => { const d = addDays(d0, i); return {name: i === 0 ? 'Today' : i === 1 ? 'Tomorrow' : DAY[d.getDay()], date: i < 2 ? dayLabel(d) : `${MON[d.getMonth()]} ${d.getDate()}`, rows}; }));
+    box.innerHTML = ilSkel.week([4, 3, 2].map((rows, i) => { const d = addDays(d0, i); return {name: i === 0 ? L('Today') : i === 1 ? L('Tomorrow') : dayName(d), date: i < 2 ? dayLabel(d) : mdDay(d), rows}; }));
     return;
   }
   const now = new Date(), c = t.calendar || {}, r = t.reminders || {}, w = t.weather && !t.weather.error && t.weather.days ? t.weather : null;
@@ -2066,24 +2425,24 @@ function renderWk() {
   const span = c.error ? 0 : c.days || (evs.some(e => dayDiff(fromIso(evDay(e)), now) >= 3) ? 8 : 3);
   let h = '';
   const over = rems.filter(x => isLate(x, now)).sort((a, b) => String(a.due).localeCompare(String(b.due)));
-  if (over.length) h += `<div class="wd late"><div class="wd-h"><div class="l"><b>Overdue</b></div><span class="badge">${over.length}</span></div><div class="card glist">${over.map(x => remRow(x, now)).join('')}</div></div>`;
+  if (over.length) h += `<div class="wd late"><div class="wd-h"><div class="l"><b>${L('Overdue')}</b></div><span class="badge">${over.length}</span></div><div class="card glist">${over.map(x => remRow(x, now)).join('')}</div></div>`;
   for (let i = 0; i < 14; i++) {   // two weeks
     const d = addDays(fromIso(iso(now)), i), ds = iso(d), wd = w && w.days.find(x => x.date === ds);
-    if (i && d.getDay() === 1) h += `<h2 class="wk-sep">${dayDiff(d, now) < 7 ? 'Next week' : 'Week of ' + MON[d.getMonth()] + ' ' + d.getDate()}</h2>`;
+    if (i && d.getDay() === 1) h += `<h2 class="wk-sep">${dayDiff(d, now) < 7 ? L('Next week') : L('Week of {date}', {date: mdDay(d)})}</h2>`;
     const es = evs.filter(e => evOn(e, ds)).sort((a, b) => (b.all_day ? 1 : 0) - (a.all_day ? 1 : 0) || String(a.start).localeCompare(String(b.start)));
     const rs = rems.filter(x => x.due && iso(new Date(x.due)) === ds && !isLate(x, now));
-    const name = i === 0 ? 'Today' : i === 1 ? 'Tomorrow' : DAY[d.getDay()], none = !es.length && !rs.length;
+    const name = i === 0 ? L('Today') : i === 1 ? L('Tomorrow') : dayName(d), none = !es.length && !rs.length;
     let wxh = '', warnh = '';
-    if (wd) { const amt = wd.snow >= 2 ? `${Math.round(wd.snow)} cm snow` : wd.rain >= 5 ? `${Math.round(wd.rain)} mm rain` : '', g = wd.gust >= FOCUS.weather.gust ? `gusts ${Math.round(wd.gust)}` : '';
+    if (wd) { const amt = wd.snow >= 2 ? L('{n} cm snow', {n: Math.round(wd.snow)}) : wd.rain >= 5 ? L('{n} mm rain', {n: Math.round(wd.rain)}) : '', g = wd.gust >= FOCUS.weather.gust ? L('gusts {n}', {n: Math.round(wd.gust)}) : '';
       wxh = `<div class="w num" aria-label="${wx(wd.code)[0]}">${IC[wx(wd.code)[1]]}<span class="hi"><b>${deg(wd.hi)}</b> ${deg(wd.lo)}</span></div>`;
       if (amt || g) warnh = `<p class="wwarn warn">${IC.triS}${[amt, g].filter(Boolean).join(', ')}</p>`; }   // notable weather: its own line, never cut
-    const sub = i < 2 ? dayLabel(d) : `${MON[d.getMonth()]} ${d.getDate()}`;
-    h += `<div class="wd${none ? ' none' : ''}"><div class="wd-h"><div class="l"><b>${name}</b><span>${sub}</span>${none && i < span ? '<small>Free</small>' : ''}</div>${wxh}</div>${warnh}` +
+    const sub = i < 2 ? dayLabel(d) : mdDay(d);
+    h += `<div class="wd${none ? ' none' : ''}"><div class="wd-h"><div class="l"><b>${name}</b><span>${sub}</span>${none && i < span ? `<small>${L('Free')}</small>` : ''}</div>${wxh}</div>${warnh}` +
       choreLine(ds) + (none ? '' : `<div class="card glist">${dayRows(es, rs, i === 0 ? now : null, now)}</div>`) +
-      (i === 0 && wd && wd.sunrise ? `<p class="foot num">Sunrise ${wd.sunrise.slice(11, 16)} · sunset ${wd.sunset.slice(11, 16)} · ${dur(wd.daylight)} of daylight</p>` : '') + '</div>';
+      (i === 0 && wd && wd.sunrise ? `<p class="foot num">${L('Sunrise {a} · sunset {b} · {d} of daylight', {a: wd.sunrise.slice(11, 16), b: wd.sunset.slice(11, 16), d: dur(wd.daylight)})}</p>` : '') + '</div>';
   }
-  const off = [c.error && 'Calendar', r.error && 'Reminders', t.weather && t.weather.error && 'the weather'].filter(Boolean);
-  if (off.length) h = errLine(`Can’t load ${andList(off)}.`, 'today', ' foot') + h;
+  const off = [c.error && L('Calendar'), r.error && L('Reminders'), t.weather && t.weather.error && L('the weather')].filter(Boolean);
+  if (off.length) h = errLine(L('Can’t load {what}.', {what: andList(off)}), 'today', ' foot') + h;
   ilReveal(box, h);
 }
 
@@ -2092,12 +2451,12 @@ function renderWk() {
 const NEWS_SHORT = {'tech and ai': 'Tech', 'the explainer': 'Explainer', 'questions from the drive': 'Questions'};
 const nkey = s => String(s).toLowerCase().replace(/^the\s+/, '').replace(/[^a-z0-9]+/g, ' ').trim();
 function parseNews(n) {
-  const L = String(n.body || '').replace(/\r/g, '').split('\n'); let ep = null, m;
-  while (L.length && !L[0].trim()) L.shift();
-  if (L.length && (m = L[0].match(/^episode:\s*(\S+)/i))) { ep = m[1]; L.shift(); }
+  const LN = String(n.body || '').replace(/\r/g, '').split('\n'); let ep = null, m;
+  while (LN.length && !LN[0].trim()) LN.shift();
+  if (LN.length && (m = LN[0].match(/^episode:\s*(\S+)/i))) { ep = m[1]; LN.shift(); }
   const secs = []; let s = null, st = null;
   const blank = (o) => Object.assign(o, {body: [], why: '', src: ''});
-  for (const ln of L) {
+  for (const ln of LN) {
     if ((m = ln.match(/^##\s+(.*)$/))) { s = blank({name: m[1].trim(), stories: []}); secs.push(s); st = null; continue; }
     if (!s) { if (!ln.trim()) continue; s = blank({name: '', stories: []}); secs.push(s); }
     if ((m = ln.match(/^###\s+(.*)$/))) { st = blank({h: m[1].trim()}); s.stories.push(st); continue; }
@@ -2106,11 +2465,11 @@ function parseNews(n) {
     if ((m = ln.match(/^Sources?:\s*(.*)$/i))) { o.src = m[1]; continue; }
     o.body.push(ln);
   }
-  secs.forEach((x, i) => { x.isQ = /^questions?\b/i.test(x.name); x.key = (nkey(x.name) || 'top').replace(/ /g, '-') + (secs.findIndex(y => y.name === x.name) < i ? '-' + i : ''); x.chip = NEWS_SHORT[x.name.toLowerCase()] || x.name || 'Top'; });
+  secs.forEach((x, i) => { x.isQ = /^questions?\b/i.test(x.name); x.key = (nkey(x.name) || 'top').replace(/ /g, '-') + (secs.findIndex(y => y.name === x.name) < i ? '-' + i : ''); x.chip = L(NEWS_SHORT[x.name.toLowerCase()] || '') || x.name || L('Top'); });
   const date = ep && /^\d{4}-\d\d-\d\d$/.test(ep) ? fromIso(ep) : new Date(n.updated || n.created || Date.now());
   const stories = secs.filter(x => !x.isQ).reduce((a, x) => a + x.stories.length, 0), qs = secs.filter(x => x.isQ).reduce((a, x) => a + x.stories.length, 0);
-  const count = [stories ? `${stories} stor${stories > 1 ? 'ies' : 'y'}` : '', qs ? `${qs} question${qs > 1 ? 's' : ''}` : ''].filter(Boolean).join(' · ');
-  return {id: n.id, ep, secs, date, sort: ep || iso(date), label: `${DAY[date.getDay()]}, ${MONTH[date.getMonth()]} ${date.getDate()}`, count};
+  const count = [stories ? L(stories > 1 ? '{n} stories' : '{n} story', {n: stories}) : '', qs ? L(qs > 1 ? '{n} questions' : '{n} question', {n: qs}) : ''].filter(Boolean).join(' · ');
+  return {id: n.id, ep, secs, date, sort: ep || iso(date), label: cap1(longDate(date)), count};
 }
 function buildNews() { S.news = S.notes.filter(n => n.folder === 'News').map(parseNews).sort((a, b) => b.sort.localeCompare(a.sort)); }
 const newsCur = () => (S.news || []).find(n => n.id === S.newsId) || (S.news || [])[0] || null;
@@ -2119,7 +2478,7 @@ function newsUnread(now = new Date()) { const n = (S.news || [])[0]; return !!n 
 function renderNewsDot() {
   const b = $('#tabs button[data-tab="news"]'); if (!b) return;
   const on = newsUnread(); b.classList.toggle('unread', on);
-  if (on) b.setAttribute('aria-label', 'News, new write-up'); else b.removeAttribute('aria-label');
+  if (on) b.setAttribute('aria-label', L('News, new write-up')); else b.removeAttribute('aria-label');
 }
 // the News section that goes deeper on a Brief chapter (same episode, same name)
 function newsSection(epId, label) {
@@ -2129,27 +2488,29 @@ function newsSection(epId, label) {
 }
 function newsBlock(o) {
   return (o.body.join('\n').trim() ? `<div class="md">${md(o.body.join('\n'))}</div>` : '') +
-    (o.why ? `<div class="why"><b>Why it matters to you</b>${inline(o.why)}</div>` : '') +
+    (o.why ? `<div class="why"><b>${L('Why it matters to you')}</b>${inline(o.why)}</div>` : '') +
     (o.src ? `<div class="src">${inline(o.src)}</div>` : '');
 }
 function renderNews() {
   if (S.tab !== 'news') return;
   const box = $('#newsBody'), n = newsCur(); setHeader();
   if (!n && !S.stateDone) { if (!box.querySelector('.il-skel')) box.innerHTML = ilSkel.news(); return; }
-  if (!n) { ilReveal(box, ilEmpty('news', 'No news yet', 'It shows up after the morning brief.')); return; }
+  if (!n) { ilReveal(box, ilEmpty('news', L('No news yet'), L('It shows up after the morning brief.'))); return; }
   if (n.id === S.news[0].id) LS.set('newsSeen', n.id);   // the newest page is on screen: the dot goes
   renderNewsDot();
-  const chips = n.secs.length > 1 ? `<div class="nchips" id="nChips">${n.secs.map((s, i) => `<button class="chip${i ? '' : ' on'}" data-k="${s.key}">${esc(s.chip)}</button>`).join('')}</div>` : '';
+  const trn = newsTranslated(n), m = trn.n;
+  const chips = m.secs.length > 1 ? `<div class="nchips" id="nChips">${m.secs.map((s, i) => `<button class="chip${i ? '' : ' on'}" data-k="${s.key}">${esc(s.chip)}</button>`).join('')}</div>` : '';
   let ix = 0;
-  const over = s => s.stories.length ? `<p class="over">${s.stories.length} ${s.isQ ? 'question' : 'stor'}${s.isQ ? (s.stories.length > 1 ? 's' : '') : (s.stories.length > 1 ? 'ies' : 'y')}</p>` : '';
-  const art = n.secs.map(s => `<section class="nsec" id="ns-${s.key}">${s.name ? `<h2><em>${pad(++ix)}</em>${esc(s.name)}</h2>${over(s)}` : ''}${newsBlock(s)}` +
+  const over = s => s.stories.length ? `<p class="over">${L(s.isQ ? (s.stories.length > 1 ? '{n} questions' : '{n} question') : (s.stories.length > 1 ? '{n} stories' : '{n} story'), {n: s.stories.length})}</p>` : '';
+  const art = m.secs.map(s => `<section class="nsec" id="ns-${s.key}">${s.name ? `<h2><em>${pad(++ix)}</em>${esc(s.name)}</h2>${over(s)}` : ''}${newsBlock(s)}` +
     s.stories.map(st => s.isQ
-      ? `<div class="qa"><div class="q"><div>${inline(st.h)}</div></div><div class="a"><div class="md">${md(st.body.join('\n')) || '<p class="meta">No answer yet.</p>'}${st.src ? `<div class="src">${inline(st.src)}</div>` : ''}</div></div></div>`
+      ? `<div class="qa"><div class="q"><div>${inline(st.h)}</div></div><div class="a"><div class="md">${md(st.body.join('\n')) || `<p class="meta">${L('No answer yet.')}</p>`}${st.src ? `<div class="src">${inline(st.src)}</div>` : ''}</div></div></div>`
       : `<article class="story"><h3>${inline(st.h)}</h3>${newsBlock(st)}</article>`).join('') + '</section>').join('');
   const others = S.news.filter(x => x.id !== n.id);
-  const list = others.length ? section(others.every(x => x.sort < n.sort) ? 'Earlier' : 'Other days', '', `<div class="card glist">${others.slice(0, 30).map(x =>
-    `<button class="cell" data-n="${esc(x.id)}"><div class="main"><div class="t">${esc(x.label)}</div><div class="m num">${esc(x.count || 'News')}</div></div>${IC.chev}</button>`).join('')}</div>`) : '';
-  ilReveal(box, chips + `<div class="art">${art}</div>` + list);
+  const list = others.length ? section(L(others.every(x => x.sort < n.sort) ? 'Earlier' : 'Other days'), '', `<div class="card glist">${others.slice(0, 30).map(x =>
+    `<button class="cell" data-n="${esc(x.id)}"><div class="main"><div class="t">${esc(x.label)}</div><div class="m num">${esc(x.count || L('News'))}</div></div>${IC.chev}</button>`).join('')}</div>`) : '';
+  ilReveal(box, chips + newsTrBar(n.id, trn.state) + `<div class="art">${art}</div>` + list);
+  wireNewsTr(box);
   box.querySelectorAll('.nchips .chip').forEach(b => b.onclick = () => newsJump(b.dataset.k, true));
   box.querySelectorAll('[data-n]').forEach(b => b.onclick = () => { S.newsId = b.dataset.n; $('#main').scrollTop = 0; renderNews(); navFade(); });
 }
@@ -2198,7 +2559,7 @@ function pinsHtml() {
 // =====================================================================  BRIEF
 const audio = $('#audio');
 let cur = null, cues = [], cueEls = [], cueIdx = -1, chapters = [], follow = true, seeking = false, lastSave = 0, objUrl = null, touched = false;
-const epTitle = ep => { if (!/^\d{4}-\d\d-\d\d$/.test(ep.id)) return ep.title; const d = fromIso(ep.id); return `${DAY[d.getDay()]}, ${MONTH[d.getMonth()]} ${d.getDate()}`; };
+const epTitle = ep => { if (!/^\d{4}-\d\d-\d\d$/.test(ep.id)) return ep.title; return cap1(longDate(fromIso(ep.id))); };
 const mediaUrl = ep => `ep/${ep.id}.mp3?b=${ep.bytes}`;
 // Inside the iPhone app the episode streams, and WebKit's exact seek on that stream can hang: the element says
 // "playing" but its clock stays frozen, so the captions never move. There, a start position rides on the URL
@@ -2251,16 +2612,16 @@ const SECTION = /^(?:Section ([a-z]+(?:[- ][a-z]+)?) of [a-z]+\.|(Wrapping up)\.
 const NUMW = {one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15};
 function secLabel(text, next) {
   const m = text.match(SECTION); if (!m) return null;
-  if (m[2]) return ['', 'Wrap-up'];
+  if (m[2]) return ['', L('Wrap-up')];
   const n = NUMW[m[1].toLowerCase()] || m[1];
   const rest = text.slice(m[0].length).trim() || (next || '');
   const nxt = rest.match(/^([^.?!]{2,40})[.?!]/);
-  return [String(n).padStart(2, '0'), nxt ? nxt[1] : 'Section ' + n];
+  return [String(n).padStart(2, '0'), nxt ? nxt[1] : L('Section {n}', {n})];
 }
 function renderCaps() {
   const box = $('#caps'); box.classList.remove('plain');
   let h = '', open = false, prevEnd = 0;
-  chapters = [{n: '00', label: 'Intro', i: 0, t: 0}];
+  chapters = [{n: '00', label: L('Intro'), i: 0, t: 0}];
   cues.forEach((c, i) => {
     const sec = secLabel(c.text, cues[i + 1] && cues[i + 1].text);
     if (sec) chapters.push({n: sec[0], label: sec[1], i, t: c.a});
@@ -2286,7 +2647,7 @@ function seekGaps() {
 function markReadMore() {
   for (const h of $$('#caps h3[data-ch]')) { const old = h.querySelector('.rm'); if (old) old.remove();
     const c = chapters[+h.dataset.ch], hit = c && cur && newsSection(cur.id, c.label);
-    if (hit) h.insertAdjacentHTML('beforeend', `<button class="rm" data-n="${esc(hit.id)}" data-k="${hit.key}">Read story</button>`); }
+    if (hit) h.insertAdjacentHTML('beforeend', `<button class="rm" data-n="${esc(hit.id)}" data-k="${hit.key}">${L('Read story')}</button>`); }
   const ch = curChapter(), hit = ch && cur && newsSection(cur.id, ch.label), b = $('#readMore');
   b.hidden = !hit; if (hit) { b.dataset.n = hit.id; b.dataset.k = hit.key; }
 }
@@ -2370,7 +2731,7 @@ function updateCue(instant) {
 
 function setPlayIcons() {   // both glyphs stay in one slot; the one not in use is faded and shrunk (.off), so they morph
   for (const b of [$('#play'), $('#miniPlay')]) { if (!b) continue; const p = audio.paused, a = b.querySelector('.icPlay'), z = b.querySelector('.icPause');
-    b.setAttribute('aria-label', p ? 'Play' : 'Pause'); if (!a || !z) continue;
+    b.setAttribute('aria-label', L(p ? 'Play' : 'Pause')); if (!a || !z) continue;
     a.removeAttribute('hidden'); z.removeAttribute('hidden'); a.classList.toggle('off', !p); z.classList.toggle('off', p); } }
 function updateBar() {
   const d = audio.duration || (cur ? cur.seconds : 0) || 0, t = posNow();
@@ -2382,8 +2743,8 @@ function updateBar() {
 }
 // mini player sub-line: chapter and time left ("01 Weather · 0:33 left")
 function miniMeta() {
-  const ch = curChapter(), d = audio.duration || (cur ? cur.seconds : 0) || 0, left = d ? fmtT(d - posNow()) + ' left' : '';
-  return [ch ? (ch.n && ch.n !== '00' ? ch.n + ' ' : '') + ch.label : 'Daily brief', left].filter(Boolean).join(' · ');
+  const ch = curChapter(), d = audio.duration || (cur ? cur.seconds : 0) || 0, left = d ? L('{t} left', {t: fmtT(d - posNow())}) : '';
+  return [ch ? (ch.n && ch.n !== '00' ? ch.n + ' ' : '') + ch.label : L('Daily brief'), left].filter(Boolean).join(' · ');
 }
 function updateMini() {
   // on Today the brief card is the remote; the mini player only takes over once the card has scrolled away
@@ -2436,7 +2797,7 @@ $('#back').onclick = () => seekTo(Math.max(0, posNow() - 15), false);
 $('#fwd').onclick = () => seekTo(Math.min(audio.duration || (cur ? cur.seconds : 0) || 1e9, posNow() + 30), false);
 const SPEEDS = [1, 1.1, 1.25, 1.5, 0.9];
 const speed = () => LS.get('speed', 1);
-function showSpeed() { let sp = $('#speed span'); if (!sp) { $('#speed').innerHTML = '<span></span>'; sp = $('#speed span'); } rollSet(sp, `<i>${speed()}×</i>`); }
+function showSpeed() { let sp = $('#speed span'); if (!sp) { $('#speed').innerHTML = '<span></span>'; sp = $('#speed span'); } rollSet(sp, `<i>${dec(speed())}×</i>`); }
 $('#speed').onclick = () => { const s = SPEEDS[(SPEEDS.indexOf(speed()) + 1) % SPEEDS.length]; LS.set('speed', s); audio.playbackRate = s; hap('selection'); showSpeed(); };
 let scrubCh = null;   // the chapter under the knob while scrubbing: crossing into another one ticks (selection haptic)
 const chapterAt = t => { let c = null; for (const ch of chapters) if (ch.t <= t) c = ch; return c; };
@@ -2468,7 +2829,7 @@ async function openEpisode(ep, autoplay) {
   const meta = mins(ep.seconds);
   ilText($('#epSub'), meta);
   $('#caps').innerHTML = ilSkel.caps(); cues = []; cueEls = []; cueIdx = -1; chapters = []; follow = true; $('#follow').hidden = true; showChapter(); seekGaps();
-  if ('mediaSession' in navigator) navigator.mediaSession.metadata = new MediaMetadata({title: epTitle(ep), artist: 'Daily Brief', album: 'Hub',
+  if ('mediaSession' in navigator) navigator.mediaSession.metadata = new MediaMetadata({title: epTitle(ep), artist: L('Daily Brief'), album: 'Hub',
     artwork: [{src: 'icon-512.png', sizes: '512x512', type: 'image/png'}]});
   try {
     if (ep.vtt) {
@@ -2477,13 +2838,13 @@ async function openEpisode(ep, autoplay) {
     } else {
       const full = await api('episodes/' + ep.id);
       $('#caps').classList.add('plain');
-      ilReveal($('#caps'), (full.text || '').split(/\n\s*\n/).map(p => `<p>${esc(p)}</p>`).join('') + '<p class="meta">No captions for this one: it was made before captions existed.</p>');
+      ilReveal($('#caps'), (full.text || '').split(/\n\s*\n/).map(p => `<p>${esc(p)}</p>`).join('') + `<p class="meta">${L('No captions for this one: it was made before captions existed.')}</p>`);
     }
-  } catch { ilReveal($('#caps'), errLine('Can’t load the captions.')); }
+  } catch { ilReveal($('#caps'), errLine(L('Can’t load the captions.'))); }
   // inside the iPhone app, a blob: URL won't play in the web view: stream from the server instead
   let blob = NATIVE ? null : await cachedBlob(ep);
   if (!blob && !NATIVE) {
-    try { blob = await download(ep, p => { $('#epSub').textContent = `${meta} · downloading ${Math.round(p * 100)}%`; }); }
+    try { blob = await download(ep, p => { $('#epSub').textContent = meta + L(' · downloading {p}%', {p: Math.round(p * 100)}); }); }
     catch { blob = null; }
   }
   if (cur !== me) return;
@@ -2496,7 +2857,8 @@ async function openEpisode(ep, autoplay) {
     audio.src = objUrl || srcAt(ep, posOf(ep));
   }
   cur.ready = true;
-  $('#epSub').textContent = meta + (blob || NATIVE ? '' : live ? ' · streaming' : ' · not saved for offline yet');
+  me.sub = blob || NATIVE ? '' : live ? ' · streaming' : ' · not saved for offline yet';   // kept so a language switch can redo the line
+  $('#epSub').textContent = meta + L(me.sub);
   showSpeed(); updateBar(); refreshPlay(); markReadMore();
   if (autoplay && audio.paused) playNow();
 }
@@ -2508,11 +2870,12 @@ function listSheet(which) {
   const eps = S.episodes.map(e => {
     const p = LS.get('pos:' + e.id, 0), done = LS.get('done:' + e.id, false), on = e.id === (cur && cur.id);
     const pos = on ? posNow() : p, dd = (on && audio.duration) || e.seconds || 0, prog = !done && dd && pos > 2 ? Math.min(1, pos / dd) : 0;
-    const st = done ? 'Played' : prog ? `${fmtT(dd - pos)} left` : mins(e.seconds);
-    return `<button class="cell row${on ? ' on' : ''}" data-id="${e.id}"><img src="icon-180.png" width="44" height="44" alt=""><div class="main"><div class="t">${esc(epTitle(e))}</div><div class="m num">${st}${e.vtt ? '' : ' · no captions'}</div>${prog ? `<div class="prog"><i style="width:${(prog * 100).toFixed(1)}%"></i></div>` : ''}</div>${on ? IC.wave : ''}</button>`;
+    const st = done ? L('Played') : prog ? L('{t} left', {t: fmtT(dd - pos)}) : mins(e.seconds);
+    return `<button class="cell row${on ? ' on' : ''}" data-id="${e.id}"><img src="icon-180.png" width="44" height="44" alt=""><div class="main"><div class="t">${esc(epTitle(e))}</div><div class="m num">${st}${e.vtt ? '' : L(' · no captions')}</div>${prog ? `<div class="prog"><i style="width:${(prog * 100).toFixed(1)}%"></i></div>` : ''}</div>${on ? IC.wave : ''}</button>`;
   }).join('');
-  const b = openSheet('Daily brief', (has ? '<div class="seg" id="lsSeg"><button data-s="chapters">Chapters</button><button data-s="episodes">Episodes</button></div>' : '') + chs +
-    `<div id="lsE">${eps ? `<div class="group">${eps}</div>` : ilEmpty('brief', 'No episodes yet', 'The next brief lands on a weekday morning.')}</div>`);
+  SHEET_RE = () => listSheet(which);
+  const b = openSheet(L('Daily brief'), (has ? `<div class="seg" id="lsSeg"><button data-s="chapters">${L('Chapters')}</button><button data-s="episodes">${L('Episodes')}</button></div>` : '') + chs +
+    `<div id="lsE">${eps ? `<div class="group">${eps}</div>` : ilEmpty('brief', L('No episodes yet'), L('The next brief lands on a weekday morning.'))}</div>`);
   const show = t => { b.querySelectorAll('#lsSeg button').forEach(z => z.classList.toggle('on', z.dataset.s === t));
     if (has) b.querySelector('#lsC').hidden = t !== 'chapters'; b.querySelector('#lsE').hidden = t !== 'episodes'; b.scrollTop = 0; };
   b.querySelectorAll('#lsSeg button').forEach(z => z.onclick = () => show(z.dataset.s));
@@ -2819,7 +3182,7 @@ async function loadState(first) {
   catch (e) {
     S.stateDone = true; if (S.tab === 'news') renderNews();
     if (first && !S.cachedState && !cur) { $('#epTitle').textContent = ''; $('#epSub').textContent = ''; $('#v-brief').classList.add('noep'); }
-    if (first && !S.cachedState) { ilReveal($('#caps'), errLine(NO_HUB + '.', 'state')); toast(NO_HUB); }
+    if (first && !S.cachedState) { ilReveal($('#caps'), errLine(L(NO_HUB) + '.', 'state')); toast(L(NO_HUB)); }
   }
 }
 function applyState(st, first, live) {
@@ -2834,7 +3197,7 @@ function applyState(st, first, live) {
       const want = first ? LS.get('ep', null) : null;
       const ep = (first && want && st.episodes.find(e => e.id === want && !LS.get('done:' + e.id, false))) || st.episodes[0];
       if (ep && (!cur || ep.id !== cur.id || ep.bytes !== cur.bytes)) openEpisode(ep, false);
-      else if (!ep) { ilReveal($('#caps'), ilEmpty('brief', 'No episodes yet', 'The next brief lands on a weekday morning.')); $('#epTitle').textContent = ''; $('#epSub').textContent = ''; }
+      else if (!ep) { ilReveal($('#caps'), ilEmpty('brief', L('No episodes yet'), L('The next brief lands on a weekday morning.'))); $('#epTitle').textContent = ''; $('#epSub').textContent = ''; }
       $('#v-brief').classList.toggle('noep', !ep && !cur);
     }
   }
@@ -2915,9 +3278,220 @@ if (NATIVE) (() => {
   setTimeout(flush, 3000);
 })();
 
+// ---------- language switch. Static text in the markup carries data-l (its text), data-la (its aria-label) or data-lp (its
+// placeholder); applyStatic() keeps the English the first time and writes L() of it. setLang('fr' | 'en') redoes the
+// page in place: static text, dates, Today fetched again (the server answers in that language), the tab on screen and
+// any open sheet. The app hears it too (lang.set: its own words and notifications); an older app ignores it.
+function applyStatic() {
+  document.documentElement.lang = LANG;
+  for (const el of $$('[data-l]')) { if (el.dataset.en === undefined) el.dataset.en = el.textContent; el.textContent = L(el.dataset.en); }
+  for (const el of $$('[data-la]')) { if (!el.dataset.la) el.dataset.la = el.getAttribute('aria-label') || ''; el.setAttribute('aria-label', L(el.dataset.la)); }
+  for (const el of $$('[data-lp]')) { if (!el.dataset.lp) el.dataset.lp = el.getAttribute('placeholder') || ''; el.setAttribute('placeholder', L(el.dataset.lp)); }
+  setPlayIcons();
+}
+function tellNativeLang() {
+  try { Promise.resolve(native('lang.set', {lang: LANG})).catch(() => {}); } catch (e) { /* an older app: nothing */ }
+}
+function setLang(l) {
+  l = l === 'fr' ? 'fr' : 'en';
+  LANG = l; LS.set('lang', l); setDateNames(); applyStatic();
+  if (NATIVE) tellNativeLang();
+  // Today again, in the new language: what's on screen was the server's wording in the old one
+  S.today = null; S.todayAt = 0; LS.del('c:today');
+  buildNews(); setHeader(); renderToday(); renderWk(); renderNews(); renderNewsDot(); renderNewPill();
+  if (cur) {   // the Brief: its title, sub-line, chapters and captions headings
+    $('#epTitle').textContent = epTitle(cur); $('#epSub').textContent = mins(cur.seconds) + (cur.ready ? L(cur.sub || '') : '');
+    if (cues.length) { const marked = cueIdx >= 0; renderCaps(); if (marked) updateCue(true); }
+    showChapter(); updateBar();
+  }
+  showSpeed(); updateMini();
+  if (!$('#sheet').hidden && shEl._re) shEl._re();
+  loadToday(false); loadStatus(false); loadChangelog(true);
+}
+window.setLang = setLang;
+
+// ---------- translation (H-39). trText(texts, from, to): on the phone with Apple's Translation framework when the app
+// has it (iOS 18 and later, bridge op translate), else the server (POST /api/hub/translate: MyMemory, free, about 5,000
+// characters a day, cached on the server). Answers {texts, engine: 'phone' | 'online'}; throws when neither can.
+// tx(text, from, to) is for content on screen: the cached translation, or the text itself while it is fetched (the
+// screen redraws when it lands). Content translated: the A-73 works (French only at the source) in English; What's new
+// and the News write-ups in French. Event and reminder titles, captions and the brief audio are never translated.
+let TXN = NATIVE ? null : false;   // the phone can translate: null not tried yet, then true or false
+const TX = LS.get('tx', {}), TXF = new Set(), txQ = new Map();
+let txT = 0, txD = 0;
+const txKey = (s, f, t) => f + '>' + t + ':' + s;
+async function trText(texts, from, to, {online = true} = {}) {
+  if (NATIVE && TXN !== false) {
+    try {
+      const r = await native('translate', {texts, from, to});
+      if (Array.isArray(r) && r.length === texts.length) { TXN = true; return {texts: r.map(String), engine: 'phone'}; }
+    } catch (e) { if (TXN === null) TXN = false; }   // iOS 17 or an older app: the server from now on
+  }
+  if (!online) throw new Error('offline only');
+  const out = [];
+  for (let i = 0; i < texts.length;) {   // the server takes 50 texts and 5,000 characters a call
+    let j = i, n = 0;
+    while (j < texts.length && j - i < 50 && (j === i || n + texts[j].length <= 4500)) n += texts[j++].length;
+    const d = await api('translate', {method: 'POST', json: {texts: texts.slice(i, j), from, to}});
+    if (!d || !Array.isArray(d.texts)) throw new Error('bad answer');
+    out.push(...d.texts.map(String)); i = j;
+  }
+  return {texts: out, engine: 'online'};
+}
+const trErr = e => /daily limit/i.test(e && e.message) ? L('The free online translator has used up today’s limit. It resets tomorrow.') : L('Can’t translate right now.');
+function tx(s, from, to, online = true) {
+  s = String(s == null ? '' : s);
+  if (!s.trim() || from === to) return s;
+  const k = txKey(s, from, to);
+  if (k in TX) return TX[k];
+  if (!TXF.has(k) && !txQ.has(k)) { txQ.set(k, {s, from, to, online}); clearTimeout(txT); txT = setTimeout(txFlush, 60); }
+  return s;
+}
+const txHas = (s, from, to) => txKey(String(s), from, to) in TX;
+async function txFlush() {
+  const jobs = [...txQ.values()]; txQ.clear();
+  const groups = new Map();
+  for (const j of jobs) { const g = j.from + '>' + j.to + (j.online ? '' : '!'); if (!groups.has(g)) groups.set(g, []); groups.get(g).push(j); }
+  let got = 0;
+  for (const g of groups.values()) {
+    const {from, to, online} = g[0];
+    try {
+      const r = await trText(g.map(j => j.s), from, to, {online});
+      g.forEach((j, i) => { if (r.texts[i]) { TX[txKey(j.s, from, to)] = r.texts[i]; got++; } });
+    } catch (e) { g.forEach(j => TXF.add(txKey(j.s, from, to))); }   // not again this visit: the original stays
+  }
+  const keys = Object.keys(TX);
+  if (keys.length > 900) keys.slice(0, keys.length - 700).forEach(k => delete TX[k]);   // oldest first
+  LS.set('tx', TX);
+  if (got) { clearTimeout(txD); txD = setTimeout(txRedraw, 30); } else txRedraw(true);
+}
+function txRedraw(failedOnly) {
+  if (!failedOnly) { renderToday(); window._drBody && window._drBody(); window._wnBody && window._wnBody(); }
+  if (S.tab === 'news') { const y = $('#main').scrollTop; renderNews(); $('#main').scrollTop = y; }
+}
+// the works' text, French at the source (works.py), in English when the Hub is
+const worksText = s => LANG === 'en' ? tx(s, 'fr', 'en') : String(s);
+// What's new and Coming next, written in English, in French when the Hub is
+const enText = s => LANG === 'fr' ? tx(s, 'en', 'fr') : String(s);
+
+// News in French: translated a line at a time, its markdown marks kept (a list dash, a quote), on the phone without
+// asking; on the web only after a tap (the online translator's day is short). Lines with a link stay as they are.
+const newsTr = {off: new Set(), asked: new Set()};
+function newsTranslated(n) {
+  if (LANG !== 'fr' || newsTr.off.has(n.id)) return {n, state: LANG === 'fr' ? 'off' : ''};
+  const online = newsTr.asked.has(n.id), auto = TXN !== false && NATIVE;
+  if (!auto && !online) return {n, state: 'ask'};
+  let miss = 0, fail = 0;
+  const T = s => { if (!s || !String(s).trim()) return s; const k = txKey(String(s), 'en', 'fr');
+    if (k in TX) return TX[k]; if (TXF.has(k)) { fail++; return s; } miss++; return tx(s, 'en', 'fr', online); };
+  const line = ln => { if (/\]\(|https?:\/\/|^\s*\|/.test(ln)) return ln; const m = ln.match(/^(\s*(?:[-*+]\s+(?:\[[ xX]\]\s+)?|\d+[.)]\s+|>\s*|#{1,6}\s+)?)(.*)$/);
+    return m[2].trim() ? m[1] + T(m[2]) : ln; };
+  const blk = o => ({...o, body: o.body.map(line), why: o.why ? T(o.why) : ''});
+  const out = {...n, secs: n.secs.map(s => ({...blk(s), name: s.name ? T(s.name) : s.name,
+    stories: s.stories.map(st => ({...blk(st), h: T(st.h)}))}))};
+  out.secs.forEach((s, i) => { const o = n.secs[i]; if (o.name && !NEWS_SHORT[o.name.toLowerCase()]) s.chip = s.name; });
+  return {n: out, state: miss ? 'busy' : fail ? 'fail' : 'on'};
+}
+function newsTrBar(id, state) {
+  if (!state) return '';
+  const b = (a, t) => `<button data-trn="${a}" data-id="${esc(id)}">${L(t)}</button>`;
+  const row = (t, btn) => `<div class="trbar"><span>${L(t)}</span>${btn}</div>`;
+  return state === 'ask' ? row('This page is in English.', b('ask', 'Translate'))
+    : state === 'busy' ? row('Translating from English…', '')
+    : state === 'fail' ? row('Can’t translate this page right now.', b('retry', 'Try again'))
+    : state === 'off' ? row('This page is in English.', b('on', 'Show translation'))
+    : row('Translated from English', b('off', 'Show original'));
+}
+function wireNewsTr(box) {
+  box.querySelectorAll('[data-trn]').forEach(x => x.onclick = () => {
+    const id = x.dataset.id, a = x.dataset.trn; hap('selection');
+    if (a === 'off') newsTr.off.add(id); else newsTr.off.delete(id);
+    if (a === 'ask' || a === 'retry') newsTr.asked.add(id);
+    if (a === 'retry') for (const k of [...TXF]) if (k.startsWith('en>fr:')) TXF.delete(k);
+    renderNews();
+  });
+}
+
+// ---------- the Language sheet: the Hub's language (English / Français) and a translator, French ⇄ English.
+// The direction follows what is typed (a guess from common words and accents) until the swap button is used.
+const TRS = {text: '', from: 'fr', to: 'en', out: '', err: '', eng: '', busy: false, manual: false, seq: 0};
+const FRW = new Set('le la les une des du de et est sont pas pour que qui avec dans sur je tu il elle nous vous ils elles ce cette ces mais ou au aux ne plus mon ma mes ton ta tes son sa ses leur être avoir fait très aussi bonjour merci oui non'.split(' '));
+const ENW = new Set('the an and is are not for that which with in i you he she we they this these but or to of it my your be have has was will what how hello thanks yes no'.split(' '));
+function guessLang(s) {
+  let fr = /[àâçéèêëîïôûùüœ]/i.test(s) ? 2 : 0, en = 0;
+  for (const w of String(s).toLowerCase().match(/[a-zàâçéèêëîïôûùüœ]+/g) || []) { if (FRW.has(w)) fr++; if (ENW.has(w)) en++; }
+  return fr > en ? 'fr' : en > fr ? 'en' : null;
+}
+const langName = l => L(l === 'fr' ? 'French' : 'English');
+let trT = 0;
+async function trRun() {
+  const text = TRS.text.trim(), seq = ++TRS.seq;
+  if (!text) { TRS.out = ''; TRS.err = ''; TRS.busy = false; trPaint(); return; }
+  const k = txKey(text, TRS.from, TRS.to);
+  if (k in TX) { TRS.out = TX[k]; TRS.err = ''; TRS.busy = false; trPaint(); return; }
+  TRS.busy = true; trPaint();
+  try {
+    const r = await trText([text], TRS.from, TRS.to);
+    if (seq !== TRS.seq) return;
+    TRS.out = r.texts[0]; TRS.eng = r.engine; TRS.err = ''; TX[k] = TRS.out; LS.set('tx', TX);
+  } catch (e) { if (seq !== TRS.seq) return; TRS.out = ''; TRS.err = trErr(e); }
+  TRS.busy = false; trPaint();
+}
+function trPaint() {
+  const b = $('#shB'); if (!b || !b.querySelector('#trOut')) return;
+  const dir = b.querySelector('.trdir');
+  dir.children[0].textContent = langName(TRS.from); dir.children[2].textContent = langName(TRS.to);
+  const r = b.querySelector('#trOut .r'), acts = b.querySelector('#trOut .acts');
+  r.className = 'r' + (TRS.err ? ' bad' : TRS.out && !TRS.busy ? '' : ' ph');
+  r.textContent = TRS.err || (TRS.busy ? L('Translating…') : TRS.out || L('The translation shows up here.'));
+  acts.hidden = !(TRS.out && !TRS.busy && !TRS.err);
+  b.querySelector('#trClr').hidden = !TRS.text;
+  b.querySelector('#trEng').textContent = TRS.eng && TRS.out ? L(TRS.eng === 'phone' ? 'Translated on your iPhone. It stays on the phone.' : 'Translated online with MyMemory, about 5,000 characters a day.') : '';
+}
+function languageSheet() {
+  const swap = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5h15M15.5 5l3.5 3.5-3.5 3.5"/><path d="M20 15.5H5M8.5 12 5 15.5 8.5 19"/></svg>';
+  const x = '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="9" opacity=".22"/><path d="M9 9l6 6M15 9l-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+  SHEET_RE = languageSheet;
+  const b = openSheet(L('Language'), `<div class="sec-h first"><h2>${L('Hub language')}</h2></div>
+    <div class="seg" id="lgSeg" role="radiogroup">${[['en', 'English'], ['fr', 'Français']].map(([l, t]) =>
+      `<button data-lg="${l}" role="radio" aria-checked="${LANG === l}" class="${LANG === l ? 'on' : ''}" lang="${l}">${t}</button>`).join('')}</div>
+    <p class="foot" style="margin:-10px 0 0">${L('The Hub’s words, dates and alerts. Your events, reminders and the audio brief stay as they are.')}</p>
+    <div class="sec-h"><h2>${L('Translate')}</h2></div>
+    <div class="group">
+      <div class="trdir"><span></span><button id="trSwap" aria-label="${L('Swap languages')}">${swap}</button><span></span></div>
+      <div class="trbox"><textarea id="trIn" rows="4" placeholder="${L('Type or paste text')}" aria-label="${L('Type or paste text')}" autocapitalize="sentences" spellcheck="true">${esc(TRS.text)}</textarea>
+        <button id="trClr" aria-label="${L('Clear text')}" hidden>${x}</button></div>
+      <div class="trout" id="trOut" aria-live="polite"><div class="r ph"></div><div class="acts" hidden><button class="pill" id="trCopy">${L('Copy')}</button></div></div>
+    </div>
+    <p class="foot" id="trEng" style="margin-top:-14px"></p>`);
+  b.querySelectorAll('#lgSeg button').forEach(btn => btn.onclick = () => { if (btn.dataset.lg === LANG) return; hap('selection'); setLang(btn.dataset.lg); });
+  const inp = b.querySelector('#trIn');
+  const grow = () => { inp.style.height = 'auto'; inp.style.height = Math.min(inp.scrollHeight, innerHeight * .38) + 'px'; };
+  inp.oninput = () => {
+    TRS.text = inp.value;
+    if (!TRS.text.trim()) TRS.manual = false;
+    if (!TRS.manual) { const g = guessLang(TRS.text); if (g) { TRS.from = g; TRS.to = g === 'fr' ? 'en' : 'fr'; } }
+    grow(); clearTimeout(trT); trT = setTimeout(trRun, TXN === true ? 350 : 800); trPaint();
+  };
+  b.querySelector('#trSwap').onclick = () => {
+    hap('selection'); TRS.manual = true; [TRS.from, TRS.to] = [TRS.to, TRS.from];
+    if (TRS.out && !TRS.err) { TRS.text = TRS.out; inp.value = TRS.text; grow(); }
+    TRS.out = ''; trPaint(); trRun();
+  };
+  b.querySelector('#trClr').onclick = () => { TRS.text = ''; TRS.out = ''; TRS.err = ''; TRS.manual = false; inp.value = ''; grow(); trPaint(); inp.focus(); };
+  b.querySelector('#trCopy').onclick = async () => {
+    try { await navigator.clipboard.writeText(TRS.out); hap('success'); toast(L('Copied')); }
+    catch (e) { const r = document.createRange(); r.selectNodeContents(b.querySelector('#trOut .r')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); }
+  };
+  grow(); trPaint();
+  if (TRS.text.trim() && !TRS.out && !TRS.err) trRun();
+}
+$('#lang').onclick = () => { hap('light'); languageSheet(); };
+
 // relative times ("in 2 h 10 min") and the ranking move with the clock
 setInterval(() => { if (document.visibilityState !== 'visible') return; setHeader(); renderToday(); renderWk(); syncBadge(); renderNewsDot(); }, 60000);
 $('#caps').innerHTML = ilSkel.caps();   // the Brief's first-load skeleton (the real captions resolve over it)
+applyStatic(); if (NATIVE) tellNativeLang();
 showSpeed(); showTab(S.tab); paintCached(); loadState(true); loadToday(false); loadStatus(false);
 requestAnimationFrame(() => setTimeout(() => loadChangelog(true), 0));   // What's new: after first paint, never in the way
 </script>

@@ -35,6 +35,9 @@ struct RootView: View {
     var body: some View {
         ZStack {
             Color("LaunchBackground").ignoresSafeArea()   // follows light/dark, like the page
+            if #available(iOS 18.0, *) {
+                TranslatorHost()   // invisible: holds the on-device translation session (Translator.swift)
+            }
             if let link = store.link {
                 HubWebView(link: link) { store.problem = $0; store.link = nil }
                     .ignoresSafeArea()
