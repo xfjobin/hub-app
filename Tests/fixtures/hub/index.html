@@ -1209,7 +1209,7 @@ const FR = {
   'Can’t load what’s new.': 'Impossible de charger les nouveautés.',
   'Recently added': 'Ajouts récents',
   'Nothing new yet': 'Rien de nouveau pour l’instant',
-  'What the nightly runs add shows up here.': 'Ce que les tâches de nuit ajoutent s’affiche ici.',
+  'New Hub features show up here.': 'Les nouveautés du Hub s’affichent ici.',
   'Coming next': 'À venir',
   // Week
   'Now {time}': 'Maintenant {time}',
@@ -1241,7 +1241,7 @@ const FR = {
   'Episodes': 'Épisodes',
   'Past episodes': 'Épisodes précédents',
   'Latest episode': 'Dernier épisode',
-  'News, weekday mornings': 'Nouvelles, les matins de semaine',
+  'News, every morning': 'Nouvelles, chaque matin',
   'Resume': 'Reprendre',
   'Play again': 'Réécouter',
   'Close player': 'Fermer le lecteur',
@@ -1262,7 +1262,7 @@ const FR = {
   ' · not saved for offline yet': ' · pas encore enregistré hors ligne',
   ' · no captions': ' · sans sous-titres',
   'No episodes yet': 'Pas encore d’épisode',
-  'The next brief lands on a weekday morning.': 'Le prochain brief arrive un matin de semaine.',
+  'The next brief lands in the morning.': 'Le prochain brief arrive le matin.',
   // H-39: the Language sheet, its translator, and translated content
   'Language': 'Langue',
   'The Hub’s words, dates and alerts. Your events, reminders and the audio brief stay as they are.': 'Les mots, les dates et les alertes du Hub. Tes événements, tes rappels et le brief audio restent tels quels.',
@@ -2234,7 +2234,7 @@ function whatsNewSheet() {
     if (ents.length) h = `<div class="sec-h"><h2>${L('Recently added')}</h2></div><div class="group">` + ents.map(e => {
       const d = clDate(e.date), lbl = d ? mdDay(d) : '', same = !!lbl && lbl === last; last = lbl;
       return `<div class="wn${same ? ' nd' : ''}"><div class="tm">${same ? '' : esc(lbl)}</div><div class="t">${esc(enText(e.text))}</div></div>`; }).join('') + '</div>';
-    else h = cl.error ? failed() : emptyBox('spark', L('Nothing new yet'), L('What the nightly runs add shows up here.'));
+    else h = cl.error ? failed() : emptyBox('spark', L('Nothing new yet'), L('New Hub features show up here.'));
     if (next.length) h += `<div class="sec-h"><h2>${L('Coming next')}</h2></div><div class="group">` + next.map(x =>
       `<div class="cell wrap"><div class="main"><div class="t">${esc(enText(x.title))}</div>${x.why ? `<div class="m">${esc(cap1(enText(x.why)))}</div>` : ''}</div></div>`).join('') + '</div>';
     return h;
@@ -2942,11 +2942,11 @@ function shPillHtml(ep) {
 const shAria = ep => `${L(shState(ep).playing ? 'Pause' : 'Play')}, ${shTitle(ep)}`;
 function renderShow() {
   if (S.tab !== 'brief') return;
-  $('#shTop').innerHTML = `<img class="sh-art" src="icon-512.png" width="224" height="224" alt=""><h1 class="sh-name" id="showT">${esc(L('Daily Brief'))}</h1><div class="sh-by">${esc(L('News, weekday mornings'))}</div>`;
+  $('#shTop').innerHTML = `<img class="sh-art" src="icon-512.png" width="224" height="224" alt=""><h1 class="sh-name" id="showT">${esc(L('Daily Brief'))}</h1><div class="sh-by">${esc(L('News, every morning'))}</div>`;
   const box = $('#shRest'), eps = S.episodes || [], ep = eps[0];
   if (!ep) {
     if (!S.stateDone) { if (!box.querySelector('.il-skel')) box.innerHTML = ilSkel.show(); }
-    else ilReveal(box, S.stateErr ? errLine(L(NO_HUB) + '.', 'state') : ilEmpty('brief', L('No episodes yet'), L('The next brief lands on a weekday morning.')));
+    else ilReveal(box, S.stateErr ? errLine(L(NO_HUB) + '.', 'state') : ilEmpty('brief', L('No episodes yet'), L('The next brief lands in the morning.')));
     navFade(); return;
   }
   const past = eps.slice(1);
@@ -3023,7 +3023,7 @@ function listSheet(which) {
   }).join('');
   SHEET_RE = () => listSheet(which);
   const b = openSheet(L('Daily brief'), (has ? `<div class="seg" id="lsSeg"><button data-s="chapters">${L('Chapters')}</button><button data-s="episodes">${L('Episodes')}</button></div>` : '') + chs +
-    `<div id="lsE">${eps ? `<div class="group">${eps}</div>` : ilEmpty('brief', L('No episodes yet'), L('The next brief lands on a weekday morning.'))}</div>`);
+    `<div id="lsE">${eps ? `<div class="group">${eps}</div>` : ilEmpty('brief', L('No episodes yet'), L('The next brief lands in the morning.'))}</div>`);
   const show = t => { b.querySelectorAll('#lsSeg button').forEach(z => z.classList.toggle('on', z.dataset.s === t));
     if (has) b.querySelector('#lsC').hidden = t !== 'chapters'; b.querySelector('#lsE').hidden = t !== 'episodes'; b.scrollTop = 0; };
   b.querySelectorAll('#lsSeg button').forEach(z => z.onclick = () => show(z.dataset.s));
@@ -3346,7 +3346,7 @@ function applyState(st, first, live) {
       const want = first ? LS.get('ep', null) : null;
       const ep = (first && want && st.episodes.find(e => e.id === want && !LS.get('done:' + e.id, false))) || st.episodes[0];
       if (ep && (!cur || ep.id !== cur.id || ep.bytes !== cur.bytes)) openEpisode(ep, false);
-      else if (!ep) { ilReveal($('#caps'), ilEmpty('brief', L('No episodes yet'), L('The next brief lands on a weekday morning.'))); $('#epTitle').textContent = ''; $('#epSub').textContent = ''; }
+      else if (!ep) { ilReveal($('#caps'), ilEmpty('brief', L('No episodes yet'), L('The next brief lands in the morning.'))); $('#epTitle').textContent = ''; $('#epSub').textContent = ''; }
       $('#np').classList.toggle('noep', !ep && !cur);
     }
   }
