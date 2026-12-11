@@ -1248,6 +1248,7 @@ const FR = {
   'Show translation': 'Voir la traduction',
   'Can’t translate this page right now.': 'Impossible de traduire cette page pour le moment.',
   'Try again': 'Réessayer',
+  'Headlines translated. The app translates the whole page.': 'Titres traduits. L’app traduit la page au complet.',
 };
 const L = (s, v) => {
   let t = LANG === 'fr' && FR[s] !== undefined ? FR[s] : s;
@@ -2449,6 +2450,13 @@ function renderWk() {
 
 // =====================================================================  NEWS
 // Notes in the folder "News": first line "episode: YYYY-MM-DD", then H2 sections, H3 stories.
+// the News sections the brief writes, by name, in French (a name not here is translated with the page, or stays as it is)
+const NEWS_NAME_FR = {'local': 'Local', 'canada': 'Canada', 'world': 'Monde', 'quebec': 'Québec', 'québec': 'Québec', 'tech': 'Techno',
+  'tech and ai': 'Techno et IA', 'ai': 'IA', 'business': 'Économie', 'economy': 'Économie', 'money': 'Argent', 'science': 'Science',
+  'health': 'Santé', 'politics': 'Politique', 'sports': 'Sports', 'sport': 'Sport', 'culture': 'Culture', 'weather': 'Météo',
+  'the explainer': 'L’explication', 'explainer': 'L’explication', 'questions from the drive': 'Questions de la route', 'questions': 'Questions'};
+const knownSec = name => Object.hasOwn(NEWS_NAME_FR, String(name).trim().toLowerCase());
+const secName = name => LANG === 'fr' && NEWS_NAME_FR[String(name).trim().toLowerCase()] || name;
 const NEWS_SHORT = {'tech and ai': 'Tech', 'the explainer': 'Explainer', 'questions from the drive': 'Questions'};
 const nkey = s => String(s).toLowerCase().replace(/^the\s+/, '').replace(/[^a-z0-9]+/g, ' ').trim();
 function parseNews(n) {
@@ -2466,7 +2474,7 @@ function parseNews(n) {
     if ((m = ln.match(/^Sources?:\s*(.*)$/i))) { o.src = m[1]; continue; }
     o.body.push(ln);
   }
-  secs.forEach((x, i) => { x.isQ = /^questions?\b/i.test(x.name); x.key = (nkey(x.name) || 'top').replace(/ /g, '-') + (secs.findIndex(y => y.name === x.name) < i ? '-' + i : ''); x.chip = L(NEWS_SHORT[x.name.toLowerCase()] || '') || x.name || L('Top'); });
+  secs.forEach((x, i) => { x.isQ = /^questions?\b/i.test(x.name); x.key = (nkey(x.name) || 'top').replace(/ /g, '-') + (secs.findIndex(y => y.name === x.name) < i ? '-' + i : ''); x.chip = L(NEWS_SHORT[x.name.toLowerCase()] || '') || secName(x.name) || L('Top'); });
   const date = ep && /^\d{4}-\d\d-\d\d$/.test(ep) ? fromIso(ep) : new Date(n.updated || n.created || Date.now());
   const stories = secs.filter(x => !x.isQ).reduce((a, x) => a + x.stories.length, 0), qs = secs.filter(x => x.isQ).reduce((a, x) => a + x.stories.length, 0);
   const count = [stories ? L(stories > 1 ? '{n} stories' : '{n} story', {n: stories}) : '', qs ? L(qs > 1 ? '{n} questions' : '{n} question', {n: qs}) : ''].filter(Boolean).join(' · ');
@@ -2503,7 +2511,7 @@ function renderNews() {
   const chips = m.secs.length > 1 ? `<div class="nchips" id="nChips">${m.secs.map((s, i) => `<button class="chip${i ? '' : ' on'}" data-k="${s.key}">${esc(s.chip)}</button>`).join('')}</div>` : '';
   let ix = 0;
   const over = s => s.stories.length ? `<p class="over">${L(s.isQ ? (s.stories.length > 1 ? '{n} questions' : '{n} question') : (s.stories.length > 1 ? '{n} stories' : '{n} story'), {n: s.stories.length})}</p>` : '';
-  const art = m.secs.map(s => `<section class="nsec" id="ns-${s.key}">${s.name ? `<h2><em>${pad(++ix)}</em>${esc(s.name)}</h2>${over(s)}` : ''}${newsBlock(s)}` +
+  const art = m.secs.map(s => `<section class="nsec" id="ns-${s.key}">${s.name ? `<h2><em>${pad(++ix)}</em>${esc(secName(s.name))}</h2>${over(s)}` : ''}${newsBlock(s)}` +
     s.stories.map(st => s.isQ
       ? `<div class="qa"><div class="q"><div>${inline(st.h)}</div></div><div class="a"><div class="md">${md(st.body.join('\n')) || `<p class="meta">${L('No answer yet.')}</p>`}${st.src ? `<div class="src">${inline(st.src)}</div>` : ''}</div></div></div>`
       : `<article class="story"><h3>${inline(st.h)}</h3>${newsBlock(st)}</article>`).join('') + '</section>').join('');
@@ -3319,14 +3327,14 @@ window.setLang = setLang;
 // and the News write-ups in French. Event and reminder titles, captions and the brief audio are never translated.
 let TXN = NATIVE ? null : false;   // the phone can translate: null not tried yet, then true or false
 const TX = LS.get('tx', {}), TXF = new Set(), txQ = new Map();
-let txT = 0, txD = 0;
+let txT = 0, txD = 0, txLimit = false;
 const txKey = (s, f, t) => f + '>' + t + ':' + s;
 async function trText(texts, from, to, {online = true} = {}) {
   if (NATIVE && TXN !== false) {
     try {
       const r = await native('translate', {texts, from, to});
       if (Array.isArray(r) && r.length === texts.length) { TXN = true; return {texts: r.map(String), engine: 'phone'}; }
-    } catch (e) { if (TXN === null) TXN = false; }   // iOS 17 or an older app: the server from now on
+    } catch (e) { if (/unknown op|iOS 18/i.test(String(e && e.message || e))) TXN = false; else if (!online) throw e; }   // iOS 17 or an older app: the server from now on
   }
   if (!online) throw new Error('offline only');
   const out = [];
@@ -3359,7 +3367,7 @@ async function txFlush() {
     try {
       const r = await trText(g.map(j => j.s), from, to, {online});
       g.forEach((j, i) => { if (r.texts[i]) { TX[txKey(j.s, from, to)] = r.texts[i]; got++; } });
-    } catch (e) { g.forEach(j => TXF.add(txKey(j.s, from, to))); }   // not again this visit: the original stays
+    } catch (e) { g.forEach(j => TXF.add(txKey(j.s, from, to))); if (online && /daily limit/i.test(e && e.message)) txLimit = true; }   // not again this visit
   }
   const keys = Object.keys(TX);
   if (keys.length > 900) keys.slice(0, keys.length - 700).forEach(k => delete TX[k]);   // oldest first
@@ -3387,11 +3395,13 @@ function newsTranslated(n) {
     if (k in TX) return TX[k]; if (TXF.has(k)) { fail++; return s; } miss++; return tx(s, 'en', 'fr', online); };
   const line = ln => { if (/\]\(|https?:\/\/|^\s*\|/.test(ln)) return ln; const m = ln.match(/^(\s*(?:[-*+]\s+(?:\[[ xX]\]\s+)?|\d+[.)]\s+|>\s*|#{1,6}\s+)?)(.*)$/);
     return m[2].trim() ? m[1] + T(m[2]) : ln; };
-  const blk = o => ({...o, body: o.body.map(line), why: o.why ? T(o.why) : ''});
-  const out = {...n, secs: n.secs.map(s => ({...blk(s), name: s.name ? T(s.name) : s.name,
+  const full = !online || TXN === true;   // online, only the headlines and why-lines: the free translator's day is short
+  const blk = o => ({...o, body: full ? o.body.map(line) : o.body, why: o.why ? T(o.why) : ''});
+  const out = {...n, secs: n.secs.map(s => ({...blk(s), name: s.name && !knownSec(s.name) ? T(s.name) : s.name,
     stories: s.stories.map(st => ({...blk(st), h: T(st.h)}))}))};
-  out.secs.forEach((s, i) => { const o = n.secs[i]; if (o.name && !NEWS_SHORT[o.name.toLowerCase()]) s.chip = s.name; });
-  return {n: out, state: miss ? 'busy' : fail ? 'fail' : 'on'};
+  out.secs.forEach((s, i) => { const o = n.secs[i]; if (o.name && !NEWS_SHORT[o.name.toLowerCase()] && !knownSec(o.name)) s.chip = s.name; });
+  if (fail && !miss && !online && TXN === false) return {n, state: 'ask'};   // the app can't translate on the phone: offer online
+  return {n: out, state: miss ? 'busy' : fail ? (txLimit ? 'limit' : 'fail') : full ? 'on' : 'part'};
 }
 function newsTrBar(id, state) {
   if (!state) return '';
@@ -3400,6 +3410,8 @@ function newsTrBar(id, state) {
   return state === 'ask' ? row('This page is in English.', b('ask', 'Translate'))
     : state === 'busy' ? row('Translating from English…', '')
     : state === 'fail' ? row('Can’t translate this page right now.', b('retry', 'Try again'))
+    : state === 'limit' ? row('The free online translator has used up today’s limit. It resets tomorrow.', b('off', 'Show original'))
+    : state === 'part' ? row('Headlines translated. The app translates the whole page.', b('off', 'Show original'))
     : state === 'off' ? row('This page is in English.', b('on', 'Show translation'))
     : row('Translated from English', b('off', 'Show original'));
 }
@@ -3408,7 +3420,7 @@ function wireNewsTr(box) {
     const id = x.dataset.id, a = x.dataset.trn; hap('selection');
     if (a === 'off') newsTr.off.add(id); else newsTr.off.delete(id);
     if (a === 'ask' || a === 'retry') newsTr.asked.add(id);
-    if (a === 'retry') for (const k of [...TXF]) if (k.startsWith('en>fr:')) TXF.delete(k);
+    if (a === 'retry' || a === 'ask') { txLimit = false; for (const k of [...TXF]) if (k.startsWith('en>fr:')) TXF.delete(k); }
     renderNews();
   });
 }
