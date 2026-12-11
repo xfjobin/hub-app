@@ -1217,7 +1217,7 @@ const FR = {
   'Translating from English…': 'Traduction de l’anglais…',
   'Show original': 'Voir l’original',
   'Show translation': 'Voir la traduction',
-  'Tip: hold the globe to switch without opening this.': 'Astuce' + NB + ': tiens le globe enfoncé pour changer sans ouvrir ceci.',
+  'Tip: tap the globe to switch without opening this.': 'Astuce' + NB + ': touche le globe pour changer sans ouvrir ceci.',
   'Can’t translate this page right now.': 'Impossible de traduire cette page pour le moment.',
   'Try again': 'Réessayer',
   'Headlines translated. The app translates the whole page.': 'Titres traduits. L’app traduit la page au complet.',
@@ -3403,22 +3403,22 @@ function languageSheet() {
   const b = openSheet(L('Language'), `<div class="seg" id="lgSeg" role="radiogroup" style="margin-top:8px">${[['en', 'English'], ['fr', 'Français']].map(([l, t]) =>
       `<button data-lg="${l}" role="radio" aria-checked="${LANG === l}" class="${LANG === l ? 'on' : ''}" lang="${l}">${t}</button>`).join('')}</div>
     <p class="foot" style="margin:-10px 0 0">${L('The Hub’s words, dates and alerts. Your events, reminders and the audio brief stay as they are.')}</p>
-    <p class="foot">${L('Tip: hold the globe to switch without opening this.')}</p>`);
+    <p class="foot">${L('Tip: tap the globe to switch without opening this.')}</p>`);
   b.querySelectorAll('#lgSeg button').forEach(btn => btn.onclick = () => { if (btn.dataset.lg === LANG) return; hap('selection'); setLang(btn.dataset.lg); });
 }
-// the globe: a tap opens the Language sheet; a hold (450 ms) switches English ⇄ Français in place, with a tap of the
-// haptic engine and a toast naming the new language, and never opens the sheet. Moving the finger 10 px cancels the hold.
+// the globe: a tap switches English ⇄ Français in place, with a tap of the haptic engine and a toast naming the new
+// language; a hold (450 ms) opens the Language sheet instead. Moving the finger 10 px cancels the hold.
 {
   const g = $('#lang'); let t = 0, held = false, x0 = 0, y0 = 0;
   const cancel = () => { clearTimeout(t); t = 0; };
   g.addEventListener('pointerdown', e => {
     if (e.button > 0) return; held = false; x0 = e.clientX; y0 = e.clientY; cancel();
-    t = setTimeout(() => { t = 0; held = true; hap('medium'); setLang(LANG === 'fr' ? 'en' : 'fr'); toast(LANG === 'fr' ? 'Français' : 'English'); }, 450);
+    t = setTimeout(() => { t = 0; held = true; hap('medium'); languageSheet(); }, 450);
   });
   g.addEventListener('pointermove', e => { if (t && Math.hypot(e.clientX - x0, e.clientY - y0) > 10) cancel(); });
   for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) g.addEventListener(ev, cancel);
   g.addEventListener('contextmenu', e => e.preventDefault());
-  g.onclick = e => { if (held) { held = false; e.preventDefault(); return; } hap('light'); languageSheet(); };
+  g.onclick = e => { if (held) { held = false; e.preventDefault(); return; } hap('medium'); setLang(LANG === 'fr' ? 'en' : 'fr'); toast(LANG === 'fr' ? 'Français' : 'English'); };
 }
 
 // relative times ("in 2 h 10 min") and the ranking move with the clock
