@@ -93,11 +93,10 @@ svg{display:block}
 main{position:absolute;inset:0;overflow:auto;-webkit-overflow-scrolling:touch;padding-bottom:calc(var(--tabb) + var(--tabh) + 36px);scrollbar-width:none}
 main::-webkit-scrollbar{display:none}
 body.mini main{padding-bottom:calc(var(--tabb) + var(--tabh) + 104px)}
-body[data-tab=brief] main{padding-bottom:0}
 .lt{padding:calc(var(--st) + 47px) var(--edge) 9px}
 .lt .kick{display:block;font-size:.88rem;line-height:1.25;font-weight:500;color:var(--mu);margin:-20px 0 3px;font-variant-numeric:tabular-nums}
 .lt h1{margin:0;font-size:2rem;line-height:1.1;font-weight:700;letter-spacing:-.015em;text-wrap:balance}
-body[data-tab=brief] .lt,body[data-tab=brief] #bar{display:none}
+body[data-tab=brief] .lt{display:none}
 #bar{position:fixed;top:0;left:0;right:0;height:calc(var(--st) + 44px);z-index:10;pointer-events:none}
 #bar::before{content:"";position:absolute;inset:0 0 -16px;background:var(--chrome);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);opacity:var(--bb,0);
   -webkit-mask-image:linear-gradient(#000 calc(100% - 16px),transparent);mask-image:linear-gradient(#000 calc(100% - 16px),transparent)}
@@ -128,7 +127,6 @@ body[data-tab=notes] #lang,body[data-tab=hours] #lang{display:none}
 /* bottom scroll edge: rows fade as they pass under the floating tab bar (material, not decoration) */
 body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(var(--tabb) + var(--tabh) + 28px);z-index:11;pointer-events:none;
   background:linear-gradient(to top,color-mix(in srgb,var(--bg) 35%,transparent),transparent)}
-body[data-tab=brief]::after{display:none}
 
 /* ---------- floating tab bar + mini player */
 nav#tabs{position:fixed;left:50%;bottom:var(--tabb);transform:translateX(-50%);z-index:12;display:flex;padding:0 6px;height:var(--tabh);width:min(calc(100% - 40px),350px);
@@ -392,7 +390,49 @@ body[data-tab=news].stuck #bar::before{bottom:0;-webkit-mask-image:none;mask-ima
 .qa .a .tbl{background:var(--c2)}
 
 /* ---------- brief */
-#v-brief{height:100%;display:flex;flex-direction:column;padding:calc(var(--st) + 12px) 0 calc(var(--tabb) + var(--tabh) + 14px);position:relative}
+/* Now Playing: the full player (captions, seek, controls) on a screen that slides up over everything; the mini player,
+   Today's brief card and an episode on the show page open it; a swipe down on its top (or the chevron) closes it */
+#np{position:fixed;inset:0;z-index:15;background:var(--bg);display:flex;flex-direction:column;padding:calc(var(--st) + 2px) 0 calc(var(--sb) + 16px);
+  transform:translateY(100%);visibility:hidden;transition:transform var(--t-move) var(--spring),visibility 0s linear var(--t-move)}
+#np.on{transform:none;visibility:visible;transition:transform 500ms var(--spring),visibility 0s}
+#np.drag{transition:none}
+.np-top{flex:none;touch-action:none;cursor:grab}
+.np-grab{height:20px;display:grid;place-items:center}
+.np-grab i{display:block;width:36px;height:5px;border-radius:3px;background:var(--fill2)}
+#npClose{position:relative;width:36px;height:36px;border-radius:50%;background:var(--fill);color:var(--tx2);display:grid;place-items:center;flex:none;transition:transform var(--t-press) var(--spring)}
+#npClose::after{content:"";position:absolute;inset:-4px}
+#npClose svg{width:20px;height:20px}
+@media (prefers-reduced-motion:reduce){#np{transform:none;opacity:0;transition:opacity 180ms ease,visibility 0s linear 180ms}#np.on{opacity:1;transition:opacity 180ms ease,visibility 0s}}
+/* ---------- the show page (the Brief tab), laid out like a podcast's page in Apple Podcasts */
+.sh-top{display:flex;flex-direction:column;align-items:center;text-align:center;padding:calc(var(--st) + 52px) 4px 0}
+.sh-art{display:block;width:min(56vw,224px);height:auto;aspect-ratio:1;border-radius:var(--r);background:var(--art);box-shadow:var(--cardline)}
+.sh-name{margin:18px 0 0;font-size:1.65rem;line-height:1.1;font-weight:700;letter-spacing:-.015em;text-wrap:balance}
+.sh-by{margin-top:5px;font-size:.88rem;line-height:1.35;color:var(--mu)}
+.sh-play{position:relative;margin-top:18px;display:inline-flex;align-items:center;justify-content:center;gap:8px;width:min(100%,280px);height:50px;padding:0 22px;border-radius:25px;
+  font-size:1rem;font-weight:600;color:var(--accent-tx);background:var(--accent-wash);box-shadow:inset 0 0 0 1.5px var(--accent);font-variant-numeric:tabular-nums;transition:transform var(--t-press) var(--spring),background var(--t-state) var(--ease-out)}
+.sh-play svg{width:18px;height:18px;flex:none}
+.sh-play .x{font-weight:500;opacity:.85}
+@media (prefers-color-scheme:light){.sh-play{background:var(--accent);color:var(--accent-ink);box-shadow:0 2px 8px rgba(37,99,240,.28)}}
+.sh-hero{text-align:left;margin-top:24px;cursor:pointer;transition:transform var(--t-press) var(--spring)}
+.sh-k{font-size:.8rem;line-height:1.3;font-weight:600;letter-spacing:.01em;color:var(--mu);font-variant-numeric:tabular-nums}
+.sh-t{font-size:1.18rem;line-height:1.3;font-weight:700;letter-spacing:-.01em;margin-top:3px;text-wrap:balance}
+.sh-d{margin:6px 0 0;color:var(--tx2);font-size:.94rem;line-height:1.45;text-wrap:pretty;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.sh-pw{text-align:center;margin-top:18px;padding:0 4px}
+.sh-pw .sh-play{margin-top:0}
+.il-skel .sh-play{background:var(--fill2);box-shadow:none}
+.sh-rest{padding:0 4px}
+.sh-ep{display:block;padding:14px 0 12px;border-top:.5px solid var(--sep);cursor:pointer;transition:transform var(--t-press) var(--spring)}
+.sh-ep:first-child{border-top:0}
+.sh-ep .sh-t{font-size:1rem;font-weight:600;letter-spacing:0;margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sh-ep .sh-d{font-size:.88rem;line-height:1.4;color:var(--mu);-webkit-line-clamp:2;margin-top:3px}
+.sh-ef{display:flex;align-items:center;margin-top:10px}
+.sh-pp{position:relative;display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 13px 0 10px;border-radius:16px;background:var(--fill);color:var(--accent-tx);
+  font-size:.8rem;font-weight:600;font-variant-numeric:tabular-nums;transition:transform var(--t-press) var(--spring)}
+.sh-pp::after{content:"";position:absolute;inset:-6px -6px}
+.sh-pp svg{width:13px;height:13px;flex:none}
+.sh-pp.done{color:var(--mu)}
+.sh-pp .tr{display:block;width:22px;height:3px;border-radius:2px;background:var(--fill2);overflow:hidden}
+.sh-pp .tr i{display:block;height:100%;background:var(--accent)}
 .ep-head{margin:0 var(--edge);padding:0 0 12px;flex:none;display:flex;gap:12px;align-items:center;border-bottom:.5px solid var(--sep)}
 .ep-head img{width:52px;height:52px;border-radius:var(--r-s);flex:none;background:var(--art)}
 .ep-head .main{flex:1;min-width:0}
@@ -415,7 +455,7 @@ body[data-tab=news].stuck #bar::before{bottom:0;-webkit-mask-image:none;mask-ima
 #caps.plain{font-size:1.12rem;font-weight:400;line-height:1.45;letter-spacing:0;text-wrap:pretty}
 #caps.plain p{color:var(--tx2)}
 #caps .meta{font-size:.88rem;color:var(--mu)}
-#v-brief.noep .player{visibility:hidden}
+#np.noep .player{visibility:hidden}
 #caps .empty,#caps .errl{font-size:.88rem;font-weight:400;letter-spacing:0}
 #caps .errl{padding:24px 0;justify-content:flex-start}
 #follow{position:absolute;left:50%;bottom:calc(100% + 12px);transform:translateX(-50%);white-space:nowrap;background:var(--chrome);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);color:var(--tx);font-weight:600;font-size:.88rem;height:44px;padding:0 16px 0 12px;border-radius:var(--r-mini);box-shadow:inset 0 .5px 0 var(--chrome-hi),inset 0 0 0 var(--edge-w) var(--chrome-edge),var(--lift);z-index:3;display:flex;align-items:center;gap:6px;animation:rise .35s var(--spring)}
@@ -610,8 +650,8 @@ textarea{display:block;min-height:42vh;resize:none;font-size:1rem;line-height:1.
   padding:11px 18px;border-radius:var(--r-mini);font-size:.88rem;font-weight:500;z-index:40;max-width:86vw;text-align:center;opacity:0;pointer-events:none;transition:opacity var(--t-state) var(--ease-out),transform var(--t-move) var(--spring)}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 body.mini #toast{bottom:calc(var(--tabb) + var(--tabh) + 76px)}
-body[data-tab=brief] #toast{bottom:auto;top:calc(var(--st) + 12px);transform:translate(-50%,-10px)}
-body[data-tab=brief] #toast.show{transform:translate(-50%,0)}
+body.np #toast{bottom:auto;top:calc(var(--st) + 12px);transform:translate(-50%,-10px)}
+body.np #toast.show{transform:translate(-50%,0)}
 /* ---------- pull to refresh */
 #ptr{position:fixed;top:calc(var(--st) + 14px);left:50%;transform:translateX(-50%);width:28px;height:28px;z-index:4;opacity:0;pointer-events:none;color:var(--mu)}
 #ptr svg{width:28px;height:28px;display:block}
@@ -642,7 +682,7 @@ main{overscroll-behavior-y:none}
   .skel{animation:none}
   #follow{animation-name:fadein}
   nav#tabs::before{transition:none}
-  #toast,#toast.show,body[data-tab=brief] #toast,body[data-tab=brief] #toast.show{transform:translate(-50%,0);transition:opacity var(--t-state) var(--ease-out)}
+  #toast,#toast.show,body.np #toast,body.np #toast.show{transform:translate(-50%,0);transition:opacity var(--t-state) var(--ease-out)}
   .pr{scale:none!important;opacity:.6}
   .cell.pr,button.fo.pr,.wxc.pr,.drv.pr,.day-h.pr,.ln.pr{opacity:1}
   .rel{transition:opacity 180ms var(--ease-out)!important}
@@ -752,24 +792,7 @@ main{overscroll-behavior-y:none}
 
   <section id="v-news" class="view" hidden><div id="newsBody"></div></section>
 
-  <section id="v-brief" hidden>
-    <div class="ep-head"><img src="icon-180.png" width="52" height="52" alt=""><div class="main"><div class="ep-k" data-l>Daily brief</div><div class="ep-title" id="epTitle"><span class="il-l"><span class="il-b" style="--w:70%"></span></span></div><div class="ep-sub" id="epSub"><span class="il-l"><span class="il-b" style="--w:30%"></span></span></div></div></div>
-    <div class="caps-wrap"><div id="caps"></div></div></div>
-    <div class="player">
-      <button id="follow" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg><span data-l>Follow along</span></button>
-      <div class="chrow"><button class="chap" id="chap" aria-label="Chapters" data-la hidden></button><button class="chap rm" id="readMore" hidden><span data-l>Read story</span></button></div>
-      <input type="range" id="seek" min="0" max="1000" value="0" step="1" aria-label="Position" data-la>
-      <div class="times"><span id="tCur">0:00</span><span id="tLeft">0:00</span></div>
-      <div class="ctrls">
-        <button id="speed" aria-label="Playback speed" data-la>1×</button>
-        <button id="back" aria-label="Back 15 seconds" data-la><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 3.8v4.6h4.6"/><text x="12.4" y="15.3" font-size="6.6" text-anchor="middle" fill="currentColor" stroke="none" font-weight="700" font-family="-apple-system,system-ui,sans-serif">15</text></svg></button>
-        <button id="play" aria-label="Play"><svg class="icPlay" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.6v12.8a1 1 0 0 0 1.52.85l10.2-6.4a1 1 0 0 0 0-1.7L9.52 4.75A1 1 0 0 0 8 5.6z"/></svg><svg class="icPause" viewBox="0 0 24 24" fill="currentColor" hidden><rect x="6.5" y="5" width="3.8" height="14" rx="1.2"/><rect x="13.7" y="5" width="3.8" height="14" rx="1.2"/></svg></button>
-        <button id="fwd" aria-label="Forward 30 seconds" data-la><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 3.8v4.6h-4.6"/><text x="11.6" y="15.3" font-size="6.6" text-anchor="middle" fill="currentColor" stroke="none" font-weight="700" font-family="-apple-system,system-ui,sans-serif">30</text></svg></button>
-        <button id="eplist" aria-label="Chapters and episodes" data-la><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6.5h11M9 12h11M9 17.5h11"/><path d="M4.5 6.5h.01M4.5 12h.01M4.5 17.5h.01" stroke-width="2.6"/></svg></button>
-      </div>
-    </div>
-    <audio id="audio" preload="auto" playsinline></audio>
-  </section>
+  <section id="v-brief" class="view" hidden><div class="sh-top" id="shTop"></div><div class="sh-rest" id="shRest"></div></section>
 
   <section id="v-notes" class="view" hidden>
     <div class="lt-sub" id="nCount">&nbsp;</div>
@@ -784,6 +807,26 @@ main{overscroll-behavior-y:none}
     <div id="hoursBody"></div>
   </section>
 </main>
+
+<div id="np" role="dialog" aria-modal="true" aria-label="Now playing" data-la aria-hidden="true">
+  <div class="np-top"><div class="np-grab" aria-hidden="true"><i></i></div>
+  <div class="ep-head"><img src="icon-180.png" width="52" height="52" alt=""><div class="main"><div class="ep-k" data-l>Daily brief</div><div class="ep-title" id="epTitle"><span class="il-l"><span class="il-b" style="--w:70%"></span></span></div><div class="ep-sub" id="epSub"><span class="il-l"><span class="il-b" style="--w:30%"></span></span></div></div><button id="npClose" aria-label="Close player" data-la><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5l6 6 6-6"/></svg></button></div></div>
+    <div class="caps-wrap"><div id="caps"></div></div>
+    <div class="player">
+      <button id="follow" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg><span data-l>Follow along</span></button>
+      <div class="chrow"><button class="chap" id="chap" aria-label="Chapters" data-la hidden></button><button class="chap rm" id="readMore" hidden><span data-l>Read story</span></button></div>
+      <input type="range" id="seek" min="0" max="1000" value="0" step="1" aria-label="Position" data-la>
+      <div class="times"><span id="tCur">0:00</span><span id="tLeft">0:00</span></div>
+      <div class="ctrls">
+        <button id="speed" aria-label="Playback speed" data-la>1×</button>
+        <button id="back" aria-label="Back 15 seconds" data-la><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 3.8v4.6h4.6"/><text x="12.4" y="15.3" font-size="6.6" text-anchor="middle" fill="currentColor" stroke="none" font-weight="700" font-family="-apple-system,system-ui,sans-serif">15</text></svg></button>
+        <button id="play" aria-label="Play"><svg class="icPlay" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.6v12.8a1 1 0 0 0 1.52.85l10.2-6.4a1 1 0 0 0 0-1.7L9.52 4.75A1 1 0 0 0 8 5.6z"/></svg><svg class="icPause" viewBox="0 0 24 24" fill="currentColor" hidden><rect x="6.5" y="5" width="3.8" height="14" rx="1.2"/><rect x="13.7" y="5" width="3.8" height="14" rx="1.2"/></svg></button>
+        <button id="fwd" aria-label="Forward 30 seconds" data-la><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 3.8v4.6h-4.6"/><text x="11.6" y="15.3" font-size="6.6" text-anchor="middle" fill="currentColor" stroke="none" font-weight="700" font-family="-apple-system,system-ui,sans-serif">30</text></svg></button>
+        <button id="eplist" aria-label="Chapters and episodes" data-la><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6.5h11M9 12h11M9 17.5h11"/><path d="M4.5 6.5h.01M4.5 12h.01M4.5 17.5h.01" stroke-width="2.6"/></svg></button>
+      </div>
+    </div>
+    <audio id="audio" preload="auto" playsinline></audio>
+</div>
 
 <header id="bar"><div id="barT"></div><button class="gbtn" id="act" aria-label="Add" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button><button class="gbtn" id="lang" aria-label="Language" data-la><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.3 2.4 3.5 5.2 3.5 8.5s-1.2 6.1-3.5 8.5c-2.3-2.4-3.5-5.2-3.5-8.5s1.2-6.1 3.5-8.5z"/></svg></button></header>
 
@@ -833,13 +876,16 @@ const ilSkel = {
     + `<div class="art"><section class="nsec"><h2 class="il-row"><em>${ilB('1.5em')}</em>${ilB('4.6em')}</h2><p class="over il-row">${ilB('5.2em')}</p>`
     + [[92, 48, 96, 90, 94, 36], [84, 0, 97, 62]].map(([a, b, ...p]) => `<article class="story"><h3 class="il-row">${ilB(a + '%')}${b ? ilB(b + '%') : ''}</h3><div class="md il-row"><p>${p.map(w => ilB(w + '%')).join('')}</p></div></article>`).join('')
     + '</section></div></div>',
+  // the Brief show page under its art and name: the Play pill, today's episode (overline, title, three lines)
+  show: () => `<div class="il-skel" data-at="${Date.now()}"><div class="sh-pw il-row"><span class="sh-play"></span></div>`
+    + `<div class="sh-hero il-row"><div class="sh-k">${ilB('7em')}</div><div class="sh-t">${ilB('72%')}</div><p class="sh-d">${ilB('96%')}${ilB('92%')}${ilB('58%')}</p></div></div>`,
   // the Brief captions: a paragraph, a chapter heading, two more
   caps: () => `<div class="il-skel" data-at="${Date.now()}">${[[94, 88, 52], 'h', [96, 90, 93, 64], 'h', [91, 95, 48]].map(p => p === 'h'
     ? `<h3 class="il-row"><em>${ilB('1.6em')}</em><span>${ilB('5em')}</span></h3>`
     : `<p class="il-row">${p.map(w => ilB(w + '%')).join('')}</p>`).join('')}</div>`,
 };
 // What resolves as one row in real content (outermost match only)
-const IL_ROWS = '.sec-h,.fo,.ev,.rem,.now,.brief,.wxc,.drv,.cell,.wd-h,.chl,.wwarn,.foot,.nchips,.nsec>h2,.nsec>.over,.story>*,.qa,.errl,.empty,#caps>p,#caps>h3';
+const IL_ROWS = '.sh-pw,.sh-hero,.sh-ep,.sec-h,.fo,.ev,.rem,.now,.brief,.wxc,.drv,.cell,.wd-h,.chl,.wwarn,.foot,.nchips,.nsec>h2,.nsec>.over,.story>*,.qa,.errl,.empty,#caps>p,#caps>h3';
 function ilReveal(box, html) {
   const sk = box.querySelector(':scope > .il-skel:not(.il-ghost)');
   // no fade when reduced motion asks, or when the skeleton was up under 150 ms (data already cached): it would only cut through the text
@@ -1188,6 +1234,11 @@ const FR = {
   'Follow along': 'Suivre la lecture',
   'Chapters': 'Chapitres',
   'Episodes': 'Épisodes',
+  'Past episodes': 'Épisodes précédents',
+  'News, weekday mornings': 'Nouvelles, les matins de semaine',
+  'Resume': 'Reprendre',
+  'Play again': 'Réécouter',
+  'Close player': 'Fermer le lecteur',
   'Read story': 'Lire l’article',
   'Position': 'Position',
   'Playback speed': 'Vitesse de lecture',
@@ -1230,6 +1281,7 @@ const L = (s, v) => {
 const binName = c => L(c ? c + ' bin' : 'bin');   // 'blue' -> blue bin / bac de recyclage (the colour tokens stay English inside)
 let SHEET_RE = null;   // reopens the sheet on screen, in the new language (each sheet sets it as it opens)
 const TABS = ['today','week','brief','news'];
+let npOn = false;   // Now Playing (the full player over the tabs) is open
 const S = {tab: TABS.includes(LS.get('tab','today')) ? LS.get('tab','today') : 'today', news:[], newsId:null, episodes:[], notes:[], files:[], projects:[], target:40, folder:'All', q:'', today:null};
 // inside the iPhone app (see liveReminders)
 const NATIVE = !!(window.webkit && webkit.messageHandlers && webkit.messageHandlers.hub);
@@ -1460,7 +1512,7 @@ function setHeader() {
   $('#kick').hidden = !kick; $('#kick').innerHTML = kick.split(' · ').map((x, i, a) => t === 'news' && i > 1 ? '' : `<span class="nw">${esc(t === 'news' && i === 1 ? a.slice(1).join(' · ') : x)}</span>`).filter(Boolean).join(' · ');
   const name = L({today: 'Today', week: 'Week', brief: 'Brief', news: 'News', notes: 'Notes', hours: 'Hours'}[t] || '');
   $('#title').textContent = name;
-  $('#barT').innerHTML = esc(name) + (t === 'week' ? `<small>${esc(weekRange())}</small>` : '');
+  $('#barT').innerHTML = esc(t === 'brief' ? L('Daily Brief') : name) + (t === 'week' ? `<small>${esc(weekRange())}</small>` : '');
   renderNewPill();
 }
 // Switching tabs cross-fades (120 ms): a still copy of the old screen fades out over the new one as it fades in, so
@@ -1484,28 +1536,29 @@ function tabFade() {
 }
 function showTab(t) {
   const fade = S.tab !== t && document.body.dataset.tab && document.body.dataset.tab !== t ? tabFade() : null;
+  if (npOn) closeNP(true);
   S.tab = t; LS.set('tab', t); document.body.dataset.tab = t;
   for (const b of $$('#tabs button')) { b.classList.toggle('on', b.dataset.tab === t); b.setAttribute('aria-current', b.dataset.tab === t ? 'page' : 'false'); }
   for (const v of ['today','week','brief','news','notes','hours']) $('#v-' + v).hidden = v !== t;
   setHeader();
   $('#act').hidden = !(t === 'notes' || t === 'hours');
   $('#act').setAttribute('aria-label', L(t === 'hours' ? 'Add hours' : 'Add a note or a file'));
-  $('#main').style.overflow = t === 'brief' ? 'hidden' : 'auto';
   $('#main').scrollTop = 0; navFade();
   if (t === 'today') renderToday();
   if (t === 'week') renderWk();
   if (t === 'news') renderNews();
   if (t === 'notes') renderNotes();
   if (t === 'hours') loadWeek();
-  if (t === 'brief' && follow) setTimeout(() => scrollToCue(true), 50);
+  if (t === 'brief') renderShow();
   updateMini();
   if (fade) fade();
 }
 $$('#tabs button').forEach(b => b.onclick = () => { if (b.dataset.tab === S.tab) $('#main').scrollTo({top: 0, behavior: RM.matches ? 'auto' : 'smooth'}); else { hap('selection'); showTab(b.dataset.tab); } });
 $('#act').onclick = () => S.tab === 'notes' ? newMenu() : addLine();
 // collapsing title: glass appears as content goes under the bar, titles cross-fade over the last 12pt
-function navFade() { const y = S.tab === 'brief' ? 0 : $('#main').scrollTop, st = document.body.style, c = v => Math.min(1, Math.max(0, v));
-  st.setProperty('--bb', c(y / 12)); st.setProperty('--nt', c((y - 32) / 12)); newsSpy(); if (S.tab === 'today') updateMini(); }
+function navFade() { const y = $('#main').scrollTop, st = document.body.style, c = v => Math.min(1, Math.max(0, v));
+  const nm = S.tab === 'brief' && $('#showT'), at = nm ? nm.offsetTop + nm.offsetHeight - $('#bar').offsetHeight : 32;   // the show's name under the bar: the bar's title fades in
+  st.setProperty('--bb', c(y / 12)); st.setProperty('--nt', c((y - at) / 12)); newsSpy(); if (S.tab === 'today') updateMini(); }
 $('#main').addEventListener('scroll', navFade, {passive: true});
 if (window.visualViewport) { const vv = window.visualViewport, kb = () => document.documentElement.style.setProperty('--kb', Math.max(0, Math.round(innerHeight - vv.height - vv.offsetTop)) + 'px'); vv.addEventListener('resize', kb); vv.addEventListener('scroll', kb); kb(); }
 
@@ -2224,7 +2277,7 @@ function renderToday() {
   ilReveal($('#today'), focusCard(t, items) + briefCard() + weatherLine(t.weather) + driveLine(t, now) + restToday(t, new Set(items.map(x => x.key)), now) + sysRow() + freshLine(+now));
   rollIfChanged('focusN', $('#today .sec-h.key .more')); rollIfChanged('temp', $('#tWx .temp'));   // a changed count or temperature rolls in
   const tp = $('#tPlay'); if (tp) tp.onclick = e => { e.stopPropagation(); tapPlay(() => togglePlay(cardEp())); };   // a remote for the one player
-  const tb = $('#tBrief'); if (tb) tb.onclick = () => showTab('brief');
+  const tb = $('#tBrief'); if (tb) tb.onclick = () => openFromShow(cardEp());
   const tw = $('#tWx'); if (tw) tw.onclick = () => showTab('week');
   $$('#today [data-go]').forEach(b => b.onclick = () => b.dataset.go === 'status' ? statusSheet() : b.dataset.go === 'drive' ? driveSheet() : b.dataset.go === 'alert' ? alertSheet() : b.dataset.go === 'notify' ? askNotify() : showTab(b.dataset.go));
   const td = $('#tDrive'); if (td) td.onclick = () => driveSheet();
@@ -2610,7 +2663,9 @@ function renderCaps() {
     // word-by-word: each word's start, shared out over the cue by word length
     const ws = c.text.split(/\s+/).filter(Boolean), tot = ws.reduce((n, w) => n + w.length + 1, 0) || 1;
     let acc = 0; c.ws = ws.map(w => { const t = c.a + (c.z - c.a) * acc / tot; acc += w.length + 1; return t; });
-    h += `<span class="cue" data-i="${i}">${ws.map(w => `<i class="w">${esc(w)}</i>`).join(' ')}</span> `;
+    // a silent chapter mark (two-host episodes: a 10 ms cue) is only a heading: its words stay hidden
+    const mark = sec && c.z - c.a < 0.05;
+    h += `<span class="cue" data-i="${i}"${mark ? ' hidden' : ''}>${ws.map(w => `<i class="w">${esc(w)}</i>`).join(' ')}</span> `;
     prevEnd = c.z;
   });
   if (chapters.length < 2) chapters = [];
@@ -2666,7 +2721,7 @@ function playEpisode(ep) { if (!ep) return; if (!cur || cur.id !== ep.id) openEp
 // Only from tap handlers: the app's autoplay and the Siri intent call togglePlay/playEpisode/playNow and stay silent.
 function playingId() { return cur && !audio.paused ? cur.id : null; }
 function tapPlay(go) { const was = playingId(); go(); const now = playingId(); if (now && now !== was) hap('light'); }
-function refreshPlay() { setPlayIcons(); updateMini(); updateBriefCard(); }
+function refreshPlay() { setPlayIcons(); updateMini(); updateBriefCard(); updateShow(); }
 function seekTo(t, play) {
   if (!cur) return; cur.want = 0; follow = true; $('#follow').hidden = true;
   if (audio.readyState < 1) { LS.set('pos:' + cur.id, t); cur.restored = false; }   // not loaded yet: it starts there once it is
@@ -2682,7 +2737,7 @@ function scrollToCue(instant) {
   const el = cueEls[cueIdx]; if (!el) return;
   const box = $('#caps'), to = Math.max(0, Math.min(box.scrollHeight - box.clientHeight, el.offsetTop - box.clientHeight * 0.33));
   let v = 0; if (capSp) { v = capSp.stop().v; capSp = null; }
-  if (instant || RM.matches || S.tab !== 'brief') { box.scrollTop = to; return; }
+  if (instant || RM.matches || !npOn) { box.scrollTop = to; return; }
   capSp = spring({from: box.scrollTop, to, v, ...SPR.follow, eps: .5, set: y => { box.scrollTop = y; }, done: () => { capSp = null; }});
 }
 for (const ev of ['touchstart', 'wheel']) $('#caps').addEventListener(ev, () => { if (capSp) { capSp.stop(); capSp = null; } }, {passive: true});
@@ -2695,7 +2750,7 @@ function updateWords() {
   el._k = k;
 }
 let wordRaf = 0;
-function wordLoop() { updateWords(); wordRaf = !audio.paused && S.tab === 'brief' ? requestAnimationFrame(wordLoop) : 0; }
+function wordLoop() { updateWords(); wordRaf = !audio.paused && npOn ? requestAnimationFrame(wordLoop) : 0; }
 function startWords() { if (!wordRaf) wordRaf = requestAnimationFrame(wordLoop); }
 function updateCue(instant) {
   if (!cues.length) return;
@@ -2707,7 +2762,7 @@ function updateCue(instant) {
   else for (let k = Math.max(lo, 0); k <= hi; k++) { cueEls[k].classList.toggle('past', k < i); cueEls[k].classList.toggle('on', k === i); }
   const prevCh = curChapter(); cueIdx = i; if (curChapter() !== prevCh) showChapter();
   updateWords();
-  if (follow && S.tab === 'brief') scrollToCue(instant);
+  if (follow && npOn) scrollToCue(instant);
 }
 
 function setPlayIcons() {   // both glyphs stay in one slot; the one not in use is faded and shrunk (.off), so they morph
@@ -2731,12 +2786,12 @@ function updateMini() {
   // on Today the brief card is the remote; the mini player only takes over once the card has scrolled away
   const card = S.tab === 'today' && cur ? $('#tBrief') : null, cr = card && card.dataset.ep === cur.id ? card.getBoundingClientRect() : null;
   const cardOn = !!cr && cr.bottom > 80 && cr.top < innerHeight - 150;
-  const show = !!cur && (cur.ready || cur.streaming) && S.tab !== 'brief' && (touched || !audio.paused) && !cardOn;
+  const show = !!cur && (cur.ready || cur.streaming) && !npOn && (touched || !audio.paused) && !cardOn;
   ilMini($('#mini'), show); document.body.classList.toggle('mini', show);
   if (show) { $('#miniT').textContent = epTitle(cur); $('#miniM').textContent = miniMeta(); }
 }
 ilMiniPress($('#mini'));
-$('#mini').onclick = e => { if (!e.target.closest('#miniPlay')) showTab('brief'); };
+$('#mini').onclick = e => { if (!e.target.closest('#miniPlay')) openNP(); };
 $('#miniPlay').onclick = () => tapPlay(() => togglePlay());
 function savePos(force) {
   if (!cur || !cur.restored) return; const now = Date.now();   // never write a position before the saved one has been restored
@@ -2760,7 +2815,7 @@ if (NATIVE) (() => {
     audio.src = srcAt(cur, at); audio.play().catch(() => {});
   }, 1000);
 })();
-audio.addEventListener('timeupdate', () => { startWords(); updateBar(); updateCue(false); savePos(false); updateBriefCard(true); });
+audio.addEventListener('timeupdate', () => { startWords(); updateBar(); updateCue(false); savePos(false); updateBriefCard(true); updateShow(true); });
 audio.addEventListener('play', () => { touched = true; if (cur) LS.del('done:' + cur.id); refreshPlay(); if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'playing'; });
 audio.addEventListener('pause', () => { savePos(true); refreshPlay(); if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'paused'; });
 audio.addEventListener('ended', () => { if (cur) { LS.set('done:' + cur.id, true); LS.del('pos:' + cur.id); } refreshPlay(); });
@@ -2844,6 +2899,110 @@ async function openEpisode(ep, autoplay) {
   if (autoplay && audio.paused) playNow();
 }
 
+
+// ---------- the Brief tab: the show's page, like a podcast's page in Apple Podcasts. Art, name, a wide Play pill for
+// the newest episode, its show notes (the explainer topic as its title, the opening of the script as its description),
+// then past episodes (the server keeps the last 14 with their audio), each with a small play pill. A tap on an episode
+// opens Now Playing (the captions and the full player); the pills play and pause in place, and the mini player follows.
+const shText = s => LANG === 'fr' ? tx(s, 'en', 'fr', false) : String(s || '');   // on the phone's translator only (the audio stays English)
+const shTitle = ep => ep.topic ? shText(ep.topic) : epTitle(ep);
+function shDay(ep) {
+  if (!/^\d{4}-\d\d-\d\d$/.test(ep.id)) return when(ep.published);
+  const days = Math.round((fromIso(iso(new Date())) - fromIso(ep.id)) / 864e5);
+  return days === 0 ? L('Today') : days === 1 ? L('Yesterday') : cap1(dayLabel(fromIso(ep.id)));
+}
+// The date line above an episode's title. An older episode with no topic already has its date as its title, so it gets none.
+function shK(ep) {
+  const k = shDay(ep);
+  return !ep.topic && k !== L('Today') && k !== L('Yesterday') ? '' : `<div class="sh-k">${esc(k)}</div>`;
+}
+function shState(ep) {
+  const isCur = !!cur && cur.id === ep.id, playing = isCur && !audio.paused;
+  const done = LS.get('done:' + ep.id, false) && !playing;
+  const pos = isCur ? posNow() : posOf(ep), d = (isCur && audio.duration) || ep.seconds || 0;
+  const started = !done && (playing || pos > 2);
+  return {playing, done, started, left: Math.max(0, d - pos), prog: started && d ? Math.min(1, pos / d) : 0};
+}
+function shPlayHtml(ep) {
+  const s = shState(ep), left = L('{t} left', {t: mins(s.left)});
+  const [ic, word, x] = s.playing ? [pauseSvg, L('Pause'), left] : s.started ? [playSvg, L('Resume'), left] : s.done ? [playSvg, L('Play again'), mins(ep.seconds)] : [playSvg, L('Play'), mins(ep.seconds)];
+  return `${ic}<span>${esc(word)}</span><span class="x">· ${esc(x)}</span>`;
+}
+function shPillHtml(ep) {
+  const s = shState(ep), t = s.done ? L('Played') : s.started ? L('{t} left', {t: mins(s.left)}) : mins(ep.seconds);
+  return `${s.playing ? pauseSvg : playSvg}${s.started ? `<span class="tr"><i style="width:${(s.prog * 100).toFixed(1)}%"></i></span>` : ''}<span>${esc(t)}</span>`;
+}
+const shAria = ep => `${L(shState(ep).playing ? 'Pause' : 'Play')}, ${shTitle(ep)}`;
+function renderShow() {
+  if (S.tab !== 'brief') return;
+  $('#shTop').innerHTML = `<img class="sh-art" src="icon-512.png" width="224" height="224" alt=""><h1 class="sh-name" id="showT">${esc(L('Daily Brief'))}</h1><div class="sh-by">${esc(L('News, weekday mornings'))}</div>`;
+  const box = $('#shRest'), eps = S.episodes || [], ep = eps[0];
+  if (!ep) {
+    if (!S.stateDone) { if (!box.querySelector('.il-skel')) box.innerHTML = ilSkel.show(); }
+    else ilReveal(box, S.stateErr ? errLine(L(NO_HUB) + '.', 'state') : ilEmpty('brief', L('No episodes yet'), L('The next brief lands on a weekday morning.')));
+    navFade(); return;
+  }
+  const past = eps.slice(1);
+  ilReveal(box, `<div class="sh-pw"><button class="sh-play" id="shPlay" data-play="${esc(ep.id)}" aria-label="${esc(shAria(ep))}">${shPlayHtml(ep)}</button></div>`
+    + `<div class="sh-hero" data-open="${esc(ep.id)}" role="button" tabindex="0">${shK(ep)}<div class="sh-t">${esc(shTitle(ep))}</div>${ep.blurb ? `<p class="sh-d">${esc(shText(ep.blurb))}</p>` : ''}</div>`
+    + (past.length ? `<div class="sec-h"><h2>${esc(L('Past episodes'))}</h2><span class="more">${past.length}</span></div><div class="sh-list">`
+      + past.map(e => { const st = shState(e);
+        return `<div class="sh-ep" data-open="${esc(e.id)}" role="button" tabindex="0">${shK(e)}<div class="sh-t">${esc(shTitle(e))}</div>`
+          + `${e.blurb ? `<p class="sh-d">${esc(shText(e.blurb))}</p>` : ''}<div class="sh-ef"><button class="sh-pp${st.done ? ' done' : ''}" data-play="${esc(e.id)}" aria-label="${esc(shAria(e))}">${shPillHtml(e)}</button></div></div>`; }).join('') + '</div>' : ''));
+  navFade();
+}
+// the pills follow playback without redrawing the page (a second at most between updates while it plays)
+let showT = 0;
+function updateShow(throttled) {
+  if (S.tab !== 'brief') return;
+  if (throttled) { const n = Date.now(); if (n - showT < 1000) return; showT = n; }
+  for (const b of $$('#shRest [data-play]')) {
+    const ep = S.episodes.find(e => e.id === b.dataset.play); if (!ep) continue;
+    const h = b.id === 'shPlay' ? shPlayHtml(ep) : shPillHtml(ep);
+    if (b._h !== h) { b._h = h; b.innerHTML = h; b.setAttribute('aria-label', shAria(ep)); b.classList.toggle('done', b.id !== 'shPlay' && shState(ep).done); }
+  }
+}
+function openFromShow(ep) {   // an episode tapped: Now Playing with it (what was playing keeps playing, switched to this one)
+  if (!cur || cur.id !== ep.id) { const was = !audio.paused; tapPlay(() => { openEpisode(ep, false); if (was) playNow(); }); }
+  openNP();
+}
+$('#shRest').addEventListener('click', e => {
+  const p = e.target.closest('[data-play]'), o = e.target.closest('[data-open]');
+  const ep = id => S.episodes.find(x => x.id === id);
+  if (p) { e.stopPropagation(); const x = ep(p.dataset.play); if (x) tapPlay(() => togglePlay(x)); return; }
+  if (o) { const x = ep(o.dataset.open); if (x) openFromShow(x); }
+});
+$('#shRest').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-open]')) { e.preventDefault(); e.target.click(); } });
+
+// ---------- Now Playing: slides up over the tabs; closes with the chevron, Escape or a swipe down on its top
+function openNP() {
+  if (npOn) return; npOn = true;
+  const el = $('#np'); el.classList.remove('drag'); el.style.transform = ''; el.classList.add('on'); el.removeAttribute('aria-hidden');
+  document.body.classList.add('np'); updateMini();
+  if (cues.length) { if (follow) scrollToCue(true); updateWords(); }
+  startWords();
+}
+function closeNP(instant) {
+  if (!npOn) return; npOn = false;
+  const el = $('#np'); el.classList.remove('drag'); el.style.transform = '';
+  if (instant) { el.style.transition = 'none'; el.classList.remove('on'); el.getBoundingClientRect(); el.style.transition = ''; }
+  else el.classList.remove('on');
+  el.setAttribute('aria-hidden', 'true'); document.body.classList.remove('np'); updateMini(); updateShow();
+}
+$('#npClose').onclick = () => closeNP();
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && npOn && $('#sheet').hidden) closeNP(); });
+(() => {   // the swipe: 1:1 with the finger, down only; past 120 px or a quick flick it closes, otherwise it springs back
+  const top = $('.np-top'), el = $('#np'); let y0 = null, t0 = 0, dy = 0, id = null;
+  top.addEventListener('pointerdown', e => { if (e.target.closest('button') || !npOn) return; y0 = e.clientY; t0 = performance.now(); dy = 0; id = e.pointerId; });
+  top.addEventListener('pointermove', e => { if (y0 === null || e.pointerId !== id) return; dy = Math.max(0, e.clientY - y0);
+    if (dy > 4 && !el.classList.contains('drag')) { el.classList.add('drag'); try { top.setPointerCapture(id); } catch {} }
+    if (el.classList.contains('drag')) el.style.transform = `translateY(${dy}px)`; });
+  const end = e => { if (y0 === null || (e && e.pointerId !== id)) return; const v = dy / Math.max(1, performance.now() - t0); y0 = null;
+    if (!el.classList.contains('drag')) return;
+    el.classList.remove('drag'); el.style.transform = '';
+    if (dy > 120 || (v > .5 && dy > 30)) closeNP(); };
+  top.addEventListener('pointerup', end); top.addEventListener('pointercancel', end);
+})();
 
 function listSheet(which) {
   const cc = curChapter(), has = chapters.length > 0;
@@ -3162,7 +3321,8 @@ async function loadState(first) {
   try { applyState(await api('state'), first, true); }
   catch (e) {
     S.stateDone = true; if (S.tab === 'news') renderNews();
-    if (first && !S.cachedState && !cur) { $('#epTitle').textContent = ''; $('#epSub').textContent = ''; $('#v-brief').classList.add('noep'); }
+    if (first && !S.cachedState && !cur) { $('#epTitle').textContent = ''; $('#epSub').textContent = ''; $('#np').classList.add('noep'); }
+    if (first && !S.cachedState) { S.stateErr = true; renderShow(); }
     if (first && !S.cachedState) { ilReveal($('#caps'), errLine(L(NO_HUB) + '.', 'state')); toast(L(NO_HUB)); }
   }
 }
@@ -3173,13 +3333,13 @@ function applyState(st, first, live) {
     Object.assign(S, {episodes: st.episodes, notes: st.notes, files: st.files, projects: st.projects, target: st.target, stateDone: true});
     buildNews(); renderNewsDot();
     if (S.tab === 'notes') renderNotes();
-    renderToday(); renderNews(); markReadMore();
+    S.stateErr = false; renderToday(); renderNews(); renderShow(); markReadMore();
     if (first || (st.episodes[0] && st.episodes[0].id !== newest && audio.paused)) {
       const want = first ? LS.get('ep', null) : null;
       const ep = (first && want && st.episodes.find(e => e.id === want && !LS.get('done:' + e.id, false))) || st.episodes[0];
       if (ep && (!cur || ep.id !== cur.id || ep.bytes !== cur.bytes)) openEpisode(ep, false);
       else if (!ep) { ilReveal($('#caps'), ilEmpty('brief', L('No episodes yet'), L('The next brief lands on a weekday morning.'))); $('#epTitle').textContent = ''; $('#epSub').textContent = ''; }
-      $('#v-brief').classList.toggle('noep', !ep && !cur);
+      $('#np').classList.toggle('noep', !ep && !cur);
     }
   }
 }
@@ -3214,7 +3374,7 @@ document.addEventListener('visibilitychange', () => {
   };
   const go = (to, v = 0) => { if (sp) sp.stop(); sp = spring({from: d, to, v, ...SPR.ui, set, done: () => { sp = null; }}); };
   m.addEventListener('touchstart', e => {
-    y0 = (busy || S.tab === 'brief' || m.scrollTop > 0 || e.touches.length > 1) ? null : e.touches[0].clientY;
+    y0 = (busy || npOn || m.scrollTop > 0 || e.touches.length > 1) ? null : e.touches[0].clientY;
     if (y0 !== null && sp) { const r = sp.stop(); sp = null; const o = Math.max(0, Math.min(r.x, 300)); y0 -= o * 360 / (.55 * (360 - o)); }   // caught on its way back: keep it where it is
     pts = []; armed = false;
   }, {passive: true});
@@ -3279,7 +3439,7 @@ function setLang(l) {
   if (NATIVE) tellNativeLang();
   // Today again, in the new language: what's on screen was the server's wording in the old one
   S.today = null; S.todayAt = 0; LS.del('c:today');
-  buildNews(); setHeader(); renderToday(); renderWk(); renderNews(); renderNewsDot(); renderNewPill();
+  buildNews(); setHeader(); renderToday(); renderWk(); renderNews(); renderShow(); renderNewsDot(); renderNewPill();
   if (cur) {   // the Brief: its title, sub-line, chapters and captions headings
     $('#epTitle').textContent = epTitle(cur); $('#epSub').textContent = mins(cur.seconds) + (cur.ready ? L(cur.sub || '') : '');
     if (cues.length) { const marked = cueIdx >= 0; renderCaps(); if (marked) updateCue(true); }
@@ -3349,6 +3509,7 @@ async function txFlush() {
 function txRedraw(failedOnly) {
   if (!failedOnly) { renderToday(); window._drBody && window._drBody(); window._wnBody && window._wnBody(); }
   if (S.tab === 'news') { const y = $('#main').scrollTop; renderNews(); $('#main').scrollTop = y; }
+  if (S.tab === 'brief') renderShow();
 }
 // the works' text, French at the source (works.py), in English when the Hub is
 const worksText = s => LANG === 'en' ? tx(s, 'fr', 'en') : String(s);

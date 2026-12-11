@@ -110,13 +110,29 @@ def reminders(d0: date) -> dict:
     return {"items": items, "received_at": (datetime.now(TZ) - timedelta(minutes=40)).isoformat()}
 
 
+# show notes as the server derives them from each script (hub.ep_topic / hub.ep_blurb): the Brief page shows them
+SHOW_NOTES = [
+    ("Data centre power rates", "It's a short day: you finish at noon. Here's the map. Weather, the roads, daylight, "
+     "your day, your money, exam prep, then local, Canada, world, and tech and AI news. After that, an explainer on "
+     "data centre power rates, what's coming up, and one surprising fact."),
+    ("How Quebec decides how much wood it can cut", "Here's the map. Weather, then the roads, then daylight. Then your "
+     "day. Then the news: local, Canada, the world, and tech and AI. Then an explainer on how Quebec decides how much "
+     "wood it can cut."),
+    ("Today's big interest rate call", "Here's the map. Weather, then the roads, then daylight. Then your day. Then "
+     "the news: local, Canada, the world, and tech and AI. Then an explainer on today's big interest rate call."),
+    ("", "Here's your brief, in eleven sections. Weather, the roads, daylight, and your day. Then local news, Canada, "
+     "the world, and tech and AI."),
+]
+
+
 def episodes(d0: date, size: int) -> list:
     names = ["Daily Brief"] * 4
     out = []
     for i in range(4):
         d = d0 - timedelta(days=i)
+        topic, blurb = SHOW_NOTES[i]
         out.append({"id": d.isoformat(), "title": names[i], "published": at(d, "05:02"),
-                    "seconds": 45, "bytes": size, "vtt": True})
+                    "seconds": 45, "bytes": size, "vtt": True, "blurb": blurb, "topic": topic})
     return out
 
 
