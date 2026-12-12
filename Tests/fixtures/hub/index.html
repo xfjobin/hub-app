@@ -402,6 +402,16 @@ body[data-tab=news].stuck #bar::before{bottom:0;-webkit-mask-image:none;mask-ima
 #npClose{position:relative;width:36px;height:36px;border-radius:50%;background:var(--fill);color:var(--tx2);display:grid;place-items:center;flex:none;transition:transform var(--t-press) var(--spring)}
 #npClose::after{content:"";position:absolute;inset:-4px}
 #npClose svg{width:20px;height:20px}
+/* volume boost: a round speaker button; when on it grows into an accent pill with the level ("Loud", "Max") */
+#boost{position:relative;height:36px;min-width:36px;padding:0 8px;border-radius:18px;background:var(--fill);color:var(--tx2);display:flex;align-items:center;justify-content:center;gap:5px;flex:none;font-size:.8rem;font-weight:600;transition:transform var(--t-press) var(--spring),background-color 200ms var(--ease-out),color 200ms var(--ease-out)}
+#boost::after{content:"";position:absolute;inset:-4px}
+#boost svg{width:20px;height:20px;flex:none}
+#boost span:empty{display:none}
+#boost .bw1,#boost .bw2,#boost .bw3{transition:opacity 200ms var(--ease-out)}
+#boost .bw2,#boost .bw3{opacity:.25}
+#boost.on{background:var(--accent-wash);color:var(--accent-tx);padding:0 11px 0 9px}
+#boost.on .bw2{opacity:1}
+#boost.max .bw3{opacity:1}
 @media (prefers-reduced-motion:reduce){#np{transform:none;opacity:0;transition:opacity 180ms ease,visibility 0s linear 180ms}#np.on{opacity:1;transition:opacity 180ms ease,visibility 0s}}
 /* ---------- the show page (the Brief tab), laid out like a podcast's page in Apple Podcasts */
 .sh-top{display:flex;flex-direction:column;align-items:center;text-align:center;padding:calc(var(--st) + 52px) 4px 0}
@@ -815,7 +825,7 @@ main{overscroll-behavior-y:none}
 
 <div id="np" role="dialog" aria-modal="true" aria-label="Now playing" data-la aria-hidden="true">
   <div class="np-top"><div class="np-grab" aria-hidden="true"><i></i></div>
-  <div class="ep-head"><img src="icon-180.png" width="52" height="52" alt=""><div class="main"><div class="ep-k" data-l>Daily brief</div><div class="ep-title" id="epTitle"><span class="il-l"><span class="il-b" style="--w:70%"></span></span></div><div class="ep-sub" id="epSub"><span class="il-l"><span class="il-b" style="--w:30%"></span></span></div></div><button id="npClose" aria-label="Close player" data-la><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5l6 6 6-6"/></svg></button></div></div>
+  <div class="ep-head"><img src="icon-180.png" width="52" height="52" alt=""><div class="main"><div class="ep-k" data-l>Daily brief</div><div class="ep-title" id="epTitle"><span class="il-l"><span class="il-b" style="--w:70%"></span></span></div><div class="ep-sub" id="epSub"><span class="il-l"><span class="il-b" style="--w:30%"></span></span></div></div><button id="boost" aria-label="Volume boost" data-la><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3l4.5-4v13L7 14.5H4z" fill="currentColor" stroke-width="1.5"/><path class="bw1" d="M15 9.6a3.4 3.4 0 0 1 0 4.8"/><path class="bw2" d="M17.6 7.2a6.8 6.8 0 0 1 0 9.6"/><path class="bw3" d="M20.1 4.8a10.2 10.2 0 0 1 0 14.4"/></svg><span></span></button><button id="npClose" aria-label="Close player" data-la><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5l6 6 6-6"/></svg></button></div></div>
     <div class="caps-wrap"><div id="caps"></div></div>
     <div class="player">
       <button id="follow" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg><span data-l>Follow along</span></button>
@@ -1248,6 +1258,12 @@ const FR = {
   'Read story': 'Lire l’article',
   'Position': 'Position',
   'Playback speed': 'Vitesse de lecture',
+  'Volume boost': 'Amplification du volume',
+  'Loud': 'Fort',
+  'Max': 'Max',
+  'Volume boost: loud': 'Volume amplifié : fort',
+  'Volume boost: max': 'Volume amplifié : max',
+  'Volume boost off': 'Amplification désactivée',
   'Back 15 seconds': 'Reculer de 15 secondes',
   'Forward 30 seconds': 'Avancer de 30 secondes',
   'Chapters and episodes': 'Chapitres et épisodes',
@@ -2603,7 +2619,10 @@ function pinsHtml() {
 const audio = $('#audio');
 let cur = null, cues = [], cueEls = [], cueIdx = -1, chapters = [], follow = true, seeking = false, lastSave = 0, objUrl = null, touched = false;
 const epTitle = ep => { if (!/^\d{4}-\d\d-\d\d$/.test(ep.id)) return ep.title; return cap1(longDate(fromIso(ep.id))); };
-const mediaUrl = ep => `ep/${ep.id}.mp3?b=${ep.bytes}`;
+// Volume boost (0 off, 1 loud, 2 max): the server makes a louder copy of the episode (compressor + limiter) and serves it
+// for &boost=n. A separate file, not Web Audio: an AudioContext in the page stops lock-screen playback on iOS.
+const boostLv = () => { const b = LS.get('boost', 0); return b === 1 || b === 2 ? b : 0; };
+const mediaUrl = ep => `ep/${ep.id}.mp3?b=${ep.bytes}` + (boostLv() ? `&boost=${boostLv()}` : '');
 // Inside the iPhone app the episode streams, and WebKit's exact seek on that stream can hang: the element says
 // "playing" but its clock stays frozen, so the captions never move. There, a start position rides on the URL
 // (#t=, applied as the file opens), seeks are tolerant (fastSeek), and a watchdog reopens the file at the right
@@ -2845,6 +2864,23 @@ const SPEEDS = [1, 1.1, 1.25, 1.5, 0.9];
 const speed = () => LS.get('speed', 1);
 function showSpeed() { let sp = $('#speed span'); if (!sp) { $('#speed').innerHTML = '<span></span>'; sp = $('#speed span'); } rollSet(sp, `<i>${dec(speed())}×</i>`); }
 $('#speed').onclick = () => { const s = SPEEDS[(SPEEDS.indexOf(speed()) + 1) % SPEEDS.length]; LS.set('speed', s); audio.playbackRate = s; hap('selection'); showSpeed(); };
+const BOOST_TOAST = ['Volume boost off', 'Volume boost: loud', 'Volume boost: max'];
+function showBoost() {
+  const b = $('#boost'), lv = boostLv(); if (!b) return;
+  b.classList.toggle('on', lv > 0); b.classList.toggle('max', lv === 2);
+  b.querySelector('span').textContent = lv ? L(lv === 2 ? 'Max' : 'Loud') : '';
+  b.setAttribute('aria-pressed', lv > 0 ? 'true' : 'false');
+}
+// a tap: off -> loud -> max -> off. A loaded episode switches to the other file at the same spot and keeps playing.
+$('#boost').onclick = () => {
+  const lv = (boostLv() + 1) % 3; LS.set('boost', lv); hap('selection'); showBoost(); toast(L(BOOST_TOAST[lv]));
+  if (!cur || !audio.getAttribute('src')) return;   // nothing loaded yet: the next play uses the new file
+  const t = cur.restored ? audio.currentTime : posOf(cur), was = !audio.paused;
+  LS.set('pos:' + cur.id, t); cur.restored = false; cur.streaming = true; cur.want = 0; seekWant = null;
+  if (objUrl) { URL.revokeObjectURL(objUrl); objUrl = null; }
+  audio.src = srcAt(cur, t);
+  if (was) { const p = audio.play(); if (p) p.catch(() => {}); }
+};
 let scrubCh = null;   // the chapter under the knob while scrubbing: crossing into another one ticks (selection haptic)
 const chapterAt = t => { let c = null; for (const ch of chapters) if (ch.t <= t) c = ch; return c; };
 $('#seek').addEventListener('input', () => { seeking = true; $('#seek').classList.add('scrub'); const d = audio.duration || (cur ? cur.seconds : 0) || 0, t = $('#seek').value / 1000 * d;
@@ -2887,6 +2923,7 @@ async function openEpisode(ep, autoplay) {
       ilReveal($('#caps'), (full.text || '').split(/\n\s*\n/).map(p => `<p>${esc(p)}</p>`).join('') + `<p class="meta">${L('No captions for this one: it was made before captions existed.')}</p>`);
     }
   } catch { ilReveal($('#caps'), errLine(L('Can’t load the captions.'))); }
+  const lvAt = boostLv();
   // inside the iPhone app, a blob: URL won't play in the web view: stream from the server instead
   let blob = NATIVE ? null : await cachedBlob(ep);
   if (!blob && !NATIVE) {
@@ -2894,6 +2931,7 @@ async function openEpisode(ep, autoplay) {
     catch { blob = null; }
   }
   if (cur !== me) return;
+  if (boostLv() !== lvAt) blob = null;   // the boost changed while it downloaded: keep the louder (or normal) stream
   const live = me.streaming && !audio.paused;   // already playing from the network: keep that source, the file is cached for next time
   if (!live && !(me.streaming && !blob)) {
     if (me.streaming && me.restored) LS.set('pos:' + ep.id, audio.currentTime);
@@ -3456,7 +3494,7 @@ function setLang(l) {
     if (cues.length) { const marked = cueIdx >= 0; renderCaps(); if (marked) updateCue(true); }
     showChapter(); updateBar();
   }
-  showSpeed(); updateMini();
+  showSpeed(); showBoost(); updateMini();
   if (!$('#sheet').hidden && shEl._re) shEl._re();
   loadToday(false); loadStatus(false); loadChangelog(true);
 }
@@ -3597,7 +3635,7 @@ function languageSheet() {
 setInterval(() => { if (document.visibilityState !== 'visible') return; setHeader(); renderToday(); renderWk(); syncBadge(); renderNewsDot(); }, 60000);
 $('#caps').innerHTML = ilSkel.caps();   // the Brief's first-load skeleton (the real captions resolve over it)
 applyStatic(); if (NATIVE) tellNativeLang();
-showSpeed(); showTab(S.tab); paintCached(); loadState(true); loadToday(false); loadStatus(false);
+showSpeed(); showBoost(); showTab(S.tab); paintCached(); loadState(true); loadToday(false); loadStatus(false);
 requestAnimationFrame(() => setTimeout(() => loadChangelog(true), 0));   // What's new: after first paint, never in the way
 </script>
 </body>
