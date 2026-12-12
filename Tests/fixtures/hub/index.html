@@ -2625,7 +2625,7 @@ function pinsHtml() {
 const audio = $('#audio');
 let cur = null, cues = [], cueEls = [], cueIdx = -1, chapters = [], follow = true, seeking = false, lastSave = 0, objUrl = null, touched = false;
 const epTitle = ep => { if (!/^\d{4}-\d\d-\d\d$/.test(ep.id)) return ep.title; return cap1(longDate(fromIso(ep.id))); };
-// Volume boost (0 off, 1 loud, 2 max): the server makes a louder copy of the episode (compressor + limiter) and serves it
+// Volume boost (0 off, 1 loud, 2 max): the server makes a louder copy of the episode (MP3 gain, +6 / +9 dB) and serves it
 // for &boost=n. A separate file, not Web Audio: an AudioContext in the page stops lock-screen playback on iOS.
 const boostLv = () => { const b = LS.get('boost', 0); return b === 1 || b === 2 ? b : 0; };
 const mediaUrl = ep => `ep/${ep.id}.mp3?b=${ep.bytes}` + (boostLv() ? `&boost=${boostLv()}` : '');
@@ -2901,7 +2901,7 @@ async function switchBoost(lv, prev) {
   if (!lv) return boostSwap(ep);
   b.classList.add('wait');
   let ok = false, gone = false;
-  for (let i = 0; i < 100 && tok === boostTok && cur === ep; i++) {   // up to about 3 minutes
+  for (let i = 0; i < 8 && tok === boostTok && cur === ep; i++) {   // the copy takes a second or two; retry a dropped request
     try { const j = await (await fetch(`ep/${ep.id}.mp3?boost=${lv}&prepare=1`, {cache: 'no-store'})).json();
       if (j.ready) { ok = true; break; } if (j.available === false) { gone = true; break; } } catch {}
     await new Promise(r => setTimeout(r, 1800));
