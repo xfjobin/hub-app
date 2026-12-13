@@ -15,6 +15,7 @@ scenario set, POST /api/hub/routines {id, done, date?} ticks a chore in memory (
 Sample /api/hub/today includes the A-73 "road" report and the "drive" windows (weather at drive time).
 GET /api/hub/notify-plan (any scenario) answers a fixed plan for the app's background refresh (sim case bgrefresh):
 bins and drive covered, chores not; bin:next, bin:skipme and drive:next tomorrow evening (local time).
+GET /api/hub/reminders answers an empty list (the Hub's own reminders, Reminders tab) unless a fixture has one.
 """
 import http.server
 from datetime import date, datetime, timedelta
@@ -140,6 +141,8 @@ class H(http.server.BaseHTTPRequestHandler):
             return self.json(dict(EP, text="Test episode.") if p.count("/") > 3 else [EP])
         if p == "/api/hub/notify-plan":
             return self.json(notify_plan())
+        if p == "/api/hub/reminders":
+            return self.json({"items": [], "lists": ["", "home", "work", "money", "buy"]})
         if p.startswith("/api/hub/"):
             return self.json({})
         return self.out(404, b"not found", "text/plain", head=head)

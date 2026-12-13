@@ -137,10 +137,10 @@ body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(var(--
 nav#tabs{position:fixed;left:50%;bottom:var(--tabb);transform:translateX(-50%);z-index:12;display:flex;padding:0 6px;height:var(--tabh);width:min(calc(100% - 40px),350px);
   border-radius:var(--r-chrome);background:var(--chrome);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);box-shadow:inset 0 .5px 0 var(--chrome-hi),inset 0 0 0 var(--edge-w) var(--chrome-edge),var(--lift)}
 /* the accent bar on the active tab: one bar that slides between tabs (--i) */
-nav#tabs::before{content:"";position:absolute;top:0;left:6px;width:calc((100% - 12px) / 4);height:3px;background:var(--accent);
+nav#tabs::before{content:"";position:absolute;top:0;left:6px;width:calc((100% - 12px) / 5);height:3px;background:var(--accent);
   clip-path:inset(0 calc(50% - 11px) 0 calc(50% - 11px) round 0 0 3px 3px);transform:translateX(calc(var(--i,0) * 100%));transition:transform var(--t-move) var(--spring)}
 body[data-tab=notes] nav#tabs::before,body[data-tab=hours] nav#tabs::before{opacity:0}
-body[data-tab=week] nav#tabs{--i:1} body[data-tab=brief] nav#tabs{--i:2} body[data-tab=news] nav#tabs{--i:3}
+body[data-tab=week] nav#tabs{--i:1} body[data-tab=rem] nav#tabs{--i:2} body[data-tab=brief] nav#tabs{--i:3} body[data-tab=news] nav#tabs{--i:4}
 nav#tabs button{flex:1;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:.62rem;font-weight:600;letter-spacing:.02em;color:var(--mu);transition:color var(--t-state) var(--ease-out)}
 nav#tabs button svg{width:24px;height:24px;transition:transform var(--t-press) var(--spring)}
 nav#tabs button.on{color:var(--accent-tx)}
@@ -219,6 +219,7 @@ nav#tabs button.unread::after{content:"";position:absolute;top:calc(50% - 18px -
 .brief .m span:first-child{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .brief .m span:last-child{flex:none}
 .brief.live .m span:first-child{color:var(--tx)}
+.brief{touch-action:pan-y}.brief.swiping{transition:none}
 .pbar{height:3px;border-radius:2px;background:var(--fill2);margin-top:8px;overflow:hidden}
 .pbar i{display:block;height:100%;background:var(--accent);border-radius:2px}
 /* play button: accent ring on a wash in dark (never a bright disc at 5 AM), solid accent disc in light */
@@ -835,7 +836,8 @@ main{overscroll-behavior-y:none}
 body[data-tab=today] main{background:var(--sky) 0 0/100% 520px no-repeat local}
 #barT{left:104px;right:104px}
 /* the capsule tab bar: the selected tab sits in a pill that slides between tabs (--i) */
-nav#tabs{width:min(calc(100% - 28px),380px);border-radius:var(--r-chrome)}
+nav#tabs{width:min(calc(100% - 20px),420px);border-radius:var(--r-chrome)}
+nav#tabs button span{white-space:nowrap}
 nav#tabs::before{top:6px;bottom:6px;height:auto;border-radius:26px;background:var(--fill);clip-path:none}
 nav#tabs button{font-size:.64rem;gap:2px}
 nav#tabs button svg{width:25px;height:25px}
@@ -958,6 +960,36 @@ span.tile{display:block}
 .wmore .t{font-weight:600}
 .wmore .m{font-size:.88rem;color:var(--mu)}
 .wk-later>.wd:first-child{margin-top:20px}
+/* Reminders tab (the Hub's own reminders + chores) */
+.rtiles{margin-top:4px}
+.rem.hr{cursor:default}
+.rem.hr .nm{font-weight:500}
+.rem .bang{color:var(--red);font-weight:700;margin-right:1px}
+.rem.cho .ck{border-color:var(--orange)}
+.rem.late.cho .ck{border-color:var(--red)}
+.rem .nd{flex:none;margin-left:8px;color:var(--dim);display:grid}
+.rem .nd svg{width:16px;height:16px}
+.glabel.rg{padding:0 4px;margin:14px 0 6px}
+.glabel.rg:first-child{margin-top:0}
+.rnx{padding:14px 16px 14px;position:relative}
+.rnx .nt{font-size:1.25rem;line-height:1.25;font-weight:700;letter-spacing:-.01em}
+.rnx .nm2{color:var(--mu);font-size:.88rem;margin-top:4px}
+.rnx.late .nm2{color:var(--red);font-weight:500}
+.rnx.cho .nm2{color:var(--orange)}
+.rnx .bang{color:var(--red)}
+.rnx .nthen{display:flex;align-items:center;gap:6px;margin-top:8px;color:var(--mu);font-size:.88rem}
+.rnx .nthen svg{width:16px;height:16px;flex:none}
+.rnx .nbtn{display:flex;gap:10px;margin-top:14px}
+.rnx .nbtn .btn{height:44px;flex:1}
+.rnx .ck{display:none}
+.rnx.ticked{opacity:.55;transition:opacity var(--t-state) var(--ease-out)}
+.rnx.gone{opacity:0;transition:opacity 120ms var(--ease-out)}
+.empty.sm{padding:14px 16px;font-size:.88rem;text-align:left;color:var(--mu)}
+.rhint{margin:-10px 0 18px;padding:0 4px}
+.qd{display:flex;gap:6px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none}
+.qd button{flex:none;height:32px;padding:0 10px;border-radius:var(--r-s);background:var(--fill);font-size:.82rem;font-weight:600;color:var(--accent-tx)}
+.field select{margin-left:auto;max-width:60%;min-height:36px;padding:0 10px;border-radius:var(--r-s);background:var(--fill);color:var(--tx);font:inherit;font-size:.95rem;border:0;-webkit-appearance:none;appearance:none;text-align:right}
+.field[hidden],.nbtn [hidden]{display:none}
 </style>
 </head>
 <body data-tab="today">
@@ -967,6 +999,8 @@ span.tile{display:block}
   <section id="v-today" class="view"><div id="today"></div></section>
 
   <section id="v-week" class="view" hidden><div id="wkBody"></div></section>
+
+  <section id="v-rem" class="view" hidden><div id="remBody"></div></section>
 
   <section id="v-news" class="view" hidden><div id="newsBody"></div></section>
 
@@ -1017,6 +1051,7 @@ span.tile{display:block}
 <nav id="tabs">
   <button data-tab="today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5v2.2M5.9 6.9l1.5 1.5M18.1 6.9l-1.5 1.5M3.5 13H5.5M18.5 13h2"/><path d="M7.5 16.5a4.5 4.5 0 0 1 9 0"/><path d="M3.5 20h17"/></svg><span data-l>Today</span></button>
   <button data-tab="week"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14.5h.01M12 14.5h.01M16 14.5h.01M8 17.5h.01M12 17.5h.01" stroke-width="2.3"/></svg><span data-l>Week</span></button>
+  <button data-tab="rem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="6.5" r="1.9"/><circle cx="5.5" cy="12" r="1.9"/><circle cx="5.5" cy="17.5" r="1.9"/><path d="M10.5 6.5h10M10.5 12h10M10.5 17.5h10"/></svg><span data-l>Reminders</span></button>
   <button data-tab="brief"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 14.5V12a8.5 8.5 0 0 1 17 0v2.5"/><rect x="3.5" y="14" width="4.5" height="6.5" rx="1.8"/><rect x="16" y="14" width="4.5" height="6.5" rx="1.8"/></svg><span data-l>Brief</span></button>
   <button data-tab="news"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="3.5" width="15" height="17" rx="3"/><path d="M8.5 8h7M8.5 12h7M8.5 16h4"/></svg><span data-l>News</span></button>
 </nav>
@@ -1064,7 +1099,7 @@ const ilSkel = {
     : `<p class="il-row">${p.map(w => ilB(w + '%')).join('')}</p>`).join('')}</div>`,
 };
 // What resolves as one row in real content (outermost match only)
-const IL_ROWS = '.wstrip,.nxt,.wmore,.wpast,.hero,.tiles,.wxcard,.sh-pw,.sh-ep,.sec-h,.fo,.ev,.rem,.now,.brief,.wxc,.drv,.cell,.wd-h,.chl,.wwarn,.foot,.nchips,.nsec>h2,.nsec>.over,.story>*,.qa,.errl,.empty,#caps>p,#caps>h3';
+const IL_ROWS = '.wstrip,.nxt,.rnx,.wmore,.wpast,.hero,.tiles,.wxcard,.sh-pw,.sh-ep,.sec-h,.fo,.ev,.rem,.now,.brief,.wxc,.drv,.cell,.wd-h,.chl,.wwarn,.foot,.nchips,.nsec>h2,.nsec>.over,.story>*,.qa,.errl,.empty,#caps>p,#caps>h3';
 function ilReveal(box, html) {
   const sk = box.querySelector(':scope > .il-skel:not(.il-ghost)');
   // no fade when reduced motion asks, or when the skeleton was up under 150 ms (data already cached): it would only cut through the text
@@ -1487,6 +1522,7 @@ const FR = {
   'Tip: tap the globe to switch without opening this.': 'Astuce' + NB + ': touche le globe pour changer sans ouvrir ceci.',
   'Can’t translate this page right now.': 'Impossible de traduire cette page pour le moment.',
   'Try again': 'Réessayer',
+  'Brief cleared until the next one': 'Brief retiré jusqu’au prochain',
   'Controls': 'Commandes',
   'Update the Hub app to control your PC from here.': 'Mets à jour l’app Hub pour contrôler ton PC d’ici.',
   'Pair in PC Remote': 'Jumeler dans PC Remote',
@@ -1569,6 +1605,96 @@ const FR = {
   'Next 7 days': '7 prochains jours',
   'Completed': 'Faits',
   'Headlines translated. The app translates the whole page.': 'Titres traduits. L’app traduit la page au complet.',
+  // Reminders tab
+  'A plain reminder, sorted by its day and time.': 'Un rappel ordinaire, classé par jour et par heure.',
+  'All chores': 'Toutes les tâches',
+  'An alert every 2 h on its day until 21:00, until you tick it.': 'Une alerte aux 2 h le jour même jusqu’à 21 h, tant que tu ne l’as pas cochée.',
+  'At': 'À',
+  'Can’t load your reminders.': 'Impossible de charger tes rappels.',
+  'Chores': 'Tâches',
+  'Chores sit in their own short list and stay there until you tick them.': 'Les tâches ont leur propre petite liste et y restent jusqu’à ce que tu les coches.',
+  'Coming up': 'À venir',
+  'Day': 'Jour',
+  'Day of the month': 'Jour du mois',
+  'Days after the last tick': 'Jours après la dernière fois',
+  'Delete chore': 'Supprimer la tâche',
+  'Delete reminder': 'Supprimer le rappel',
+  'Deleted': 'Supprimé',
+  'Done': 'Fait',
+  'Done reminders stay here 30 days. Undo puts one back on your list.': 'Les rappels faits restent ici 30 jours. Annuler le remet dans ta liste.',
+  'Done today': 'Faits aujourd’hui',
+  'Done. Next: {when}': 'Fait. Prochain : {when}',
+  'Every 2 days': 'Aux 2 jours',
+  'Every 2 weeks': 'Aux 2 semaines',
+  'Every day': 'Chaque jour',
+  'Every few days': 'Aux quelques jours',
+  'Every month': 'Chaque mois',
+  'Every week': 'Chaque semaine',
+  'Every {day}': 'Chaque {day}',
+  'Give it a title': 'Donne-lui un titre',
+  'Home': 'Maison',
+  'How important': 'Importance',
+  'How often': 'Fréquence',
+  'Important': 'Important',
+  'Important ones come first everywhere, in red when they’re late.': 'Les importants passent en premier partout, en rouge quand ils sont en retard.',
+  'In a week': 'Dans une semaine',
+  'Keep nudging': 'Relancer',
+  'Keeps nudging': 'Relance',
+  'Later': 'Plus tard',
+  'List': 'Liste',
+  'Lists': 'Listes',
+  'Money': 'Argent',
+  'Monthly': 'Chaque mois',
+  'Monthly, on the {n}': 'Chaque mois, le {n}',
+  'Never': 'Jamais',
+  'New chore': 'Nouvelle tâche',
+  'New reminder in {list}': 'Nouveau rappel dans {list}',
+  'New repeating chore': 'Nouvelle tâche qui revient',
+  'Next step, like Fold clothes': 'Étape suivante, comme Plier le linge',
+  'Next up': 'À faire maintenant',
+  'Next: {when}': 'Prochain : {when}',
+  'No chores left today': 'Plus de tâches aujourd’hui',
+  'None': 'Aucune',
+  'Normal': 'Normal',
+  'Nothing done yet': 'Rien de fait encore',
+  'Nothing in this list': 'Rien dans cette liste',
+  'Overdue · yesterday': 'En retard · hier',
+  'Overdue · {date}': 'En retard · {date}',
+  'Overdue · {time}': 'En retard · {time}',
+  'Reminder': 'Rappel',
+  'Repeat': 'Répéter',
+  'Snooze 1 h': 'Plus tard (1 h)',
+  'Snoozed until {time}': 'Reporté à {time}',
+  'Stay here until done': 'Restent là jusqu’à ce que ce soit fait',
+  'Still to do': 'Toujours à faire',
+  'Tap + to add your first reminder. Pick Important for what can’t slip, Chore for the small things that need to stay in sight.': 'Touche + pour ajouter ton premier rappel. Choisis Important pour ce qui ne peut pas glisser, Tâche pour les petites choses qui doivent rester en vue.',
+  'Then': 'Ensuite',
+  'Then {title}, {after}': 'Ensuite {title}, {after}',
+  'These come back on their own schedule. A one-off chore is a reminder set to Chore.': 'Elles reviennent selon leur horaire. Une tâche unique, c’est un rappel réglé à Tâche.',
+  'This week': 'Cette semaine',
+  'Ticking this chore adds the next step as its own chore, that long after.': 'Cocher cette tâche ajoute l’étape suivante comme tâche, ce délai après.',
+  'Time': 'Heure',
+  'Title': 'Titre',
+  'To buy': 'À acheter',
+  'Weekly': 'Chaque semaine',
+  'When': 'Quand',
+  'When you tick this one, the next step shows up as its own reminder, that long after.': 'Quand tu coches celui-ci, l’étape suivante apparaît comme rappel, ce délai après.',
+  'Work': 'Travail',
+  'then {title}': 'ensuite {title}',
+  '{a} done': '{a} : fait',
+  '{a} done. {b} is next, at {time}.': '{a} : fait. Ensuite {b}, à {time}.',
+  '{h} h {m} after': '{h} h {m} après',
+  '{n} h': '{n} h',
+  '{n} h after': '{n} h après',
+  '{n} left': '{n} restants',
+  '{n} min': '{n} min',
+  '{n} min after': '{n} min après',
+  'New reminder': 'Nouveau rappel',
+  'Chore · today': 'Tâche · aujourd’hui',
+  'Every {n} weeks': 'Aux {n} semaines',
+  'Every {n} months': 'Aux {n} mois',
+  'Only overdue ones left': 'Il ne reste que des rappels en retard',
+  'Nothing else today': 'Rien d’autre aujourd’hui'
 };
 const L = (s, v) => {
   let t = LANG === 'fr' && FR[s] !== undefined ? FR[s] : s;
@@ -1577,7 +1703,7 @@ const L = (s, v) => {
 };
 const binName = c => L(c ? c + ' bin' : 'bin');   // 'blue' -> blue bin / bac de recyclage (the colour tokens stay English inside)
 let SHEET_RE = null;   // reopens the sheet on screen, in the new language (each sheet sets it as it opens)
-const TABS = ['today','week','brief','news'];
+const TABS = ['today','week','rem','brief','news'];
 let npOn = false;   // Now Playing (the full player over the tabs) is open
 const S = {tab: TABS.includes(LS.get('tab','today')) ? LS.get('tab','today') : 'today', news:[], newsId:null, episodes:[], notes:[], files:[], projects:[], target:40, folder:'All', q:'', today:null};
 // inside the iPhone app (see liveReminders)
@@ -1823,7 +1949,7 @@ function setHeader() {
   const n = t === 'news' ? newsCur() : null;
   const kick = t === 'today' ? cap1(longDate(d)) : t === 'week' ? weekRange() : n ? n.label + (n.count ? ' · ' + n.count : '') : '';
   $('#kick').hidden = !kick; $('#kick').innerHTML = kick.split(' · ').map((x, i, a) => t === 'news' && i > 1 ? '' : `<span class="nw">${esc(t === 'news' && i === 1 ? a.slice(1).join(' · ') : x)}</span>`).filter(Boolean).join(' · ');
-  const name = L({today: 'Today', week: 'Week', brief: 'Brief', news: 'News', notes: 'Notes', hours: 'Hours'}[t] || '');
+  const name = L({today: 'Today', week: 'Week', rem: 'Reminders', brief: 'Brief', news: 'News', notes: 'Notes', hours: 'Hours'}[t] || '');
   $('#title').textContent = name;
   $('#barT').innerHTML = esc(t === 'brief' ? L('Daily Brief') : name) + (t === 'week' ? `<small>${esc(weekRange())}</small>` : '');
   renderNewPill();
@@ -1852,13 +1978,14 @@ function showTab(t) {
   if (npOn) closeNP(true);
   S.tab = t; LS.set('tab', t); document.body.dataset.tab = t;
   for (const b of $$('#tabs button')) { b.classList.toggle('on', b.dataset.tab === t); b.setAttribute('aria-current', b.dataset.tab === t ? 'page' : 'false'); }
-  for (const v of ['today','week','brief','news','notes','hours']) $('#v-' + v).hidden = v !== t;
+  for (const v of ['today','week','rem','brief','news','notes','hours']) $('#v-' + v).hidden = v !== t;
   setHeader();
-  $('#act').hidden = !(t === 'notes' || t === 'hours');
-  $('#act').setAttribute('aria-label', L(t === 'hours' ? 'Add hours' : 'Add a note or a file'));
+  $('#act').hidden = !(t === 'notes' || t === 'hours' || t === 'rem');
+  $('#act').setAttribute('aria-label', L(t === 'hours' ? 'Add hours' : t === 'rem' ? 'New reminder' : 'Add a note or a file'));
   $('#main').scrollTop = 0; navFade();
   if (t === 'today') renderToday();
   if (t === 'week') renderWk();
+  if (t === 'rem') renderRem();
   if (t === 'news') renderNews();
   if (t === 'notes') renderNotes();
   if (t === 'hours') loadWeek();
@@ -1867,7 +1994,7 @@ function showTab(t) {
   if (fade) fade();
 }
 $$('#tabs button').forEach(b => b.onclick = () => { if (b.dataset.tab === S.tab) $('#main').scrollTo({top: 0, behavior: RM.matches ? 'auto' : 'smooth'}); else { hap('selection'); showTab(b.dataset.tab); } });
-$('#act').onclick = () => S.tab === 'notes' ? newMenu() : addLine();
+$('#act').onclick = () => S.tab === 'notes' ? newMenu() : S.tab === 'rem' ? remEdit(null) : addLine();
 // collapsing title: glass appears as content goes under the bar, titles cross-fade over the last 12pt
 function navFade() { const y = $('#main').scrollTop, st = document.body.style, c = v => Math.min(1, Math.max(0, v));
   const nm = S.tab === 'brief' && $('#showT'), at = nm ? nm.offsetTop + nm.offsetHeight - $('#bar').offsetHeight : 32;   // the show's name under the bar: the bar's title fades in
@@ -1996,7 +2123,7 @@ const FOCUS = {
     notifyAsk: 36,          // app only, once: "Get bin and chore alerts" (iOS hasn't asked yet and an alert is due within 24 h); below an evening chore
     run: 68                 // "Run today" on a run day: just under a reminder due today, above the daytime bin row
   },
-  notify: {bin: '19:00', chores: '10:00', days: 7},  // app notifications: bin night the evening before pickup, chores at 10 AM, this many days ahead
+  notify: {bin: '19:00', chores: '10:00', days: 7, max: 40, remAt: {important: '09:00', normal: '09:00', chore: '10:00'}, remEvery: 2, remUntil: '21:00'},  // app notifications: bin night the evening before pickup, chores at 10 AM, this many days ahead; Hub reminders at their time (no time: remAt), nudging every remEvery h until remUntil (hub.NOTIFY / REM_AT / REM_NUDGE)
   chores: {max: 2, money: 1},  // at most this many chores in Focus, plus this many money checks (net worth first); all of them show under their day in Week
   run: {calendar: /^running$/i, until: 21},   // a run day = a timed run in the Running calendar today (or one titled as a run); "Run today" shows once it has ended, until this hour
   drive: {workDays: [1, 2, 3, 4, 5], morningUntil: 9, eveningFrom: 19, ahead: 14, near: 3},  // days he drives (0 = Sunday), line hours, look-ahead h
@@ -2070,6 +2197,9 @@ function focusItems(t, now = new Date()) {
   try { const c = closureFocus(t); if (c) out.push(c); } catch (e) { /* the works never break Focus */ }
   try { const a = alertFocus(t, now); if (a) out.push(a); } catch (e) { /* the alerts never break Focus */ }
   try { const r = setOn('drive') && driveFocus(t, now); if (r) out.push(r); } catch (e) { /* the drive never breaks Focus */ }
+
+  // the Hub's own reminders (Reminders tab): ranked like Apple Reminders' rows; a chore-level one stays light
+  try { out.push(...hremFocus(now)); } catch (e) { /* they never break Focus */ }
 
   // chores and money checks: light rows with a tick, never red, never "overdue" (they simply leave at midnight)
   try { out.push(...choreFocus(now)); } catch (e) { /* chores never break Focus */ }
@@ -2176,14 +2306,26 @@ function runFocus(t, now = new Date()) {
   }
   return {score: FOCUS.score.run, icon: 'ring', text: L('Run today'), why: why.length ? why.map(s => s.replace(/ /g, '\u00a0')).join(' · ') : L('{day} run', {day: DAY[now.getDay()]}), key: 'run', run: today};
 }
+function hremFocus(now) {
+  const P = FOCUS.score, late = now.getHours() >= FOCUS.evening ? 1 : 0, out = [];
+  for (const x of remOpen()) {
+    const dd = x.due ? dayDiff(fromIso(x.due), now) : null, key = 'h:' + x.id, ch = x.level === 'chore', imp = x.level === 'important';
+    const base = {text: x.title, key, hrem: x.id, icon: 'ring'};
+    if (remLate(x, now)) out.push({...base, score: ch ? P.chore.evening + 2 : P.overdue + Math.min(30, -dd) + (imp ? 5 : 0), tone: ch ? '' : 'red', why: remWhen(x, now), pin: !ch});
+    else if (dd === 0) out.push({...base, score: ch ? P.chore[late ? 'evening' : 'morning'] + 1 : P.dueToday + (imp ? 5 : 0), why: x.time ? L('Due today at {time}', {time: x.time}) : L(ch ? 'Chore · today' : 'Due today')});
+    else if (dd === 1 && !ch) out.push({...base, score: P.dueTomorrow[late], why: x.time ? L('Due tomorrow at {time}', {time: x.time}) : L('Due tomorrow')});
+    else if (dd === null && imp) out.push({...base, score: P.highPriority, icon: 'flag', why: L('Important')});
+  }
+  return out;
+}
 // ---------------------------------------------------------------------  end of focus rules
 
 const section = (title, more, inner, foot = '', cls = '') => `<section><div class="sec-h${cls}"><h2>${title}</h2>${more ? `<span class="more">${more}</span>` : ''}</div>${inner}${foot}</section>`;
 function focusCard(t, items) {
   let body;
   if (items.length) body = items.map(x => { const tag = x.go && !x.ev ? 'button' : 'div';
-    const lead = x.bin ? binBtn(x.bin) : x.chore ? choreBtn(x.chore, x.text) : x.run ? runBtn() : x.ev ? evBtn(x.ev, x.text) : x.rid && NATIVE ? ckBtn(x.rid) : `<span class="ic">${IC[x.icon] || IC.ring}</span>`;
-    return `<${tag}${x.ev && x.go ? ' role="button" tabindex="0"' : ''} class="fo${x.tone ? ' ' + x.tone : ''}${x.tone === 'red' && x.rid ? ' late' : ''}" data-key="${esc(x.key)}"${x.pin ? ' data-pin="1"' : ''}${x.go ? ` data-go="${x.go}"` : ''}>${lead}<span class="main"><span class="t">${esc(x.text)}</span><span class="m num">${esc(x.why)}</span></span></${tag}>`; }).join('');
+    const lead = x.bin ? binBtn(x.bin) : x.chore ? choreBtn(x.chore, x.text) : x.hrem ? `<button class="ck" data-hrem="${esc(x.hrem)}" aria-label="${esc(L('{title}: mark as done', {title: x.text}))}">${ckSvg}</button>` : x.run ? runBtn() : x.ev ? evBtn(x.ev, x.text) : x.rid && NATIVE ? ckBtn(x.rid) : `<span class="ic">${IC[x.icon] || IC.ring}</span>`;
+    return `<${tag}${x.ev && x.go ? ' role="button" tabindex="0"' : ''} class="fo${x.tone ? ' ' + x.tone : ''}${x.tone === 'red' && (x.rid || x.hrem) ? ' late' : ''}" data-key="${esc(x.key)}"${x.pin ? ' data-pin="1"' : ''}${x.go ? ` data-go="${x.go}"` : ''}>${lead}<span class="main"><span class="t">${esc(x.text)}</span><span class="m num">${esc(x.why)}</span></span></${tag}>`; }).join('');
   const off = [t.calendar && t.calendar.error && L('Calendar'), t.reminders && t.reminders.error && L('Reminders')].filter(Boolean);
   if (S.today && !items.length && off.length > 1) return section(L('Focus'), '', `<div class="card">${errLine(L('Can’t load Calendar and Reminders.'), 'today')}</div>`, '', ' first key');
   const inner = items.length ? `<div class="card glist">${body}</div>` : ilEmpty('today', L('Nothing urgent'), L('No deadlines, events or alerts.'), 'il-empty-in');   // nothing to do: a picture, no card
@@ -2270,6 +2412,7 @@ function driveSheet() {
   window._drBody = () => { if ($('#sheet').hidden || $('#shT').textContent !== L('Drive')) { window._drBody = null; return; } b.innerHTML = body(); };
 }
 RETRY.drive = () => loadToday(true);
+RETRY.rem = () => loadRem();
 
 // ---------------------------------------------------------------------  CHORES (Hub routines store, /api/hub/routines)
 // {rules: [{id, title, weekday (Mon = 0) | every_days | monthday, kind? ('money')}], done: {id: last ISO date}, due: [ids due today], days: [{date, due}], now}.
@@ -2374,6 +2517,13 @@ function loadRoutines() {
     S.routines = rtOk(d) ? d : null; LS.set('c:routines', {at: Date.now(), d: S.routines});
   }).catch(() => { /* chores just don't show */ }).finally(() => { S.rtAt = Date.now(); if (seq === S.rtSeq) { renderToday(); renderWk(); syncNotifySoon(); } });
 }
+async function untickChore(id, ds) {
+  const seq = ++S.rtSeq;
+  try { const d = await api('routines', {method: 'POST', json: {id, done: false, date: ds}}); delete S.choreHide[id];
+    if (seq === S.rtSeq && rtOk(d)) { S.routines = d; LS.set('c:routines', {at: Date.now(), d}); }
+    hap('success'); tickRender(); syncNotifySoon(); loadRem(); }   // the "then" step it added goes too
+  catch (e) { fail(e); }
+}
 async function tickChore(b) {
   const id = b.dataset.chore, ds = iso(new Date());
   if (b.classList.contains('done')) return;
@@ -2384,7 +2534,10 @@ async function tickChore(b) {
   try {
     const d = await save;
     if (seq === S.rtSeq && rtOk(d)) { S.routines = d; LS.set('c:routines', {at: Date.now(), d}); }
+    const f = d && d.followup, r = rtOk(d) && d.rules.find(x => x.id === id);
+    if (f && remOk(S.rem) && !S.rem.items.some(x => x.id === f.id)) { S.rem.items.push(f); LS.set('c:rem', {at: Date.now(), d: S.rem}); tickRender(); }
     syncNotifySoon();   // today's 10 AM chore alert goes once everything is ticked
+    toastAct(f ? L('{a} done. {b} is next, at {time}.', {a: r ? r.title : '', b: f.title, time: f.time}) : L('{a} done', {a: r ? r.title : L('Chore')}), L('Undo'), () => untickChore(id, ds));
   } catch (e) {
     delete S.choreHide[id];   // it comes back, quietly
     toast(L(navigator.onLine ? 'Can’t save that. Try again.' : 'No connection'), 'error');
@@ -2392,6 +2545,291 @@ async function tickChore(b) {
   }
 }
 
+// ---------------------------------------------------------------------  REMINDERS (the Hub's own, /api/hub/reminders)
+// {items: [{id, title, level ('important' | 'normal' | 'chore'), list ('' | home | work | money | buy), due (YYYY-MM-DD | null),
+// time (HH:MM | null), repeat ({unit: day | week | month, n} | null), then ({title, after_min} | null), nudge, notes, done
+// (ISO | null), last_done (a repeating one's last tick), from}], now}. Saved on the Hub's server only, never in Apple
+// Reminders. A tick: POST reminders/<id>/done {done} (a repeating one moves on to its next day; "then" adds the next step as
+// a new reminder); Undo sends done: false. The Reminders tab shows them with the chores (routines) due today.
+const remOk = d => !!d && typeof d === 'object' && Array.isArray(d.items);
+S.remHide = {};   // id -> true while a tick is on its way
+S.remSeq = 0;
+const REM_LV = {important: 0, normal: 1, chore: 2};
+const REM_LISTS = [['home', 'Home', 'M4 11.5L12 5l8 6.5M6.5 9.8V19h11V9.8'], ['work', 'Work', 'M4 8h16v11H4zM9 8V5.5h6V8'],
+  ['money', 'Money', 'M12 3.5v17M16.5 7.5c-1-1.4-2.6-2-4.5-2-2.5 0-4 1.3-4 3s1.5 2.6 4 3.2 4.5 1.4 4.5 3.3-1.8 3.2-4.5 3.2c-2 0-3.7-.8-4.6-2.2'],
+  ['buy', 'To buy', 'M5 7h14l-1.4 11.5H6.4zM9 7a3 3 0 0 1 6 0']];
+const remList = k => REM_LISTS.find(x => x[0] === k);
+const remItems = () => remOk(S.rem) ? S.rem.items : [];
+const remOpen = () => remItems().filter(x => x && !x.done && !S.remHide[x.id]);
+function remAt(x) { const d = fromIso(x.due); if (x.time) d.setHours(...x.time.split(':').map(Number)); return d; }
+const remLate = (x, now) => !!x.due && !x.done && (x.time ? remAt(x) < now : x.due < iso(now));
+const remDoneAt = x => x.done || x.last_done || '';
+function remSort(now) { return (a, b) => (REM_LV[a.level] ?? 1) - (REM_LV[b.level] ?? 1) || remLate(b, now) - remLate(a, now)
+  || String(a.due || '9999').localeCompare(String(b.due || '9999')) || String(a.time || '99').localeCompare(String(b.time || '99'))
+  || String(a.created || '').localeCompare(String(b.created || '')); }
+function setRem(d) { if (!remOk(d)) return; S.rem = {items: d.items, now: d.now}; LS.set('c:rem', {at: Date.now(), d: S.rem}); }
+function loadRem() {
+  const seq = ++S.remSeq;
+  return api('reminders').then(d => { if (seq === S.remSeq && !d._cached) setRem(d); })
+    .catch(() => { /* the tab says it can't load */ if (!S.rem) S.remErr = true; })
+    .finally(() => { if (seq === S.remSeq) { renderRem(); renderToday(); syncNotifySoon(); } });
+}
+function repeatText(r) {
+  if (!r) return '';
+  const n = r.n || 1, u = {day: ['Every day', 'Every {n} days'], week: ['Every week', 'Every {n} weeks'], month: ['Every month', 'Every {n} months']}[r.unit];
+  return u ? L(u[n > 1 ? 1 : 0], {n}) : '';
+}
+const afterText = m => m < 60 ? L('{n} min after', {n: m}) : m % 60 ? L('{h} h {m} after', {h: Math.floor(m / 60), m: pad(m % 60)}) : L('{n} h after', {n: m / 60});
+function remWhen(x, now) {
+  if (!x.due) return '';
+  const d = fromIso(x.due), dd = dayDiff(d, now), tm = x.time || '';
+  if (remLate(x, now)) return dd === 0 ? L('Overdue · {time}', {time: tm}) : dd === -1 ? L('Overdue · yesterday') : L('Overdue · {date}', {date: mdDay(d)});
+  const day = dd === 0 ? L('Today') : dd === 1 ? L('Tomorrow') : dd < 7 ? dayName(d) : dayLabel(d);
+  return tm ? `${day} · ${tm}` : day;
+}
+const BELL = SV('<path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 1.5H5z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>');
+const NEXT = SV('<path d="M5 12h12M13 7l5 5-5 5"/>');
+function hremRow(x, now, o = {}) {
+  const late = remLate(x, now), ch = x.level === 'chore', li = remList(x.list);
+  const meta = [remWhen(x, now), repeatText(x.repeat), x.then && x.then.title ? L('then {title}', {title: x.then.title}) : '', !o.noList && li ? L(li[1]) : ''].filter(Boolean).join(' · ');
+  return `<div class="rem hr${late ? ' late' : ''}${ch ? ' cho' : ''}${o.sub ? ' sub' : ''}" data-hr="${esc(x.id)}" role="button" tabindex="0"><button class="ck" data-hrem="${esc(x.id)}" aria-label="${esc(L('{title}: mark as done', {title: x.title}))}">${ckSvg}</button>`
+    + `<div class="t"><span class="nm">${x.level === 'important' ? '<b class="bang">!!</b> ' : ''}${esc(x.title)}</span>${meta ? `<div class="m num">${esc(meta)}</div>` : ''}</div>`
+    + `${x.nudge ? `<span class="nd" aria-label="${L('Keeps nudging')}">${BELL}</span>` : ''}</div>`;
+}
+function choreRuleText(r) {
+  if (Number.isInteger(r.weekday)) return L('Every {day}', {day: dayName(addDays(monday(new Date()), r.weekday))});
+  if (Number.isInteger(r.monthday)) return L('Monthly, on the {n}', {n: r.monthday});
+  return r.every_days === 1 ? L('Every day') : L('Every {n} days', {n: r.every_days});
+}
+function rtRow(r) {
+  const meta = [choreWhy(r), r.then && r.then.title ? L('then {title}', {title: r.then.title}) : ''].filter(Boolean).join(' · ');
+  return `<div class="rem hr cho" data-rt="${esc(r.id)}" role="button" tabindex="0">${choreBtn(r.id, r.title)}<div class="t"><span class="nm">${esc(r.title)}</span><div class="m num">${esc(meta)}</div></div></div>`;
+}
+// What the tab shows, from the reminders and today's chores
+function remModel(now = new Date()) {
+  const td = iso(now), open = remOpen().sort(remSort(now)), wk = iso(addDays(now, 7));
+  const today = open.filter(x => x.level !== 'chore' && x.due && x.due <= td);
+  const chores = open.filter(x => x.level === 'chore' && (!x.due || x.due <= td));
+  const rts = choresOn(td);
+  const later = open.filter(x => x.due && x.due > td);
+  const nodate = open.filter(x => !x.due && x.level !== 'chore');
+  const doneToday = remItems().filter(x => remDoneAt(x).slice(0, 10) === td).length
+    + (rtOk(S.routines) ? Object.values(S.routines.done || {}).filter(d => d === td).length : 0);
+  const late = open.filter(x => remLate(x, now)).length;
+  return {today, chores, rts, nodate, doneToday, late, next: today[0] || chores[0] || null, nextRt: !today.length && !chores.length ? rts[0] || null : null,
+    tomorrow: later.filter(x => x.due === iso(addDays(now, 1))), week: later.filter(x => x.due > iso(addDays(now, 1)) && x.due < wk), far: later.filter(x => x.due >= wk)};
+}
+function renderRem() {
+  const box = $('#remBody'); if (!box) return;
+  if (S.tab !== 'rem') { box.dataset.stale = '1'; return; }
+  delete box.dataset.stale;
+  const now = new Date();
+  if (!remOk(S.rem)) { box.innerHTML = S.remErr ? `<div class="card">${errLine(L('Can’t load your reminders.'), 'rem')}</div>` : '<div class="empty">…</div>'; return; }
+  const m = remModel(now), group = rows => `<div class="card glist">${rows}</div>`;
+  const tile = (k, c, icon, n, label) => `<button class="tile${n ? '' : ' zero'}" data-rtile="${k}" aria-label="${esc(label + ', ' + n)}"><span class="ti" style="--c:${c}">${icon}</span><b>${n}</b><span class="l">${label}</span></button>`;
+  let h = `<div class="tiles rtiles">${tile('today', 'var(--accent)', IC.cal, m.today.length, L('Today'))}${tile('late', 'var(--red)', IC.bang, m.late, L('Overdue'))}`
+    + `${tile('chores', 'var(--orange)', IC.ring, m.chores.length + m.rts.length, L('Chores'))}${tile('done', 'var(--green)', IC.check, m.doneToday, L('Done today'))}</div>`;
+  const nx = m.next || m.nextRt;
+  if (nx) {
+    const isRt = !m.next, late = !isRt && remLate(nx, now);
+    const why = isRt ? choreWhy(nx) : [nx.level === 'important' ? L('Important') : nx.level === 'chore' ? L('Chore') : '', remWhen(nx, now) || L('No date')].filter(Boolean).join(' · ');
+    h += section(L('Next up'), '', `<div class="card rnx${late ? ' late' : ''}${isRt || nx.level === 'chore' ? ' cho' : ''}" ${isRt ? `data-rt="${esc(nx.id)}"` : `data-hr="${esc(nx.id)}"`}>`
+      + `<div class="nt">${!isRt && nx.level === 'important' ? '<b class="bang">!!</b> ' : ''}${esc(nx.title)}</div><div class="nm2 num">${esc(why)}</div>`
+      + (!isRt && nx.then && nx.then.title ? `<div class="nthen">${NEXT}<span>${esc(L('Then {title}, {after}', {title: nx.then.title, after: afterText(nx.then.after_min)}))}</span></div>` : '')
+      + `<div class="nbtn">${isRt ? '' : `<button class="btn" id="rSnooze">${L('Snooze 1 h')}</button>`}<button class="btn pri" id="rNextDone">${L('Done')}</button></div></div>`, '', ' first');
+  }
+  const rest = m.today.filter(x => x !== m.next);
+  if (rest.length || !nx) h += section(L('Today'), rest.length ? L('{n} left', {n: rest.length}) : '',
+    rest.length ? group(rest.map(x => hremRow(x, now)).join('')) : `<div class="card"><div class="empty sm">${L(m.late ? 'Only overdue ones left' : 'Nothing else today')}</div></div>`, '', nx ? '' : ' first');
+  const ch = m.chores.filter(x => x !== m.next), rts = m.rts.filter(r => r !== m.nextRt);
+  h += `<div id="rChores"></div>` + section(L('Chores'), L('Stay here until done'), (ch.length || rts.length ? group(ch.map(x => hremRow(x, now)).join('') + rts.map(rtRow).join(''))
+    : `<div class="card"><div class="empty sm">${L('No chores left today')}</div></div>`), `<p class="foot"><button class="t acc" id="rAllChores">${L('All chores')}</button> · <button class="t acc" id="rAddChore">${L('New chore')}</button></p>`);
+  const up = [[L('Tomorrow'), m.tomorrow], [L('This week'), m.week], [L('Later'), m.far]].filter(x => x[1].length);
+  if (up.length) h += section(L('Coming up'), '', up.map(([t, xs]) => `<div class="glabel rg">${t}</div>${group(xs.map(x => hremRow(x, now)).join(''))}`).join(''));
+  if (m.nodate.length) h += section(L('No date'), '', group(m.nodate.map(x => hremRow(x, now)).join('')));
+  const open = remOpen();
+  h += section(L('Lists'), '', `<div class="group">${REM_LISTS.map(([k, n, p]) => { const c = open.filter(x => x.list === k).length;
+    return `<button class="cell" data-rlist="${k}">${sIco('var(--gray)', SV(`<path d="${p}"/>`))}<div class="main"><div class="t">${L(n)}</div></div><span class="x">${c || ''}</span>${IC.chev}</button>`; }).join('')}</div>`);
+  if (!remItems().length && !m.rts.length) h += `<p class="foot">${L('Tap + to add your first reminder. Pick Important for what can’t slip, Chore for the small things that need to stay in sight.')}</p>`;
+  box.innerHTML = h;
+  remWire(box);
+}
+function remWire(box) {
+  box.querySelectorAll('[data-hr]').forEach(r => r.onclick = e => { if (e.target.closest('.ck,.btn')) return; const x = remItems().find(y => y.id === r.dataset.hr); if (x) remEdit(x); });
+  box.querySelectorAll('[data-rt]').forEach(r => r.onclick = e => { if (e.target.closest('.ck,.btn')) return; const x = rtOk(S.routines) && S.routines.rules.find(y => y.id === r.dataset.rt); if (x) ruleEdit(x); });
+  box.querySelectorAll('[data-rlist]').forEach(b => b.onclick = () => remListSheet(b.dataset.rlist));
+  box.querySelectorAll('[data-rtile]').forEach(b => b.onclick = () => { const k = b.dataset.rtile;
+    if (k === 'done') return remDoneSheet();
+    const el = k === 'chores' ? $('#rChores') : box.querySelector(k === 'late' ? '.rem.late,.rnx.late' : '.rnx,.sec-h');
+    if (el) el.scrollIntoView({behavior: RM.matches ? 'auto' : 'smooth', block: 'center'}); });
+  const sn = box.querySelector('#rSnooze'); if (sn) sn.onclick = () => remSnooze(box.querySelector('.rnx').dataset.hr);
+  const nd = box.querySelector('#rNextDone'); if (nd) nd.onclick = () => { const c = box.querySelector('.rnx'); nd.disabled = true;
+    if (c.dataset.rt) { const b = document.createElement('button'); b.className = 'ck'; b.dataset.chore = c.dataset.rt; c.classList.add('fo'); c.prepend(b); b.hidden = true; tickChore(b); }
+    else { const b = document.createElement('button'); b.className = 'ck'; b.dataset.hrem = c.dataset.hr; c.classList.add('fo'); c.prepend(b); b.hidden = true; tickHrem(b); } };
+  const ac = box.querySelector('#rAllChores'); if (ac) ac.onclick = () => choresSheet();
+  const nc = box.querySelector('#rAddChore'); if (nc) nc.onclick = () => remEdit(null, {level: 'chore'});
+}
+async function tickHrem(b) {
+  if (b.classList.contains('done')) return;
+  const id = b.dataset.hrem, x = remItems().find(y => y.id === id), seq = ++S.remSeq, t = tickRow(b);
+  const save = api(`reminders/${encodeURIComponent(id)}/done`, {method: 'POST', json: {done: true}});
+  save.catch(() => {});
+  await t.gone; S.remHide[id] = true; remRepaint();
+  try {
+    const d = await save; delete S.remHide[id];
+    if (seq === S.remSeq) setRem(d);
+    remRepaint(); syncNotifySoon();
+    const f = d.followup, name = x ? x.title : '';
+    toastAct(f ? L('{a} done. {b} is next, at {time}.', {a: name, b: f.title, time: f.time}) : x && x.repeat ? L('Done. Next: {when}', {when: remWhen(d.item, new Date())}) : L('{a} done', {a: name}),
+      L('Undo'), () => remUndo(id));
+  } catch (e) { delete S.remHide[id]; remRepaint(); fail(e); }
+}
+async function remUndo(id) {
+  try { const d = await api(`reminders/${encodeURIComponent(id)}/done`, {method: 'POST', json: {done: false}}); ++S.remSeq; setRem(d); remRepaint(); syncNotifySoon(); hap('success'); }
+  catch (e) { fail(e); }
+}
+async function remSave(id, json, msg) {
+  const d = await api(id ? `reminders/${encodeURIComponent(id)}` : 'reminders', {method: id ? 'PUT' : 'POST', json});
+  ++S.remSeq; setRem(d); remRepaint(); syncNotifySoon(); if (msg) toast(msg);
+  return d;
+}
+async function remSnooze(id) {
+  const t = new Date(Date.now() + 60 * 6e4); t.setMinutes(Math.ceil(t.getMinutes() / 5) * 5, 0, 0);
+  try { hap('selection'); await remSave(id, {due: iso(t), time: hhmm(t)}, L('Snoozed until {time}', {time: hhmm(t)})); } catch (e) { fail(e); }
+}
+async function remDelete(x) {
+  try {
+    const d = await api(`reminders/${encodeURIComponent(x.id)}`, {method: 'DELETE'});
+    ++S.remSeq; setRem(d); remRepaint(); syncNotifySoon(); closeSheet();
+    toastAct(L('Deleted'), L('Undo'), () => remSave(null, d.removed, L('Back')).catch(fail));
+  } catch (e) { fail(e); }
+}
+// one repaint for the tab, Today's Focus and an open list sheet (rows close up as in Today)
+function remRepaint() { tickRender(); if (window._remSheet) window._remSheet(); }
+const remSeg = (id, opts, on) => `<div class="seg" id="${id}">${opts.map(([v, t]) => `<button type="button" data-v="${v}" class="${v === on ? 'on' : ''}">${t}</button>`).join('')}</div>`;
+const segVal = el => (el.querySelector('button.on') || {dataset: {}}).dataset.v;
+function segWire(el, fn) { el.querySelectorAll('button').forEach(b => b.onclick = () => { el.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); hap('selection'); if (fn) fn(b.dataset.v); }); }
+const AFTER = [15, 30, 60, 90, 120, 180, 240];
+const afterOpts = v => AFTER.concat(AFTER.includes(v) ? [] : [v]).sort((a, b) => a - b).map(m => `<option value="${m}"${m === v ? ' selected' : ''}>${m < 60 ? L('{n} min', {n: m}) : m % 60 ? `${Math.floor(m / 60)} h ${pad(m % 60)}` : L('{n} h', {n: m / 60})}</option>`).join('');
+const REPEATS = [['', 'Never'], ['day:1', 'Every day'], ['day:2', 'Every 2 days'], ['week:1', 'Every week'], ['week:2', 'Every 2 weeks'], ['month:1', 'Every month']];
+function remEdit(x, preset = {}) {
+  const isNew = !x, r = x || {level: 'normal', list: '', due: iso(new Date()), time: null, repeat: null, then: null, nudge: false, notes: '', ...preset};
+  const rep = r.repeat ? `${r.repeat.unit}:${r.repeat.n}` : '', reps = REPEATS.some(o => o[0] === rep) ? REPEATS : REPEATS.concat([[rep, repeatText(r.repeat)]]);
+  const hint = lv => lv === 'chore' ? L('Chores sit in their own short list and stay there until you tick them.') : lv === 'important' ? L('Important ones come first everywhere, in red when they’re late.') : L('A plain reminder, sorted by its day and time.');
+  const b = openSheet(L(isNew ? (r.level === 'chore' ? 'New chore' : 'New reminder') : 'Reminder'), `<div class="group"><div class="field"><input id="rT" type="text" placeholder="${L('Title')}" value="${esc(r.title || '')}" maxlength="200" autocomplete="off" style="text-align:left"></div>
+    <div class="field"><input id="rN" type="text" placeholder="${L('Notes')}" value="${esc(r.notes || '')}" maxlength="2000" autocomplete="off" style="text-align:left"></div></div>
+    <div class="glabel">${L('How important')}</div>${remSeg('rLv', [['important', L('Important')], ['normal', L('Normal')], ['chore', L('Chore')]], r.level)}<p class="foot rhint" id="rHint">${hint(r.level)}</p>
+    <div class="group"><label class="field"><span class="lb">${L('Day')}</span><input type="checkbox" class="sw" id="rHasD"${r.due ? ' checked' : ''}></label>
+      <div class="field" id="rDRow"${r.due ? '' : ' hidden'}><div class="qd" id="rQd"><button type="button" data-d="0">${L('Today')}</button><button type="button" data-d="1">${L('Tomorrow')}</button><button type="button" data-d="7">${L('In a week')}</button></div><input type="date" id="rD" value="${esc(r.due || iso(new Date()))}"></div>
+      <label class="field"><span class="lb">${L('Time')}</span><input type="checkbox" class="sw" id="rHasT"${r.time ? ' checked' : ''}></label>
+      <div class="field" id="rTRow"${r.time ? '' : ' hidden'}><span class="lb">${L('At')}</span><input type="time" id="rTm" value="${esc(r.time || '09:00')}"></div>
+      <div class="field"><span class="lb">${L('Repeat')}</span><select id="rRep">${reps.map(([v, t]) => `<option value="${v}"${v === rep ? ' selected' : ''}>${L(t)}</option>`).join('')}</select></div>
+      <div class="field"><span class="lb">${L('List')}</span><select id="rLi"><option value="">${L('None')}</option>${REM_LISTS.map(([k, n]) => `<option value="${k}"${k === r.list ? ' selected' : ''}>${L(n)}</option>`).join('')}</select></div></div>
+    <div class="glabel">${L('Then')}</div><div class="group"><div class="field"><input id="rTh" type="text" placeholder="${L('Next step, like Fold clothes')}" value="${esc((r.then && r.then.title) || '')}" maxlength="200" autocomplete="off" style="text-align:left"></div>
+      <div class="field"><span class="lb">${L('When')}</span><select id="rThA">${afterOpts((r.then && r.then.after_min) || 60)}</select></div></div>
+    <p class="foot rhint">${L('When you tick this one, the next step shows up as its own reminder, that long after.')}</p>
+    <div class="group"><label class="field"><span class="lb">${L('Keep nudging')}</span><input type="checkbox" class="sw" id="rNg"${r.nudge ? ' checked' : ''}></label></div>
+    <p class="foot rhint">${L('An alert every 2 h on its day until 21:00, until you tick it.')}</p>
+    ${isNew ? '' : `<div class="btns"><button class="btn bad" id="rDel">${L('Delete reminder')}</button></div>`}`,
+    {left: 'Cancel', right: 'Save', onRight: async () => {
+      const title = $('#rT').value.trim(); if (!title) { $('#rT').focus(); return toast(L('Give it a title')); }
+      const hasD = $('#rHasD').checked, hasT = $('#rHasT').checked, rv = $('#rRep').value, th = $('#rTh').value.trim();
+      const json = {title, notes: $('#rN').value, level: segVal($('#rLv')), list: $('#rLi').value,
+        due: hasD || hasT ? $('#rD').value || iso(new Date()) : null, time: hasT ? $('#rTm').value || null : null,
+        repeat: rv ? {unit: rv.split(':')[0], n: +rv.split(':')[1]} : null, then: th ? {title: th, after_min: +$('#rThA').value} : null, nudge: $('#rNg').checked};
+      $('#shR').disabled = true;
+      try { await remSave(isNew ? null : r.id, json); hap('success'); closeSheet(); }
+      catch (e) { fail(e); } finally { $('#shR').disabled = false; }
+    }});
+  segWire(b.querySelector('#rLv'), v => { $('#rHint').textContent = hint(v); });
+  const sync = () => { $('#rDRow').hidden = !$('#rHasD').checked; $('#rTRow').hidden = !$('#rHasT').checked; if ($('#rHasT').checked && !$('#rHasD').checked) { $('#rHasD').checked = true; $('#rDRow').hidden = false; } };
+  $('#rHasD').onchange = () => { if (!$('#rHasD').checked) $('#rHasT').checked = false; sync(); }; $('#rHasT').onchange = sync;
+  b.querySelectorAll('#rQd button').forEach(q => q.onclick = () => { $('#rD').value = iso(addDays(new Date(), +q.dataset.d)); hap('selection'); });
+  const del = b.querySelector('#rDel'); if (del) del.onclick = () => remDelete(r);
+  if (isNew) setTimeout(() => $('#rT').focus(), 350);
+}
+function remListSheet(k) {
+  const li = remList(k);
+  const body = () => { const now = new Date(), xs = remOpen().filter(x => x.list === k).sort(remSort(now));
+    return (xs.length ? `<div class="card glist">${xs.map(x => hremRow(x, now, {noList: true})).join('')}</div>` : `<div class="empty">${L('Nothing in this list')}</div>`)
+      + `<div class="btns"><button class="btn" id="rLAdd">${L('New reminder in {list}', {list: L(li[1])})}</button></div>`; };
+  const paint = () => { const b = $('#shB'); if (!b || $('#shT').textContent !== L(li[1])) return (window._remSheet = null);
+    b.innerHTML = body(); remWire(b); b.querySelector('#rLAdd').onclick = () => remEdit(null, {list: k}); };
+  SHEET_RE = () => remListSheet(k);
+  openSheet(L(li[1]), body()); window._remSheet = paint; paint();
+}
+function remDoneSheet() {
+  const body = () => { const now = new Date(), td = iso(now), xs = remItems().filter(x => remDoneAt(x)).sort((a, b) => remDoneAt(b).localeCompare(remDoneAt(a)));
+    if (!xs.length) return `<div class="empty">${L('Nothing done yet')}</div>`;
+    const row = x => { const at = new Date(remDoneAt(x)), when = remDoneAt(x).slice(0, 10) === td ? hhmm(at) : dayLabel(at);
+      return `<div class="cell"><div class="main"><div class="t">${esc(x.title)}</div><div class="m num">${esc(when + (x.repeat ? ' · ' + L('Next: {when}', {when: remWhen(x, now)}) : ''))}</div></div>${x.done || (x.last_done || '').slice(0, 10) === td ? `<button class="pill" data-undo="${esc(x.id)}">${L('Undo')}</button>` : ''}</div>`; };
+    return `<div class="group">${xs.map(row).join('')}</div><p class="foot">${L('Done reminders stay here 30 days. Undo puts one back on your list.')}</p>`; };
+  const paint = () => { const b = $('#shB'); if (!b || $('#shT').textContent !== L('Done')) return (window._remSheet = null);
+    b.innerHTML = body(); b.querySelectorAll('[data-undo]').forEach(x => x.onclick = () => { x.disabled = true; remUndo(x.dataset.undo); }); };
+  SHEET_RE = () => remDoneSheet();
+  openSheet(L('Done'), body()); window._remSheet = paint; paint();
+}
+// ---------- chores (routine rules) from the Reminders tab: POST/PUT/DELETE routines/rules[/<id>]
+function setRoutines(d) { if (!rtOk(d)) return; ++S.rtSeq; S.routines = d; LS.set('c:routines', {at: Date.now(), d}); }
+function choresSheet() {
+  const body = () => { const rs = rtOk(S.routines) ? S.routines.rules : [];
+    return `<div class="group">${rs.map(r => `<button class="cell" data-rule="${esc(r.id)}"><div class="main"><div class="t">${esc(r.title)}</div><div class="m">${esc([choreRuleText(r), r.then && r.then.title ? L('then {title}', {title: r.then.title}) : ''].filter(Boolean).join(' · '))}</div></div>${IC.chev}</button>`).join('')}</div>
+      <div class="btns"><button class="btn" id="rNewRule">${L('New repeating chore')}</button></div><p class="foot">${L('These come back on their own schedule. A one-off chore is a reminder set to Chore.')}</p>`; };
+  const paint = () => { const b = $('#shB'); if (!b || $('#shT').textContent !== L('All chores')) return (window._remSheet = null);
+    b.innerHTML = body(); b.querySelectorAll('[data-rule]').forEach(x => x.onclick = () => ruleEdit(S.routines.rules.find(r => r.id === x.dataset.rule)));
+    b.querySelector('#rNewRule').onclick = () => ruleEdit(null); };
+  SHEET_RE = () => choresSheet();
+  openSheet(L('All chores'), body()); window._remSheet = paint; paint();
+}
+function ruleEdit(r) {
+  if (r === undefined) return;
+  const isNew = !r, x = r || {title: '', weekday: (new Date().getDay() + 6) % 7};
+  const how = Number.isInteger(x.weekday) ? 'week' : Number.isInteger(x.monthday) ? 'month' : 'every';
+  const days = [0, 1, 2, 3, 4, 5, 6].map(i => `<option value="${i}"${i === x.weekday ? ' selected' : ''}>${esc(dayName(addDays(monday(new Date()), i)))}</option>`).join('');
+  const nums = (lo, hi, v) => Array.from({length: hi - lo + 1}, (_, i) => i + lo).map(n => `<option value="${n}"${n === v ? ' selected' : ''}>${n}</option>`).join('');
+  const b = openSheet(L(isNew ? 'New chore' : 'Chore'), `<div class="group"><div class="field"><input id="cT" type="text" placeholder="${L('Title')}" value="${esc(x.title)}" maxlength="80" autocomplete="off" style="text-align:left"></div></div>
+    <div class="glabel">${L('How often')}</div>${remSeg('cHow', [['week', L('Weekly')], ['every', L('Every few days')], ['month', L('Monthly')]], how)}
+    <div class="group"><div class="field" data-h="week"><span class="lb">${L('On')}</span><select id="cWd">${days}</select></div>
+      <div class="field" data-h="every"><span class="lb">${L('Days after the last tick')}</span><select id="cEv">${nums(1, 60, x.every_days || 3)}</select></div>
+      <div class="field" data-h="month"><span class="lb">${L('Day of the month')}</span><select id="cMd">${nums(1, 28, x.monthday || 1)}</select></div></div>
+    <div class="glabel">${L('Then')}</div><div class="group"><div class="field"><input id="cTh" type="text" placeholder="${L('Next step, like Fold clothes')}" value="${esc((x.then && x.then.title) || '')}" maxlength="200" autocomplete="off" style="text-align:left"></div>
+      <div class="field"><span class="lb">${L('When')}</span><select id="cThA">${afterOpts((x.then && x.then.after_min) || 60)}</select></div></div>
+    <p class="foot rhint">${L('Ticking this chore adds the next step as its own chore, that long after.')}</p>
+    ${isNew ? '' : `<div class="btns"><button class="btn bad" id="cDel">${L('Delete chore')}</button></div>`}`,
+    {left: 'Cancel', right: 'Save', onRight: async () => {
+      const title = $('#cT').value.trim(); if (!title) { $('#cT').focus(); return toast(L('Give it a title')); }
+      const h = segVal($('#cHow')), th = $('#cTh').value.trim();
+      const json = {title, weekday: h === 'week' ? +$('#cWd').value : null, every_days: h === 'every' ? +$('#cEv').value : null, monthday: h === 'month' ? +$('#cMd').value : null,
+        then: th ? {title: th, after_min: +$('#cThA').value} : null};
+      $('#shR').disabled = true;
+      try { const d = await api(isNew ? 'routines/rules' : `routines/rules/${encodeURIComponent(x.id)}`, {method: isNew ? 'POST' : 'PUT', json});
+        setRoutines(d); hap('success'); tickRender(); syncNotifySoon(); choresSheet(); }
+      catch (e) { fail(e); } finally { $('#shR').disabled = false; }
+    }, onLeft: () => choresSheet()});
+  const show = v => b.querySelectorAll('[data-h]').forEach(f => f.hidden = f.dataset.h !== v);
+  segWire(b.querySelector('#cHow'), show); show(how);
+  const del = b.querySelector('#cDel'); if (del) del.onclick = async () => {
+    try { const d = await api(`routines/rules/${encodeURIComponent(x.id)}`, {method: 'DELETE'}); setRoutines(d); tickRender(); syncNotifySoon(); choresSheet();
+      toastAct(L('Deleted'), L('Undo'), async () => { try { setRoutines(await api('routines/rules', {method: 'POST', json: d.removed})); tickRender(); syncNotifySoon(); if (window._remSheet) window._remSheet(); } catch (e) { fail(e); } }); }
+    catch (e) { fail(e); } };
+  if (isNew) setTimeout(() => $('#cT').focus(), 350);
+}
+// alerts for the Hub's reminders: same rule as hub._plan_reminders (tests/test_reminders.py)
+function remPlan(now = new Date()) {
+  const N = FOCUS.notify, out = [], today = fromIso(iso(now)), [uh, um] = N.remUntil.split(':').map(Number);
+  for (const x of remItems()) {
+    if (!x || x.done || typeof x.due !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(x.due)) continue;
+    const due = fromIso(x.due); if (isNaN(due) || Math.round((due - today) / 864e5) >= N.days) continue;
+    const day = due > today ? due : today, lv = REM_LV[x.level] !== undefined ? x.level : 'normal';
+    const [h, m] = (typeof x.time === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(x.time) ? x.time : N.remAt[lv]).split(':').map(Number);
+    for (let k = 0; ; k++) {
+      const hh = h + k * N.remEvery; if (k && (hh > uh || (hh === uh && m > um))) break;
+      out.push({id: `rm:${x.id}:${k}`, at: isoAt(day, `${pad(hh)}:${pad(m)}`), title: String(x.title || ''), body: L(k ? 'Still to do' : {important: 'Important', normal: 'Reminder', chore: 'Chore'}[lv])});
+      if (!x.nudge || k >= 8) break;
+    }
+  }
+  return out;
+}
 // ---------------------------------------------------------------------  NOTIFICATIONS (iPhone app only: Hub/Notifier.swift)
 // notify.status -> "authorized" | "provisional" | "denied" | "notDetermined"; notify.set {items: [{id, at, title, body}], ask?,
 // skip: ['bin:<day>' ticked out on this phone]} -> {status, scheduled} replaces the pending bin and chore ones. An older app
@@ -2442,7 +2880,8 @@ function notifyPlan(t, now = new Date()) {
     if (rs.length) out.push({id: 'ch:' + ds, at: isoAt(fromIso(ds), N.chores), title: rs.map(r => r.title).join(', '),
       body: L(chores && money ? 'Chores and a money check' : money ? 'Money check' : 'Today’s chores')});
   }
-  return out.filter(x => new Date(x.at) > now).sort((a, b) => new Date(a.at) - new Date(b.at)).slice(0, 20);
+  try { out.push(...remPlan(now)); } catch (e) { /* the reminders never break the bin and chore alerts */ }
+  return out.filter(x => new Date(x.at) > now).sort((a, b) => new Date(a.at) - new Date(b.at)).slice(0, N.max);
 }
 function syncNotifySoon() { if (!NATIVE) return; clearTimeout(ntT); ntT = setTimeout(() => syncNotify(false), 1000); }
 async function syncNotify(ask = false) {
@@ -2452,7 +2891,7 @@ async function syncNotify(ask = false) {
     const st = await native('notify.status'); if (typeof st !== 'string') return;
     NOTIFY = st;
     const t = S.today;   // a plan without the calendar or the chores would wipe good alerts: wait for both (a tap sends what's there)
-    if (!ask && (!ntOk(st) || !t || !t.calendar || t.calendar.error || !rtOk(S.routines))) return;
+    if (!ask && (!ntOk(st) || !t || !t.calendar || t.calendar.error || !rtOk(S.routines) || !remOk(S.rem))) return;
     const items = notifyPlan(t || {}, new Date()), key = JSON.stringify(items);
     if (!ask && key === ntLast) return;
     const r = await native('notify.set', {items, ask: !!ask, skip: binOut().map(d => 'bin:' + d)});
@@ -2663,10 +3102,10 @@ function renderToday() {
   if (S.tab !== 'today') return;
   if (!S.today) { $('#today').innerHTML = ilSkel.today(); updateMini(); return; }   // first load only: the real rows resolve over it
   const t = S.today, now = new Date(), items = focusItems(t, now);
-  ilReveal($('#today'), weatherLine(t.weather) + tilesHtml(t, items, now) + focusCard(t, items) + (setOn('brief') ? briefCard() : '') + wxCard(t, now) + restToday(t, new Set(items.map(x => x.key)), now) + sysRow() + freshLine(+now));
+  ilReveal($('#today'), weatherLine(t.weather) + tilesHtml(t, items, now) + focusCard(t, items) + (setOn('brief') && !briefHidden() ? briefCard() : '') + wxCard(t, now) + restToday(t, new Set(items.map(x => x.key)), now) + sysRow() + freshLine(+now));
   rollIfChanged('focusN', $('#today .sec-h.key .more')); rollIfChanged('temp', $('#tWx .temp'));   // a changed count or temperature rolls in
-  const tp = $('#tPlay'); if (tp) tp.onclick = e => { e.stopPropagation(); tapPlay(() => togglePlay(cardEp())); };   // a remote for the one player
-  const tb = $('#tBrief'); if (tb) tb.onclick = () => openFromShow(cardEp());
+  const tp = $('#tPlay'); if (tp) tp.onclick = e => { e.stopPropagation(); if ($('#tBrief').dataset.swiped) return; tapPlay(() => togglePlay(cardEp())); };   // a remote for the one player
+  const tb = $('#tBrief'); if (tb) { tb.onclick = () => { if (!tb.dataset.swiped) openFromShow(cardEp()); }; briefSwipe(tb); }
   const tw = $('#tWx'); if (tw) tw.onclick = () => showTab('week');
   $$('#today [data-go]').forEach(b => b.onclick = () => b.dataset.go === 'status' ? statusSheet() : b.dataset.go === 'drive' ? driveSheet() : b.dataset.go === 'alert' ? alertSheet() : b.dataset.go === 'notify' ? askNotify() : showTab(b.dataset.go));
   const td = $('#tDrive'); if (td) td.onclick = () => driveSheet();
@@ -2678,6 +3117,50 @@ function renderToday() {
     if (k === 'week') return showTab('week'); if (k === 'done') return doneSheet();
     const h = $('#today .sec-h.key'); if (h) h.scrollIntoView({behavior: RM.matches ? 'auto' : 'smooth', block: 'start'}); });
   updateBriefCard(); updateMini();
+}
+// Swipe left on the brief card clears it until the next brief lands. Kept on this device: 'briefHid' = the
+// newest episode's id when it was cleared, so a new episode brings the card back. 1:1 with the finger, left only;
+// past 40% of the card or a quick flick it slides out and folds away (Undo in the toast), otherwise it springs back.
+const briefHidden = () => { const e = S.episodes[0]; return !!e && LS.get('briefHid', '') === e.id; };
+function briefSwipe(el) {
+  let x0 = null, y0 = 0, t0 = 0, dx = 0, id = null, mode = null;
+  el.addEventListener('pointerdown', e => { if (e.button > 0) return; x0 = e.clientX; y0 = e.clientY; t0 = performance.now(); dx = 0; id = e.pointerId; mode = null; });
+  el.addEventListener('pointermove', e => {
+    if (x0 === null || e.pointerId !== id) return;
+    const mx = e.clientX - x0, my = e.clientY - y0;
+    if (!mode) {
+      if (Math.abs(mx) < 8 && Math.abs(my) < 8) return;
+      mode = mx < 0 && Math.abs(mx) > Math.abs(my) * 1.2 ? 'x' : 'y';
+      if (mode === 'x') { el.classList.add('swiping'); el.removeAttribute('data-press'); try { el.setPointerCapture(id); } catch (_) {} }
+    }
+    if (mode !== 'x') return;
+    dx = Math.min(0, mx); el.style.transform = `translateX(${dx}px)`; el.style.opacity = String(1 - Math.min(.6, -dx / el.offsetWidth));
+  });
+  const end = e => {
+    if (x0 === null || (e && e.pointerId !== id)) return; x0 = null;
+    if (mode !== 'x') return;
+    el.dataset.swiped = '1'; setTimeout(() => { delete el.dataset.swiped; }, 350);   // the click that follows a swipe isn't a tap
+    el.classList.remove('swiping');
+    const v = -dx / Math.max(1, performance.now() - t0);
+    if (-dx > el.offsetWidth * .4 || (v > .6 && -dx > 40)) clearBrief(el);
+    else { el.style.transform = ''; el.style.opacity = ''; }
+  };
+  el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
+}
+function clearBrief(el) {
+  const ep = S.episodes[0]; if (!ep) return;
+  hap('medium');
+  const go = () => { LS.set('briefHid', ep.id); renderToday(); };
+  toastAct(L('Brief cleared until the next one'), L('Undo'), () => { LS.set('briefHid', ''); renderToday(); hap('selection'); });
+  if (RM.matches) return go();
+  const a = el.animate([{transform: el.style.transform || 'none', opacity: el.style.opacity || 1}, {transform: `translateX(${-el.offsetWidth - 40}px)`, opacity: 0}],
+    {duration: 200, easing: EASE, fill: 'forwards'});
+  a.onfinish = () => {
+    const cs = getComputedStyle(el), h = el.offsetHeight; el.style.overflow = 'hidden';
+    const f = el.animate([{height: h + 'px', marginTop: cs.marginTop, paddingTop: cs.paddingTop, paddingBottom: cs.paddingBottom},
+      {height: '0px', marginTop: '0px', paddingTop: '0px', paddingBottom: '0px'}], {duration: 260, easing: EASE, fill: 'forwards'});
+    f.onfinish = f.oncancel = go;
+  };
 }
 // The brief card is a live view of the Brief tab's player: same audio element, same position.
 const cardEp = () => (cur && touched && S.episodes.find(e => e.id === cur.id)) || S.episodes[0];
@@ -2709,6 +3192,7 @@ function updateBriefCard(throttled) {
 }
 async function loadToday(fresh) {
   loadRoutines();   // chores: in parallel, never waited on
+  loadRem();        // the Hub's own reminders: same
   S.todayTry = Date.now();   // a refresh under way: no "Updated" line for its first 5 s, so a cold open never flashes it
   setTimeout(() => { if (S.todayTry) renderToday(); }, 5200);   // still waiting after 5 s: say how old Today is
   try {
@@ -2739,7 +3223,7 @@ window.hubNativeChanged = () => liveReminders(true);   // the app calls this whe
 // glides from where it was (FLIP on transform). Reduced motion: no fold and no glide.
 function tickRow(b) {
   b.classList.add('done'); hap('success');
-  const row = b.closest('.rem,.fo'); if (row) row.classList.add('ticked');
+  const row = b.closest('.rem,.fo,.rnx'); if (row) row.classList.add('ticked');
   const gone = new Promise(res => setTimeout(() => {
     if (row) row.classList.add('gone');
     setTimeout(() => {
@@ -2755,12 +3239,12 @@ function tickRow(b) {
 }
 const untick = (b, row) => { b.classList.remove('done'); if (row) { row.classList.remove('ticked', 'gone'); row.style.overflow = ''; row.getAnimations().forEach(x => x.cancel()); } };
 function tickRender() {
-  const box = S.tab === 'week' ? $('#wkBody') : S.tab === 'today' ? $('#today') : null;
-  const LEAF = '.wstrip,.nxt,.wmore,.wpast,.fo,.rem,.ev,.sec-h,.wxc,.drv,.brief,.foot,.wd-h,.chl,.wwarn,.errl,.wk-sep,.now';
+  const box = S.tab === 'week' ? $('#wkBody') : S.tab === 'today' ? $('#today') : S.tab === 'rem' ? $('#remBody') : null;
+  const LEAF = '.wstrip,.nxt,.wmore,.wpast,.fo,.rem,.ev,.sec-h,.wxc,.drv,.brief,.foot,.wd-h,.chl,.wwarn,.errl,.wk-sep,.now,.rnx,.glabel,.tiles';
   const keyed = () => { const seen = {}, m = new Map(); if (box) for (const el of box.querySelectorAll(LEAF)) {
     const k = el.className.split(' ')[0] + '|' + el.textContent.replace(/\s+/g, ' ').trim().slice(0, 90); const n = seen[k] = (seen[k] || 0) + 1; m.set(k + '#' + n, el); } return m; };
   const before = new Map(); if (box && !RM.matches) for (const [k, el] of keyed()) before.set(k, el.getBoundingClientRect().top);
-  renderToday(); renderWk();
+  renderToday(); renderWk(); renderRem();
   if (!box || RM.matches) return;
   for (const [k, el] of keyed()) {
     if (el.parentElement && el.parentElement.closest(LEAF)) continue;   // nested in a moving row: it rides along
@@ -2774,6 +3258,7 @@ document.addEventListener('click', async e => {
   e.preventDefault(); e.stopPropagation();
   if (b.dataset.bin) return tickBin(b);
   if (b.dataset.chore) return tickChore(b);
+  if (b.dataset.hrem) return tickHrem(b);
   if (b.dataset.run) return tickRun(b);
   if (b.dataset.uid) return tickEvent(b);
   if (b.classList.contains('done')) return;
@@ -3885,6 +4370,9 @@ function paintCached() {
   S.status = LS.get('c:status', null);
   const rt = LS.get('c:routines', null);
   if (rt && rtOk(rt.d) && Date.now() - rt.at < 36 * 3600e3) S.routines = rt.d;
+  const rc = LS.get('c:rem', null);
+  if (rc && remOk(rc.d)) S.rem = rc.d;
+  if (S.tab === 'rem') renderRem();
   const cl = LS.get('c:changelog', null);
   if (cl && clOk(cl.d)) { S.changelog = cl.d; S.clAt = cl.at; renderNewPill(); }
   if (S.today) { renderToday(); renderWk(); if (NATIVE) liveReminders(true); }
@@ -4256,7 +4744,7 @@ function notifSheet() {
     const items = ((d && d.items) || notifyPlan(S.today || {}, now)).filter(x => x && x.at && !skip.has(x.id) && new Date(x.at) > now)
       .sort((a, b) => new Date(a.at) - new Date(b.at));
     if (!items.length) return `<div class="empty">${L('Nothing scheduled')}</div>`;
-    const kind = id => String(id).startsWith('bin:') ? ['var(--green)', IC.bin] : String(id).startsWith('ch:') ? ['var(--accent)', IC.check] : ['var(--orange)', IC.car];
+    const kind = id => String(id).startsWith('bin:') ? ['var(--green)', IC.bin] : String(id).startsWith('ch:') ? ['var(--accent)', IC.check] : String(id).startsWith('rm:') ? ['var(--accent)', IC.ring] : ['var(--orange)', IC.car];
     const days = {}; for (const x of items) { const at = new Date(x.at), k = iso(at); (days[k] || (days[k] = [])).push(x); }
     return '<div class="st">' + Object.entries(days).map(([k, xs]) => {
       const day = fromIso(k), lbl = k === iso(now) ? L('Today') : k === iso(addDays(now, 1)) ? L('Tomorrow') : dayLabel(day);
