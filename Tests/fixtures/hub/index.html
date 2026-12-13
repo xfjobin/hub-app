@@ -826,6 +826,8 @@ nav#tabs button svg{width:25px;height:25px}
 /* the avatar (Settings), right of the globe */
 #me{position:absolute;right:16px;top:calc(var(--st) + 4px);width:36px;height:36px;border-radius:50%;pointer-events:auto;display:grid;place-items:center;
   background:linear-gradient(180deg,#A5A5AB,#6B6B72);color:#fff;font-size:.78rem;font-weight:600;letter-spacing:.02em;transition:transform var(--t-press) var(--spring)}
+/* his profile photo (avatar.jpg, served by the server only) covers the initials; the initials stay if it's missing */
+#me img.av,.st-av img.av{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%;outline:.5px solid var(--sep);outline-offset:-.5px}
 #me::after{content:"";position:absolute;inset:-4px}
 #lang{right:60px}
 body[data-tab=notes] #me,body[data-tab=hours] #me{display:none}
@@ -889,7 +891,7 @@ span.tile{display:block}
 .sico{width:29px;height:29px;border-radius:7px;display:grid;place-items:center;color:#fff;background:var(--c,var(--gray));flex:none}
 .sico svg{width:18px;height:18px}
 .st-me{display:flex;align-items:center;gap:14px;padding:14px 16px}
-.st-av{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(180deg,#A5A5AB,#6B6B72);color:#fff;font-size:1.35rem;font-weight:600;flex:none}
+.st-av{position:relative;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(180deg,#A5A5AB,#6B6B72);color:#fff;font-size:1.35rem;font-weight:600;flex:none}
 .st-me .t{font-size:1.18rem;font-weight:600}
 .st-me .m{font-size:.82rem;color:var(--mu);display:flex;align-items:center;gap:6px;margin-top:3px}
 .sdot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);flex:none}
@@ -945,7 +947,7 @@ span.tile{display:block}
     <audio id="audio" preload="auto" playsinline></audio>
 </div>
 
-<header id="bar"><div id="barT"></div><button class="gbtn" id="act" aria-label="Add" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button><button class="gbtn" id="lang" aria-label="Language" data-la><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.3 2.4 3.5 5.2 3.5 8.5s-1.2 6.1-3.5 8.5c-2.3-2.4-3.5-5.2-3.5-8.5s1.2-6.1 3.5-8.5z"/></svg></button><button id="me" aria-label="Settings" data-la>XJ</button></header>
+<header id="bar"><div id="barT"></div><button class="gbtn" id="act" aria-label="Add" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button><button class="gbtn" id="lang" aria-label="Language" data-la><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.3 2.4 3.5 5.2 3.5 8.5s-1.2 6.1-3.5 8.5c-2.3-2.4-3.5-5.2-3.5-8.5s1.2-6.1 3.5-8.5z"/></svg></button><button id="me" aria-label="Settings" data-la>XJ<img class="av" src="avatar.jpg" alt="" onerror="this.remove()"></button></header>
 
 <div id="mini" class="il-mini" hidden><div class="il-mini-c">
   <img class="il-mini-art" src="icon-180.png" width="40" height="40" alt="">
@@ -3898,7 +3900,7 @@ const shSec = t => `<div class="sec-h"><h2>${t}</h2></div>`;
 function settingsSheet() {
   const body = () => {
     const n = sysProblems(), st = S.status, cl = S.changelog, e0 = clOk(cl) && cl.entries[0], d0 = e0 && clDate(e0.date);
-    const me = `<div class="group"><div class="st-me"><span class="st-av">XJ</span><div><div class="t">Xavier Jobin</div><div class="m"><i class="sdot${n === null ? ' wait' : n ? ' bad' : ''}"></i>${
+    const me = `<div class="group"><div class="st-me"><span class="st-av">XJ<img class="av" src="avatar.jpg" alt="" onerror="this.remove()"></span><div><div class="t">Xavier Jobin</div><div class="m"><i class="sdot${n === null ? ' wait' : n ? ' bad' : ''}"></i>${
       n === null ? L('Checking…') : n ? L(n > 1 ? '{n} problems' : '{n} problem', {n}) : L('Everything is connected')}</div></div></div></div>`;
     const general = shSec(L('General')) + `<div class="group"><div class="cell">${sIco('var(--accent)', IC.half)}<div class="main"><div class="t">${L('Appearance')}</div></div></div>`
       + sSeg('stTheme', themeNow(), [['system', L('System')], ['dark', L('Dark')], ['light', L('Light')]])
