@@ -991,8 +991,8 @@ span.tile{display:block}
 .wadd svg{width:16px;height:16px}
 /* Reminders tab (the Hub's own reminders + chores) */
 .rtiles{margin-top:4px}
-.rem.hr{cursor:default}
-.rem.hr .nm{font-weight:500}
+.rem.hrm{cursor:default}
+.rem.hrm .nm{font-weight:500}
 .rem .bang{color:var(--red);font-weight:700;margin-right:1px}
 .rem.cho .ck{border-color:var(--orange)}
 .rem.late.cho .ck{border-color:var(--red)}
@@ -1019,6 +1019,25 @@ span.tile{display:block}
 .qd button{flex:none;height:32px;padding:0 10px;border-radius:var(--r-s);background:var(--fill);font-size:.82rem;font-weight:600;color:var(--accent-tx)}
 .field select{margin-left:auto;max-width:60%;min-height:36px;padding:0 10px;border-radius:var(--r-s);background:var(--fill);color:var(--tx);font:inherit;font-size:.95rem;border:0;-webkit-appearance:none;appearance:none;text-align:right}
 .field[hidden],.nbtn [hidden]{display:none}
+/* the reminder sheet: grouped rows like Apple's Reminders, no boxes inside boxes */
+.rf-top{padding:2px 16px}
+.rf-title,.rf-notes,.rf-in{display:block;width:100%;background:none;border:0;color:var(--tx);font:inherit;outline:none;-webkit-appearance:none;appearance:none}
+.rf-title:focus,.rf-notes:focus,.rf-in:focus,.rf-sel:focus{outline:none}
+.rf-title{font-size:1.06rem;font-weight:600;padding:14px 0 12px}
+.rf-notes{font-size:.95rem;color:var(--tx2);padding:12px 0 14px;resize:none;overflow:hidden;min-height:46px;line-height:1.35;border-top:.5px solid var(--sep)}
+.rf-in{font-weight:600;padding:2px 0}
+.rf-in::placeholder,.rf-title::placeholder,.rf-notes::placeholder{color:var(--dim);font-weight:400}
+.rf .cell{min-height:54px}
+.rf .cell[hidden],.rf-qd[hidden],.rf-pick[hidden]{display:none}
+.rf .cell>svg{width:14px;height:14px;color:var(--dim);flex:none;margin-left:-4px}
+.rf-sel{background:none;border:0;color:var(--mu);font:inherit;font-size:.95rem;text-align:right;text-align-last:right;-webkit-appearance:none;appearance:none;max-width:55%;padding:6px 0}
+.rf-pick{position:relative;display:inline-block;font-weight:500}
+.rf-pick input{position:absolute;inset:-6px -10px;opacity:0;width:auto;height:auto;margin:0}
+.m.acc{color:var(--accent-tx)}
+.rf-qd{padding:0 14px 12px 55px}
+.rf-qd .seg{margin:0}
+.rf-sp{background:none}
+#rLv{margin-bottom:0}
 </style>
 </head>
 <body data-tab="today">
@@ -1640,6 +1659,10 @@ const FR = {
   'Completed': 'Faits',
   'Headlines translated. The app translates the whole page.': 'Titres traduits. L’app traduit la page au complet.',
   // Reminders tab
+  'Date': 'Date',
+  'Then, like Fold clothes': 'Ensuite, comme Plier le linge',
+  'Shows up': 'Apparaît',
+  'Every 2 h until 21:00, until you tick it': 'Aux 2 h jusqu’à 21 h, jusqu’à ce que tu le coches',
   'Put the {bin} out': 'Sortir le {bin}',
   '{time} · {names} pickup the next day': '{time} · collecte {names} le lendemain',
   'Nothing planned this week': 'Rien de prévu cette semaine',
@@ -2639,7 +2662,7 @@ const NEXT = SV('<path d="M5 12h12M13 7l5 5-5 5"/>');
 function hremRow(x, now, o = {}) {
   const late = remLate(x, now), ch = x.level === 'chore', li = remList(x.list);
   const meta = [remWhen(x, now), repeatText(x.repeat), x.then && x.then.title ? L('then {title}', {title: x.then.title}) : '', !o.noList && li ? L(li[1]) : ''].filter(Boolean).join(' · ');
-  return `<div class="rem hr${late ? ' late' : ''}${ch ? ' cho' : ''}${o.sub ? ' sub' : ''}" data-hr="${esc(x.id)}" role="button" tabindex="0"><button class="ck" data-hrem="${esc(x.id)}" aria-label="${esc(L('{title}: mark as done', {title: x.title}))}">${ckSvg}</button>`
+  return `<div class="rem hrm${late ? ' late' : ''}${ch ? ' cho' : ''}${o.sub ? ' sub' : ''}" data-hr="${esc(x.id)}" role="button" tabindex="0"><button class="ck" data-hrem="${esc(x.id)}" aria-label="${esc(L('{title}: mark as done', {title: x.title}))}">${ckSvg}</button>`
     + `<div class="t"><span class="nm">${x.level === 'important' ? '<b class="bang">!!</b> ' : ''}${esc(x.title)}</span>${meta ? `<div class="m num">${esc(meta)}</div>` : ''}</div>`
     + `${x.nudge ? `<span class="nd" aria-label="${L('Keeps nudging')}">${BELL}</span>` : ''}</div>`;
 }
@@ -2650,7 +2673,7 @@ function choreRuleText(r) {
 }
 function rtRow(r) {
   const meta = [choreWhy(r), r.then && r.then.title ? L('then {title}', {title: r.then.title}) : ''].filter(Boolean).join(' · ');
-  return `<div class="rem hr cho" data-rt="${esc(r.id)}" role="button" tabindex="0">${choreBtn(r.id, r.title)}<div class="t"><span class="nm">${esc(r.title)}</span><div class="m num">${esc(meta)}</div></div></div>`;
+  return `<div class="rem hrm cho" data-rt="${esc(r.id)}" role="button" tabindex="0">${choreBtn(r.id, r.title)}<div class="t"><span class="nm">${esc(r.title)}</span><div class="m num">${esc(meta)}</div></div></div>`;
 }
 // Bin nights from the collection calendar: {pickup day: {cols, names}}
 function remBins(now = new Date()) {
@@ -2667,11 +2690,11 @@ function remBins(now = new Date()) {
 const binsText = b => andList((b.cols.length ? b.cols : ['']).map(binName));
 function binRow(pickup, b, tonight) {
   const names = b.names.join(', ') || L('Collection');
-  if (tonight) return `<div class="rem hr cho">${binBtn(pickup)}<div class="t"><span class="nm">${esc(L('Tonight: put the {bin} out', {bin: binsText(b)}))}</span><div class="m num">${esc(L('{names} pickup tomorrow', {names}))}</div></div></div>`;
-  return `<div class="rem hr sch"><span class="o"${b.rgb ? ` style="border-color:rgb(${b.rgb.join(',')})"` : ''}></span><div class="t"><span class="nm">${esc(L('Put the {bin} out', {bin: binsText(b)}))}</span>`
+  if (tonight) return `<div class="rem hrm cho">${binBtn(pickup)}<div class="t"><span class="nm">${esc(L('Tonight: put the {bin} out', {bin: binsText(b)}))}</span><div class="m num">${esc(L('{names} pickup tomorrow', {names}))}</div></div></div>`;
+  return `<div class="rem hrm sch"><span class="o"${b.rgb ? ` style="border-color:rgb(${b.rgb.join(',')})"` : ''}></span><div class="t"><span class="nm">${esc(L('Put the {bin} out', {bin: binsText(b)}))}</span>`
     + `<div class="m num">${esc(L('{time} · {names} pickup the next day', {time: FOCUS.notify.bin, names}))}</div></div></div>`;
 }
-const schRtRow = r => `<div class="rem hr cho sch" data-rt="${esc(r.id)}" role="button" tabindex="0"><span class="o"></span><div class="t"><span class="nm">${esc(r.title)}</span><div class="m num">${esc(choreRuleText(r))}</div></div></div>`;
+const schRtRow = r => `<div class="rem hrm cho sch" data-rt="${esc(r.id)}" role="button" tabindex="0"><span class="o"></span><div class="t"><span class="nm">${esc(r.title)}</span><div class="m num">${esc(choreRuleText(r))}</div></div></div>`;
 function rtDue(ds) {   // the chores due on a later day (routines ?days=15)
   const R = S.routines; if (!rtOk(R)) return [];
   const day = R.days.find(x => x && x.date === ds);
@@ -2795,20 +2818,22 @@ function remEdit(x, preset = {}) {
   const isNew = !x, r = x || {level: 'normal', list: '', due: iso(new Date()), time: null, repeat: null, then: null, nudge: false, notes: '', ...preset};
   const rep = r.repeat ? `${r.repeat.unit}:${r.repeat.n}` : '', reps = REPEATS.some(o => o[0] === rep) ? REPEATS : REPEATS.concat([[rep, repeatText(r.repeat)]]);
   const hint = lv => lv === 'chore' ? L('Chores sit in their own short list and stay there until you tick them.') : lv === 'important' ? L('Important ones come first everywhere, in red when they’re late.') : L('A plain reminder, sorted by its day and time.');
-  const b = openSheet(L(isNew ? (r.level === 'chore' ? 'New chore' : 'New reminder') : 'Reminder'), `<div class="group"><div class="field"><input id="rT" type="text" placeholder="${L('Title')}" value="${esc(r.title || '')}" maxlength="200" autocomplete="off" style="text-align:left"></div>
-    <div class="field"><input id="rN" type="text" placeholder="${L('Notes')}" value="${esc(r.notes || '')}" maxlength="2000" autocomplete="off" style="text-align:left"></div></div>
-    <div class="glabel">${L('How important')}</div>${remSeg('rLv', [['important', L('Important')], ['normal', L('Normal')], ['chore', L('Chore')]], r.level)}<p class="foot rhint" id="rHint">${hint(r.level)}</p>
-    <div class="group"><label class="field"><span class="lb">${L('Day')}</span><input type="checkbox" class="sw" id="rHasD"${r.due ? ' checked' : ''}></label>
-      <div class="field" id="rDRow"${r.due ? '' : ' hidden'}><div class="qd" id="rQd"><button type="button" data-d="0">${L('Today')}</button><button type="button" data-d="1">${L('Tomorrow')}</button><button type="button" data-d="7">${L('In a week')}</button></div><input type="date" id="rD" value="${esc(r.due || iso(new Date()))}"></div>
-      <label class="field"><span class="lb">${L('Time')}</span><input type="checkbox" class="sw" id="rHasT"${r.time ? ' checked' : ''}></label>
-      <div class="field" id="rTRow"${r.time ? '' : ' hidden'}><span class="lb">${L('At')}</span><input type="time" id="rTm" value="${esc(r.time || '09:00')}"></div>
-      <div class="field"><span class="lb">${L('Repeat')}</span><select id="rRep">${reps.map(([v, t]) => `<option value="${v}"${v === rep ? ' selected' : ''}>${L(t)}</option>`).join('')}</select></div>
-      <div class="field"><span class="lb">${L('List')}</span><select id="rLi"><option value="">${L('None')}</option>${REM_LISTS.map(([k, n]) => `<option value="${k}"${k === r.list ? ' selected' : ''}>${L(n)}</option>`).join('')}</select></div></div>
-    <div class="glabel">${L('Then')}</div><div class="group"><div class="field"><input id="rTh" type="text" placeholder="${L('Next step, like Fold clothes')}" value="${esc((r.then && r.then.title) || '')}" maxlength="200" autocomplete="off" style="text-align:left"></div>
-      <div class="field"><span class="lb">${L('When')}</span><select id="rThA">${afterOpts((r.then && r.then.after_min) || 60)}</select></div></div>
-    <p class="foot rhint">${L('When you tick this one, the next step shows up as its own reminder, that long after.')}</p>
-    <div class="group"><label class="field"><span class="lb">${L('Keep nudging')}</span><input type="checkbox" class="sw" id="rNg"${r.nudge ? ' checked' : ''}></label></div>
-    <p class="foot rhint">${L('An alert every 2 h on its day until 21:00, until you tick it.')}</p>
+  const ico = (c, path) => sIco(c, SV(path));
+  const I_CAL = '<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M8.5 3v4M15.5 3v4"/>', I_CLK = '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>';
+  const I_REP = '<path d="M17 3l3 3-3 3"/><path d="M4 12V10a4 4 0 0 1 4-4h12M7 21l-3-3 3-3"/><path d="M20 12v2a4 4 0 0 1-4 4H4"/>', I_LIST = '<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/>';
+  const b = openSheet(L(isNew ? (r.level === 'chore' ? 'New chore' : 'New reminder') : 'Reminder'), `<div class="group rf-top"><input id="rT" class="rf-title" type="text" placeholder="${L('Title')}" value="${esc(r.title || '')}" maxlength="200" autocomplete="off">
+    <textarea id="rN" class="rf-notes" rows="1" placeholder="${L('Notes')}" maxlength="2000">${esc(r.notes || '')}</textarea></div>
+    ${remSeg('rLv', [['important', L('Important')], ['normal', L('Normal')], ['chore', L('Chore')]], r.level)}<p class="foot rhint" id="rHint">${hint(r.level)}</p>
+    <div class="group rf">
+      <div class="cell">${ico('var(--red)', I_CAL)}<div class="main"><div class="t">${L('Date')}</div><div class="m acc rf-pick" id="rDSubW"${r.due ? '' : ' hidden'}><span id="rDSub"></span><input type="date" id="rD" value="${esc(r.due || iso(new Date()))}" aria-label="${L('Date')}"></div></div><input type="checkbox" class="sw" id="rHasD"${r.due ? ' checked' : ''} aria-label="${L('Date')}"></div>
+      <div class="rf-qd" id="rDRow"${r.due ? '' : ' hidden'}>${remSeg('rQd', [['0', L('Today')], ['1', L('Tomorrow')], ['7', L('In a week')]], '')}</div>
+      <div class="cell">${ico('var(--accent)', I_CLK)}<div class="main"><div class="t">${L('Time')}</div><div class="m acc rf-pick" id="rTSubW"${r.time ? '' : ' hidden'}><span id="rTSub"></span><input type="time" id="rTm" value="${esc(r.time || '09:00')}" aria-label="${L('Time')}"></div></div><input type="checkbox" class="sw" id="rHasT"${r.time ? ' checked' : ''} aria-label="${L('Time')}"></div>
+      <label class="cell">${ico('var(--gray)', I_REP)}<div class="main"><div class="t">${L('Repeat')}</div></div><select id="rRep" class="rf-sel">${reps.map(([v, t]) => `<option value="${v}"${v === rep ? ' selected' : ''}>${L(t)}</option>`).join('')}</select>${IC.chev}</label>
+      <label class="cell">${ico('var(--gray)', I_LIST)}<div class="main"><div class="t">${L('List')}</div></div><select id="rLi" class="rf-sel"><option value="">${L('None')}</option>${REM_LISTS.map(([k, n]) => `<option value="${k}"${k === r.list ? ' selected' : ''}>${L(n)}</option>`).join('')}</select>${IC.chev}</label></div>
+    <div class="group rf">
+      <div class="cell">${sIco('var(--gray)', NEXT)}<div class="main"><input id="rTh" class="rf-in" type="text" placeholder="${L('Then, like Fold clothes')}" value="${esc((r.then && r.then.title) || '')}" maxlength="200" autocomplete="off"></div></div>
+      <label class="cell" id="rThRow"${r.then && r.then.title ? '' : ' hidden'}><span class="sico rf-sp"></span><div class="main"><div class="t">${L('Shows up')}</div></div><select id="rThA" class="rf-sel">${afterOpts((r.then && r.then.after_min) || 60)}</select>${IC.chev}</label>
+      <label class="cell">${sIco('var(--orange)', BELL)}<div class="main"><div class="t">${L('Keep nudging')}</div><div class="m">${L('Every 2 h until 21:00, until you tick it')}</div></div><input type="checkbox" class="sw" id="rNg"${r.nudge ? ' checked' : ''} aria-label="${L('Keep nudging')}"></label></div>
     ${isNew ? '' : `<div class="btns"><button class="btn bad" id="rDel">${L('Delete reminder')}</button></div>`}`,
     {left: 'Cancel', right: 'Save', onRight: async () => {
       const title = $('#rT').value.trim(); if (!title) { $('#rT').focus(); return toast(L('Give it a title')); }
@@ -2821,9 +2846,17 @@ function remEdit(x, preset = {}) {
       catch (e) { fail(e); } finally { $('#shR').disabled = false; }
     }});
   segWire(b.querySelector('#rLv'), v => { $('#rHint').textContent = hint(v); });
-  const sync = () => { $('#rDRow').hidden = !$('#rHasD').checked; $('#rTRow').hidden = !$('#rHasT').checked; if ($('#rHasT').checked && !$('#rHasD').checked) { $('#rHasD').checked = true; $('#rDRow').hidden = false; } };
+  const dayText = ds => { const n = Math.round((fromIso(ds) - fromIso(iso(new Date()))) / 864e5); return n === 0 ? L('Today') : n === 1 ? L('Tomorrow') : dayLabel(fromIso(ds)); };
+  const paintSub = () => { const ds = $('#rD').value || iso(new Date()); $('#rDSub').textContent = dayText(ds); $('#rTSub').textContent = $('#rTm').value || '09:00';
+    const n = String(Math.round((fromIso(ds) - fromIso(iso(new Date()))) / 864e5)); b.querySelectorAll('#rQd button').forEach(q => q.classList.toggle('on', q.dataset.v === n)); };
+  const sync = () => { if ($('#rHasT').checked && !$('#rHasD').checked) $('#rHasD').checked = true;
+    $('#rDRow').hidden = $('#rDSubW').hidden = !$('#rHasD').checked; $('#rTSubW').hidden = !$('#rHasT').checked; paintSub(); };
   $('#rHasD').onchange = () => { if (!$('#rHasD').checked) $('#rHasT').checked = false; sync(); }; $('#rHasT').onchange = sync;
-  b.querySelectorAll('#rQd button').forEach(q => q.onclick = () => { $('#rD').value = iso(addDays(new Date(), +q.dataset.d)); hap('selection'); });
+  segWire(b.querySelector('#rQd'), v => { $('#rD').value = iso(addDays(new Date(), +v)); paintSub(); });
+  $('#rD').onchange = $('#rTm').onchange = paintSub; $('#rD').oninput = $('#rTm').oninput = paintSub;
+  $('#rTh').oninput = () => { $('#rThRow').hidden = !$('#rTh').value.trim(); };
+  const nt = $('#rN'), grow = () => { nt.style.height = 'auto'; nt.style.height = nt.scrollHeight + 'px'; }; nt.oninput = grow; setTimeout(grow, 0);
+  paintSub();
   const del = b.querySelector('#rDel'); if (del) del.onclick = () => remDelete(r);
   if (isNew) setTimeout(() => $('#rT').focus(), 350);
 }
