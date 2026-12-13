@@ -227,6 +227,7 @@ private struct RemoteMain: View {
                 .frame(width: 36, height: 36)
                 .background(.ultraThinMaterial, in: Circle())
         }
+        .tint(.white)
         .accessibilityLabel("More")
     }
 
