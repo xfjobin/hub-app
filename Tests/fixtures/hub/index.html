@@ -854,6 +854,12 @@ nav#tabs button svg{width:25px;height:25px}
 #me img.av,.st-av img.av{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%;outline:.5px solid var(--sep);outline-offset:-.5px}
 #me::after{content:"";position:absolute;inset:-4px}
 #lang{right:60px}
+#act{right:104px}
+body[data-tab=rem] #barT{left:148px;right:148px}
+#remBody .sec-h .more{font-family:var(--sans);letter-spacing:0}
+.rem.sch .o{border-color:var(--dim)}
+.rem.sch.cho .o{border-color:var(--orange);opacity:.6}
+.rem.sch .nm{font-weight:400}
 body[data-tab=notes] #me,body[data-tab=hours] #me{display:none}
 #me.pr{scale:.92}
 /* ticks: a grey ring that fills blue, like Reminders */
@@ -1609,6 +1615,11 @@ const FR = {
   'Completed': 'Faits',
   'Headlines translated. The app translates the whole page.': 'Titres traduits. L’app traduit la page au complet.',
   // Reminders tab
+  'Put the {bin} out': 'Sortir le {bin}',
+  '{time} · {names} pickup the next day': '{time} · collecte {names} le lendemain',
+  'Nothing planned this week': 'Rien de prévu cette semaine',
+  'Events': 'Événements',
+  'Today {time}': 'Aujourd’hui {time}',
   'A plain reminder, sorted by its day and time.': 'Un rappel ordinaire, classé par jour et par heure.',
   'All chores': 'Toutes les tâches',
   'An alert every 2 h on its day until 21:00, until you tick it.': 'Une alerte aux 2 h le jour même jusqu’à 21 h, tant que tu ne l’as pas cochée.',
@@ -2497,20 +2508,27 @@ async function restoreEvent(id) {
     loadToday(true);
   } catch (e) { evFail(e); if (window._doneBody) window._doneBody(); }
 }
+const remDoneList = () => remOk(S.rem) ? remItems().filter(x => remDoneAt(x)).sort((a, b) => remDoneAt(b).localeCompare(remDoneAt(a))) : [];
+const doneCount = () => doneList().length + remDoneList().length;
 function doneSheet() {
   const body = () => {
-    const a = doneList();
+    const a = doneList(), rs = remDoneList(), td = iso(new Date());
+    const rrows = rs.map(x => { const at = new Date(remDoneAt(x)), when = remDoneAt(x).slice(0, 10) === td ? L('Today {time}', {time: hhmm(at)}) : `${dayLabel(at)} · ${hhmm(at)}`;
+      const canUndo = x.done || (x.last_done || '').slice(0, 10) === td;
+      return `<div class="cell"><div class="main"><div class="t">${esc(x.title)}</div><div class="m num">${esc(when)}</div></div>${canUndo ? `<button class="pill" data-rundo="${esc(x.id)}">${L('Undo')}</button>` : ''}</div>`; }).join('');
+    const remPart = rs.length ? `<div class="sec-h"><h2>${L('Reminders')}</h2></div><div class="group">${rrows}</div><p class="foot">${L('Done reminders stay here 30 days. Undo puts one back on your list.')}</p>` : '';
     const rows = a.map(x => { const s = new Date(x.start), at = new Date(x.done_at);
       const when = x.all_day ? dayLabel(s) : `${dayLabel(s)} · ${hhmm(s)}`;
       return `<div class="cell"><div class="main"><div class="t">${esc(x.title || '')}</div><div class="m num">${esc(when)}${x.kind === 'occurrence' ? ' · ' + L('One occurrence') : ''}</div></div>
         <button class="pill" data-restore="${esc(x.id)}">${L('Restore')}</button></div>`; }).join('');
-    return a.length ? `<div class="sec-h"><h2>${L('Last 30 days')}</h2></div><div class="group">${rows}</div><p class="foot">${L('Restore puts it back in your calendar. Only events you tick here show up.')}</p>`
-      : `<div class="empty">${L('Nothing completed yet')}</div>`;
+    const evPart = a.length ? `<div class="sec-h"><h2>${L('Events')}</h2></div><div class="group">${rows}</div><p class="foot">${L('Restore puts it back in your calendar. Only events you tick here show up.')}</p>` : '';
+    return evPart || remPart ? remPart + evPart : `<div class="empty">${L('Nothing completed yet')}</div>`;
   };
-  const paint = () => { const b = $('#shB'); if (!b || $('#shT').textContent !== L('Completed events')) return (window._doneBody = null);
-    b.innerHTML = body(); b.querySelectorAll('[data-restore]').forEach(x => x.onclick = () => { x.disabled = true; restoreEvent(x.dataset.restore); }); };
+  const paint = () => { const b = $('#shB'); if (!b || $('#shT').textContent !== L('Completed')) return (window._doneBody = null);
+    b.innerHTML = body(); b.querySelectorAll('[data-restore]').forEach(x => x.onclick = () => { x.disabled = true; restoreEvent(x.dataset.restore); });
+    b.querySelectorAll('[data-rundo]').forEach(x => x.onclick = async () => { x.disabled = true; await remUndo(x.dataset.rundo); paint(); }); };
   SHEET_RE = () => doneSheet();
-  openSheet(L('Completed events'), body());
+  openSheet(L('Completed'), body());
   window._doneBody = paint; paint();
 }
 function loadRoutines() {
@@ -2608,6 +2626,31 @@ function rtRow(r) {
   const meta = [choreWhy(r), r.then && r.then.title ? L('then {title}', {title: r.then.title}) : ''].filter(Boolean).join(' · ');
   return `<div class="rem hr cho" data-rt="${esc(r.id)}" role="button" tabindex="0">${choreBtn(r.id, r.title)}<div class="t"><span class="nm">${esc(r.title)}</span><div class="m num">${esc(meta)}</div></div></div>`;
 }
+// Bin nights from the collection calendar: {pickup day: {cols, names}}
+function remBins(now = new Date()) {
+  const t = S.today, out = {}, td = iso(now);
+  for (const e of (t && t.calendar && !t.calendar.error && t.calendar.events) || []) {
+    if (!e || !e.start || !FOCUS.binCalendar.test(e.calendar || '')) continue;
+    const day = evDay(e); if (day <= td) continue;
+    const b = out[day] || (out[day] = {cols: [], names: [], rgb: null}), bin = FOCUS.bins.find(x => x[0].test(e.title || ''));
+    if (bin && !b.cols.includes(bin[1])) { b.cols.push(bin[1]); b.rgb = b.rgb || bin[2]; }
+    const nm = plainTitle(e.title || ''); if (nm && !b.names.includes(nm)) b.names.push(nm);
+  }
+  return out;
+}
+const binsText = b => andList((b.cols.length ? b.cols : ['']).map(binName));
+function binRow(pickup, b, tonight) {
+  const names = b.names.join(', ') || L('Collection');
+  if (tonight) return `<div class="rem hr cho">${binBtn(pickup)}<div class="t"><span class="nm">${esc(L('Tonight: put the {bin} out', {bin: binsText(b)}))}</span><div class="m num">${esc(L('{names} pickup tomorrow', {names}))}</div></div></div>`;
+  return `<div class="rem hr sch"><span class="o"${b.rgb ? ` style="border-color:rgb(${b.rgb.join(',')})"` : ''}></span><div class="t"><span class="nm">${esc(L('Put the {bin} out', {bin: binsText(b)}))}</span>`
+    + `<div class="m num">${esc(L('{time} · {names} pickup the next day', {time: FOCUS.notify.bin, names}))}</div></div></div>`;
+}
+const schRtRow = r => `<div class="rem hr cho sch" data-rt="${esc(r.id)}" role="button" tabindex="0"><span class="o"></span><div class="t"><span class="nm">${esc(r.title)}</span><div class="m num">${esc(choreRuleText(r))}</div></div></div>`;
+function rtDue(ds) {   // the chores due on a later day (routines ?days=15)
+  const R = S.routines; if (!rtOk(R)) return [];
+  const day = R.days.find(x => x && x.date === ds);
+  return (day && Array.isArray(day.due) ? day.due : []).map(id => R.rules.find(r => r && r.id === id)).filter(r => r && r.title);
+}
 // What the tab shows, from the reminders and today's chores
 function remModel(now = new Date()) {
   const td = iso(now), open = remOpen().sort(remSort(now)), wk = iso(addDays(now, 7));
@@ -2619,8 +2662,13 @@ function remModel(now = new Date()) {
   const doneToday = remItems().filter(x => remDoneAt(x).slice(0, 10) === td).length
     + (rtOk(S.routines) ? Object.values(S.routines.done || {}).filter(d => d === td).length : 0);
   const late = open.filter(x => remLate(x, now)).length;
-  return {today, chores, rts, nodate, doneToday, late, next: today[0] || chores[0] || null, nextRt: !today.length && !chores.length ? rts[0] || null : null,
-    tomorrow: later.filter(x => x.due === iso(addDays(now, 1))), week: later.filter(x => x.due > iso(addDays(now, 1)) && x.due < wk), far: later.filter(x => x.due >= wk)};
+  let seen = new Set(rtOk(S.routines) && Array.isArray(S.routines.due) ? S.routines.due : []);
+  const bins = remBins(now), tmr = iso(addDays(now, 1)), tonight = bins[tmr] && !binOut(now).includes(tmr) ? bins[tmr] : null;
+  return {today, chores, rts, nodate, doneToday, late, bins, tonight, next: today[0] || chores[0] || null, nextRt: !today.length && !chores.length ? rts[0] || null : null,
+    days: [1, 2, 3, 4, 5, 6, 7].map(i => { const d = addDays(now, i), ds = iso(d), nx = iso(addDays(now, i + 1));
+      const due = rtDue(ds), rts = due.filter(r => !seen.has(r.id)); seen = new Set(due.map(r => r.id));   // a chore shows on the day it comes due, not on every day it stays due
+      return {d, ds, i, rems: later.filter(x => x.due === ds), rts, bin: bins[nx] || null, binDay: nx}; }),
+    far: later.filter(x => x.due > iso(addDays(now, 7)))};
 }
 function renderRem() {
   const box = $('#remBody'); if (!box) return;
@@ -2631,7 +2679,7 @@ function renderRem() {
   const m = remModel(now), group = rows => `<div class="card glist">${rows}</div>`;
   const tile = (k, c, icon, n, label) => `<button class="tile${n ? '' : ' zero'}" data-rtile="${k}" aria-label="${esc(label + ', ' + n)}"><span class="ti" style="--c:${c}">${icon}</span><b>${n}</b><span class="l">${label}</span></button>`;
   let h = `<div class="tiles rtiles">${tile('today', 'var(--accent)', IC.cal, m.today.length, L('Today'))}${tile('late', 'var(--red)', IC.bang, m.late, L('Overdue'))}`
-    + `${tile('chores', 'var(--orange)', IC.ring, m.chores.length + m.rts.length, L('Chores'))}${tile('done', 'var(--green)', IC.check, m.doneToday, L('Done today'))}</div>`;
+    + `${tile('chores', 'var(--orange)', IC.ring, m.chores.length + m.rts.length + (m.tonight ? 1 : 0), L('Chores'))}${tile('done', 'var(--green)', IC.check, m.doneToday, L('Done today'))}</div>`;
   const nx = m.next || m.nextRt;
   if (nx) {
     const isRt = !m.next, late = !isRt && remLate(nx, now);
@@ -2645,10 +2693,12 @@ function renderRem() {
   if (rest.length || !nx) h += section(L('Today'), rest.length ? L('{n} left', {n: rest.length}) : '',
     rest.length ? group(rest.map(x => hremRow(x, now)).join('')) : `<div class="card"><div class="empty sm">${L(m.late ? 'Only overdue ones left' : 'Nothing else today')}</div></div>`, '', nx ? '' : ' first');
   const ch = m.chores.filter(x => x !== m.next), rts = m.rts.filter(r => r !== m.nextRt);
-  h += `<div id="rChores"></div>` + section(L('Chores'), L('Stay here until done'), (ch.length || rts.length ? group(ch.map(x => hremRow(x, now)).join('') + rts.map(rtRow).join(''))
+  h += `<div id="rChores"></div>` + section(L('Chores'), L('Stay here until done'), (ch.length || rts.length || m.tonight ? group((m.tonight ? binRow(iso(addDays(now, 1)), m.tonight, true) : '') + ch.map(x => hremRow(x, now)).join('') + rts.map(rtRow).join(''))
     : `<div class="card"><div class="empty sm">${L('No chores left today')}</div></div>`), `<p class="foot"><button class="t acc" id="rAllChores">${L('All chores')}</button> · <button class="t acc" id="rAddChore">${L('New chore')}</button></p>`);
-  const up = [[L('Tomorrow'), m.tomorrow], [L('This week'), m.week], [L('Later'), m.far]].filter(x => x[1].length);
-  if (up.length) h += section(L('Coming up'), '', up.map(([t, xs]) => `<div class="glabel rg">${t}</div>${group(xs.map(x => hremRow(x, now)).join(''))}`).join(''));
+  const up = m.days.map(x => [x.i === 1 ? L('Tomorrow') : dayLabel(x.d), x.rems.map(r => hremRow(r, now)).join('') + (x.bin && x.i > 1 ? binRow(x.binDay, x.bin) : '') + x.rts.map(schRtRow).join('')])
+    .concat([[L('Later'), m.far.map(x => hremRow(x, now)).join('')]]).filter(x => x[1]);
+  h += section(L('Coming up'), L('Next 7 days'), up.length ? up.map(([t, rows]) => `<div class="glabel rg">${t}</div>${group(rows)}`).join('')
+    : `<div class="card"><div class="empty sm">${L('Nothing planned this week')}</div></div>`);
   if (m.nodate.length) h += section(L('No date'), '', group(m.nodate.map(x => hremRow(x, now)).join('')));
   const open = remOpen();
   h += section(L('Lists'), '', `<div class="group">${REM_LISTS.map(([k, n, p]) => { const c = open.filter(x => x.list === k).length;
@@ -2958,7 +3008,7 @@ function tilesHtml(t, items, now) {
   const wk = ((t.calendar && !t.calendar.error && t.calendar.events) || []).filter(e => !evGone(e) && evDay(e) >= td && evDay(e) < end && (e.all_day || new Date(e.end || e.start) > now)).length;
   const tile = (k, c, icon, n, label) => `<button class="tile${n ? '' : ' zero'}" data-tile="${k}" aria-label="${esc(label + ', ' + n)}"><span class="ti" style="--c:${c}">${icon}</span><b>${n}</b><span class="l">${label}</span></button>`;
   return `<div class="tiles">${tile('focus', 'var(--accent)', IC.focus, items.length, L('Focus'))}${tile('late', 'var(--red)', IC.bang, late, L('Overdue'))}`
-    + `${tile('week', 'var(--gray)', IC.cal, wk, L('Next 7 days'))}${tile('done', 'var(--green)', IC.check, doneList().length, L('Completed'))}</div>`;
+    + `${tile('week', 'var(--gray)', IC.cal, wk, L('Next 7 days'))}${tile('done', 'var(--green)', IC.check, doneCount(), L('Completed'))}</div>`;
 }
 function evRow(e, now) {
   const s = new Date(e.start), en = new Date(e.end || e.start), col = fcol(e.calendar), past = now && !e.all_day && en < now;
@@ -4774,11 +4824,11 @@ function settingsSheet() {
       + sLink('stLang', 'var(--accent)', IC.globe, L('Language'), LANG === 'fr' ? 'Français' : 'English')
       + (NATIVE ? `<label class="cell">${sIco('var(--gray)', IC.tap)}<div class="main"><div class="t">${L('Haptics')}</div></div><input type="checkbox" class="sw" id="stHap"${LS.get('haptics', true) !== false ? ' checked' : ''} aria-label="${esc(L('Haptics'))}"></label>` : '')
       + '</div>';
-    const nd = doneList().length;
+    const nd = doneCount();
     const today = shSec(L('Today')) + '<div class="group">' + sTog('weather', 'var(--cyan)', IC.sun, L('Weather'), setOn('weather'))
       + sTog('brief', 'var(--purple)', IC.phones, L('Daily Brief'), setOn('brief')) + sTog('drive', 'var(--orange)', IC.car, L('Drive report'), setOn('drive'))
       + sTog('bins', 'var(--green)', IC.bin, L('Bin night'), setOn('bins')) + sTog('run', 'var(--red)', IC.run, L('Run reminder'), setOn('run'))
-      + sLink('stDone', 'var(--green)', IC.check, L('Completed events'), nd ? String(nd) : '') + '</div>'
+      + sLink('stDone', 'var(--green)', IC.check, L('Completed'), nd ? String(nd) : '') + '</div>'
       + `<p class="foot">${L('Warnings and overdue items always show in Focus.')}</p>`;
     const sp = [...SPEEDS].sort((a, b) => a - b);
     const brief = shSec(L('Daily Brief')) + `<div class="group"><div class="cell">${sIco('var(--purple)', IC.speed)}<div class="main"><div class="t">${L('Playback speed')}</div></div></div>`
