@@ -133,6 +133,9 @@ final class RemoteModel: ObservableObject {
     var visibleRegion: (() -> CGRect?)?
     /// Asks the surface to go back to normal size.
     let zoomReset = PassthroughSubject<Void, Never>()
+    let zoomFill = PassthroughSubject<Void, Never>()
+    /// Space the bars and the keyboard cover on the surface, so the picture fits and pans in the rest.
+    @Published var freeArea: CGRect?   // window points: between the top bars and the bottom bars/keyboard
     @Published var zoomed = false
 
     private var client: RemoteClient?

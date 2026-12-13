@@ -1209,6 +1209,8 @@ const FR = {
   'Maintenance': 'Maintenance',
   'System': 'Système',
   'Connectors and Claude': 'Connecteurs et Claude',
+  'PC Remote': 'PC Remote',
+  'Control your PC from this iPhone': 'Contrôle ton PC depuis cet iPhone',
   '{n} problem': '{n} problème',
   '{n} problems': '{n} problèmes',
   'All running': 'Tout fonctionne',
@@ -2187,9 +2189,13 @@ function sysProblems() {
   return down + cl;
 }
 function sysRow() {
-  const n = sysProblems(); if (n === null) return '';
-  return section(L('System'), '', `<div class="card glist"><button class="cell" id="tSys"><div class="main"><div class="t">${L('Connectors and Claude')}</div></div>
-    <span class="x${n ? ' bad' : ' ok'}">${n ? IC.tri + L(n > 1 ? '{n} problems' : '{n} problem', {n}) : IC.okc + L('All running')}</span>${IC.chev}</button></div>`);
+  const n = sysProblems();
+  // PC Remote lives in the iPhone app (native screen), so the row only shows there.
+  const rem = NATIVE ? `<button class="cell" id="tRemote"><div class="main"><div class="t">${L('PC Remote')}</div><div class="m">${L('Control your PC from this iPhone')}</div></div>${IC.chev}</button>` : '';
+  const sys = n === null ? '' : `<button class="cell" id="tSys"><div class="main"><div class="t">${L('Connectors and Claude')}</div></div>
+    <span class="x${n ? ' bad' : ' ok'}">${n ? IC.tri + L(n > 1 ? '{n} problems' : '{n} problem', {n}) : IC.okc + L('All running')}</span>${IC.chev}</button>`;
+  if (!rem && !sys) return '';
+  return section(L('System'), '', `<div class="card glist">${rem}${sys}</div>`);
 }
 function statusSheet() {
   const body = () => {
@@ -2313,6 +2319,7 @@ function renderToday() {
   $$('#today [data-go]').forEach(b => b.onclick = () => b.dataset.go === 'status' ? statusSheet() : b.dataset.go === 'drive' ? driveSheet() : b.dataset.go === 'alert' ? alertSheet() : b.dataset.go === 'notify' ? askNotify() : showTab(b.dataset.go));
   const td = $('#tDrive'); if (td) td.onclick = () => driveSheet();
   const ts = $('#tSys'); if (ts) ts.onclick = () => statusSheet();
+  const tr = $('#tRemote'); if (tr) tr.onclick = () => { try { native('remote.open').catch(() => {}); } catch (e) {} };
   const hs = $('#hideShow'); if (hs) hs.onclick = () => { LS.set('hide', {}); tickRender(); };
   updateBriefCard(); updateMini();
 }

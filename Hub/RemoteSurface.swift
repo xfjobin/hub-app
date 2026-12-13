@@ -38,6 +38,15 @@ final class RemoteCanvas: UIView, UIGestureRecognizerDelegate {
     private var zoom: CGFloat = 1
     private var offset = CGPoint.zero    // where the box's top-left corner is drawn, in view points
     private var lastSize = CGSize.zero
+    /// The parts of the view under the bars and the keyboard. The picture fits and pans inside the rest.
+    private var insets = UIEdgeInsets.zero
+    private var freeRect: CGRect {
+        let r = bounds.inset(by: insets)
+        return r.width > 40 && r.height > 40 ? r : bounds
+    }
+    /// Where the picture fits at normal size: the free area in portrait; the whole view in
+    /// landscape, where the bars float over the picture (panning still reaches every edge).
+    private var fitArea: CGRect { bounds.width > bounds.height ? bounds : freeRect }
 
     private var longPress: UILongPressGestureRecognizer!
     private var pressStart = CGPoint.zero
@@ -72,6 +81,8 @@ final class RemoteCanvas: UIView, UIGestureRecognizerDelegate {
             self.placeCursor()
         }.store(in: &bag)
         model.zoomReset.receive(on: DispatchQueue.main).sink { [weak self] in self?.setZoom(1, at: nil) }.store(in: &bag)
+        model.zoomFill.receive(on: DispatchQueue.main).sink { [weak self] in self?.fill() }.store(in: &bag)
+        model.$freeArea.receive(on: DispatchQueue.main).sink { [weak self] _ in self?.updateInsets() }.store(in: &bag)
         model.visibleRegion = { [weak self] in self?.visibleRegion() }
         if let f = model.lastFrame { show(f) }
     }
@@ -82,7 +93,8 @@ final class RemoteCanvas: UIView, UIGestureRecognizerDelegate {
 
     private var fitScale: CGFloat {
         guard box.width > 0, box.height > 0, bounds.width > 0 else { return 1 }
-        return min(bounds.width / box.width, bounds.height / box.height)
+        let f = fitArea
+        return min(f.width / box.width, f.height / box.height)
     }
 
     private var scale: CGFloat { fitScale * zoom }
@@ -102,7 +114,8 @@ final class RemoteCanvas: UIView, UIGestureRecognizerDelegate {
 
     func visibleRegion() -> CGRect? {
         guard zoom > 1.3, box.width > 0 else { return nil }
-        let a = toScreen(.zero), b = toScreen(CGPoint(x: bounds.maxX, y: bounds.maxY))
+        let f = freeRect
+        let a = toScreen(f.origin), b = toScreen(CGPoint(x: f.maxX, y: f.maxY))
         let r = CGRect(x: a.x, y: a.y, width: b.x - a.x, height: b.y - a.y).intersection(box)
         return r.isNull || r.width < 16 ? nil : r.insetBy(dx: -r.width * 0.06, dy: -r.height * 0.06).intersection(box)
     }
@@ -142,20 +155,63 @@ final class RemoteCanvas: UIView, UIGestureRecognizerDelegate {
         emptyLabel.frame = bounds
         if bounds.size != lastSize {
             lastSize = bounds.size
+            updateInsets()
             centerContent()
         }
         layoutContent()
     }
 
     private func centerContent() {
-        let size = CGSize(width: box.width * scale, height: box.height * scale)
-        offset = CGPoint(x: (bounds.width - size.width) / 2, y: (bounds.height - size.height) / 2)
+        let size = CGSize(width: box.width * scale, height: box.height * scale), f = fitArea
+        offset = CGPoint(x: f.midX - size.width / 2, y: f.midY - size.height / 2)
     }
 
+    /// Every edge of the PC screen can be brought into the free area (none stays under a bar).
     private func clampOffset() {
-        let w = box.width * scale, h = box.height * scale
-        offset.x = w <= bounds.width ? (bounds.width - w) / 2 : min(0, max(bounds.width - w, offset.x))
-        offset.y = h <= bounds.height ? (bounds.height - h) / 2 : min(0, max(bounds.height - h, offset.y))
+        let w = box.width * scale, h = box.height * scale, f = freeRect
+        offset.x = w <= f.width ? f.midX - w / 2 : min(f.minX, max(f.maxX - w, offset.x))
+        offset.y = h <= f.height ? f.midY - h / 2 : min(f.minY, max(f.maxY - h, offset.y))
+    }
+
+    /// The model holds the free area in window points (measured by the SwiftUI bars).
+    private func updateInsets() {
+        guard let window, let a = model.freeArea else { return }
+        let mine = convert(bounds, to: window)
+        setInsets(UIEdgeInsets(top: max(0, a.minY - mine.minY), left: 0,
+                               bottom: max(0, mine.maxY - a.maxY), right: 0))
+    }
+
+    override func didMoveToWindow() {
+        super.didMoveToWindow()
+        updateInsets()
+    }
+
+    private func setInsets(_ new: UIEdgeInsets) {
+        guard new != insets else { return }
+        let old = freeRect
+        let keep = box.width > 0 ? toScreen(CGPoint(x: old.midX, y: old.midY)) : nil
+        let wasZoomed = zoom > 1.05
+        insets = new
+        if wasZoomed, let keep {
+            let f = freeRect
+            offset = CGPoint(x: f.midX - (keep.x - box.minX) * scale, y: f.midY - (keep.y - box.minY) * scale)
+        } else {
+            centerContent()
+        }
+        layoutContent()
+    }
+
+    /// Portrait: zoom so the screen fills the free area's height, around the pointer.
+    private func fill() {
+        guard box.width > 0 else { return }
+        let f = freeRect
+        let byHeight = f.height / (box.height * fitScale)
+        let z = byHeight > 1.25 ? byHeight : 2
+        setZoom(z, at: nil)
+        let v = toView(cursor)
+        offset.x += f.midX - v.x
+        offset.y += f.midY - v.y
+        layoutContent()
     }
 
     private func layoutContent() {
@@ -180,7 +236,7 @@ final class RemoteCanvas: UIView, UIGestureRecognizerDelegate {
     }
 
     private func setZoom(_ z: CGFloat, at anchor: CGPoint?) {
-        let a = anchor ?? CGPoint(x: bounds.midX, y: bounds.midY)
+        let a = anchor ?? CGPoint(x: freeRect.midX, y: freeRect.midY)
         let fixed = toScreen(a)
         zoom = min(max(z, 1), 10)
         offset = CGPoint(x: a.x - (fixed.x - box.minX) * scale, y: a.y - (fixed.y - box.minY) * scale)
@@ -192,11 +248,11 @@ final class RemoteCanvas: UIView, UIGestureRecognizerDelegate {
     /// Trackpad mode, zoomed in: keep the pointer in view.
     private func follow() {
         guard zoom > 1.05 else { return }
-        let v = toView(cursor), m: CGFloat = 56
-        if v.x < m { offset.x += m - v.x }
-        if v.x > bounds.width - m { offset.x -= v.x - (bounds.width - m) }
-        if v.y < m { offset.y += m - v.y }
-        if v.y > bounds.height - m { offset.y -= v.y - (bounds.height - m) }
+        let v = toView(cursor), m: CGFloat = 40, f = freeRect
+        if v.x < f.minX + m { offset.x += f.minX + m - v.x }
+        if v.x > f.maxX - m { offset.x -= v.x - (f.maxX - m) }
+        if v.y < f.minY + m { offset.y += f.minY + m - v.y }
+        if v.y > f.maxY - m { offset.y -= v.y - (f.maxY - m) }
         layoutContent()
     }
 

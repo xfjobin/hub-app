@@ -99,6 +99,15 @@ private struct RemoteMain: View {
     @State private var secretsFor: Set<String> = []
     @State private var seenRequest: String?
     @FocusState private var fieldFocused: Bool
+    @State private var coverTop: CGFloat = 0
+    @State private var coverBottom: CGFloat = 0
+
+    /// The picture fits and pans between the top bars and the bottom bars (or the keyboard).
+    private func publishFree() {
+        guard coverBottom > coverTop + 40 else { return }
+        let r = CGRect(x: 0, y: coverTop + 6, width: 10_000, height: coverBottom - coverTop - 12)
+        if model.freeArea != r { model.freeArea = r }
+    }
 
     var body: some View {
         GeometryReader { geo in
@@ -111,16 +120,28 @@ private struct RemoteMain: View {
                     .frame(width: 1, height: 1)
                     .opacity(0.01)
                 VStack(spacing: 8) {
-                    topBar
-                    if let r = model.openRequest { requestCard(r) }
-                    if let t = model.toast { toastView(t) }
+                    VStack(spacing: 8) {
+                        topBar
+                        if let r = model.openRequest { requestCard(r) }
+                        if let t = model.toast { toastView(t) }
+                    }
+                    .background(GeometryReader { g in
+                        Color.clear.preference(key: CoverTop.self, value: g.frame(in: .global).maxY)
+                    })
                     Spacer(minLength: 0)
-                    if showKeys { keyRow }
-                    toolRow
-                    inputBar(wide: wide)
+                    VStack(spacing: 8) {
+                        if showKeys { keyRow }
+                        toolRow
+                        inputBar(wide: wide)
+                    }
+                    .background(GeometryReader { g in
+                        Color.clear.preference(key: CoverBottom.self, value: g.frame(in: .global).minY)
+                    })
                 }
                 .padding(.horizontal, wide ? 12 : 10)
                 .padding(.bottom, 6)
+                .onPreferenceChange(CoverTop.self) { coverTop = $0; publishFree() }
+                .onPreferenceChange(CoverBottom.self) { coverBottom = $0; publishFree() }
             }
             .statusBarHidden(wide)
             .persistentSystemOverlays(wide ? .hidden : .automatic)
@@ -159,6 +180,8 @@ private struct RemoteMain: View {
             Spacer(minLength: 4)
             if model.zoomed {
                 barButton("arrow.down.right.and.arrow.up.left", label: "Normal size") { model.zoomReset.send() }
+            } else {
+                barButton("arrow.up.left.and.arrow.down.right", label: "Zoom to fill") { model.zoomFill.send() }
             }
             barButton("macwindow.on.rectangle", label: "Windows") { showWindows = true }
             screenSwitch
@@ -642,4 +665,15 @@ private struct RemoteMessage: View {
             .padding(.bottom, 14)
         }
     }
+}
+
+
+private struct CoverTop: PreferenceKey {
+    static var defaultValue: CGFloat = 0
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = max(value, nextValue()) }
+}
+
+private struct CoverBottom: PreferenceKey {
+    static var defaultValue: CGFloat = .greatestFiniteMagnitude
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = min(value, nextValue()) }
 }
