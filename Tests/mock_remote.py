@@ -81,6 +81,20 @@ def png(w: int, h: int) -> bytes:
 
 
 FRAME = png(480, 270)
+
+
+def solid(w: int, h: int, px=(255, 0, 0)) -> bytes:
+    rows = b"".join(b"\x00" + bytes(px) * w for _ in range(h))
+    def chunk(t, d):
+        return struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d) & 0xFFFFFFFF)
+    ihdr = struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0)
+    return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", ihdr) + chunk(b"IDAT", zlib.compress(rows, 6)) + chunk(b"IEND", b"")
+
+
+ATLAS = solid(128, 64)
+SEQ = [0]
+UPLOADS: dict[str, int] = {}
+FILES = {"f1": b"hello from the pc\n" * 100}
 MONITORS = [{"n": 1, "rect": [0, 0, 1920, 1080], "primary": True},
             {"n": 2, "rect": [1920, -148, 4480, 1292], "primary": False}]
 WINDOWS = [
@@ -122,8 +136,35 @@ def dispatch(op: str, a: dict):
         elif int(a.get("monitor") or 1) == 2:
             target = MONITORS[1]["rect"]
         box = a.get("region") or target
-        return {"box": box, "target": target, "size": [480, 270], "cursor": [900, 500], "fg": 101,
-                "fg_title": "Windows PowerShell"}, FRAME
+        head = {"box": box, "target": target, "size": [480, 270], "cursor": [900, 500], "fg": 101,
+                "fg_title": "Windows PowerShell"}
+        if not a.get("diff"):
+            return head, FRAME
+        SEQ[0] += 1
+        have = [int(h) for h in a.get("have") or []]
+        if not have or a.get("region"):
+            return {**head, "seq": SEQ[0]}, FRAME
+        if SEQ[0] % 2:   # alternate: nothing changed, then two red tiles
+            return {**head, "seq": SEQ[0], "base": have[-1], "same": True}, b""
+        return {**head, "seq": SEQ[0], "base": have[-1], "tiles": [[0, 0, 64, 64], [64, 64, 64, 50]], "cols": 2,
+                "tile": 64}, ATLAS
+    if op == "file.put":
+        uid, off, total = str(a["id"]), int(a.get("offset", 0)), int(a.get("total", 0))
+        got = UPLOADS.get(uid, 0) + len(b64d(a.get("data", ""))) if off == UPLOADS.get(uid, 0) else UPLOADS.get(uid, 0)
+        UPLOADS[uid] = got
+        if got >= total:
+            log(f"mock upload {a.get('name')} {got}")
+            return {"got": got, "done": True, "name": a.get("name"), "path": "T:/Downloads/From iPhone/x", "id": "up1"}, b""
+        return {"got": got}, b""
+    if op == "file.list":
+        return {"where": a.get("where"), "files": [{"id": "f1", "name": "notes.txt", "size": len(FILES["f1"]),
+                                                    "mtime": time.time(), "folder": False}]}, b""
+    if op == "file.get":
+        data, off = FILES[str(a["id"])], int(a.get("offset", 0))
+        blob = data[off:off + 700]
+        return {"name": "notes.txt", "size": len(data), "offset": off, "done": off + len(blob) >= len(data)}, blob
+    if op == "audio":
+        return {"pos": 4000, "from": 0, "rate": 16000, "codec": "ulaw", "on": True, "error": ""}, b"\xff" * 4000
     if op == "clip.get":
         return {"kind": "text", "text": "from-pc"}, b""
     if op == "testlog":
@@ -134,7 +175,8 @@ def dispatch(op: str, a: dict):
         return True, b""
     if op == "done":
         return {**REQUESTS[0], "state": "done"}, b""
-    if op in ("move", "click", "button", "scroll", "keys", "focus", "window", "clip.set", "lock", "unpair", "unshield"):
+    if op in ("move", "click", "button", "scroll", "keys", "focus", "window", "clip.set", "lock", "unpair", "unshield",
+              "file.copy", "file.show"):
         print(op, json.dumps(a)[:120], flush=True)
         return ({"ok": True, "rect": [0, 0, 1, 1]} if op == "focus" else True), b""
     raise ValueError(f"unknown op {op}")

@@ -122,6 +122,7 @@ private struct RemoteMain: View {
                 VStack(spacing: 8) {
                     VStack(spacing: 8) {
                         topBar
+                        if model.pcLocked { lockedCard }
                         if let r = model.openRequest { requestCard(r) }
                         if let t = model.toast { toastView(t) }
                     }
@@ -149,6 +150,11 @@ private struct RemoteMain: View {
             }
             .statusBarHidden(wide)
             .persistentSystemOverlays(wide ? .hidden : .automatic)
+        }
+        .sheet(isPresented: $model.showFiles) {
+            RemoteFilesSheet(store: model.files) { model.showFiles = false }
+                .presentationDetents([.medium, .large])
+                .presentationDragIndicator(.visible)
         }
         .sheet(isPresented: $showWindows) {
             RemoteWindows(model: model) { showWindows = false }
@@ -178,6 +184,13 @@ private struct RemoteMain: View {
                     Image(systemName: "lock.fill").font(.caption2).foregroundStyle(.secondary)
                         .accessibilityLabel("Claude is locked out")
                 }
+                if model.soundOn {
+                    Button { model.setSound(false) } label: {
+                        Image(systemName: "speaker.wave.2.fill").font(.caption).foregroundStyle(.secondary)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("PC sound on. Tap to turn it off")
+                }
             }
             .padding(.horizontal, 10).frame(height: 36)
             .background(.ultraThinMaterial, in: Capsule())
@@ -187,6 +200,7 @@ private struct RemoteMain: View {
             } else {
                 barButton("arrow.up.left.and.arrow.down.right", label: "Zoom to fill") { model.zoomFill.send() }
             }
+            barButton("folder", label: "Files") { model.showFiles = true }
             barButton("macwindow.on.rectangle", label: "Windows") { showWindows = true }
             screenSwitch
             menu
@@ -233,6 +247,14 @@ private struct RemoteMain: View {
                 Label("Tap where you click", systemImage: "hand.tap").tag(RemoteModel.Mode.direct)
             }
             Section {
+                Toggle(isOn: Binding(get: { model.soundOn }, set: { model.setSound($0) })) {
+                    Label("PC sound", systemImage: "speaker.wave.2")
+                }
+                Toggle(isOn: $model.diffOn) {
+                    Label("Send only what changes", systemImage: "square.grid.3x3.topleft.filled")
+                }
+            }
+            Section {
                 Button(model.claudeLocked ? "Let Claude use the PC" : "Lock Claude out of the PC",
                        systemImage: model.claudeLocked ? "lock.open" : "lock") {
                     model.setClaudeLocked(!model.claudeLocked)
@@ -262,6 +284,22 @@ private struct RemoteMain: View {
         }
         .tint(.white)
         .accessibilityLabel("More")
+    }
+
+    // Windows is on its lock screen: the remote can see nothing and type nothing there.
+    private var lockedCard: some View {
+        HStack(alignment: .top, spacing: 10) {
+            Image(systemName: "lock.desktopcomputer").font(.system(size: 17, weight: .semibold))
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Your PC is locked").font(.subheadline.weight(.semibold))
+                Text("Windows keeps its lock screen away from apps, so it has to be unlocked at the PC.")
+                    .font(.footnote).foregroundStyle(.secondary)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(12)
+        .frame(maxWidth: 560, alignment: .leading)
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
     }
 
     // Claude's request: what to do, where, and Done or Can't.

@@ -141,8 +141,23 @@ final class RemoteModel: ObservableObject {
     /// Space the bars and the keyboard cover on the surface, so the picture fits and pans in the rest.
     @Published var freeArea: CGRect?   // window points: between the top bars and the bottom bars/keyboard
     @Published var zoomed = false
+    /// Windows is on the lock screen (only you can unlock it, at the PC).
+    @Published var pcLocked = false
+    /// PC sound plays on this phone.
+    @Published var soundOn = false
+    /// Send only the parts of the screen that changed (same quality, less data). Off: whole pictures, like before.
+    @Published var diffOn: Bool = UserDefaults.standard.object(forKey: "remote.diff") as? Bool ?? true {
+        didSet { UserDefaults.standard.set(diffOn, forKey: "remote.diff"); bases = [] }
+    }
+    @Published var showFiles = false
+    lazy var files = RemoteFileStore(model: self)
+    private let sound = RemotePCSound()
+    private var soundLoop: Task<Void, Never>?
+    /// Pictures this phone still has, by the PC's number for them (newest last), for changed-parts pictures.
+    private var bases: [(seq: Int, image: UIImage)] = []
+    var diffStats = (full: 0, tiles: 0, same: 0)
 
-    private var client: RemoteClient?
+    private(set) var client: RemoteClient?
     private var pairing: RemotePairing?    // also in the Keychain (the unsigned simulator build can't use it)
     private var loop: Task<Void, Never>?
     private var lastInput = Date.distantPast
@@ -284,6 +299,7 @@ final class RemoteModel: ObservableObject {
             active = false
             backgroundAt = Date()
             stopLoop()
+            if soundOn { setSound(false, quiet: true) }
         default:
             break
         }
@@ -291,6 +307,7 @@ final class RemoteModel: ObservableObject {
 
     func close() {
         stopLoop()
+        if soundOn { setSound(false, quiet: true) }
     }
 
     // MARK: - picture loop
@@ -334,10 +351,14 @@ final class RemoteModel: ObservableObject {
             args["q"] = 70
             detail = true
         }
+        if diffOn {
+            args["diff"] = true
+            args["have"] = bases.map(\.seq)
+        }
         do {
             let r = try await c.call("frame", args, timeout: 8)
             online = true
-            guard let img = UIImage(data: r.blob), let box = Self.rect(r.dict["box"]) else { return }
+            guard let img = picture(r), let box = Self.rect(r.dict["box"]) else { return }
             let target = Self.rect(r.dict["target"]) ?? box
             var cur = cursor.value
             if let cp = r.dict["cursor"] as? [NSNumber], cp.count == 2, Date().timeIntervalSince(lastInput) > 0.6 {
@@ -354,6 +375,50 @@ final class RemoteModel: ObservableObject {
         } catch {
             online = false
         }
+    }
+
+    /// The picture in a frame reply: a whole JPEG, or the changed tiles drawn over a picture this phone has.
+    private func picture(_ r: RemoteReply) -> UIImage? {
+        let d = r.dict
+        guard let seq = (d["seq"] as? NSNumber)?.intValue else {
+            return UIImage(data: r.blob)    // an older PC: whole pictures only
+        }
+        var out: UIImage?
+        if let b = (d["base"] as? NSNumber)?.intValue, let base = bases.first(where: { $0.seq == b })?.image {
+            if d["same"] as? Bool == true {
+                out = base
+                diffStats.same += 1
+            } else if let tiles = d["tiles"] as? [[NSNumber]], let atlas = UIImage(data: r.blob)?.cgImage {
+                out = Self.compose(base, atlas: atlas, tiles: tiles, cols: (d["cols"] as? NSNumber)?.intValue ?? 16,
+                                   tile: (d["tile"] as? NSNumber)?.intValue ?? 64)
+                diffStats.tiles += 1
+            }
+        } else if let img = UIImage(data: r.blob) {
+            out = img
+            diffStats.full += 1
+        }
+        guard let out else { bases = []; return nil }
+        bases.removeAll { $0.seq == seq }
+        bases.append((seq, out))
+        if bases.count > 5 { bases.removeFirst(bases.count - 5) }
+        return out
+    }
+
+    nonisolated static func compose(_ base: UIImage, atlas: CGImage, tiles: [[NSNumber]], cols: Int, tile: Int) -> UIImage? {
+        guard let b = base.cgImage else { return nil }
+        let w = b.width, h = b.height
+        guard let ctx = CGContext(data: nil, width: w, height: h, bitsPerComponent: 8, bytesPerRow: 0,
+                                  space: CGColorSpaceCreateDeviceRGB(),
+                                  bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue) else { return nil }
+        ctx.interpolationQuality = .none
+        ctx.draw(b, in: CGRect(x: 0, y: 0, width: w, height: h))
+        for (i, t) in tiles.enumerated() where t.count == 4 {
+            let x = t[0].intValue, y = t[1].intValue, tw = t[2].intValue, th = t[3].intValue
+            let src = CGRect(x: (i % cols) * tile, y: (i / cols) * tile, width: tw, height: th)
+            guard let piece = atlas.cropping(to: src) else { continue }
+            ctx.draw(piece, in: CGRect(x: x, y: h - y - th, width: tw, height: th))   // CG's origin is bottom-left
+        }
+        return ctx.makeImage().map { UIImage(cgImage: $0) }
     }
 
     func refreshState() async {
@@ -377,6 +442,7 @@ final class RemoteModel: ObservableObject {
             requests = reqs
         }
         claudeLocked = d["claude_locked"] as? Bool ?? false
+        pcLocked = d["pc_locked"] as? Bool ?? false
         if Date().timeIntervalSince(darkSetAt) > 4 { screensDark = d["dark"] as? Bool ?? false }
         claudeControl = d["claude_control"] as? Bool ?? false
         hiddenCount = (d["hidden"] as? [Any])?.count ?? 0
@@ -549,6 +615,53 @@ final class RemoteModel: ObservableObject {
         show(on ? "Screens dark at the PC" : "Screens back on")
     }
 
+    // MARK: - PC sound
+
+    /// Plays the PC's sound here: the PC captures what its speakers play and this phone asks for it
+    /// about four times a second (about 16 KB a second of data). Off when you leave PC Remote.
+    func setSound(_ on: Bool, quiet: Bool = false) {
+        soundLoop?.cancel()
+        soundLoop = nil
+        soundOn = on
+        if !quiet { haptic(.light) }
+        guard on else {
+            sound.stop()
+            if let c = client { Task { _ = try? await c.call("audio", ["off": true], timeout: 5) } }
+            if !quiet { show("PC sound off") }
+            return
+        }
+        do {
+            try sound.start()
+        } catch {
+            soundOn = false
+            show("Couldn't play sound here: \(error.localizedDescription)")
+            return
+        }
+        if !quiet { show("PC sound on") }
+        soundLoop = Task { [weak self] in
+            var pos = -1
+            var fails = 0
+            while !Task.isCancelled {
+                guard let self, let c = self.client else { return }
+                do {
+                    let r = try await c.call("audio", ["since": pos], timeout: 6)
+                    if let e = r.dict["error"] as? String, !e.isEmpty {
+                        self.show("The PC couldn't capture its sound")
+                        self.setSound(false, quiet: true)
+                        return
+                    }
+                    pos = (r.dict["pos"] as? NSNumber)?.intValue ?? pos
+                    self.sound.play(ulaw: r.blob)
+                    fails = 0
+                } catch {
+                    fails += 1
+                    if fails > 8 { self.show("PC sound stopped: the PC isn't answering"); self.setSound(false, quiet: true); return }
+                }
+                try? await Task.sleep(nanoseconds: 240_000_000)
+            }
+        }
+    }
+
     // MARK: - screens and windows
 
     func switchScreen() {
@@ -624,6 +737,10 @@ final class RemoteModel: ObservableObject {
                     let n = t.count == 1 ? "1 character" : "\(t.count) characters"
                     show(fresh ? "Copied \(n) from the PC" : "Nothing selected, so I copied the PC's clipboard (\(n))")
                     testLog("remote clip=\(t)")
+                case "files":
+                    let list = (r.dict["files"] as? [[String: Any]] ?? []).compactMap(RFile.init)
+                    files.show(list, from: "copied")
+                    showFiles = true
                 case "image":
                     if let img = UIImage(data: r.blob) {
                         UIPasteboard.general.image = img
@@ -714,5 +831,26 @@ final class RemoteModel: ObservableObject {
         var clip = "none"
         if let r = try? await c.call("clip.get"), let t = r.dict["text"] as? String { clip = t }
         testLog("remote ok paired=1 frame=\(f) clip=\(clip) windows=\(windows.count) screens=\(monitors.count)")
+        // Changed parts: a few more pictures, which the mock PC sends as "same" and as two red tiles.
+        for _ in 0 ..< 4 { await fetchFrame() }
+        let px = lastFrame.map { "\(Int($0.image.size.width * $0.image.scale))x\(Int($0.image.size.height * $0.image.scale))" } ?? "none"
+        testLog("remote2 diff full=\(diffStats.full) tiles=\(diffStats.tiles) same=\(diffStats.same) size=\(px)")
+        // Files both ways.
+        let tmp = FileManager.default.temporaryDirectory.appendingPathComponent("test-upload.txt")
+        try? Data(repeating: 65, count: 400_000).write(to: tmp)
+        await files.upload(tmp, name: "test-upload.txt")
+        files.refresh()
+        try? await Task.sleep(nanoseconds: 800_000_000)
+        if let f = files.list.first { files.download(f) }
+        try? await Task.sleep(nanoseconds: 1_500_000_000)
+        files.share = nil
+        // Sound: one poll, played through the engine.
+        setSound(true, quiet: true)
+        try? await Task.sleep(nanoseconds: 1_200_000_000)
+        testLog("remote2 sound=\(soundOn ? "on" : "off")")
+        setSound(false, quiet: true)
+        showFiles = true
+        try? await Task.sleep(nanoseconds: 1_500_000_000)
+        testLog("remote2 done")
     }
 }
