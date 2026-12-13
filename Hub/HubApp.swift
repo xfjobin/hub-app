@@ -30,9 +30,25 @@ struct HubApp: App {
     }
 }
 
-/// Only for the orientation: the Hub stays portrait, PC Remote can turn sideways.
+/// The Hub stays portrait, PC Remote can turn sideways; and the Home Screen quick action
+/// (press and hold the Hub icon: "PC Remote").
 final class AppDelegate: NSObject, UIApplicationDelegate {
     static var orientations: UIInterfaceOrientationMask = .portrait
+    static let remoteAction = "com.xfjobin.hub.remote"
+
+    func application(_ application: UIApplication, configurationForConnecting session: UISceneSession,
+                     options: UIScene.ConnectionOptions) -> UISceneConfiguration {
+        if let item = options.shortcutItem { _ = Self.quickAction(item) }
+        let c = UISceneConfiguration(name: nil, sessionRole: session.role)
+        c.delegateClass = SceneDelegate.self
+        return c
+    }
+
+    static func quickAction(_ item: UIApplicationShortcutItem) -> Bool {
+        guard item.type == remoteAction else { return false }
+        MainActor.assumeIsolated { RemoteRouter.shared.open() }
+        return true
+    }
 
     func application(_ application: UIApplication,
                      supportedInterfaceOrientationsFor window: UIWindow?) -> UIInterfaceOrientationMask {
@@ -46,6 +62,13 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
             for w in scene.windows { w.rootViewController?.setNeedsUpdateOfSupportedInterfaceOrientations() }
             if !on { scene.requestGeometryUpdate(.iOS(interfaceOrientations: .portrait)) { _ in } }
         }
+    }
+}
+
+final class SceneDelegate: NSObject, UIWindowSceneDelegate {
+    func windowScene(_ windowScene: UIWindowScene, performActionFor shortcutItem: UIApplicationShortcutItem,
+                     completionHandler: @escaping (Bool) -> Void) {
+        completionHandler(AppDelegate.quickAction(shortcutItem))
     }
 }
 
