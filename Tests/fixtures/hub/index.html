@@ -971,7 +971,8 @@ span.tile{display:block}
 .wdone{color:var(--mu);font:inherit;padding:0}
 .wsd{grid-row:1;position:relative;z-index:1}
 .wsd .wl{line-height:1.2}
-.wband{grid-row:1;align-self:start;height:38px;margin-top:calc(4px + .68rem * 1.2 + 2px);border-radius:19px;background:var(--mint-w);pointer-events:none}
+.wstrip:has(.wband) .wsd{padding-bottom:9px}
+.wband{grid-row:1;align-self:end;height:3px;margin:0 6px 2px;border-radius:2px;background:var(--mint);pointer-events:none;z-index:0}
 .wband.ol{margin-left:-4px;border-top-left-radius:0;border-bottom-left-radius:0}
 .wband.or{margin-right:-4px;border-top-right-radius:0;border-bottom-right-radius:0}
 .vac{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 14px;margin-top:10px;transition:background var(--t-press)}
@@ -3516,7 +3517,7 @@ function wkStrip(days) {
   return `<div class="card wstrip" role="list">${wkBands(days)}${days.map((x, i) => {
     const dots = x.es.map(e => rgb(fcol(e.calendar))).slice(0, 3);
     const n = x.es.length + x.rs.length;
-    return `<button class="wsd${i === 0 ? ' today' : ''}" role="listitem" data-wkgo="${x.ds}" aria-label="${esc([cap1(longDate(x.d)), n ? L(n > 1 ? '{n} things' : '{n} thing', {n}) : wkKnown ? L('Free') : ''].filter(Boolean).join(' · '))}">
+    return `<button class="wsd${i === 0 ? ' today' : ''}" style="grid-column:${i + 1}" role="listitem" data-wkgo="${x.ds}" aria-label="${esc([cap1(longDate(x.d)), n ? L(n > 1 ? '{n} things' : '{n} thing', {n}) : wkKnown ? L('Free') : ''].filter(Boolean).join(' · '))}">
       <span class="wl">${esc(DOW[x.d.getDay()].replace('.', ''))}</span><span class="wsn num">${x.d.getDate()}</span>
       <span class="wdots">${dots.map(c => `<i style="background:${c}"></i>`).join('')}</span></button>`; }).join('')}</div>`;
 }
