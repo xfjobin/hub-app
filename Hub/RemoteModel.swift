@@ -614,12 +614,15 @@ final class RemoteModel: ObservableObject {
         Task {
             guard let c = client else { return }
             do {
-                let r = try await c.call("clip.get")
+                // The PC copies the selection first (Ctrl+C), so selecting text and tapping Copy is enough.
+                let r = try await c.call("clip.get", ["copy": true])
+                let fresh = r.dict["fresh"] as? Bool ?? true
                 switch r.dict["kind"] as? String {
                 case "text":
                     let t = r.dict["text"] as? String ?? ""
                     UIPasteboard.general.string = t
-                    show(t.count == 1 ? "Copied 1 character from the PC" : "Copied \(t.count) characters from the PC")
+                    let n = t.count == 1 ? "1 character" : "\(t.count) characters"
+                    show(fresh ? "Copied \(n) from the PC" : "Nothing selected, so I copied the PC's clipboard (\(n))")
                     testLog("remote clip=\(t)")
                 case "image":
                     if let img = UIImage(data: r.blob) {
