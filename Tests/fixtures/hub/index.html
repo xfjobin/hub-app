@@ -29,7 +29,7 @@
   --accent:#0A84FF; --accent-tx:#3E9BFF; --accent-ink:#FFFFFF; --accent-wash:rgba(10,132,255,.18);
   --link:#3E9BFF;
   --red:#FF453A; --on-red:#FFFFFF; --red-wash:rgba(255,69,58,.18);
-  --orange:#FF9F0A; --green:#30D158; --gray:#8E8E93; --cyan:#64D2FF;
+  --orange:#FF9F0A; --green:#30D158; --gray:#8E8E93; --cyan:#64D2FF; --mint:#66D4CF; --mint-w:rgba(102,212,207,.16);
   --purple:#BF5AF2; --purple-tx:#CF84FF; --purple-wash:rgba(191,90,242,.18);
   --sky:linear-gradient(180deg,#1E2B3E 0%,#0F151E 58%,#000 100%);
   --cap-said:var(--tx); --cap-cur:var(--mu); --cap-past:#76767C; --cap-next:#5E5E64;
@@ -60,7 +60,7 @@ html.light{
   --accent:#007AFF; --accent-tx:#0068DB; --accent-ink:#FFFFFF; --accent-wash:rgba(0,122,255,.12);
   --link:#0068DB;
   --red:#E0342B; --on-red:#FFFFFF; --red-wash:rgba(224,52,43,.10);
-  --orange:#C46A00; --green:#1E9E48; --gray:#8E8E93; --cyan:#0E8FC0;
+  --orange:#C46A00; --green:#1E9E48; --gray:#8E8E93; --cyan:#0E8FC0; --mint:#0F8F8A; --mint-w:rgba(15,143,138,.14);
   --purple:#9B3FD1; --purple-tx:#8A2FC2; --purple-wash:rgba(155,63,209,.12);
   --sky:linear-gradient(180deg,#C6D6EA 0%,#DFE7F1 58%,#F2F2F7 100%);
   --cap-past:#76767C; --cap-next:#8E8E93;
@@ -969,6 +969,25 @@ span.tile{display:block}
 #wkBody .wd-h .wkw>svg{width:16px;height:16px;color:var(--mu)}
 #wkBody .wd-h .wkw .hi{font-size:.84rem}
 .wdone{color:var(--mu);font:inherit;padding:0}
+.wsd{grid-row:1;position:relative;z-index:1}
+.wsd .wl{line-height:1.2}
+.wband{grid-row:1;align-self:start;height:38px;margin-top:calc(4px + .68rem * 1.2 + 2px);border-radius:19px;background:var(--mint-w);pointer-events:none}
+.wband.ol{margin-left:-4px;border-top-left-radius:0;border-bottom-left-radius:0}
+.wband.or{margin-right:-4px;border-top-right-radius:0;border-bottom-right-radius:0}
+.vac{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 14px;margin-top:10px;transition:background var(--t-press)}
+.vac:active{background:var(--c2)}
+.vac .ic{width:34px;height:34px;border-radius:10px;background:var(--mint-w);display:grid;place-items:center;flex:none}
+.vac .ic svg{width:20px;height:20px;color:var(--mint)}
+.vac .main{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.vac .t{font-weight:600}
+.vac .m{font-size:.86rem;color:var(--mu)}
+.vac .m b{color:var(--mint);font-weight:600}
+.vac .prog{height:4px;border-radius:2px;background:var(--fill);margin-top:6px;overflow:hidden}
+.vac .prog i{display:block;height:100%;background:var(--mint);border-radius:2px}
+#wkBody .wd-h .l .vtag{display:inline-flex;align-items:center;gap:4px;margin-left:8px;color:var(--mint);font-size:.78rem;font-weight:600;font-family:var(--sans)}
+#wkBody .wd-h .l .vtag i{width:6px;height:6px;border-radius:50%;background:var(--mint)}
+.wadd{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:44px;margin-top:14px;color:var(--accent-tx);font-size:.92rem;font-weight:500}
+.wadd svg{width:16px;height:16px}
 /* Reminders tab (the Hub's own reminders + chores) */
 .rtiles{margin-top:4px}
 .rem.hr{cursor:default}
@@ -1108,7 +1127,7 @@ const ilSkel = {
     : `<p class="il-row">${p.map(w => ilB(w + '%')).join('')}</p>`).join('')}</div>`,
 };
 // What resolves as one row in real content (outermost match only)
-const IL_ROWS = '.wstrip,.nxt,.rnx,.wmore,.wpast,.hero,.tiles,.wxcard,.sh-pw,.sh-ep,.sec-h,.fo,.ev,.rem,.now,.brief,.wxc,.drv,.cell,.wd-h,.chl,.wwarn,.foot,.nchips,.nsec>h2,.nsec>.over,.story>*,.qa,.errl,.empty,#caps>p,#caps>h3';
+const IL_ROWS = '.vac,.wadd,.wstrip,.nxt,.rnx,.wmore,.wpast,.hero,.tiles,.wxcard,.sh-pw,.sh-ep,.sec-h,.fo,.ev,.rem,.now,.brief,.wxc,.drv,.cell,.wd-h,.chl,.wwarn,.foot,.nchips,.nsec>h2,.nsec>.over,.story>*,.qa,.errl,.empty,#caps>p,#caps>h3';
 function ilReveal(box, html) {
   const sk = box.querySelector(':scope > .il-skel:not(.il-ghost)');
   // no fade when reduced motion asks, or when the skeleton was up under 150 ms (data already cached): it would only cut through the text
@@ -1452,6 +1471,11 @@ const FR = {
   'Overdue': 'En retard',
   'Week of {date}': 'Semaine du {date}',
   'Free': 'Libre', 'Nothing left': 'Plus rien',
+  'back {d}': 'retour {d}', 'until {d}': 'jusqu’au {d}', 'Day {k} of {n}': 'Jour {k} sur {n}', 'Starts tomorrow': 'Commence demain',
+  'Starts {day}': 'Commence {day}', '{n} days off': '{n} jours de congé', '{n} days': '{n} jours', 'Vacation': 'Vacances',
+  'Add a vacation': 'Ajouter des vacances', 'New vacation': 'Nouvelles vacances', 'First day': 'Premier jour', 'Last day': 'Dernier jour',
+  'Remove from calendar': 'Retirer du calendrier', 'Removed from your calendar': 'Retiré de ton calendrier', 'Added to your calendar': 'Ajouté à ton calendrier',
+  'The last day is before the first day': 'Le dernier jour est avant le premier', 'Shows as one band on the Week strip, not on every day.': 'S’affiche comme une bande sur la semaine, pas chaque jour.',
   'Up next': 'À suivre',
   'Happening now': 'En cours',
   '{n} earlier today': '{n} plus tôt aujourd’hui',
@@ -2020,6 +2044,7 @@ if (window.visualViewport) { const vv = window.visualViewport, kb = () => docume
 const SV = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
 const CL = '<path d="M7 15h10a4 4 0 0 0 .5-7.97A6 6 0 0 0 6.2 8.1 3.5 3.5 0 0 0 7 15z"/>';
 const IC = {
+  plus: SV('<path d="M12 5v14M5 12h14"/>'),
   plug: SV('<path d="M9 2v5M15 2v5"/><path d="M6 7h12v4a6 6 0 0 1-12 0z"/><path d="M12 17v5"/>'),
   bolt: SV('<path d="M13 2L4.5 13.5H12L11 22l8.5-11.5H12z"/>'),
   sun: SV('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'),
@@ -3293,7 +3318,7 @@ function tickRow(b) {
 const untick = (b, row) => { b.classList.remove('done'); if (row) { row.classList.remove('ticked', 'gone'); row.style.overflow = ''; row.getAnimations().forEach(x => x.cancel()); } };
 function tickRender() {
   const box = S.tab === 'week' ? $('#wkBody') : S.tab === 'today' ? $('#today') : S.tab === 'rem' ? $('#remBody') : null;
-  const LEAF = '.wstrip,.nxt,.wmore,.wpast,.fo,.rem,.ev,.sec-h,.wxc,.drv,.brief,.foot,.wd-h,.chl,.wwarn,.errl,.wk-sep,.now,.rnx,.glabel,.tiles';
+  const LEAF = '.vac,.wadd,.wstrip,.nxt,.wmore,.wpast,.fo,.rem,.ev,.sec-h,.wxc,.drv,.brief,.foot,.wd-h,.chl,.wwarn,.errl,.wk-sep,.now,.rnx,.glabel,.tiles';
   const keyed = () => { const seen = {}, m = new Map(); if (box) for (const el of box.querySelectorAll(LEAF)) {
     const k = el.className.split(' ')[0] + '|' + el.textContent.replace(/\s+/g, ' ').trim().slice(0, 90); const n = seen[k] = (seen[k] || 0) + 1; m.set(k + '#' + n, el); } return m; };
   const before = new Map(); if (box && !RM.matches) for (const [k, el] of keyed()) before.set(k, el.getBoundingClientRect().top);
@@ -3371,6 +3396,70 @@ const evStart = e => e.all_day ? fromIso(e.start.slice(0, 10)) : new Date(e.star
 const evLen = e => { const m = Math.round((evEnd(e) - evStart(e)) / 6e4); if (e.all_day || !(m > 0)) return '';
   return m < 60 ? L('{m} min', {m}) : m % 60 ? L('{h} h {m}', {h: Math.floor(m / 60), m: pad(m % 60)}) : L('{h} h', {h: m / 60}); };
 const wkDayName = (d, i) => i === 0 ? L('Today') : i === 1 ? L('Tomorrow') : dayName(d);
+// Long all-day events (3 days or more, like a vacation) never fill every day: a band on the strip, one card on top,
+// a small tag on their first day. S.today's events are cut into wkSpans (these) and the rest in renderWk.
+let wkSpans = [];
+const spanLen = e => Math.round((evEnd(e) - evStart(e)) / 864e5);
+const isSpan = e => e.all_day && spanLen(e) >= 3;
+const VAC_RE = /vacan|vacation|cong[ée]|holiday|time off|day off|days off/i;
+const spanTag = e => VAC_RE.test(e.title) ? L('Vacation') : String(e.title).length > 24 ? String(e.title).slice(0, 23) + '…' : e.title;
+function wkSpanCard(now) {
+  const t0 = fromIso(iso(now)), soon = addDays(t0, 7);
+  const e = wkSpans.filter(e => evEnd(e) > t0 && evStart(e) <= soon).sort((a, b) => evStart(a) - evStart(b))[0];
+  if (!e) return '';
+  const s = evStart(e), en = evEnd(e), n = spanLen(e), vac = VAC_RE.test(e.title), on = s <= t0;
+  const back = vac ? L('back {d}', {d: dayLabel(en)}) : L('until {d}', {d: dayLabel(addDays(en, -1))});
+  const k = Math.round((t0 - s) / 864e5) + 1;
+  const lead = on ? L('Day {k} of {n}', {k, n}) : dayDiff(s, now) === 1 ? L('Starts tomorrow') : L('Starts {day}', {day: LANG === 'fr' ? DAY[s.getDay()] : dayName(s)});
+  const rest = on ? [back] : [vac ? L('{n} days off', {n}) : L('{n} days', {n}), back];
+  return `<button class="card vac" data-wkspan="${esc(e.uid || '')}" data-start="${esc(e.start)}"><span class="ic">${IC.sun}</span>` +
+    `<span class="main"><span class="t">${esc(e.title)}</span><span class="m num"><b>${esc(lead)}</b> · ${esc(rest.join(' · '))}</span>` +
+    (on ? `<span class="prog"><i style="width:${Math.min(100, Math.round(k / n * 100))}%"></i></span>` : '') + '</span></button>';
+}
+// the band behind the strip's days that a long event covers; open at an edge when it runs past the strip
+function wkBands(days) {
+  const a0 = days[0].d, z1 = addDays(days[days.length - 1].d, 1);
+  return wkSpans.filter(e => evStart(e) < z1 && evEnd(e) > a0).map(e => {
+    const a = Math.max(0, days.findIndex(x => iso(x.d) >= iso(evStart(e)))), zi = days.findIndex(x => x.d >= evEnd(e)), z = zi < 0 ? days.length - 1 : zi - 1;
+    return z < a ? '' : `<i class="wband${evStart(e) < a0 ? ' ol' : ''}${evEnd(e) > z1 ? ' or' : ''}" style="grid-column:${a + 1} / ${z + 2}" aria-hidden="true"></i>`;
+  }).join('');
+}
+function wkSpanEdit() {
+  const d0 = iso(new Date()), d1 = iso(addDays(new Date(), 6));
+  const b = openSheet(L('New vacation'), `<div class="group"><div class="field"><input id="vT" type="text" placeholder="${L('Vacation')}" maxlength="200" autocomplete="off" style="text-align:left"></div></div>
+    <div class="group"><div class="field"><label for="vA">${L('First day')}</label><input type="date" id="vA" value="${d0}"></div>
+      <div class="field"><label for="vZ">${L('Last day')}</label><input type="date" id="vZ" value="${d1}"></div></div>
+    <p class="foot" id="vInfo"></p><p class="foot">${L('Shows as one band on the Week strip, not on every day.')}</p>`,
+    {left: 'Cancel', right: 'Save', onRight: async () => {
+      const title = $('#vT').value.trim() || L('Vacation'), start = $('#vA').value, end = $('#vZ').value;
+      if (!start || !end || end < start) return toast(L('The last day is before the first day'));
+      $('#shR').disabled = true;
+      try { await api('events/span', {method: 'POST', json: {title, start, end}}); hap('success'); closeSheet(); toast(L('Added to your calendar')); loadToday(true); }
+      catch (e) { evFail(e); } finally { $('#shR').disabled = false; }
+    }});
+  const info = () => { const a = $('#vA').value, z = $('#vZ').value; if (!a || !z || z < a) { $('#vInfo').textContent = a && z ? L('The last day is before the first day') : ''; return; }
+    const n = Math.round((fromIso(z) - fromIso(a)) / 864e5) + 1, back = addDays(fromIso(z), 1);
+    $('#vInfo').textContent = `${L('{n} days off', {n})} · ${L('back {d}', {d: dayLabel(back)})}`; };
+  $('#vA').onchange = () => { if ($('#vZ').value < $('#vA').value) $('#vZ').value = $('#vA').value; info(); };
+  $('#vZ').onchange = info; info();
+}
+function wkSpanSheet(e) {
+  const s = evStart(e), last = addDays(evEnd(e), -1), n = spanLen(e);
+  openSheet(e.title, `<div class="group"><div class="field"><span class="lb">${L('First day')}</span><span class="num">${esc(dayLabel(s))}</span></div>
+    <div class="field"><span class="lb">${L('Last day')}</span><span class="num">${esc(dayLabel(last))}</span></div>
+    <div class="field"><span class="lb">${esc(L('{n} days', {n}))}</span><span>${esc(e.calendar || '')}</span></div></div>
+    <div class="btns"><button class="btn bad" id="vDel">${L('Remove from calendar')}</button></div>`);
+  $('#vDel').onclick = async () => {
+    $('#vDel').disabled = true;
+    try {
+      const d = await api('events/done', {method: 'POST', json: {uid: e.uid, start: e.start}});
+      const c = S.today && S.today.calendar;
+      if (c && Array.isArray(c.events)) c.events = c.events.filter(x => !(x.uid === e.uid && x.start === e.start));
+      setDone(d.history); closeSheet(); renderToday(); renderWk();
+      toastAct(L('Removed from your calendar'), L('Undo'), () => restoreEvent(d.done.id));
+    } catch (err) { evFail(err); const x = $('#vDel'); if (x) x.disabled = false; }
+  };
+}
 function wkWarn(wd) {
   if (!wd) return '';
   const amt = wd.snow >= 2 ? L('{n} cm snow', {n: Math.round(wd.snow)}) : wd.rain >= WK_RAIN ? L('{n} mm rain', {n: Math.round(wd.rain)}) : '';
@@ -3424,7 +3513,7 @@ function wkNextCard(e, now) {
 }
 // the strip: the next 7 days, today in blue, one dot per thing that day (calendar colours, grey for reminders), 3 at most
 function wkStrip(days) {
-  return `<div class="card wstrip" role="list">${days.map((x, i) => {
+  return `<div class="card wstrip" role="list">${wkBands(days)}${days.map((x, i) => {
     const dots = x.es.map(e => rgb(fcol(e.calendar))).slice(0, 3);
     const n = x.es.length + x.rs.length;
     return `<button class="wsd${i === 0 ? ' today' : ''}" role="listitem" data-wkgo="${x.ds}" aria-label="${esc([cap1(longDate(x.d)), n ? L(n > 1 ? '{n} things' : '{n} thing', {n}) : wkKnown ? L('Free') : ''].filter(Boolean).join(' · '))}">
@@ -3437,11 +3526,12 @@ function wkDay(x, now, w) {
   const done = i === 0 && es.length && es.every(e => !e.all_day && evEnd(e) <= now) && !S.wkPast;
   const none = !es.length && !rs.length, sub = mdDay(d);
   const tag = none && wkKnown ? `<small>${L('Free')}</small>` : done ? `<small><button class="wdone" data-wkpast>${L('Nothing left')}</button></small>` : '';
-  const head = `<div class="wd-h"><div class="l"><b>${wkDayName(d, i)}</b><span>${sub}</span>${tag}</div>${wkWx(wd)}</div>`;
+  const sp = wkSpans.find(e => iso(evStart(e)) === ds), vt = sp ? `<span class="vtag"><i></i>${esc(spanTag(sp))}</span>` : '';
+  const head = `<div class="wd-h"><div class="l"><b>${wkDayName(d, i)}</b><span>${sub}</span>${tag}${vt}</div>${wkWx(wd)}</div>`;
   return `<div class="wd${none || done ? ' none' : ''}" data-ds="${ds}">${head}` +
     (none || done ? '' : `<div class="card glist">${wkRows(es, rs, now, i === 0)}</div>`) + '</div>';
 }
-const wkQuiet = x => wkKnown && !x.es.length && !x.rs.length;
+const wkQuiet = x => wkKnown && !x.es.length && !x.rs.length && !wkSpans.some(e => iso(evStart(e)) === x.ds);
 function wkDays(list, now, w) {
   let h = '', run = [];
   const flush = () => {
@@ -3464,7 +3554,8 @@ function renderWk() {
   }
   const now = new Date(), c = t.calendar || {}, w = t.weather && !t.weather.error && t.weather.days ? t.weather : null;
   wkKnown = !c.error;
-  const evs = (c.error ? [] : (c.events || [])).filter(e => !evGone(e));
+  const all = (c.error ? [] : (c.events || [])).filter(e => !evGone(e));
+  wkSpans = all.filter(isSpan); const evs = all.filter(e => !isSpan(e));
   const days = [];
   for (let i = 0; i < 14; i++) {   // two weeks
     const d = addDays(fromIso(iso(now)), i), ds = iso(d);
@@ -3473,13 +3564,14 @@ function renderWk() {
       rs: []});   // reminders and chores live on Today and Reminders; Week is the calendar only
   }
   let h = wkStrip(days.slice(0, 7));
-  if (!c.error) h += wkNextCard(wkNext(evs, now), now);
+  if (!c.error) h += wkSpanCard(now) + wkNextCard(wkNext(evs, now), now);
   h += `<div class="sec-h wk-h"><h2>${L('Next 7 days')}</h2></div>` + wkDays(days.slice(0, 7), now, w);
   const later = days.slice(7), seen = new Set(), n = later.reduce((a, x) => a + x.es.filter(e => { const k = e.uid || e.title + '|' + e.start; return !seen.has(k) && seen.add(k); }).length, 0);
   const a = later[0].d, z = later[6].d;
   h += `<button class="card wmore${S.wkMore ? ' open' : ''}" data-wkmore aria-expanded="${S.wkMore}"><span class="main"><span class="t">${L('The week after')}</span>` +
     `<span class="m num">${esc([wkSpan(a, z), n ? L(n > 1 ? '{n} events' : '{n} event', {n}) : wkKnown ? L('Nothing planned') : ''].filter(Boolean).join(' · '))}</span></span>${IC.chev || '›'}</button>`;
   if (S.wkMore) h += `<div class="wk-later">${wkDays(later, now, w)}</div>`;
+  if (!c.error) h += `<button class="wadd" data-wkadd>${IC.plus}<span>${L('Add a vacation')}</span></button>`;
   const off = [c.error && L('Calendar'), t.weather && t.weather.error && L('the weather')].filter(Boolean);
   if (off.length) h = errLine(L('Can’t load {what}.', {what: andList(off)}), 'today', ' foot') + h;
   ilReveal(box, h);
@@ -3487,6 +3579,9 @@ function renderWk() {
 }
 function wkTap(e) {
   const go = e.target.closest('[data-wkgo]'), past = e.target.closest('[data-wkpast]'), more = e.target.closest('[data-wkmore]');
+  if (e.target.closest('[data-wkadd]')) return wkSpanEdit();
+  const sp = e.target.closest('[data-wkspan]');
+  if (sp) { const x = wkSpans.find(y => (y.uid || '') === sp.dataset.wkspan && y.start === sp.dataset.start); if (x) wkSpanSheet(x); return; }
   if (past) { S.wkPast = !S.wkPast; tickRender(); return; }
   if (more) { S.wkMore = !S.wkMore; tickRender(); return; }
   if (go) { const el = $(`#wkBody [data-ds~="${go.dataset.wkgo}"]`); if (el) el.scrollIntoView({behavior: RM.matches ? 'auto' : 'smooth', block: 'start'}); }
