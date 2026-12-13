@@ -7,6 +7,12 @@ import WebKit
 /// The Hub itself, full screen, in a web view the app owns: no Safari bars, its
 /// storage isn't evicted like a Home Screen web app's, and its audio keeps playing
 /// in the background (the app has the audio background mode).
+extension HubLink {
+    /// Give up on a silent server after 12 s (the default is 60 s of black screen), show
+    /// "Reaching the Hub…" and keep retrying.
+    var request: URLRequest { URLRequest(url: web, cachePolicy: .useProtocolCachePolicy, timeoutInterval: 12) }
+}
+
 struct HubWebView: UIViewRepresentable {
     let link: HubLink
     var onLinkRejected: (String) -> Void
@@ -49,7 +55,7 @@ struct HubWebView: UIViewRepresentable {
         web.uiDelegate = context.coordinator
         if #available(iOS 16.4, *) { web.isInspectable = true }
         context.coordinator.web = web
-        web.load(URLRequest(url: link.web))
+        web.load(link.request)
         context.coordinator.observeForeground()
         context.coordinator.observeIntents()
         return web
@@ -151,7 +157,7 @@ struct HubWebView: UIViewRepresentable {
             }
             showOffline(webView)
             DispatchQueue.main.asyncAfter(deadline: .now() + 4) { [weak webView, link = parent.link] in
-                webView?.load(URLRequest(url: link.web))
+                webView?.load(link.request)
             }
         }
 
@@ -191,7 +197,7 @@ struct HubWebView: UIViewRepresentable {
             let html = """
             <html><head><meta name="viewport" content="width=device-width,initial-scale=1">
             <style>body{background:#000;color:#8e8e93;font:17px -apple-system;display:grid;place-items:center;height:90vh;margin:0}</style>
-            </head><body>Reaching the Hub…</body></html>
+            </head><body><div style="text-align:center">Reaching the Hub…<br><span style="font-size:14px;color:#636366">PC Remote still works: hold the Hub icon</span></div></body></html>
             """
             web.loadHTMLString(html, baseURL: nil)
         }
