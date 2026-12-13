@@ -251,6 +251,8 @@ html.light .ev .bar{filter:brightness(.9) saturate(1.15)}
 .rem.gone,.fo.gone{opacity:0;transition:opacity 120ms var(--ease-out)}
 .fo.late .ck,.rem.late .ck,.rem.late .o{border-color:var(--red)}
 .rem .t{flex:1;min-width:0}
+.st .cell .t.bad{color:var(--red)}
+.rem .rx{flex:none;margin-left:10px;padding:3px 9px;border-radius:999px;background:var(--fill);color:var(--mu);font-size:.8rem;font-weight:600;white-space:nowrap}
 .rem .m{font-size:.88rem;line-height:1.35;color:var(--mu);margin-top:2px}
 .rem.late .m{color:var(--red);font-weight:500}
 /* a timed reminder in Week: time in the time column, a small ring where the calendar bar goes */
@@ -1438,6 +1440,33 @@ const FR = {
   'Tip: tap the globe to switch without opening this.': 'Astuce' + NB + ': touche le globe pour changer sans ouvrir ceci.',
   'Can’t translate this page right now.': 'Impossible de traduire cette page pour le moment.',
   'Try again': 'Réessayer',
+  'Controls': 'Commandes',
+  'Update the Hub app to control your PC from here.': 'Mets à jour l’app Hub pour contrôler ton PC d’ici.',
+  'Pair in PC Remote': 'Jumeler dans PC Remote',
+  'These buttons use PC Remote’s pairing.': 'Ces boutons utilisent le jumelage de PC Remote.',
+  'Lock PC': 'Verrouiller le PC',
+  'Unlock PC': 'Déverrouiller le PC',
+  'Locked': 'Verrouillé',
+  'Screens dark': 'Écrans noirs',
+  'Shut down': 'Éteindre',
+  'Tap again to shut down': 'Touche encore pour éteindre',
+  'Checking your PC…': 'Vérification du PC…',
+  'Can’t reach your PC right now.': 'Impossible de joindre ton PC pour l’instant.',
+  'Your PC is locked.': 'Ton PC est verrouillé.',
+  'Unlock asks for your Windows PIN, then Face ID. Shut down asks for Face ID and turns the PC off in 10 seconds.': 'Déverrouiller demande ton NIP Windows, puis Face ID. Éteindre demande Face ID et éteint le PC dans 10 secondes.',
+  'PC unlocked': 'PC déverrouillé',
+  'The PC doesn’t look locked, so nothing was typed': 'Le PC ne semble pas verrouillé, donc rien n’a été tapé',
+  'Still locked. Check the PIN and try again': 'Toujours verrouillé. Vérifie le NIP et réessaie',
+  'Too many tries. Wait 15 minutes or unlock it at the PC': 'Trop d’essais. Attends 15 minutes ou déverrouille-le au PC',
+  'The unlock helper isn’t installed on the PC': 'L’outil de déverrouillage n’est pas installé sur le PC',
+  'Couldn’t unlock it': 'Impossible de le déverrouiller',
+  'PC locked': 'PC verrouillé',
+  'Screens dark at the PC': 'Écrans noirs au PC',
+  'Screens back on': 'Écrans rallumés',
+  'Your PC shuts down in 10 seconds': 'Ton PC s’éteint dans 10 secondes',
+  'Couldn’t reach your PC': 'Impossible de joindre ton PC',
+  'in {n} day': 'dans {n} jour',
+  'in {n} days': 'dans {n} jours',
   'Details': 'Détails',
   'Warn me on Today': 'M’avertir dans Aujourd’hui',
   'Shows a problem row on Today when it’s down.': 'Affiche une ligne de problème dans Aujourd’hui quand il est en panne.',
@@ -2452,7 +2481,9 @@ function remRow(x, now, short) {
   const col = short && tm && !late;   // Week: a timed reminder shares the events' time column
   const m = late ? lateText(x, now) : !d ? (x.list || L('No date')) : short ? (col ? x.list || '' : [tm, x.list].filter(Boolean).join(' · '))
     : `${iso(d) === iso(now) ? L('Today') : iso(d) === iso(addDays(now, 1)) ? L('Tomorrow') : dayLabel(d)}${tm ? ' ' + tm : ''}`;
-  return `<div class="rem${late ? ' late' : ''}${col ? ' tmd' : ''}">${col ? `<div class="tm">${tm}</div>` : ''}${x.id && NATIVE ? ckBtn(x.id) : '<i class="o"></i>'}<div class="t">${esc(x.title)}${m ? `<div class="m num">${esc(m)}</div>` : ''}</div></div>`;
+  const ahead = d && !late && !short ? dayDiff(d, now) : 0;   // a future reminder says how far off it is, so it isn't ticked early
+  const rx = ahead > 0 ? `<span class="rx num">${L(ahead > 1 ? 'in {n} days' : 'in {n} day', {n: ahead})}</span>` : '';
+  return `<div class="rem${late ? ' late' : ''}${col ? ' tmd' : ''}">${col ? `<div class="tm">${tm}</div>` : ''}${x.id && NATIVE ? ckBtn(x.id) : '<i class="o"></i>'}<div class="t">${esc(x.title)}${m ? `<div class="m num">${esc(m)}</div>` : ''}</div>${rx}</div>`;
 }
 // ---------------------------------------------------------------------  STATUS (connectors + Claude)
 const STATUS_WORD = {none: 'All good', minor: 'Minor problems', major: 'Major outage', critical: 'Critical outage', maintenance: 'Maintenance'};
@@ -3951,6 +3982,9 @@ Object.assign(IC, {
   bell: SV('<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z"/><path d="M10 20.5h4"/>'),
   pc: SV('<rect x="3.5" y="4.5" width="17" height="11.5" rx="2"/><path d="M9 20h6M12 16v4"/>'),
   info: SV('<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.8h.01" stroke-width="2.2"/>'),
+  lock: SV('<rect x="5" y="10.5" width="14" height="10" rx="2.2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>'),
+  unlock: SV('<rect x="5" y="10.5" width="14" height="10" rx="2.2"/><path d="M8 10.5V8a4 4 0 0 1 7.6-1.7"/>'),
+  power: SV('<path d="M12 3.5v8"/><path d="M7.2 6.6a7 7 0 1 0 9.6 0"/>'),
 });
 // ---------- pop-up over the open sheet (connector and Claude details from Settings): tap the X, the dimmed area, or Escape
 const popEl = $('#pop');
@@ -3987,6 +4021,53 @@ function subWire(b, name, again) {   // the switch and the Check again button on
   const m = b.querySelector('#stMute'); if (m) m.onchange = () => { conMute(name, !m.checked); hap('selection'); renderToday(); };
   const a = b.querySelector('#stAgain'); if (a) a.onclick = async () => { a.querySelector('.t').textContent = L('Checking…'); await loadStatus(true); again(); };
 }
+// PC controls in the PC pop-up (app only): sent sealed over PC Remote's pairing, by the app (HubPC.swift).
+// Unlock asks for the Windows PIN in a native field, so the page never sees it.
+let PCST = null, PC_ARM = 0;
+const PC_UNLOCK = {unlocked: 'PC unlocked', 'not-locked': 'The PC doesn’t look locked, so nothing was typed', 'still-locked': 'Still locked. Check the PIN and try again',
+  'too-many-tries': 'Too many tries. Wait 15 minutes or unlock it at the PC', 'not-installed': 'The unlock helper isn’t installed on the PC'};
+function pcRows() {
+  if (!NATIVE) return '';
+  const st = PCST, head = shSec(L('Controls'));
+  if (st && st.old) return head + `<p class="foot">${L('Update the Hub app to control your PC from here.')}</p>`;
+  if (st && st.paired === false) return head + `<div class="group">${sLink('pcPair', 'var(--accent)', IC.pc, L('Pair in PC Remote'))}</div><p class="foot">${L('These buttons use PC Remote’s pairing.')}</p>`;
+  const locked = st && st.pc_locked, armed = PC_ARM > Date.now();
+  const btn = (id, c, svg, label, val = '', cls = '') => `<button class="cell" id="${id}">${sIco(c, svg)}<div class="main"><div class="t${cls}">${label}</div></div>${val ? `<span class="x">${val}</span>` : ''}</button>`;
+  const note = !st ? L('Checking your PC…') : st.error ? L('Can’t reach your PC right now.') : locked ? L('Your PC is locked.') : '';
+  return head + '<div class="group">'
+    + btn('pcLock', 'var(--accent)', IC.lock, L('Lock PC'), locked ? L('Locked') : '')
+    + btn('pcUnlock', 'var(--green)', IC.unlock, L('Unlock PC'))
+    + `<label class="cell">${sIco('var(--gray)', IC.moon)}<div class="main"><div class="t">${L('Screens dark')}</div></div><input type="checkbox" class="sw" id="pcDark"${st && st.dark ? ' checked' : ''} aria-label="${esc(L('Screens dark'))}"></label>`
+    + btn('pcOff', 'var(--red)', IC.power, armed ? L('Tap again to shut down') : L('Shut down'), '', ' bad')
+    + `</div><p class="foot">${note ? note + ' ' : ''}${L('Unlock asks for your Windows PIN, then Face ID. Shut down asks for Face ID and turns the PC off in 10 seconds.')}</p>`;
+}
+async function pcState(again) {
+  try { const r = await native('pc', {action: 'state'}); PCST = r && r.ok ? r : {paired: true, error: (r && r.error) || true}; }
+  catch (e) { PCST = {old: true}; }
+  again();
+}
+function pcWire(b, again) {
+  const go = async (action) => {
+    hap('light');
+    let r; try { r = await native('pc', {action}); } catch (e) { PCST = {old: true}; again(); return; }
+    r = r || {};
+    PCST = Object.assign(PCST && !PCST.error ? PCST : {paired: true}, 'pc_locked' in r ? {pc_locked: r.pc_locked} : {}, 'dark' in r ? {dark: r.dark} : {});
+    if (action === 'unlock' && r.result) toast(L(PC_UNLOCK[r.result] || 'Couldn’t unlock it'), r.ok ? '' : 'error');
+    else if (r.ok) toast(L({lock: 'PC locked', dark: 'Screens dark at the PC', light: 'Screens back on', shutdown: 'Your PC shuts down in 10 seconds'}[action]));
+    else if (!r.cancelled) toast(r.error || L('Couldn’t reach your PC'), 'error');
+    if (r.ok || r.result) hap(r.ok ? 'success' : 'error');
+    again();
+  };
+  const on = (id, fn) => { const e = b.querySelector('#' + id); if (e) e.onclick = fn; };
+  on('pcPair', () => { try { native('remote.open').catch(() => {}); } catch (e) {} });
+  on('pcLock', () => go('lock'));
+  on('pcUnlock', () => go('unlock'));
+  on('pcOff', () => {
+    if (PC_ARM > Date.now()) { PC_ARM = 0; go('shutdown'); return; }
+    PC_ARM = Date.now() + 4000; hap('warning'); again(); setTimeout(again, 4100);
+  });
+  const d = b.querySelector('#pcDark'); if (d) d.onchange = () => go(d.checked ? 'dark' : 'light');
+}
 function connectorSheet(name) {
   const body = () => {
     const st = S.status, cs = st && st.connectors, c = cs && !cs.error && (cs.items || []).find(x => x.name === name);
@@ -3994,6 +4075,7 @@ function connectorSheet(name) {
     const state = !c ? `<i class="sdot wait"></i> ${L('Checking…')}` : `<i class="sdot${c.ok ? '' : ' bad'}"></i> ${esc(c.ok ? L('Connected') : c.detail || L('Down'))}`;
     return `<div class="st"><div class="group"><div class="st-me">${sIco('var(--gray)', IC.plug).replace('class="sico"', 'class="sico big"')}<div><div class="t">${esc(name)}</div><div class="m">${state}</div></div></div></div>`
       + (what ? `<p class="foot" style="margin-top:-6px">${L(what)}</p>` : '')
+      + (name === 'PC' ? pcRows() : '')
       + shSec(L('Details')) + '<div class="group">'
       + infoRow(L('Status'), c ? esc(c.ok ? L('Running') : c.detail || L('Down')) : '—', c && !c.ok ? ' bad' : '')
       + (c && Number.isFinite(c.ms) ? infoRow(L('Response time'), L('{n} ms', {n: c.ms}), ' num') : '')
@@ -4004,8 +4086,9 @@ function connectorSheet(name) {
       + `<div class="group"><button class="cell" id="stAgain"><div class="main"><div class="t acc">${L('Check again')}</div></div></button></div>`
       + `<p class="foot">${L('A connector that answers can still need signing in again in Claude.')}</p></div>`;
   };
-  const b = openPop(name, body()), again = () => { if (popTitle() !== name) return; b.innerHTML = body(); subWire(b, name, again); };
+  const b = openPop(name, body()), again = () => { if (popTitle() !== name) return; b.innerHTML = body(); subWire(b, name, again); if (name === 'PC') pcWire(b, again); };
   subWire(b, name, again);
+  if (name === 'PC') { pcWire(b, again); if (NATIVE) pcState(again); }
   if (!S.status) loadStatus(false).then(again);
 }
 function claudeSheet() {

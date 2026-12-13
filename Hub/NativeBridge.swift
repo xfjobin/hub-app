@@ -19,6 +19,7 @@ import WebKit
 ///   badge.get          -> the last badge count set (0 if none)
 ///   translate {texts: [String], from: "en" | "fr" | "", to: "en" | "fr"} -> [String], same order, on the phone
 ///                      (Apple's Translation framework, iOS 18+; errors on iOS 17 and the page asks the server)
+///   pc {action: "state" | "lock" | "dark" | "light" | "unlock" | "shutdown"} -> {ok, ...} (HubPC.swift)
 ///   lang.set {lang: "en" | "fr"} -> true: the Hub's language, kept for the background refresh's alerts
 /// Details and the `-hubNotifyTest 1` simulator hook: Notifier.swift.
 final class NativeBridge: NSObject, WKScriptMessageHandlerWithReply {
@@ -61,6 +62,8 @@ final class NativeBridge: NSObject, WKScriptMessageHandlerWithReply {
                 case "remote.open":   // the Hub page's PC Remote button
                     RemoteRouter.shared.open()
                     replyHandler(RemoteVault.load() != nil, nil)
+                case "pc":   // the PC pop-up's buttons (HubPC.swift)
+                    replyHandler(await HubPC.run(body["action"] as? String ?? ""), nil)
                 case "lang.set":
                     let lang = body["lang"] as? String == "fr" ? "fr" : "en"
                     UserDefaults.standard.set(lang, forKey: "hubLang")
