@@ -935,9 +935,9 @@ span.tile{display:block}
 .wsd{display:flex;flex-direction:column;align-items:center;gap:4px;padding:4px 0 3px;border-radius:12px;transition:background var(--t-press)}
 .wsd:active{background:var(--fill)}
 .wsd .wl{font-size:.68rem;font-weight:600;letter-spacing:.03em;text-transform:uppercase;color:var(--mu)}
-.wsd .wn{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:1.12rem;font-weight:600;font-family:var(--sans)}
+.wsd .wsn{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:1.12rem;font-weight:600;font-family:var(--sans)}
 .wsd.today .wl{color:var(--accent-tx)}
-.wsd.today .wn{background:var(--accent);color:#fff}
+.wsd.today .wsn{background:var(--accent);color:#fff}
 .wdots{display:flex;gap:3px;height:6px}
 .wdots i{width:6px;height:6px;border-radius:50%}
 .nxt{display:flex;align-items:stretch;gap:12px;width:100%;text-align:left;padding:14px 14px 14px 12px;margin-top:10px;transition:background var(--t-press)}
@@ -947,8 +947,7 @@ span.tile{display:block}
 .nxt .t{font-size:1.18rem;font-weight:600;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .nxt .m{font-size:.88rem;line-height:1.35;color:var(--mu)}
 .nxt .m.loc{color:var(--tx2)}
-.nxt .pill{align-self:flex-start;flex:none;padding:4px 10px;border-radius:999px;background:var(--fill);color:var(--tx2);font-size:.8rem;font-weight:600;white-space:nowrap}
-.nxt .pill.soon{background:var(--accent-wash);color:var(--accent-tx)}
+.nxt .rel.soon{color:var(--accent-tx);font-weight:600}
 #wkBody .ev .tm.on{color:var(--accent-tx)}
 .wpast{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:44px;padding:10px 16px 10px var(--te);text-align:left;font-size:.88rem;color:var(--mu);position:relative}
 .wpast .chev,.wmore .chev{transform:rotate(90deg)}
@@ -960,6 +959,10 @@ span.tile{display:block}
 .wmore .t{font-weight:600}
 .wmore .m{font-size:.88rem;color:var(--mu)}
 .wk-later>.wd:first-child{margin-top:20px}
+#wkBody .wd-h .wkw{gap:5px;font-size:.84rem;color:var(--mu)}
+#wkBody .wd-h .wkw>svg{width:16px;height:16px;color:var(--mu)}
+#wkBody .wd-h .wkw .hi{font-size:.84rem}
+.wdone{color:var(--mu);font:inherit;padding:0}
 /* Reminders tab (the Hub's own reminders + chores) */
 .rtiles{margin-top:4px}
 .rem.hr{cursor:default}
@@ -1442,7 +1445,7 @@ const FR = {
   'Now {time}': 'Maintenant {time}',
   'Overdue': 'En retard',
   'Week of {date}': 'Semaine du {date}',
-  'Free': 'Libre',
+  'Free': 'Libre', 'Nothing left': 'Plus rien',
   'Up next': 'À suivre',
   'Happening now': 'En cours',
   '{n} earlier today': '{n} plus tôt aujourd’hui',
@@ -3324,7 +3327,7 @@ function wkWarn(wd) {
   const g = wd.gust >= FOCUS.weather.gust ? L('gusts {n}', {n: Math.round(wd.gust)}) : '';
   return [amt, g].filter(Boolean).join(', ');
 }
-const wkWx = wd => wd ? `<div class="w num" aria-label="${wx(wd.code)[0]}">${IC[wx(wd.code)[1]]}<span class="hi"><b>${deg(wd.hi)}</b> ${deg(wd.lo)}</span></div>` : '';
+const wkWx = wd => wd ? `<div class="w wkw num" aria-label="${esc(wx(wd.code)[0] + ', ' + deg(wd.hi) + ' / ' + deg(wd.lo))}">${IC[wx(wd.code)[1]]}<span class="hi">${deg(wd.hi)}</span></div>` : '';
 // one event row: time column (or "Now"), the calendar's colour bar, the title, then where it is or how long it lasts
 function wkEvRow(e, now) {
   const s = evStart(e), en = evEnd(e), on = !e.all_day && s <= now && now < en;
@@ -3367,27 +3370,28 @@ function wkNextCard(e, now) {
   const soon = on || (!e.all_day && dd <= 0 && m <= 90);
   return `<div class="sec-h wk-h"><h2>${L('Up next')}</h2></div>
     <button class="card nxt" data-wkgo="${iso(s < fromIso(iso(now)) ? now : s)}"><i class="bar" style="background:${rgb(fcol(e.calendar))}"></i>
-    <span class="main"><span class="t">${esc(e.title)}</span><span class="m num">${esc(when)}</span>${e.location ? `<span class="m loc">${esc(e.location)}</span>` : ''}</span>
-    <span class="pill${soon ? ' soon' : ''} num">${esc(pill)}</span></button>`;
+    <span class="main"><span class="t">${esc(e.title)}</span><span class="m num">${esc(when)} · <span class="rel${soon ? ' soon' : ''}">${esc(pill)}</span></span>${e.location ? `<span class="m loc">${esc(e.location)}</span>` : ''}</span></button>`;
 }
 // the strip: the next 7 days, today in blue, one dot per thing that day (calendar colours, grey for reminders), 3 at most
 function wkStrip(days) {
   return `<div class="card wstrip" role="list">${days.map((x, i) => {
-    const dots = x.es.map(e => rgb(fcol(e.calendar))).concat(x.rs.map(() => 'var(--gray)')).slice(0, 3);
+    const dots = x.es.map(e => rgb(fcol(e.calendar))).slice(0, 3);
     const n = x.es.length + x.rs.length;
     return `<button class="wsd${i === 0 ? ' today' : ''}" role="listitem" data-wkgo="${x.ds}" aria-label="${esc([cap1(longDate(x.d)), n ? L(n > 1 ? '{n} things' : '{n} thing', {n}) : wkKnown ? L('Free') : ''].filter(Boolean).join(' · '))}">
-      <span class="wl">${esc(DOW[x.d.getDay()].replace('.', ''))}</span><span class="wn num">${x.d.getDate()}</span>
+      <span class="wl">${esc(DOW[x.d.getDay()].replace('.', ''))}</span><span class="wsn num">${x.d.getDate()}</span>
       <span class="wdots">${dots.map(c => `<i style="background:${c}"></i>`).join('')}</span></button>`; }).join('')}</div>`;
 }
 // one day block. A quiet free day (no events, reminders, chores or weather warning) can fold into its neighbours.
 function wkDay(x, now, w) {
-  const {d, ds, i, es, rs} = x, wd = w && w.days.find(y => y.date === ds), warn = wkWarn(wd), ch = choreLine(ds);
+  const {d, ds, i, es, rs} = x, wd = w && w.days.find(y => y.date === ds);
+  const done = i === 0 && es.length && es.every(e => !e.all_day && evEnd(e) <= now) && !S.wkPast;
   const none = !es.length && !rs.length, sub = mdDay(d);
-  const head = `<div class="wd-h"><div class="l"><b>${wkDayName(d, i)}</b><span>${sub}</span>${none && wkKnown ? `<small>${L('Free')}</small>` : ''}</div>${wkWx(wd)}</div>`;
-  return `<div class="wd${none ? ' none' : ''}" data-ds="${ds}">${head}${warn ? `<p class="wwarn warn">${IC.triS}${esc(warn)}</p>` : ''}${ch}` +
-    (none ? '' : `<div class="card glist">${wkRows(es, rs, now, i === 0)}</div>`) + '</div>';
+  const tag = none && wkKnown ? `<small>${L('Free')}</small>` : done ? `<small><button class="wdone" data-wkpast>${L('Nothing left')}</button></small>` : '';
+  const head = `<div class="wd-h"><div class="l"><b>${wkDayName(d, i)}</b><span>${sub}</span>${tag}</div>${wkWx(wd)}</div>`;
+  return `<div class="wd${none || done ? ' none' : ''}" data-ds="${ds}">${head}` +
+    (none || done ? '' : `<div class="card glist">${wkRows(es, rs, now, i === 0)}</div>`) + '</div>';
 }
-const wkQuiet = (x, w) => wkKnown && !x.es.length && !x.rs.length && !choreLine(x.ds) && !wkWarn(w && w.days.find(y => y.date === x.ds));
+const wkQuiet = x => wkKnown && !x.es.length && !x.rs.length;
 function wkDays(list, now, w) {
   let h = '', run = [];
   const flush = () => {
@@ -3408,19 +3412,17 @@ function renderWk() {
     box.innerHTML = ilSkel.week([4, 3, 2].map((rows, i) => { const d = addDays(d0, i); return {name: i === 0 ? L('Today') : i === 1 ? L('Tomorrow') : dayName(d), date: i < 2 ? dayLabel(d) : mdDay(d), rows}; }));
     return;
   }
-  const now = new Date(), c = t.calendar || {}, r = t.reminders || {}, w = t.weather && !t.weather.error && t.weather.days ? t.weather : null;
+  const now = new Date(), c = t.calendar || {}, w = t.weather && !t.weather.error && t.weather.days ? t.weather : null;
   wkKnown = !c.error;
-  const evs = (c.error ? [] : (c.events || [])).filter(e => !evGone(e)), rems = r.error ? [] : (r.items || []);
+  const evs = (c.error ? [] : (c.events || [])).filter(e => !evGone(e));
   const days = [];
   for (let i = 0; i < 14; i++) {   // two weeks
     const d = addDays(fromIso(iso(now)), i), ds = iso(d);
     days.push({d, ds, i,
       es: evs.filter(e => evOn(e, ds)).sort((a, b) => (b.all_day ? 1 : 0) - (a.all_day ? 1 : 0) || String(a.start).localeCompare(String(b.start))),
-      rs: rems.filter(x => x.due && iso(new Date(x.due)) === ds && !isLate(x, now))});
+      rs: []});   // reminders and chores live on Today and Reminders; Week is the calendar only
   }
   let h = wkStrip(days.slice(0, 7));
-  const over = rems.filter(x => isLate(x, now)).sort((a, b) => String(a.due).localeCompare(String(b.due)));
-  if (over.length) h += `<div class="wd late"><div class="wd-h"><div class="l"><b>${L('Overdue')}</b></div><span class="badge">${over.length}</span></div><div class="card glist">${over.map(x => remRow(x, now)).join('')}</div></div>`;
   if (!c.error) h += wkNextCard(wkNext(evs, now), now);
   h += `<div class="sec-h wk-h"><h2>${L('Next 7 days')}</h2></div>` + wkDays(days.slice(0, 7), now, w);
   const later = days.slice(7), seen = new Set(), n = later.reduce((a, x) => a + x.es.filter(e => { const k = e.uid || e.title + '|' + e.start; return !seen.has(k) && seen.add(k); }).length, 0);
@@ -3428,7 +3430,7 @@ function renderWk() {
   h += `<button class="card wmore${S.wkMore ? ' open' : ''}" data-wkmore aria-expanded="${S.wkMore}"><span class="main"><span class="t">${L('The week after')}</span>` +
     `<span class="m num">${esc([wkSpan(a, z), n ? L(n > 1 ? '{n} events' : '{n} event', {n}) : wkKnown ? L('Nothing planned') : ''].filter(Boolean).join(' · '))}</span></span>${IC.chev || '›'}</button>`;
   if (S.wkMore) h += `<div class="wk-later">${wkDays(later, now, w)}</div>`;
-  const off = [c.error && L('Calendar'), r.error && L('Reminders'), t.weather && t.weather.error && L('the weather')].filter(Boolean);
+  const off = [c.error && L('Calendar'), t.weather && t.weather.error && L('the weather')].filter(Boolean);
   if (off.length) h = errLine(L('Can’t load {what}.', {what: andList(off)}), 'today', ' foot') + h;
   ilReveal(box, h);
   if (!box.dataset.wk) { box.dataset.wk = 1; box.addEventListener('click', wkTap); }
