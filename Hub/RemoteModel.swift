@@ -150,7 +150,7 @@ final class RemoteModel: ObservableObject {
         if let p = RemoteVault.load() { pcName = p.pcName }
     }
 
-    static func rect(_ v: Any?) -> CGRect? {
+    nonisolated static func rect(_ v: Any?) -> CGRect? {
         guard let a = v as? [NSNumber], a.count == 4 else { return nil }
         let l = a[0].doubleValue, t = a[1].doubleValue
         return CGRect(x: l, y: t, width: a[2].doubleValue - l, height: a[3].doubleValue - t)
