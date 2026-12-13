@@ -735,6 +735,17 @@ final class RemoteModel: ObservableObject {
         Task {
             defer { unlocking = false }
             guard let c = client else { return }
+            // Face ID (or the phone's passcode) right before the PIN leaves the phone, every time.
+            if !testMode {
+                let ctx = LAContext()
+                ctx.localizedFallbackTitle = "Use passcode"
+                var err: NSError?
+                if ctx.canEvaluatePolicy(.deviceOwnerAuthentication, error: &err) {
+                    let ok = (try? await ctx.evaluatePolicy(.deviceOwnerAuthentication,
+                                                             localizedReason: "Unlock your PC")) ?? false
+                    if !ok { show("Not unlocked: Face ID didn't confirm it"); return }
+                }
+            }
             do {
                 let r = try await c.call("pc.unlock", ["pin": pin], timeout: 30)
                 let result = r.dict["result"] as? String ?? ""
