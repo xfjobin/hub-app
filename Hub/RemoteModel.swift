@@ -750,11 +750,13 @@ final class RemoteModel: ObservableObject {
                 let r = try await c.call("pc.unlock", ["pin": pin], timeout: 30)
                 let result = r.dict["result"] as? String ?? ""
                 switch result {
-                case "unlocked", "not-locked":
+                case "unlocked":
                     haptic(.success)
                     pcLocked = false
                     bases = []
                     show("PC unlocked")
+                case "not-locked":
+                    show("The PC doesn't look locked, so nothing was typed")
                 case "still-locked":
                     haptic(.error)
                     show("Still locked. Check the PIN and try again")
