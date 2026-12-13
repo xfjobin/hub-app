@@ -137,6 +137,10 @@ private struct RemoteMain: View {
                     .background(GeometryReader { g in
                         Color.clear.preference(key: CoverBottom.self, value: g.frame(in: .global).minY)
                     })
+                    // Swipe down on the bottom bars: hide the keyboard.
+                    .simultaneousGesture(DragGesture(minimumDistance: 18).onEnded { v in
+                        if v.translation.height > 30, abs(v.translation.height) > abs(v.translation.width) { hideKeyboard() }
+                    })
                 }
                 .padding(.horizontal, wide ? 12 : 10)
                 .padding(.bottom, 6)
@@ -232,6 +236,12 @@ private struct RemoteMain: View {
                 Button(model.claudeLocked ? "Let Claude use the PC" : "Lock Claude out of the PC",
                        systemImage: model.claudeLocked ? "lock.open" : "lock") {
                     model.setClaudeLocked(!model.claudeLocked)
+                }
+            }
+            Section {
+                Button(model.wallpaperPaused ? "Play the wallpaper" : "Pause the wallpaper",
+                       systemImage: model.wallpaperPaused ? "play.rectangle" : "pause.rectangle") {
+                    model.setWallpaper(paused: !model.wallpaperPaused)
                 }
             }
             Section("Power") {
@@ -354,7 +364,11 @@ private struct RemoteMain: View {
                 fieldFocused = false
                 liveKeys.toggle()
             }
+            barButton("cursorarrow.rays", label: "Find the pointer") { model.findPointer() }
             Spacer(minLength: 0)
+            if fieldFocused || liveKeys {
+                barButton("keyboard.chevron.compact.down", label: "Hide the keyboard") { hideKeyboard() }
+            }
             barButton("doc.on.doc", label: "Copy from PC") { model.copyFromPC() }
             PasteButton(payloadType: String.self) { strings in
                 let t = strings.joined(separator: "\n")
@@ -463,6 +477,11 @@ private struct RemoteMain: View {
         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
         .contentShape(Rectangle())
         .onTapGesture { fieldFocused = true }
+    }
+
+    private func hideKeyboard() {
+        fieldFocused = false
+        liveKeys = false
     }
 
     private func send() {

@@ -82,6 +82,7 @@ final class RemoteCanvas: UIView, UIGestureRecognizerDelegate {
         }.store(in: &bag)
         model.zoomReset.receive(on: DispatchQueue.main).sink { [weak self] in self?.setZoom(1, at: nil) }.store(in: &bag)
         model.zoomFill.receive(on: DispatchQueue.main).sink { [weak self] in self?.fill() }.store(in: &bag)
+        model.showPointer.receive(on: DispatchQueue.main).sink { [weak self] in self?.centerOnPointer() }.store(in: &bag)
         model.$freeArea.receive(on: DispatchQueue.main).sink { [weak self] _ in self?.updateInsets() }.store(in: &bag)
         model.visibleRegion = { [weak self] in self?.visibleRegion() }
         if let f = model.lastFrame { show(f) }
@@ -198,6 +199,15 @@ final class RemoteCanvas: UIView, UIGestureRecognizerDelegate {
         } else {
             centerContent()
         }
+        layoutContent()
+    }
+
+    /// Find the pointer: when zoomed in, bring it to the middle of the view.
+    private func centerOnPointer() {
+        guard zoom > 1.05 else { return }
+        let v = toView(cursor), f = freeRect
+        offset.x += f.midX - v.x
+        offset.y += f.midY - v.y
         layoutContent()
     }
 

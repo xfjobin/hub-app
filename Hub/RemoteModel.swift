@@ -134,6 +134,8 @@ final class RemoteModel: ObservableObject {
     /// Asks the surface to go back to normal size.
     let zoomReset = PassthroughSubject<Void, Never>()
     let zoomFill = PassthroughSubject<Void, Never>()
+    let showPointer = PassthroughSubject<Void, Never>()
+    @Published var wallpaperPaused = false
     /// Space the bars and the keyboard cover on the surface, so the picture fits and pans in the rest.
     @Published var freeArea: CGRect?   // window points: between the top bars and the bottom bars/keyboard
     @Published var zoomed = false
@@ -513,6 +515,23 @@ final class RemoteModel: ObservableObject {
     func liveKey(_ text: String) {
         if text == "\n" { enqueue(.call("keys", ["combo": "enter"])); return }
         enqueue(.call("type", ["text": text, "enter": false]))
+    }
+
+    /// Puts the pointer in the middle of what's on screen (a screen or a window) and brings it into view.
+    func findPointer() {
+        let r = lastFrame?.target ?? monitors.first { $0.id == currentMonitor }?.rect
+        guard let r, r.width > 0 else { return }
+        moveCursor(to: CGPoint(x: r.midX, y: r.midY))
+        showPointer.send()
+        haptic(.light)
+    }
+
+    /// Wallpaper Engine: a moving wallpaper makes every picture heavier, so it can be paused from here.
+    func setWallpaper(paused: Bool) {
+        wallpaperPaused = paused
+        haptic(.light)
+        enqueue(.call("wallpaper", ["action": paused ? "pause" : "play"]))
+        show(paused ? "Wallpaper paused" : "Wallpaper playing")
     }
 
     // MARK: - screens and windows
