@@ -1045,6 +1045,73 @@ span.tile{display:block}
 #rLv{margin-bottom:0}
 #rHint{margin:8px 0 20px;padding:0 6px}
 .cell .m.wrap{white-space:normal}
+/* ---------- Calendar tab (Dec 13): Month, Day and Upcoming; event sheet and editor. roadmap/DESIGN.md "Calendar" */
+.seg.cv-seg{margin:4px 0 2px}
+.cv-mh{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:14px 4px 6px}
+.cv-mh b{font-size:1.18rem;line-height:1.3;font-weight:700;letter-spacing:-.01em}
+.cv-nav{display:flex;align-items:center;margin-right:-10px}
+.cv-nav button{position:relative;min-width:44px;height:44px;display:grid;place-items:center;color:var(--accent-tx);font-size:.92rem;font-weight:500}
+.cv-nav button svg.chev{width:9px;height:16px}
+.cv-nav [data-cvmon="-1"] svg{transform:scaleX(-1)}
+.cv-nav .cv-tdy{padding:0 10px}
+.cv-cal{padding:6px 4px 6px}
+.cv-dow,.cv-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.cv-dow span{text-align:center;font-size:.68rem;font-weight:600;letter-spacing:.03em;color:var(--mu);padding:2px 0 4px}
+.cv-d{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:2px 0 7px;min-height:50px}
+.cv-d .n{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:1.05rem;font-weight:500;transition:background var(--t-state) var(--ease-out),color var(--t-state) var(--ease-out)}
+.cv-d.out .n{color:var(--dim)}
+.cv-d.today .n{color:var(--accent-tx);font-weight:700}
+.cv-d.sel .n{background:var(--tx);color:var(--bg);font-weight:700}
+.cv-d.sel.today .n{background:var(--accent);color:var(--accent-ink)}
+.cv-d:active .n{background:var(--fill)}
+.cv-d.sel:active .n{background:var(--tx)} .cv-d.sel.today:active .n{background:var(--accent)}
+.cv-d.vb::after{content:"";position:absolute;left:0;right:0;bottom:1px;height:3px;background:var(--mint);pointer-events:none}
+.cv-d.vb.va::after{left:6px;border-top-left-radius:2px;border-bottom-left-radius:2px}
+.cv-d.vb.vz::after{right:6px;border-top-right-radius:2px;border-bottom-right-radius:2px}
+.cv-ev{width:100%;text-align:left;transition:background var(--t-press)}
+.cv-ev:active,#wkBody .ev[data-cvev]:active{background:var(--fill)}
+#wkBody .ev[data-cvev]{cursor:pointer}
+.cv-none{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 6px 4px 16px;min-height:52px;color:var(--mu);font-size:.92rem}
+.cv-none button{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 10px;color:var(--accent-tx);font-weight:500}
+.cv-none button svg{width:16px;height:16px}
+.cvs.today .wsn{background:none;color:var(--accent-tx)}
+.cvs.sel .wsn{background:var(--tx);color:var(--bg)}
+.cvs.sel.today .wsn{background:var(--accent);color:var(--accent-ink)}
+.cv-ad{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.cv-chip{display:flex;align-items:center;gap:7px;max-width:100%;min-height:36px;padding:0 12px;border-radius:var(--r-s);background:var(--c1);font-size:.88rem;font-weight:600}
+.cv-chip:active{background:var(--c2)}
+.cv-chip i{width:8px;height:8px;border-radius:50%;background:var(--bc);flex:none}
+.cv-chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cv-tlc{margin-top:10px;padding:12px 8px 12px 0}
+.cv-tl{position:relative}
+.cv-hr{position:absolute;left:54px;right:0;height:0;border-top:.5px solid var(--sep)}
+.cv-hr span{position:absolute;left:-54px;width:46px;top:-.6em;text-align:right;font-size:.7rem;line-height:1.2;color:var(--mu)}
+.cv-evs{position:absolute;left:56px;right:0;top:0;bottom:0}
+.cv-b{position:absolute;display:flex;flex-direction:column;align-items:flex-start;gap:1px;overflow:hidden;padding:4px 7px 4px 10px;border-radius:7px;background:var(--bw);box-shadow:inset 3px 0 0 var(--bc);text-align:left;font-size:.8rem;line-height:1.2;color:var(--tx)}
+.cv-b b{font-weight:600;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cv-b span{max-width:100%;color:var(--tx2);font-size:.74rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cv-b.sh{padding-top:1px;padding-bottom:1px;justify-content:center}
+.cv-b:active{filter:brightness(1.25)}
+.cv-now{position:absolute;left:56px;right:0;height:0;border-top:2px solid var(--red);pointer-events:none;z-index:2}
+.cv-now::before{content:"";position:absolute;left:-5px;top:-6px;width:10px;height:10px;border-radius:50%;background:var(--red)}
+.cv-now span{position:absolute;left:-56px;width:46px;top:-.65em;text-align:right;font-size:.7rem;line-height:1.2;font-weight:600;color:var(--red);background:var(--c1)}
+.cv-top{padding:4px 4px 18px}
+.cv-tt{font-size:1.35rem;line-height:1.2;font-weight:700;letter-spacing:-.01em;overflow-wrap:anywhere}
+.cv-loc{margin-top:4px;color:var(--mu)}
+.cv-when{margin-top:12px;line-height:1.4;color:var(--tx2)}
+.cv-rep{margin-top:4px;font-size:.9rem;color:var(--mu)}
+.cv-cn{display:flex;align-items:center;gap:8px;color:var(--mu);min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.cv-cn i{width:10px;height:10px;border-radius:50%;flex:none}
+.cv-v{color:var(--mu)}
+.cv-notes{margin:0;padding:12px 16px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.4;color:var(--tx2)}
+.cv-li{font-weight:400;padding:12px 0 14px;border-top:.5px solid var(--sep)}
+.rf-pick.cv-pk{margin-left:6px;padding:7px 11px;border-radius:var(--r-s);background:var(--fill);color:var(--tx);white-space:nowrap;font-variant-numeric:tabular-nums;flex:none}
+.rf-pick.cv-pk input{inset:0}
+.cv-tr .main{flex:1;min-width:0}
+.cv-tr{gap:8px}
+.cv-nt{border-top:0;min-height:64px}
+.cv-foot{margin:-14px 0 18px}
+.cv-ask{margin-top:6px}
 </style>
 </head>
 <body data-tab="today">
@@ -1053,7 +1120,7 @@ span.tile{display:block}
   <div class="lt"><span class="kick" id="kick"></span><div class="ltr"><h1 id="title"></h1><button class="newp" id="newPill" aria-label="What’s new" data-la data-l hidden>New</button></div></div>
   <section id="v-today" class="view"><div id="today"></div></section>
 
-  <section id="v-week" class="view" hidden><div id="wkBody"></div></section>
+  <section id="v-week" class="view" hidden><div id="cvSeg" class="seg cv-seg" role="group"></div><div id="wkBody"></div></section>
 
   <section id="v-rem" class="view" hidden><div id="remBody"></div></section>
 
@@ -1105,7 +1172,7 @@ span.tile{display:block}
 
 <nav id="tabs">
   <button data-tab="today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5v2.2M5.9 6.9l1.5 1.5M18.1 6.9l-1.5 1.5M3.5 13H5.5M18.5 13h2"/><path d="M7.5 16.5a4.5 4.5 0 0 1 9 0"/><path d="M3.5 20h17"/></svg><span data-l>Today</span></button>
-  <button data-tab="week"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14.5h.01M12 14.5h.01M16 14.5h.01M8 17.5h.01M12 17.5h.01" stroke-width="2.3"/></svg><span data-l>Week</span></button>
+  <button data-tab="week"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14.5h.01M12 14.5h.01M16 14.5h.01M8 17.5h.01M12 17.5h.01" stroke-width="2.3"/></svg><span data-l>Calendar</span></button>
   <button data-tab="rem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="6.5" r="1.9"/><circle cx="5.5" cy="12" r="1.9"/><circle cx="5.5" cy="17.5" r="1.9"/><path d="M10.5 6.5h10M10.5 12h10M10.5 17.5h10"/></svg><span data-l>Reminders</span></button>
   <button data-tab="brief"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 14.5V12a8.5 8.5 0 0 1 17 0v2.5"/><rect x="3.5" y="14" width="4.5" height="6.5" rx="1.8"/><rect x="16" y="14" width="4.5" height="6.5" rx="1.8"/></svg><span data-l>Brief</span></button>
   <button data-tab="news"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="3.5" width="15" height="17" rx="3"/><path d="M8.5 8h7M8.5 12h7M8.5 16h4"/></svg><span data-l>News</span></button>
@@ -2016,11 +2083,11 @@ $('#sheet').addEventListener('click', e => { if (e.target === e.currentTarget) s
 function setHeader() {
   const t = S.tab, d = new Date();
   const n = t === 'news' ? newsCur() : null;
-  const kick = t === 'today' ? cap1(longDate(d)) : t === 'week' ? weekRange() : n ? n.label + (n.count ? ' · ' + n.count : '') : '';
+  const kick = t === 'today' ? cap1(longDate(d)) : t === 'week' ? cvKick() : n ? n.label + (n.count ? ' · ' + n.count : '') : '';
   $('#kick').hidden = !kick; $('#kick').innerHTML = kick.split(' · ').map((x, i, a) => t === 'news' && i > 1 ? '' : `<span class="nw">${esc(t === 'news' && i === 1 ? a.slice(1).join(' · ') : x)}</span>`).filter(Boolean).join(' · ');
-  const name = L({today: 'Today', week: 'Week', rem: 'Reminders', brief: 'Brief', news: 'News', notes: 'Notes', hours: 'Hours'}[t] || '');
+  const name = L({today: 'Today', week: 'Calendar', rem: 'Reminders', brief: 'Brief', news: 'News', notes: 'Notes', hours: 'Hours'}[t] || '');
   $('#title').textContent = name;
-  $('#barT').innerHTML = esc(t === 'brief' ? L('Daily Brief') : name) + (t === 'week' ? `<small>${esc(weekRange())}</small>` : '');
+  $('#barT').innerHTML = esc(t === 'brief' ? L('Daily Brief') : name) + (t === 'week' ? `<small>${esc(cvKick())}</small>` : '');
   renderNewPill();
 }
 // Switching tabs cross-fades (120 ms): a still copy of the old screen fades out over the new one as it fades in, so
@@ -2049,11 +2116,11 @@ function showTab(t) {
   for (const b of $$('#tabs button')) { b.classList.toggle('on', b.dataset.tab === t); b.setAttribute('aria-current', b.dataset.tab === t ? 'page' : 'false'); }
   for (const v of ['today','week','rem','brief','news','notes','hours']) $('#v-' + v).hidden = v !== t;
   setHeader();
-  $('#act').hidden = !(t === 'notes' || t === 'hours' || t === 'rem');
-  $('#act').setAttribute('aria-label', L(t === 'hours' ? 'Add hours' : t === 'rem' ? 'New reminder' : 'Add a note or a file'));
+  $('#act').hidden = !(t === 'notes' || t === 'hours' || t === 'rem' || t === 'week');
+  $('#act').setAttribute('aria-label', L(t === 'hours' ? 'Add hours' : t === 'rem' ? 'New reminder' : t === 'week' ? 'New event' : 'Add a note or a file'));
   $('#main').scrollTop = 0; navFade();
   if (t === 'today') renderToday();
-  if (t === 'week') renderWk();
+  if (t === 'week') { renderWk(); if (S.cv === 'day') cvDayScroll(); }
   if (t === 'rem') renderRem();
   if (t === 'news') renderNews();
   if (t === 'notes') renderNotes();
@@ -2063,7 +2130,7 @@ function showTab(t) {
   if (fade) fade();
 }
 $$('#tabs button').forEach(b => b.onclick = () => { if (b.dataset.tab === S.tab) $('#main').scrollTo({top: 0, behavior: RM.matches ? 'auto' : 'smooth'}); else { hap('selection'); showTab(b.dataset.tab); } });
-$('#act').onclick = () => S.tab === 'notes' ? newMenu() : S.tab === 'rem' ? remEdit(null) : addLine();
+$('#act').onclick = () => S.tab === 'notes' ? newMenu() : S.tab === 'rem' ? remEdit(null) : S.tab === 'week' ? cvEdit(null, {day: S.cv === 'list' ? iso(new Date()) : S.cvSel}) : addLine();
 // collapsing title: glass appears as content goes under the bar, titles cross-fade over the last 12pt
 function navFade() { const y = $('#main').scrollTop, st = document.body.style, c = v => Math.min(1, Math.max(0, v));
   const nm = S.tab === 'brief' && $('#showT'), at = nm ? nm.offsetTop + nm.offsetHeight - $('#bar').offsetHeight : 32;   // the show's name under the bar: the bar's title fades in
@@ -3520,7 +3587,7 @@ function wkEvRow(e, now) {
   const tm = e.all_day ? `<div class="tm ad">${L('All day')}</div>`
     : on ? `<div class="tm on">${L('Now')}<small>${hhmm(en)}</small></div>` : `<div class="tm">${hhmm(s)}<small>${hhmm(en)}</small></div>`;
   const m = e.location || evLen(e);
-  return `<div class="ev${on ? ' on' : ''}">${tm}<i class="bar" style="background:${rgb(fcol(e.calendar))}"></i>
+  return `<div class="ev${on ? ' on' : ''}"${e.uid ? ` data-cvev="${esc(cvKey(e))}"` : ''}>${tm}<i class="bar" style="background:${rgb(fcol(e.calendar))}"></i>
     <div class="main"><div class="t">${esc(e.title)}</div>${m ? `<div class="m">${esc(m)}</div>` : ''}</div></div>`;
 }
 // a day's rows: all-day first, then timed events and timed reminders in time order, then reminders with no time.
@@ -3592,7 +3659,7 @@ function wkDays(list, now, w) {
   flush();
   return h;
 }
-function renderWk() {
+function wkUpcoming() {
   if (S.tab !== 'week') return;
   const box = $('#wkBody'), t = S.today;
   if (!t) {   // first load: the next three day headers are real (they come from the clock), their rows are bars
@@ -3623,9 +3690,10 @@ function renderWk() {
   const off = [c.error && L('Calendar'), t.weather && t.weather.error && L('the weather')].filter(Boolean);
   if (off.length) h = errLine(L('Can’t load {what}.', {what: andList(off)}), 'today', ' foot') + h;
   ilReveal(box, h);
-  if (!box.dataset.wk) { box.dataset.wk = 1; box.addEventListener('click', wkTap); }
 }
 function wkTap(e) {
+  if (S.cv !== 'list') return cvTap(e);
+  const row = e.target.closest('[data-cvev]'); if (row) { const x = cvFind(row.dataset.cvev); if (x) cvEvSheet(x); return; }
   const go = e.target.closest('[data-wkgo]'), past = e.target.closest('[data-wkpast]'), more = e.target.closest('[data-wkmore]');
   if (e.target.closest('[data-wkadd]')) return wkSpanEdit();
   const sp = e.target.closest('[data-wkspan]');
@@ -3633,6 +3701,357 @@ function wkTap(e) {
   if (past) { S.wkPast = !S.wkPast; tickRender(); return; }
   if (more) { S.wkMore = !S.wkMore; tickRender(); return; }
   if (go) { const el = $(`#wkBody [data-ds~="${go.dataset.wkgo}"]`); if (el) el.scrollIntoView({behavior: RM.matches ? 'auto' : 'smooth', block: 'start'}); }
+}
+
+// =====================================================================  CALENDAR
+// Dec 13 (Xavier: "make the week tab a calendar tab … add events on the hub side and it also adds it to the iPhone's
+// calendar"). The Week tab is now Calendar, with three views on a segmented control (remembered): Month (grid + the
+// picked day's events), Day (week strip + hour timeline) and Upcoming (the Week list as it was). Every add, change and
+// delete goes to iCloud through calendar-mcp (/api/hub/cal*), so it is on the iPhone's Calendar too. A repeating event
+// asks: this event only, or all events. Deletes come with Undo (the server keeps the event 7 days).
+Object.assign(FR, {
+  'Upcoming': 'À venir', 'Month': 'Mois', 'Day': 'Jour', 'New event': 'Nouvel événement', 'Event': 'Événement',
+  'Edit event': 'Modifier l’événement', 'Location': 'Lieu', 'All-day': 'Toute la journée', 'Starts': 'Début', 'Ends': 'Fin',
+  'End repeat': 'Fin de la répétition', 'On date': 'À une date', 'Until': 'Jusqu’au', 'Alert': 'Alerte',
+  'Every year': 'Chaque année', 'Custom': 'Personnalisé', 'At time of event': 'À l’heure de l’événement',
+  '{n} minutes before': '{n} minutes avant', '1 hour before': '1 heure avant', '2 hours before': '2 heures avant',
+  '1 day before': '1 jour avant', '2 days before': '2 jours avant', 'On day of event (09:00)': 'Le jour même (09:00)',
+  '1 day before (09:00)': '1 jour avant (09:00)', '2 days before (09:00)': '2 jours avant (09:00)', '1 week before (09:00)': '1 semaine avant (09:00)',
+  '{n} min before': '{n} min avant', 'Delete event': 'Supprimer l’événement', 'Delete this event only': 'Supprimer cet événement seulement',
+  'Delete all events': 'Supprimer tous les événements', 'Save for this event only': 'Enregistrer pour cet événement seulement',
+  'Save for all events': 'Enregistrer pour tous les événements', 'This is a repeating event.': 'C’est un événement qui se répète.',
+  'Event deleted': 'Événement supprimé', 'Back on your calendar': 'De retour dans ton calendrier', 'Saved to your calendar': 'Enregistré dans ton calendrier',
+  'No events': 'Aucun événement', 'Add event': 'Ajouter un événement', 'from {a} to {b}': 'de {a} à {b}', 'Give it a title': 'Donne-lui un titre',
+  'The event ends before it starts.': 'L’événement finit avant de commencer.', 'Every {n} days': 'Aux {n} jours', 'Every {n} years': 'Aux {n} ans',
+  'Every week on {days}': 'Chaque semaine le {days}', 'until {d}': 'jusqu’au {d}', '{n} times': '{n} fois', 'Previous month': 'Mois précédent',
+  'Next month': 'Mois suivant', '{n} days before': '{n} jours avant', '{n} hours before': '{n} heures avant', 'Today’s date': 'Aujourd’hui', 'Moved from the series': 'Déplacé dans la série',
+  'Changes to the repeat or the calendar apply to every event in the series.': 'Un changement de répétition ou de calendrier s’applique à toute la série.',
+});
+S.cv = ['month', 'day', 'list'].includes(LS.get('calView', 'month')) ? LS.get('calView', 'month') : 'month';
+S.cvSel = iso(new Date());   // the picked day (Month and Day)
+const CAL = {r: new Map(), cals: LS.get('c:cals', []), busy: new Set()};
+const CV_HOUR = 52;   // px per hour in the Day view
+const cvKey = e => (e.uid || e.title) + '|' + e.start;
+// the weeks the month grid shows (Sunday first, as in Canada): 6 weeks are fetched, the rows the month needs are drawn
+const cvGrid = ds => { const d = fromIso(ds), f = new Date(d.getFullYear(), d.getMonth(), 1); return addDays(f, -f.getDay()); };
+const cvRange = ds => { const a = cvGrid(ds); return [iso(a), iso(addDays(a, 41))]; };
+const monthName = d => cap1(MONTH[d.getMonth()]) + ' ' + d.getFullYear();
+function cvEvents(ds) {   // the month grid's events: the server's answer, else Today's two weeks while it loads
+  const [a, z] = cvRange(ds), hit = CAL.r.get(a + '|' + z);
+  if (!hit || Date.now() - hit.at > 300000) cvFetch(a, z, false);   // 5 min: writes read it again at once
+  if (hit && hit.events) return {events: hit.events.filter(e => !evGone(e)), ok: true};
+  const t = S.today && S.today.calendar && !S.today.calendar.error ? S.today.calendar.events || [] : [];
+  return {events: t.filter(e => !evGone(e)), ok: false, err: hit && hit.err};
+}
+async function cvFetch(a, z, fresh) {
+  const k = a + '|' + z; if (CAL.busy.has(k)) return; CAL.busy.add(k);
+  try {
+    const d = await api(`cal?from=${a}&to=${z}${fresh ? '&fresh=1' : ''}`);
+    CAL.r.delete(k); CAL.r.set(k, {at: Date.now(), events: Array.isArray(d.events) ? d.events : []});
+    if (Array.isArray(d.calendars) && d.calendars.length) { CAL.cals = d.calendars; LS.set('c:cals', d.calendars); }
+  } catch (e) { const o = CAL.r.get(k); CAL.r.set(k, {at: Date.now() - 285000, events: o && o.events, err: e.message}); }   // tried again in 15 s
+  finally { CAL.busy.delete(k); while (CAL.r.size > 6) CAL.r.delete(CAL.r.keys().next().value); if (S.tab === 'week' && S.cv !== 'list') renderWk(); }
+}
+// after a write: everything is read again (the server dropped its own copies), Today and Upcoming too
+function cvChanged() { CAL.r.clear(); const [a, z] = cvRange(S.cvSel); cvFetch(a, z, true); loadToday(true); }
+RETRY.cal = () => cvChanged();
+const cvFind = k => { for (const v of CAL.r.values()) { const e = (v.events || []).find(x => cvKey(x) === k); if (e) return e; }
+  const t = S.today && S.today.calendar && S.today.calendar.events || []; return t.find(x => cvKey(x) === k) || null; };
+const cvCalCol = name => rgb(fcol(name || ''));
+// the segmented control above the views, and the header's line under the title
+function cvSegPaint() {
+  const el = $('#cvSeg'); if (!el) return;
+  el.innerHTML = [['month', L('Month')], ['day', L('Day')], ['list', L('Upcoming')]].map(([v, t]) => `<button type="button" data-v="${v}" class="${v === S.cv ? 'on' : ''}">${t}</button>`).join('');
+  if (!el.dataset.w) { el.dataset.w = 1; el.addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.dataset.v === S.cv) return;
+    hap('selection'); S.cv = b.dataset.v; LS.set('calView', S.cv); $('#main').scrollTop = 0; renderWk(); setHeader(); if (S.cv === 'day') cvDayScroll(); }); }
+}
+const cvKick = () => S.cv === 'list' ? weekRange() : S.cv === 'day' ? cap1(longDate(fromIso(S.cvSel))) : monthName(fromIso(S.cvSel));
+// one event row in Month's day list (all-day first, then by time); taps open the event
+function cvRow(e, now) {
+  const s = evStart(e), en = evEnd(e), on = !e.all_day && s <= now && now < en, ds = S.cvSel;
+  const multi = !e.all_day && (iso(s) !== ds || iso(new Date(+en - 1)) !== ds);
+  const tm = e.all_day ? `<div class="tm ad">${L('All day')}</div>`
+    : `<div class="tm">${iso(s) === ds ? hhmm(s) : '00:00'}<small>${iso(en) === ds ? hhmm(en) : '24:00'}</small></div>`;
+  const m = [e.location, !e.all_day && !multi ? evLen(e) : ''].filter(Boolean).join(' · ');
+  return `<button class="ev cv-ev${on ? ' on' : ''}" data-cvev="${esc(cvKey(e))}">${tm}<i class="bar" style="background:${cvCalCol(e.calendar)}"></i>
+    <div class="main"><div class="t">${esc(e.title)}</div>${m ? `<div class="m">${esc(m)}</div>` : ''}</div></button>`;
+}
+const cvSort = (a, b) => (b.all_day ? 1 : 0) - (a.all_day ? 1 : 0) || evStart(a) - evStart(b);
+function cvMonth() {
+  const sel = S.cvSel, d = fromIso(sel), now = new Date(), td = iso(now), {events, ok, err} = cvEvents(sel);
+  const a = cvGrid(sel), m = d.getMonth(), rows = Math.ceil((new Date(d.getFullYear(), m, 1).getDay() + new Date(d.getFullYear(), m + 1, 0).getDate()) / 7);
+  const plain = events.filter(e => !isSpan(e)), spans = events.filter(isSpan);
+  let cells = '';
+  for (let i = 0; i < rows * 7; i++) {
+    const x = addDays(a, i), ds = iso(x), es = plain.filter(e => evOn(e, ds));
+    const sp = spans.find(e => iso(evStart(e)) <= ds && ds < iso(evEnd(e)));
+    const vb = sp ? ' vb' + (iso(evStart(sp)) === ds || x.getDay() === 0 ? ' va' : '') + (iso(addDays(evEnd(sp), -1)) === ds || x.getDay() === 6 ? ' vz' : '') : '';
+    const n = es.length + (sp ? 1 : 0);
+    cells += `<button class="cv-d${x.getMonth() !== m ? ' out' : ''}${ds === td ? ' today' : ''}${ds === sel ? ' sel' : ''}${vb}" data-cvday="${ds}"
+      aria-label="${esc(cap1(longDate(x)) + (n ? ' · ' + L(n > 1 ? '{n} events' : '{n} event', {n}) : ''))}"${ds === sel ? ' aria-current="date"' : ''}>
+      <span class="n num">${x.getDate()}</span><span class="wdots">${es.slice(0, 3).map(e => `<i style="background:${cvCalCol(e.calendar)}"></i>`).join('')}</span></button>`;
+  }
+  const dows = [0, 1, 2, 3, 4, 5, 6].map(i => `<span>${esc(DOW[i].replace('.', '').slice(0, 1).toUpperCase())}</span>`).join('');
+  const thisMonth = iso(cvGrid(td)) === iso(a);
+  let h = (err && !ok ? errLine(L('Can’t load {what}.', {what: L('Calendar')}), 'cal', ' foot') : '') +
+    `<div class="cv-mh"><b>${esc(monthName(d))}</b><span class="cv-nav">${thisMonth && sel === td ? '' : `<button class="cv-tdy" data-cvtoday>${L('Today')}</button>`}` +
+    `<button data-cvmon="-1" aria-label="${L('Previous month')}">${IC.chev}</button><button data-cvmon="1" aria-label="${L('Next month')}">${IC.chev}</button></span></div>` +
+    `<div class="card cv-cal"><div class="cv-dow" aria-hidden="true">${dows}</div><div class="cv-grid" data-cvswipe="month">${cells}</div></div>`;
+  const day = events.filter(e => evOn(e, sel)).sort(cvSort), dd = dayDiff(d, now);
+  const title = (dd === 0 ? L('Today') + ' · ' : dd === 1 ? L('Tomorrow') + ' · ' : '') + cap1(longDate(d));
+  h += `<div class="sec-h wk-h cv-h"><h2>${esc(title)}</h2></div>` + (day.length ? `<div class="card glist">${day.map(e => cvRow(e, now)).join('')}</div>`
+    : `<div class="card cv-none"><span>${ok || !err ? L('No events') : ''}</span><button data-cvadd>${IC.plus}<span>${L('Add event')}</span></button></div>`);
+  return h;
+}
+// the Day view: a week strip (swipe for the next week), all-day events, then 24 hours (swipe for the next day; a tap on
+// an empty hour starts a new event there)
+function cvLayout(items) {   // overlapping events side by side: each gets col and cols
+  items.sort((a, b) => a.s - b.s || b.e - a.e);
+  let group = [], end = -1;
+  const flush = () => { const cols = []; for (const it of group) { let c = cols.findIndex(z => z <= it.s); if (c < 0) { c = cols.length; cols.push(0); } cols[c] = it.e; it.col = c; }
+    for (const it of group) it.cols = cols.length; group = []; };
+  for (const it of items) { if (group.length && it.s >= end) { flush(); end = -1; } group.push(it); end = Math.max(end, it.e); }
+  if (group.length) flush();
+  return items;
+}
+function cvDay() {
+  const sel = S.cvSel, d = fromIso(sel), now = new Date(), td = iso(now), {events, ok, err} = cvEvents(sel);
+  const w0 = addDays(d, -d.getDay());
+  const strip = [0, 1, 2, 3, 4, 5, 6].map(i => { const x = addDays(w0, i), ds = iso(x), es = events.filter(e => evOn(e, ds));
+    return `<button class="wsd cvs${ds === td ? ' today' : ''}${ds === sel ? ' sel' : ''}" style="grid-column:${i + 1}" data-cvday="${ds}" aria-label="${esc(cap1(longDate(x)))}">
+      <span class="wl">${esc(DOW[x.getDay()].replace('.', ''))}</span><span class="wsn num">${x.getDate()}</span>
+      <span class="wdots">${es.slice(0, 3).map(e => `<i style="background:${cvCalCol(e.calendar)}"></i>`).join('')}</span></button>`; }).join('');
+  const day = events.filter(e => evOn(e, sel)), ad = day.filter(e => e.all_day), d0 = +d, d1 = +addDays(d, 1);
+  const items = cvLayout(day.filter(e => !e.all_day).map(e => { const s = Math.max(+evStart(e), d0), en = Math.min(+evEnd(e), d1);
+    const sm = (s - d0) / 6e4, em = Math.max((en - d0) / 6e4, sm + 15); return {s: sm, e2: em, e: Math.max(em, sm + 25), ev: e}; }));
+  const blocks = items.map(it => { const x = it.ev, top = it.s / 60 * CV_HOUR, ht = Math.max((it.e2 - it.s) / 60 * CV_HOUR - 2, 20), c = fcol(x.calendar || '');
+    const short = ht < 38;
+    return `<button class="cv-b${short ? ' sh' : ''}" data-cvev="${esc(cvKey(x))}" style="top:${top}px;height:${ht}px;left:calc(${it.col / it.cols * 100}% + 1px);width:calc(${100 / it.cols}% - 3px);--bc:${rgb(c)};--bw:${rgb(c, .24)}">
+      <b>${esc(x.title)}</b>${short ? '' : `<span class="num">${hhmm(evStart(x))}${x.location ? ' · ' + esc(x.location) : ''}</span>`}</button>`; }).join('');
+  const hours = Array.from({length: 24}, (_, h) => `<div class="cv-hr" style="top:${h * CV_HOUR}px"><span class="num">${pad(h)}:00</span></div>`).join('');
+  const nowLine = sel === td ? `<div class="cv-now" style="top:${(now - d0) / 36e5 * CV_HOUR}px" aria-hidden="true"><span class="num">${hhmm(now)}</span></div>` : '';
+  return (err && !ok ? errLine(L('Can’t load {what}.', {what: L('Calendar')}), 'cal', ' foot') : '') +
+    `<div class="card wstrip cv-strip" data-cvswipe="week">${strip}</div>` +
+    (ad.length ? `<div class="cv-ad">${ad.sort(cvSort).map(e => `<button class="cv-chip" data-cvev="${esc(cvKey(e))}" style="--bc:${cvCalCol(e.calendar)}"><i></i><span>${esc(e.title)}</span></button>`).join('')}</div>` : '') +
+    `<div class="card cv-tlc"><div class="cv-tl" data-cvswipe="day" style="height:${24 * CV_HOUR}px">${hours}<div class="cv-evs" data-cvslot>${blocks}</div>${nowLine}</div></div>`;
+}
+// Day view: open on the current hour (today) or the first event, a little above it
+function cvDayScroll() {
+  requestAnimationFrame(() => { const tl = $('#wkBody .cv-tl'); if (!tl) return;
+    const now = new Date(), b = $('#wkBody .cv-b'), y = S.cvSel === iso(now) ? (now.getHours() - 1) * CV_HOUR : b ? b.offsetTop - CV_HOUR / 2 : 8 * CV_HOUR;
+    const m = $('#main'); m.scrollTop = Math.max(0, tl.getBoundingClientRect().top - m.getBoundingClientRect().top + m.scrollTop + y - 120); });
+}
+function cvGo(ds, dir) {   // pick a day (from a tap or a swipe); a new month or week slides in from the side
+  const old = S.cvSel; if (!ds || ds === old) return; S.cvSel = ds; hap('selection');
+  renderWk(); setHeader();
+  if (dir && !RM.matches) { const el = $(S.cv === 'day' && dir.w ? '#wkBody .cv-strip' : S.cv === 'day' ? '#wkBody .cv-tlc' : '#wkBody .cv-grid');
+    if (el && el.animate) el.animate([{opacity: 0, transform: `translateX(${dir.x * 28}px)`}, {opacity: 1, transform: 'none'}], {duration: 260, easing: EASE}); }
+}
+const cvMonthStep = n => { const d = fromIso(S.cvSel), x = new Date(d.getFullYear(), d.getMonth() + n, 1), td = new Date();
+  return iso(x.getMonth() === td.getMonth() && x.getFullYear() === td.getFullYear() ? td : x); };
+function cvTap(e) {
+  const t = e.target;
+  const day = t.closest('[data-cvday]'); if (day) return cvGo(day.dataset.cvday, S.cv === 'month' && fromIso(day.dataset.cvday).getMonth() !== fromIso(S.cvSel).getMonth() ? {x: day.dataset.cvday > S.cvSel ? 1 : -1} : null);
+  const mon = t.closest('[data-cvmon]'); if (mon) return cvGo(cvMonthStep(+mon.dataset.cvmon), {x: +mon.dataset.cvmon});
+  if (t.closest('[data-cvtoday]')) return cvGo(iso(new Date()), {x: iso(new Date()) > S.cvSel ? 1 : -1});
+  if (t.closest('[data-cvadd]')) return cvEdit(null, {day: S.cvSel});
+  const ev = t.closest('[data-cvev]'); if (ev) { const x = cvFind(ev.dataset.cvev); if (x) cvEvSheet(x); return; }
+  const slot = t.closest('[data-cvslot]'); if (slot && t === slot) {   // an empty spot in the Day view: a new event on that half hour
+    const y = e.clientY - slot.getBoundingClientRect().top, min = Math.max(0, Math.min(23 * 60 + 30, Math.floor(y / CV_HOUR * 2) * 30));
+    return cvEdit(null, {day: S.cvSel, min});
+  }
+}
+// swipes: Month's grid for the next or last month, Day's strip for the week, its hours for the day
+{
+  let T = null;
+  document.addEventListener('touchstart', e => { const z = e.target.closest && e.target.closest('#wkBody [data-cvswipe]'); const p = e.touches[0];
+    T = z && e.touches.length === 1 && p.clientX > 24 ? {z: z.dataset.cvswipe, x: p.clientX, y: p.clientY, t: Date.now()} : null; }, {passive: true});
+  document.addEventListener('touchend', e => { if (!T) return; const p = e.changedTouches[0], dx = p.clientX - T.x, dy = p.clientY - T.y, z = T.z; T = null;
+    if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.5 || S.tab !== 'week') return;
+    const n = dx < 0 ? 1 : -1;
+    if (z === 'month') cvGo(cvMonthStep(n), {x: n});
+    else if (z === 'week') cvGo(iso(addDays(fromIso(S.cvSel), 7 * n)), {x: n, w: 1});
+    else cvGo(iso(addDays(fromIso(S.cvSel), n)), {x: n});
+  }, {passive: true});
+}
+// ---------- the event sheet and the editor
+const CV_REP = [['none', 'Never'], ['daily:1', 'Every day'], ['weekly:1', 'Every week'], ['weekly:2', 'Every 2 weeks'], ['monthly:1', 'Every month'], ['yearly:1', 'Every year']];
+const CV_DAYS = {sun: 0, mon: 1, tue: 2, wed: 3, thu: 4, fri: 5, sat: 6};
+function cvRepText(r) {
+  if (!r) return L('Never');
+  if (r.simple === false) return L('Custom');
+  const n = r.interval || 1, k = {daily: ['Every day', 'Every {n} days'], weekly: ['Every week', 'Every {n} weeks'], monthly: ['Every month', 'Every {n} months'], yearly: ['Every year', 'Every {n} years']}[r.freq];
+  let t = !k ? L('Custom') : n > 1 ? L(k[1], {n}) : L(k[0]);
+  if (r.freq === 'weekly' && n === 1 && Array.isArray(r.days) && r.days.length > 1) t = L('Every week on {days}', {days: r.days.map(x => DOW[CV_DAYS[x]] === undefined ? x : DOW[CV_DAYS[x]].replace('.', '')).join(', ')});
+  if (r.until) t += ', ' + L('until {d}', {d: mdDay(fromIso(r.until))});
+  else if (r.count) t += ', ' + L('{n} times', {n: r.count});
+  return t;
+}
+const CV_AL_T = [['none', 'None'], ['0', 'At time of event'], ['5', '{n} minutes before'], ['10', '{n} minutes before'], ['15', '{n} minutes before'], ['30', '{n} minutes before'],
+  ['60', '1 hour before'], ['120', '2 hours before'], ['1440', '1 day before'], ['2880', '2 days before']];
+const CV_AL_D = [['none', 'None'], ['-540', 'On day of event (09:00)'], ['900', '1 day before (09:00)'], ['2340', '2 days before (09:00)'], ['9540', '1 week before (09:00)']];
+const cvAlName = (m, allDay) => { const o = (allDay ? CV_AL_D : CV_AL_T).find(x => x[0] === String(m)); if (o) return L(o[1], {n: m});
+  return m > 0 && m % 1440 === 0 ? L('{n} days before', {n: m / 1440}) : m > 0 && m % 60 === 0 ? L('{n} hours before', {n: m / 60}) : m < 0 ? L('{n} min after', {n: -m}) : L('{n} min before', {n: m}); };
+const cvAlText = (a, allDay) => !a || !a.length ? L('None') : a.map(m => cvAlName(m, allDay)).join(', ');
+function cvWhen(e) {
+  const s = evStart(e), en = evEnd(e);
+  if (e.all_day) { const last = addDays(en, -1); return [iso(last) === iso(s) ? cap1(longDate(s)) : `${dayLabel(s)} – ${dayLabel(last)}`, L('All day')]; }
+  if (iso(s) === iso(new Date(+en - 1))) return [cap1(longDate(s)), L('from {a} to {b}', {a: hhmm(s), b: hhmm(en)})];
+  return [`${dayLabel(s)} ${hhmm(s)} –`, `${dayLabel(en)} ${hhmm(en)}`];
+}
+function cvEvSheet(e) {
+  let d = {...e}, loaded = !e.uid;
+  const body = () => { const [w1, w2] = cvWhen(d), rep = d.repeats ? (d.repeat ? cvRepText(d.repeat) : '…') : '';
+    return `<div class="cv-top"><div class="cv-tt">${esc(d.title)}</div>${d.location ? `<div class="cv-loc">${esc(d.location)}</div>` : ''}
+      <div class="cv-when num">${esc(w1)}<br>${esc(w2)}</div>${rep ? `<div class="cv-rep">${esc(rep)}${d.moved ? ' · ' + L('Moved from the series') : ''}</div>` : ''}</div>
+      <div class="group"><div class="field"><span class="lb">${L('Calendar')}</span><span class="cv-cn"><i style="background:${cvCalCol(d.calendar)}"></i>${esc(d.calendar || '')}</span></div>
+      <div class="field"><span class="lb">${L('Alert')}</span><span class="cv-v">${loaded ? esc(cvAlText(d.alerts, d.all_day)) : '…'}</span></div></div>
+      ${d.notes ? `<div class="glabel">${L('Notes')}</div><div class="group"><p class="cv-notes">${esc(d.notes)}</p></div>` : ''}
+      ${d.uid ? `<div class="btns"><button class="btn bad" id="cvDel">${L('Delete event')}</button></div>` : ''}`; };
+  const wire = () => { const b = $('#cvDel'); if (b) b.onclick = () => cvDelete(d); };
+  SHEET_RE = () => cvEvSheet(d);
+  openSheet(L('Event'), body(), {right: d.uid ? 'Edit' : '', onRight: () => loaded && cvEdit(d)}); wire();
+  const mine = () => $('#shT').textContent === L('Event') && !shEl.hidden;
+  if (d.uid) api(`cal/event?uid=${encodeURIComponent(d.uid)}&start=${encodeURIComponent(d.start)}`).then(x => {
+    d = {...d, ...x, start: x.start || d.start}; loaded = true; if (mine()) { $('#shB').innerHTML = body(); wire(); } })
+    .catch(err => { loaded = true; if (mine()) { $('#shB').insertAdjacentHTML('afterbegin', errLine(err.message || L(NO_HUB), '', ' foot')); } });
+}
+const cvAsk = (title, opts) => new Promise(res => {
+  const b = openPop(title, `<div class="btns cv-ask">${opts.map(([v, t, bad]) => `<button class="btn${bad ? ' bad' : ''}" data-v="${v}">${esc(t)}</button>`).join('')}</div>`);
+  b.querySelectorAll('[data-v]').forEach(x => x.onclick = () => { closePop(); res(x.dataset.v); });
+});
+async function cvDelete(d) {
+  const scope = d.repeats ? await cvAsk(L('This is a repeating event.'), [['one', L('Delete this event only'), 1], ['all', L('Delete all events'), 1]]) : 'all';
+  const b = $('#cvDel'); if (b) b.disabled = true;
+  try {
+    const r = await api('cal/delete', {method: 'POST', json: {uid: d.uid, start: d.start, scope}});
+    const gone = x => scope === 'one' ? cvKey(x) === cvKey(d) : x.uid === d.uid;   // off the screen at once
+    for (const v of CAL.r.values()) if (v.events) v.events = v.events.filter(x => !gone(x));
+    const c = S.today && S.today.calendar; if (c && Array.isArray(c.events)) c.events = c.events.filter(x => !gone(x));
+    hap('success'); closeSheet(); renderToday(); renderWk(); cvChanged();
+    toastAct(L('Event deleted'), L('Undo'), async () => { try { await api('cal/undo', {method: 'POST', json: {id: r.deleted.id}}); cvChanged(); toast(L('Back on your calendar')); } catch (e) { evFail(e); } });
+  } catch (e) { evFail(e); const x = $('#cvDel'); if (x) x.disabled = false; }
+}
+// new event (d = null; preset.day, preset.min) or an event to change (d = the event sheet's details)
+function cvEdit(d, preset = {}) {
+  const isNew = !d, now = new Date();
+  if (!CAL.cals.length) { const [a, z] = cvRange(S.cvSel); cvFetch(a, z, false); }
+  let ad, sd, st, ed, et;
+  if (isNew) {
+    const day = preset.day || iso(now); ad = false; sd = ed = day;
+    const m = preset.min !== undefined ? preset.min : day === iso(now) ? Math.min(23 * 60, (now.getHours() + 1) * 60) : 9 * 60;
+    st = fromMin(m); et = fromMin(Math.min(m + 60, 23 * 60 + 59));
+  } else {
+    const s = evStart(d), en = evEnd(d); ad = !!d.all_day; sd = iso(s);
+    if (ad) { ed = iso(addDays(en, -1)); st = '09:00'; et = '10:00'; } else { ed = iso(en); st = hhmm(s); et = hhmm(en); }
+  }
+  const rep = isNew ? null : d.repeat, repKey = !rep ? 'none' : rep.simple !== false && !(rep.days && rep.days.length > 1) && CV_REP.some(o => o[0] === `${rep.freq}:${rep.interval || 1}`) ? `${rep.freq}:${rep.interval || 1}` : 'keep';
+  const reps = repKey === 'keep' ? CV_REP.concat([['keep', cvRepText({...rep, until: null, count: null})]]) : CV_REP;
+  const endKey = rep && rep.count ? 'keep' : rep && rep.until ? 'date' : 'never';
+  const al0 = isNew ? [] : (d.alerts || []), alKey0 = al0.length ? String(al0[0]) : 'none';
+  const dflt = (CAL.cals.find(c => c.default) || CAL.cals[0] || {}).name || '';
+  const cal0 = isNew ? dflt : d.calendar || '';
+  const cals = CAL.cals.map(c => c.name).concat(CAL.cals.some(c => c.name === cal0) || !cal0 ? [] : [cal0]);
+  const ico = (c, p) => sIco(c, SV(p));
+  const I_CAL = '<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M8.5 3v4M15.5 3v4"/>', I_REP = '<path d="M17 3l3 3-3 3"/><path d="M4 12V10a4 4 0 0 1 4-4h12M7 21l-3-3 3-3"/><path d="M20 12v2a4 4 0 0 1-4 4H4"/>';
+  const I_SUN = '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M3 12h2M19 12h2M5.6 18.4 7 17M17 7l1.4-1.4"/>', I_END = '<path d="M5 12h11"/><path d="M19 6v12"/>';
+  const pick = (id, type, v) => `<span class="rf-pick cv-pk" id="${id}W"><span id="${id}S"></span><input type="${type}" id="${id}" value="${esc(v)}" aria-label="${L(type === 'date' ? 'Date' : 'Time')}"></span>`;
+  const sel = (id, opts, v) => `<span class="rf-val"></span>${IC.chev}<select id="${id}" class="rf-over">${opts.map(([k, t]) => `<option value="${esc(k)}"${k === v ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select>`;
+  const b = openSheet(L(isNew ? 'New event' : 'Edit event'), `<div class="group rf-top"><input id="cvT" class="rf-title" type="text" placeholder="${L('Title')}" value="${esc(isNew ? '' : d.title)}" maxlength="200" autocomplete="off">
+      <input id="cvL" class="rf-in cv-li" type="text" placeholder="${L('Location')}" value="${esc(isNew ? '' : d.location || '')}" maxlength="300" autocomplete="off"></div>
+    <div class="group rf">
+      <label class="cell">${ico('var(--orange)', I_SUN)}<div class="main"><div class="t">${L('All-day')}</div></div><input type="checkbox" class="sw" id="cvAD"${ad ? ' checked' : ''} aria-label="${L('All-day')}"></label>
+      <div class="cell cv-tr">${ico('var(--red)', I_CAL)}<div class="main"><div class="t">${L('Starts')}</div></div>${pick('cvSD', 'date', sd)}${pick('cvST', 'time', st)}</div>
+      <div class="cell cv-tr">${ico('var(--red)', I_END)}<div class="main"><div class="t">${L('Ends')}</div></div>${pick('cvED', 'date', ed)}${pick('cvET', 'time', et)}</div></div>
+    <div class="group rf">
+      <div class="cell rf-selrow" id="cvRepR">${ico('var(--gray)', I_REP)}<div class="main"><div class="t">${L('Repeat')}</div></div>${sel('cvRep', reps.map(([k, t]) => [k, k === 'keep' ? t : L(t)]), repKey)}</div>
+      <div class="cell rf-selrow" id="cvEndR"><span class="sico rf-sp"></span><div class="main"><div class="t">${L('End repeat')}</div></div>${sel('cvEnd', [['never', L('Never')], ['date', L('On date')]].concat(endKey === 'keep' ? [['keep', L('{n} times', {n: rep.count})]] : []), endKey)}</div>
+      <div class="cell" id="cvUnR"><span class="sico rf-sp"></span><div class="main"><div class="t">${L('Until')}</div></div>${pick('cvUn', 'date', rep && rep.until || iso(addDays(fromIso(sd), 30)))}</div>
+      <div class="cell rf-selrow" id="cvCalR"><span id="cvCalI">${ico(cvCalCol(cal0), I_CAL)}</span><div class="main"><div class="t">${L('Calendar')}</div></div>${sel('cvCal', cals.map(n => [n, n]), cal0)}</div>
+      <div class="cell rf-selrow">${sIco('var(--orange)', BELL)}<div class="main"><div class="t">${L('Alert')}</div></div><span class="rf-val"></span>${IC.chev}<select id="cvAl" class="rf-over"></select></div></div>
+    <div class="group rf-top"><textarea id="cvN" class="rf-notes cv-nt" rows="2" placeholder="${L('Notes')}" maxlength="4000">${esc(isNew ? '' : d.notes || '')}</textarea></div>
+    ${!isNew && d.repeats ? `<p class="foot cv-foot">${L('Changes to the repeat or the calendar apply to every event in the series.')}</p>` : ''}
+    ${isNew ? '' : `<div class="btns"><button class="btn bad" id="cvDel2">${L('Delete event')}</button></div>`}`,
+    {left: 'Cancel', right: 'Save', onLeft: () => isNew ? closeSheet() : cvEvSheet(d), onRight: () => save()});
+  const v = id => $('#' + id).value;
+  const alOpts = () => { const all = $('#cvAD').checked, base = all ? CV_AL_D : CV_AL_T, cur = $('#cvAl').value || (all === ad ? alKey0 : 'none');
+    const extra = !base.some(o => o[0] === cur) && cur !== 'none' && all === ad ? [[cur, cvAlText(al0, ad)]] : [];
+    $('#cvAl').innerHTML = base.map(([k, t]) => [k, L(t, {n: k})]).concat(extra).map(([k, t]) => `<option value="${esc(k)}">${esc(t)}</option>`).join('');
+    $('#cvAl').value = base.some(o => o[0] === cur) || extra.length ? cur : 'none'; paintSel(); };
+  const paintSel = () => b.querySelectorAll('.rf-selrow select').forEach(s => { const x = s.parentNode.querySelector('.rf-val'); x.textContent = s.selectedOptions[0] ? s.selectedOptions[0].textContent : ''; });
+  const dayTxt = ds => { if (!ds) return ''; const n = dayDiff(fromIso(ds), new Date()); return n === 0 ? L('Today') : n === 1 ? L('Tomorrow') : dayLabel(fromIso(ds)); };
+  const paint = () => { const all = $('#cvAD').checked, r = v('cvRep');
+    for (const id of ['cvSD', 'cvED', 'cvUn']) $('#' + id + 'S').textContent = dayTxt(v(id));
+    for (const id of ['cvST', 'cvET']) { $('#' + id + 'S').textContent = v(id); $('#' + id + 'W').hidden = all; }
+    $('#cvEndR').hidden = r === 'none' || (rep && rep.simple === false && r === 'keep');
+    $('#cvUnR').hidden = $('#cvEndR').hidden || v('cvEnd') !== 'date';
+    $('#cvCalI').innerHTML = ico(cvCalCol(v('cvCal')), I_CAL); paintSel(); };
+  // moving the start moves the end with it (same length), like the iPhone
+  const at = (dd, tt) => $('#cvAD').checked ? fromIso(dd) : new Date(`${dd}T${tt || '00:00'}`);
+  let span = at(ed, et) - at(sd, st);
+  const keepSpan = () => { const s = at(v('cvSD'), v('cvST')), e = new Date(+s + Math.max(0, span));
+    $('#cvED').value = iso(e); if (!$('#cvAD').checked) $('#cvET').value = hhmm(e); paint(); };
+  const reSpan = () => { span = at(v('cvED'), v('cvET')) - at(v('cvSD'), v('cvST')); paint(); };
+  $('#cvSD').onchange = $('#cvST').onchange = keepSpan; $('#cvED').onchange = $('#cvET').onchange = reSpan;
+  $('#cvSD').oninput = $('#cvST').oninput = $('#cvED').oninput = $('#cvET').oninput = $('#cvUn').oninput = $('#cvUn').onchange = paint;
+  $('#cvAD').onchange = () => { span = Math.max(0, Math.round((fromIso(v('cvED')) - fromIso(v('cvSD'))) / 864e5)) * 864e5 + ($('#cvAD').checked ? 0 : 36e5); alOpts(); paint(); };
+  b.querySelectorAll('.rf-selrow select').forEach(s => s.addEventListener('change', () => { paint(); s.blur(); }));
+  const nt = $('#cvN'), grow = () => { nt.style.height = 'auto'; nt.style.height = nt.scrollHeight + 'px'; }; nt.oninput = grow; setTimeout(grow, 0);
+  alOpts(); paint();
+  const del = b.querySelector('#cvDel2'); if (del) del.onclick = () => cvDelete(d);
+  if (isNew) setTimeout(() => $('#cvT').focus(), 350);
+  async function save() {
+    const title = v('cvT').trim(); if (!title) { $('#cvT').focus(); return toast(L('Give it a title')); }
+    const all = $('#cvAD').checked, s1 = v('cvSD'), e1 = v('cvED') || s1;
+    const start = all ? s1 : `${s1}T${v('cvST') || '09:00'}`, end = all ? e1 : `${e1}T${v('cvET') || '10:00'}`;
+    if (!s1 || (all ? e1 < s1 : new Date(end) <= new Date(start))) return toast(L('The event ends before it starts.'), 'error');
+    const rk = v('cvRep'), ek = v('cvEnd'), until = ek === 'date' && rk !== 'none' ? v('cvUn') : null;
+    let repeat;
+    if (rk === 'none') repeat = isNew ? undefined : rep ? {freq: 'none'} : undefined;
+    else if (rk === 'keep') { if (rep && rep.simple !== false && ek !== 'keep' && (until || null) !== (rep.until || null)) repeat = {freq: rep.freq, interval: rep.interval || 1, days: rep.days && rep.days.length ? rep.days : undefined, until: until || undefined}; }
+    else { const [freq, n] = rk.split(':'); repeat = {freq, interval: +n, until: until || undefined};
+      if (!isNew && rk === repKey && (until || null) === (rep && rep.until || null) && ek !== 'keep') repeat = undefined;
+      if (!isNew && rk === repKey && ek === 'keep') repeat = undefined; }
+    const ak = v('cvAl'), alerts = ak === 'none' ? [] : [+ak];
+    const cal = v('cvCal');
+    $('#shR').disabled = true;
+    try {
+      if (isNew) {
+        const json = {title, all_day: all, start, end, location: v('cvL').trim(), notes: v('cvN').trim(), alerts, calendar: cal || undefined};
+        if (repeat) json.repeat = repeat;
+        await api('cal/events', {method: 'POST', json});
+        toast(L('Added to your calendar'));
+      } else {
+        const json = {uid: d.uid, start: d.start}, f = {};
+        if (title !== d.title) f.title = title;
+        if (v('cvL').trim() !== (d.location || '')) f.location = v('cvL').trim();
+        if (v('cvN').trim() !== (d.notes || '').trim()) f.notes = v('cvN').trim();
+        if (all !== ad || s1 !== sd || e1 !== ed || (!all && (v('cvST') !== st || v('cvET') !== et))) Object.assign(f, {all_day: all, start, end});
+        if (ak !== (all === ad ? alKey0 : '__') || (al0.length > 1 && ak !== alKey0)) f.alerts = alerts;
+        if (repeat) f.repeat = repeat;
+        if (cal && cal !== cal0) f.calendar = cal;
+        if (!Object.keys(f).length) { $('#shR').disabled = false; return cvEvSheet(d); }
+        let scope = 'all';
+        if (d.repeats) {
+          const series = f.repeat || f.calendar || (f.all_day !== undefined && all !== ad);
+          scope = await cvAsk(L('This is a repeating event.'), (series ? [] : [['one', L('Save for this event only')]]).concat([['all', L('Save for all events')]]));
+          if (scope === 'one') { delete f.repeat; delete f.calendar; }
+        }
+        await api('cal/change', {method: 'POST', json: {...json, scope, changes: f}});
+        toast(L('Saved to your calendar'));
+      }
+      hap('success'); closeSheet(); S.cvSel = s1; cvChanged(); if (S.tab === 'week') { renderWk(); setHeader(); }
+    } catch (e) { evFail(e); } finally { const r = $('#shR'); if (r) r.disabled = false; }
+  }
+}
+// the tab: the segmented control, then the picked view (Upcoming is the Week list as it was, wkUpcoming)
+function renderWk() {
+  if (S.tab !== 'week') return;
+  cvSegPaint();
+  const box = $('#wkBody');
+  if (!box.dataset.wk) { box.dataset.wk = 1; box.addEventListener('click', wkTap); }
+  if (S.cv === 'list') return wkUpcoming();
+  box.innerHTML = S.cv === 'day' ? cvDay() : cvMonth();
 }
 
 // =====================================================================  NEWS
