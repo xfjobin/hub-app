@@ -1,5 +1,6 @@
 import Foundation
 import LocalAuthentication
+import SwiftUI
 import UIKit
 
 /// The PC buttons in the Hub page's PC pop-up (Settings > PC), sent over the same sealed PC Remote
@@ -7,7 +8,7 @@ import UIKit
 ///   state     -> {paired, pc_locked, dark, unlock_ready}
 ///   lock      -> the Windows lock screen
 ///   dark/light-> screens dark at the PC, or back on
-///   unlock    -> asks for the Windows PIN here (a native field: the page never sees it), Face ID, then
+///   unlock    -> asks for the Windows PIN on a native pad, or a password (the page never sees it), Face ID, then
 ///                the PC's unlock helper types it on the lock screen
 ///   shutdown  -> Face ID, then Windows shuts down in 10 seconds
 /// Replies {ok: true, ...} or {ok: false, error, cancelled?}.
@@ -55,20 +56,24 @@ enum HubPC {
         return (try? await ctx.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: reason)) ?? false
     }
 
-    /// A system alert with a secure field: the PIN goes from here to the PC, sealed, and isn't kept.
+    /// The iPhone-style PIN pad (PCUnlockPad.swift), with "Use password" for a text field. What's typed
+    /// goes from here to the PC, sealed, and isn't kept.
     private static func askPin() async -> String? {
         guard let top = topController() else { return nil }
         return await withCheckedContinuation { (cont: CheckedContinuation<String?, Never>) in
-            let a = UIAlertController(title: "Unlock your PC", message: "Your Windows PIN or password. It goes to your PC sealed and isn't kept.",
-                                      preferredStyle: .alert)
-            a.addTextField { f in
-                f.isSecureTextEntry = true
-                f.placeholder = "PIN or password"
-                f.textContentType = .password
+            var finished = false
+            var host: UIViewController?
+            let pad = PCUnlockPad { value in
+                guard !finished else { return }
+                finished = true
+                host?.dismiss(animated: true) { host = nil; cont.resume(returning: value) }
             }
-            a.addAction(UIAlertAction(title: "Cancel", style: .cancel) { _ in cont.resume(returning: nil) })
-            a.addAction(UIAlertAction(title: "Unlock", style: .default) { _ in cont.resume(returning: a.textFields?.first?.text) })
-            top.present(a, animated: true)
+            let vc = UIHostingController(rootView: pad)
+            vc.modalPresentationStyle = .overFullScreen
+            vc.modalTransitionStyle = .crossDissolve
+            vc.view.backgroundColor = .clear
+            host = vc
+            top.present(vc, animated: true)
         }
     }
 
