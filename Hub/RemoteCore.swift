@@ -92,15 +92,16 @@ enum RemoteVault {
         return try? JSONDecoder().decode(RemotePairing.self, from: d)
     }
 
-    static func save(_ p: RemotePairing?) {
+    @discardableResult
+    static func save(_ p: RemotePairing?) -> Bool {
         let q: [String: Any] = [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: service,
                                 kSecAttrAccount as String: "pairing"]
         SecItemDelete(q as CFDictionary)
-        guard let p, let d = try? JSONEncoder().encode(p) else { return }
+        guard let p, let d = try? JSONEncoder().encode(p) else { return true }
         var add = q
         add[kSecValueData as String] = d
         add[kSecAttrAccessible as String] = kSecAttrAccessibleWhenUnlockedThisDeviceOnly
-        SecItemAdd(add as CFDictionary, nil)
+        return SecItemAdd(add as CFDictionary, nil) == errSecSuccess
     }
 }
 
@@ -150,7 +151,7 @@ final class RemoteClient: @unchecked Sendable {
         session = URLSession(configuration: cfg)
     }
 
-    /// Pair with the PC from a pairing link. Returns the saved pairing.
+    /// Pair with the PC from a pairing link. Returns the pairing (RemoteVault.save keeps it).
     @MainActor
     static func pair(_ link: PairLink) async throws -> RemotePairing {
         let priv = Curve25519.KeyAgreement.PrivateKey()
@@ -173,7 +174,6 @@ final class RemoteClient: @unchecked Sendable {
         guard info["ok"] as? Bool == true else { throw RemoteError.badReply }
         let p = RemotePairing(base: link.base, device: device, priv: B64URL.encode(priv.rawRepresentation),
                               pcPub: B64URL.encode(link.pcPub), pcName: info["pc"] as? String ?? "PC")
-        RemoteVault.save(p)
         return p
     }
 

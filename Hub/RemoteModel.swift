@@ -136,6 +136,7 @@ final class RemoteModel: ObservableObject {
     @Published var zoomed = false
 
     private var client: RemoteClient?
+    private var pairing: RemotePairing?    // also in the Keychain (the unsigned simulator build can't use it)
     private var loop: Task<Void, Never>?
     private var lastInput = Date.distantPast
     private var lastState = Date.distantPast
@@ -147,7 +148,8 @@ final class RemoteModel: ObservableObject {
 
     init(test: Bool = false) {
         testMode = test
-        if let p = RemoteVault.load() { pcName = p.pcName }
+        pairing = RemoteVault.load()
+        if let p = pairing { pcName = p.pcName }
     }
 
     nonisolated static func rect(_ v: Any?) -> CGRect? {
@@ -156,7 +158,7 @@ final class RemoteModel: ObservableObject {
         return CGRect(x: l, y: t, width: a[2].doubleValue - l, height: a[3].doubleValue - t)
     }
 
-    var isPaired: Bool { RemoteVault.load() != nil }
+    var isPaired: Bool { pairing != nil }
     var openRequest: RRequest? {
         if let id = focusedRequest, let r = requests.first(where: { $0.id == id }) { return r }
         return requests.last
@@ -206,9 +208,14 @@ final class RemoteModel: ObservableObject {
         phase = .pairing
         do {
             let p = try await RemoteClient.pair(link)
+            pairing = p
             pcName = p.pcName
             client = nil
-            show("Paired with \(p.pcName)")
+            if RemoteVault.save(p) || testMode {
+                show("Paired with \(p.pcName)")
+            } else {
+                show("Paired, but this iPhone couldn't save it: you'll need a new link next time")
+            }
             testLog("remote paired")
         } catch {
             phase = .failed(error.localizedDescription)
@@ -218,7 +225,7 @@ final class RemoteModel: ObservableObject {
 
     func connect() async {
         if case .failed = phase, !isPaired { return }
-        guard let p = RemoteVault.load() else { phase = .unpaired; return }
+        guard let p = pairing else { phase = .unpaired; return }
         do {
             if client == nil || client?.pairing != p { client = try RemoteClient(p) }
             phase = .connecting
@@ -235,6 +242,7 @@ final class RemoteModel: ObservableObject {
             startLoop()
         } catch RemoteError.refused {
             RemoteVault.save(nil)
+            pairing = nil
             client = nil
             phase = .failed(RemoteError.refused.localizedDescription)
         } catch {
@@ -245,6 +253,7 @@ final class RemoteModel: ObservableObject {
     func forget() async {
         if let c = client { _ = try? await c.call("unpair", timeout: 5) }
         RemoteVault.save(nil)
+        pairing = nil
         client = nil
         stopLoop()
         phase = .unpaired
@@ -648,7 +657,7 @@ final class RemoteModel: ObservableObject {
 
     /// Simulator test only: a line in the mock PC's log.
     func testLog(_ line: String) {
-        guard testMode, let c = client ?? RemoteVault.load().flatMap({ try? RemoteClient($0) }) else { return }
+        guard testMode, let c = client ?? pairing.flatMap({ try? RemoteClient($0) }) else { return }
         Task { _ = try? await c.call("testlog", ["line": line], timeout: 5) }
     }
 

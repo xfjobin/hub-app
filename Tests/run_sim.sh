@@ -213,13 +213,13 @@ EXPECT='bg ids=bin:next,ch:keep,drive:next ' run_case bgrefresh hub 0 -hubNotify
 # 9. PC Remote: pair with a mock PC (same protocol as remote.py in the PC connector), show its screen,
 # type "hello" and read the PC's clipboard. The screenshots show the remote with a request from Claude.
 python3 -m venv build/remote-venv && build/remote-venv/bin/pip install -q cryptography
-build/remote-venv/bin/python Tests/mock_remote.py 8766 > Tests/out/mock-remote.log 2>&1 &
+build/remote-venv/bin/python Tests/mock_remote.py 8766 > Tests/out/mock-pc.log 2>&1 &
 RMOCK=$!; sleep 2
 RLINK=$(head -1 Tests/out/remote-link.txt)
 DEBUGFILE=Tests/remote-debug.txt EXPECT='remote typed=hello(?s:.*)remote ok paired=1 frame=\d+x\d+ clip=from-pc' \
   run_case remote hub 0 -remoteTest "$RLINK"
 kill $RMOCK 2>/dev/null || true
-echo "----- mock PC log -----"; tail -40 Tests/out/mock-remote.log
+echo "----- mock PC log -----"; tail -40 Tests/out/mock-pc.log
 # On test/ branches, put small copies of the remote's screenshots in the log (base64 JPEG) to look at them.
 if [[ ${GITHUB_REF_NAME:-} == test/* ]]; then
   for n in 1 2; do
