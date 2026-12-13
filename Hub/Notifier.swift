@@ -13,7 +13,7 @@ import UserNotifications
 ///                                            allowed: every pending one is removed. `skip` (ids the server's
 ///                                            plan must not bring back) is kept for the background refresh.
 ///   apply (background refresh, Refresher.swift): never asks; per kind the server's plan covers
-///                                            (`bin:`, `ch:`, `drive:`, `rm:`), replaces that kind's pending alerts.
+///                                            (`bin:`, `ch:`, `drive:`, `rm:`, `rd:`), replaces that kind's pending alerts.
 ///   notify.pending                        -> [{id, at, title, body}] sorted by time
 ///   badge.set {count}                     -> {status, count}. Sets the app icon badge only when notifications
 ///                                            are authorized or provisional (never asks); count is what was
@@ -29,7 +29,7 @@ final class Notifier {
     static let maxItems = 60   // iOS keeps at most 64 pending
     private static let skipKey = "hubNotifySkip"
     /// Kinds the server's notify plan covers: parts key -> id prefix.
-    private static let kinds = ["bins": "bin:", "chores": "ch:", "drive": "drive:", "reminders": "rm:"]
+    private static let kinds = ["bins": "bin:", "chores": "ch:", "drive": "drive:", "reminders": "rm:", "reading": "rd:"]
 
     private static func iso() -> ISO8601DateFormatter {
         let f = ISO8601DateFormatter()
@@ -88,7 +88,7 @@ final class Notifier {
     }
 
     /// The background refresh's plan (GET /api/hub/notify-plan): {items: [{id, at, title, body}],
-    /// parts: {bins, chores, drive, reminders}}. For each kind whose part is true, its pending alerts are replaced by
+    /// parts: {bins, chores, drive, reminders, reading}}. For each kind whose part is true, its pending alerts are replaced by
     /// the plan's (minus the ids in the stored skip list); a kind that is false or missing is left alone.
     /// Never asks: not allowed -> {status, scheduled: 0} and nothing changes. -> {status, scheduled, kept}
     func apply(items: [[String: Any]], parts: [String: Any]) async -> [String: Any] {

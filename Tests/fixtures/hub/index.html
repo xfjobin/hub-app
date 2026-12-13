@@ -31,6 +31,7 @@
   --red:#FF453A; --on-red:#FFFFFF; --red-wash:rgba(255,69,58,.18);
   --orange:#FF9F0A; --green:#30D158; --gray:#8E8E93; --cyan:#64D2FF; --mint:#66D4CF; --mint-w:rgba(102,212,207,.16);
   --purple:#BF5AF2; --purple-tx:#CF84FF; --purple-wash:rgba(191,90,242,.18);
+  --indigo:#5E5CE6; --indigo-tx:#9D9BFF; --indigo-wash:rgba(94,92,230,.22);
   --sky:linear-gradient(180deg,#1E2B3E 0%,#0F151E 58%,#000 100%);
   --cap-said:var(--tx); --cap-cur:var(--mu); --cap-past:#76767C; --cap-next:#5E5E64;
   /* chrome material: translucent, a hairline edge, and a brighter top edge where light catches it */
@@ -62,6 +63,7 @@ html.light{
   --red:#E0342B; --on-red:#FFFFFF; --red-wash:rgba(224,52,43,.10);
   --orange:#C46A00; --green:#1E9E48; --gray:#8E8E93; --cyan:#0E8FC0; --mint:#0F8F8A; --mint-w:rgba(15,143,138,.14);
   --purple:#9B3FD1; --purple-tx:#8A2FC2; --purple-wash:rgba(155,63,209,.12);
+  --indigo:#5856D6; --indigo-tx:#4644B8; --indigo-wash:rgba(88,86,214,.12);
   --sky:linear-gradient(180deg,#C6D6EA 0%,#DFE7F1 58%,#F2F2F7 100%);
   --cap-past:#76767C; --cap-next:#8E8E93;
   --chrome:rgba(250,250,252,.8); --chrome-edge:rgba(0,0,0,.08); --chrome-hi:rgba(255,255,255,.7);
@@ -1112,6 +1114,84 @@ span.tile{display:block}
 .cv-nt{border-top:0;min-height:64px}
 .cv-foot{margin:-14px 0 18px}
 .cv-ask{margin-top:6px}
+/* Reading (hub_reading.py): indigo is reading wherever it shows. Classes rd- */
+.rd-card{padding:12px;margin-top:12px;border-radius:18px;cursor:pointer;transition:background var(--t-press)}
+.rd-card:active{background:var(--c2)}
+.rd-row{display:flex;gap:14px;align-items:center}
+.rd-card .main,.rd-hero .main{flex:1;min-width:0}
+.rd-k{display:block;font-size:.76rem;line-height:1.3;font-weight:600;letter-spacing:.01em;color:var(--indigo-tx);margin-bottom:1px}
+.rd-card .t,.rd-hero .t{font-weight:600;font-size:1rem;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.rd-card .m,.rd-hero .m{color:var(--mu);font-size:.82rem;line-height:1.35;margin-top:2px}
+.rd-bar{height:4px;border-radius:2px;background:var(--fill2);margin-top:7px;overflow:hidden}
+.rd-bar i{display:block;height:100%;border-radius:2px;background:var(--indigo)}
+.rd-go{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:5px;height:36px;padding:0 14px;border-radius:18px;background:var(--indigo);color:#fff;font-weight:600;font-size:.88rem;white-space:nowrap;transition:transform var(--t-press) var(--spring)}
+.rd-go svg{width:15px;height:15px}
+.rd-go.on,.rd-go.alt{background:var(--indigo-wash);color:var(--indigo-tx)}
+.rd-go.sm{height:30px;padding:0 11px;font-size:.8rem}
+.rd-go:active{transform:scale(.95)}
+.rd-sub{display:flex;align-items:center;gap:10px;margin-top:10px;padding-top:10px;border-top:.5px solid var(--sep)}
+.rd-sub>svg{width:18px;height:18px;color:var(--indigo-tx);flex:none}
+.rd-sub .m{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0}
+.rd-sub b{color:var(--tx);font-weight:600}
+.rd-cov{flex:none;position:relative;width:42px;height:62px;border-radius:3px 6px 6px 3px;background:var(--cv);color:var(--ci);display:flex;flex-direction:column;justify-content:space-between;padding:6px 5px 5px 7px;overflow:hidden;text-align:left;box-shadow:inset 3px 0 0 rgba(0,0,0,.2),0 1px 4px rgba(0,0,0,.35)}
+.rd-cov b{font-size:7px;line-height:1.12;font-weight:800;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden;letter-spacing:.01em}
+.rd-cov small{font-size:5px;line-height:1.1;font-weight:600;text-transform:uppercase;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rd-cov.sm{width:40px;height:58px}
+.rd-cov.lg{width:84px;height:124px;border-radius:4px 8px 8px 4px;padding:10px 8px 9px 11px}
+.rd-cov.lg b{font-size:12.5px;-webkit-line-clamp:6}
+.rd-cov.lg small{font-size:8px}
+.rd-none{background:var(--indigo-wash);color:var(--indigo-tx);display:grid;place-items:center;box-shadow:none;padding:0}
+.rd-none svg{width:22px;height:22px}
+.rd-hero{padding:14px;margin-top:12px;border-radius:18px}
+.rd-hero .rd-row{align-items:flex-start}
+.rd-hero .t{font-size:1.12rem}
+.rd-hero .m.rd-at{color:var(--tx);margin-top:8px;font-weight:500}
+.rd-acts{display:flex;gap:8px;margin-top:12px}
+.rd-acts .rd-go:first-child{flex:1}
+.rd-week{display:grid;grid-template-columns:repeat(7,1fr);padding:12px 6px}
+.rd-d{display:flex;flex-direction:column;align-items:center;gap:6px}
+.rd-d .l{font-size:.76rem;font-weight:600;color:var(--mu)}
+.rd-d.td .l{color:var(--indigo-tx)}
+.rd-d i{width:30px;height:30px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--c3);display:grid;place-items:center;color:#fff}
+.rd-d.td i{box-shadow:inset 0 0 0 2px var(--indigo)}
+.rd-d.on i{background:var(--indigo);box-shadow:none}
+.rd-d i svg{width:15px;height:15px}
+.rd-d .v{font-size:.68rem;color:var(--mu);min-height:.9rem;white-space:nowrap}
+.rd-li{align-items:flex-start;padding-top:12px;padding-bottom:12px}
+.rd-li .m.rd-why2{color:var(--tx2);font-size:.84rem;margin-top:4px}
+.rd-chips{display:flex;align-items:center;gap:8px;margin-top:7px}
+.rd-chips .m{margin:0}
+.rd-chip{font-size:.74rem;font-weight:600;padding:3px 8px;border-radius:6px;background:var(--fill);color:var(--tx2);white-space:nowrap}
+.rd-chip.au{background:var(--indigo-wash);color:var(--indigo-tx)}
+.rd-lab{text-align:center;font-size:.82rem;font-weight:600;color:var(--mu);margin-top:4px}
+.rd-disp{display:flex;justify-content:center;align-items:baseline;gap:8px;margin-top:2px}
+.rd-num{font-size:3.2rem;line-height:1.1;font-weight:700;letter-spacing:-.02em}
+.rd-of{font-size:1rem;color:var(--mu);font-weight:500}
+.rd-hint{text-align:center;font-size:.86rem;color:var(--indigo-tx);min-height:1.2rem;margin:2px 0 12px;font-weight:600}
+.rd-q{display:flex;gap:8px;margin-bottom:12px}
+.rd-q button{flex:1;height:38px;border-radius:19px;background:var(--indigo-wash);color:var(--indigo-tx);font-weight:600;font-size:.9rem;white-space:nowrap}
+.rd-keys{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:6px}
+.rd-keys button{height:52px;border-radius:var(--r);background:var(--fill);font-size:1.5rem;font-weight:500;display:grid;place-items:center;font-variant-numeric:tabular-nums;transition:background var(--t-press)}
+.rd-keys button:active,.rd-q button:active{background:var(--fill2)}
+.rd-keys svg{width:24px;height:24px}
+.btn.rd-pri{background:var(--indigo);color:#fff}
+.btn.rd-pri:disabled{opacity:.4}
+.rd-fin{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:4px 0 16px}
+.rd-fin .rd-cov{margin-bottom:10px}
+.rd-fin .t{font-size:1.15rem;font-weight:700}
+.rd-fin .m{color:var(--mu);font-size:.88rem}
+.rd-why{margin:8px 0 0;color:var(--tx2);font-size:.9rem;line-height:1.4;max-width:30em}
+.rd-h{font-size:.8rem;font-weight:600;color:var(--mu);margin:6px 4px 8px}
+.rd-radio{width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--c3);flex:none;transition:box-shadow var(--t-state)}
+.rd-radio.on{box-shadow:inset 0 0 0 7px var(--indigo)}
+.rd-u{color:var(--mu);font-size:.95rem}
+.foot.rd-foot{margin:-14px 0 18px}
+.rd-rem{gap:10px}
+.rd-rem .lb{flex:1;padding:8px 0}
+.rd-s{font-size:.78rem;color:var(--mu)}
+.field.rd-rem input[type=time]{margin-left:0}
+.rd-rem input[type=time]:disabled{opacity:.4}
+.rd-page{padding-bottom:30px}
 </style>
 </head>
 <body data-tab="today">
@@ -1830,7 +1910,118 @@ const FR = {
   'Every {n} weeks': 'Aux {n} semaines',
   'Every {n} months': 'Aux {n} mois',
   'Only overdue ones left': 'Il ne reste que des rappels en retard',
-  'Nothing else today': 'Rien d’autre aujourd’hui'
+  'Nothing else today': 'Rien d’autre aujourd’hui',
+  // Reading
+  'read in {n} days': 'lu en {n} jours',
+  'read in {n} day': 'lu en {n} jour',
+  'Update': 'Modifier',
+  '+1 h': '+1 h',
+  '+15 min': '+15 min',
+  '+30 min': '+30 min',
+  '−15 min': '−15 min',
+  'A goal, not a rule. Two pages still count as a reading day.': 'Un objectif, pas une règle. Deux pages, ça compte quand même comme une journée de lecture.',
+  'Add 30 minutes to {title}': 'Ajouter 30 minutes à {title}',
+  'Add a book': 'Ajouter un livre',
+  'Added {title}': '{title} ajouté',
+  'All read': 'Tout lu',
+  'Audio': 'Audio',
+  'Audiobook, minutes a day': 'Livre audio, minutes par jour',
+  'Author': 'Auteur',
+  'Back from page {p}': 'Retour de la page {p}',
+  'Back from {t}': 'Retour de {t}',
+  'Before bed': 'Avant le dodo',
+  'Book': 'Livre',
+  'Book done': 'Livre terminé',
+  'Can’t load the reading list.': 'Impossible de charger la liste de lecture.',
+  'Delete': 'Effacer',
+  'Ebook': 'Numérique',
+  'Finished': 'Terminés',
+  'Finished it?': 'Tu l’as fini?',
+  'Friday afternoon': 'Vendredi après-midi',
+  'Goal and reminder': 'Objectif et rappel',
+  'How long is it? Hours and minutes are enough.': 'Il dure combien de temps? Les heures et les minutes suffisent.',
+  'How many pages? It’s on the last page.': 'Combien de pages? C’est écrit à la dernière page.',
+  'How many?': 'Combien?',
+  'I finished it': 'Je l’ai fini',
+  'I read': 'J’ai lu',
+  'I read, skip the page': 'J’ai lu, sans la page',
+  'Later, once it’s a habit': 'Plus tard, quand ce sera une habitude',
+  'Length': 'Durée',
+  'Listen on the drive': 'À écouter sur la route',
+  'Listened so far': 'Écouté jusqu’ici',
+  'Listening': 'En écoute',
+  'Listening now': 'En écoute',
+  'Marked as read today': 'Lecture notée pour aujourd’hui',
+  'Minutes': 'Minutes',
+  'Missed a day? Nothing breaks. Two pages still count, and so does listening on the drive.': 'Une journée manquée? Rien ne casse. Deux pages, ça compte, et l’écoute sur la route aussi.',
+  'Monday to Thursday': 'Lundi au jeudi',
+  'More': 'Plus',
+  'More about {title}': 'Plus sur {title}',
+  'Move to Later': 'Mettre à plus tard',
+  'Move to Up next': 'Mettre dans les prochains',
+  'Nice work': 'Beau travail',
+  'None yet. The first one is the hardest.': 'Aucun encore. Le premier est le plus dur.',
+  'Not now': 'Pas maintenant',
+  'Not yet': 'Pas encore',
+  'Nothing on the go': 'Rien en cours',
+  'Off at noon, longer read': 'Congé à midi, lecture plus longue',
+  'One nudge a day, none once you’ve read that day.': 'Un rappel par jour, aucun une fois que tu as lu ce jour-là.',
+  'Optional': 'Facultatif',
+  'Page': 'Page',
+  'Page you’re on': 'Page où tu es rendu',
+  'Page {p}': 'Page {p}',
+  'Page {p} of {n}': 'Page {p} sur {n}',
+  'Page {p} saved': 'Page {p} notée',
+  'Pages': 'Pages',
+  'Pages a day': 'Pages par jour',
+  'Paper': 'Papier',
+  'Pick one from Up next. Two pages a day is a start.': 'Choisis-en un dans les prochains. Deux pages par jour, c’est un début.',
+  'Pick your next book': 'Choisis ton prochain livre',
+  'Put it back on the list': 'Le remettre dans la liste',
+  'Read it again': 'Le relire',
+  'Read today': 'Lu aujourd’hui',
+  'Reading': 'Lecture',
+  'Reading list': 'Liste de lecture',
+  'Reading now': 'En lecture',
+  'Remind me': 'Me rappeler',
+  'Remove from the list': 'Retirer de la liste',
+  'Removed {title}': '{title} retiré',
+  'Saturday and Sunday': 'Samedi et dimanche',
+  'Save page': 'Noter la page',
+  'Set time': 'Ajuster',
+  'Start a book': 'Commencer un livre',
+  'Start listening': 'Commencer l’écoute',
+  'Start reading': 'Commencer la lecture',
+  'The last page is {n}': 'La dernière page est {n}',
+  'Update page': 'Mettre la page à jour',
+  'Update time': 'Mettre le temps à jour',
+  'Weekend': 'Fin de semaine',
+  'What’s next? Pick one': 'La suite? Choisis-en un',
+  'Yes, I finished it': 'Oui, je l’ai fini',
+  'about {n} day': 'environ {n} jour',
+  'about {n} days': 'environ {n} jours',
+  'about {n} weeks': 'environ {n} semaines',
+  'h': 'h',
+  'min': 'min',
+  'of {n}': 'sur {n}',
+  'of {t}': 'sur {t}',
+  'picked for you': 'choisis pour toi',
+  '{a} listened': '{a} écoutées',
+  '{a} of {b}': '{a} sur {b}',
+  '{n} of 7 days': '{n} sur 7 jours',
+  '{n} on your list': '{n} dans ta liste',
+  '{n} p.': '{n} p.',
+  '{n} page today': '{n} page aujourd’hui',
+  '{n} pages': '{n} pages',
+  '{n} pages today': '{n} pages aujourd’hui',
+  '{n} pages · no reminder': '{n} pages · aucun rappel',
+  '{n} pages · {t}': '{n} pages · {t}',
+  '{n} this year': '{n} cette année',
+  '{span} at {n} min a day': '{span} à {n} min par jour',
+  '{span} at {n} pages a day': '{span} à {n} pages par jour',
+  '{title} is on': '{title} est commencé',
+  '{t} listened': '{t} écoutées',
+  '{t} today': '{t} aujourd’hui'
 };
 const L = (s, v) => {
   let t = LANG === 'fr' && FR[s] !== undefined ? FR[s] : s;
@@ -3021,6 +3212,328 @@ function remPlan(now = new Date()) {
   }
   return out;
 }
+// =====================================================================  READING (hub_reading.py, /api/hub/reading)
+// A small habit for someone who "never has the time": one book on the go, a short list of picks, a log that takes one
+// tap (paper and ebooks: a number pad for the page he's on; an audiobook: minutes listened, +30 min on the card) and one
+// alert a day that stops once he has read anything that day (readPlan() = hub_reading.plan()). Indigo means reading.
+// The card sits on Today under the brief (Settings > Today > Reading hides it); the list is a page opened from it.
+const rdOk = d => !!d && typeof d === 'object' && Array.isArray(d.books) && Array.isArray(d.log) && !!d.goal && !!d.remind;
+const RD_FMT = {paper: 'Paper', ebook: 'Ebook', audio: 'Audio'};
+S.read = null; S.readAt = 0; S.readSeq = 0;
+function setRead(d) { if (!rdOk(d)) return; S.read = d; S.readAt = Date.now(); LS.set('c:read', d); }
+function loadReading() {
+  const seq = ++S.readSeq;
+  if (!S.read) { const c = LS.get('c:read', null); if (rdOk(c)) S.read = c; }   // the last copy while it loads
+  return api('reading').then(d => { if (seq !== S.readSeq) return; if (!d._cached && rdOk(d)) { setRead(d); S.readErr = false; } else S.readErr = true; })
+    .catch(() => { S.readErr = true; })
+    .finally(() => { if (seq === S.readSeq) { renderToday(); rdRefresh(); syncNotifySoon(); } });
+}
+const rdBook = id => rdOk(S.read) ? S.read.books.find(b => b.id === id) || null : null;
+const rdList = st => rdOk(S.read) ? S.read.books.filter(b => b.status === st) : [];
+const rdAudio = b => !!b && b.format === 'audio';
+// the book on the go that the card and the alert name: the latest-started paper or ebook, else the audiobook
+const rdMain = () => rdList('now').sort((a, b) => (rdAudio(a) - rdAudio(b)) || String(b.started || '').localeCompare(String(a.started || '')))[0] || null;
+const rdDays = () => new Set(rdOk(S.read) ? S.read.log.filter(e => e && (e.kind === 'mark' || (Number.isInteger(e.to) && Number.isInteger(e.from) && e.to > e.from))).map(e => e.day) : []);
+const rdHm = m => { m = Math.max(0, Math.round(+m || 0)); const h = Math.floor(m / 60), r = m % 60; return h ? (r ? `${h} h ${pad(r)}` : `${h} h`) : L('{n} min', {n: r}); };
+const rdLen = b => rdAudio(b) ? (b.audio_min ? rdHm(b.audio_min) : '') : (b.pages ? L('{n} pages', {n: b.pages}) : '');
+const rdTot = b => rdAudio(b) ? b.audio_min : b.pages;
+const rdPct = b => { const t = rdTot(b); return t ? Math.min(100, Math.round((b.at || 0) / t * 100)) : 0; };
+const rdWhere = b => rdAudio(b) ? (b.audio_min ? L('{a} of {b}', {a: rdHm(b.at), b: rdHm(b.audio_min)}) : L('{a} listened', {a: rdHm(b.at)}))
+  : b.pages ? L('Page {p} of {n}', {p: b.at || 0, n: b.pages}) : L('Page {p}', {p: b.at || 0});
+const rdGoal = () => (S.read && S.read.goal) || {pages: 10, audio_min: 30};
+function rdSpan(b, from) {   // "about 3 weeks" left at the daily goal
+  const g = rdGoal(), a = rdAudio(b), tot = rdTot(b); if (!tot) return '';
+  const left = Math.max(0, tot - (from === undefined ? b.at || 0 : from)); if (!left) return L('All read');
+  const days = Math.ceil(left / (a ? g.audio_min : g.pages));
+  return days < 14 ? L(days > 1 ? 'about {n} days' : 'about {n} day', {n: days}) : L('about {n} weeks', {n: Math.round(days / 7)});
+}
+function rdLeft(b) {   // "about 3 weeks at 10 pages a day"
+  const span = rdSpan(b), a = rdAudio(b), g = rdGoal(); if (!span) return '';
+  return span === L('All read') ? span : L(a ? '{span} at {n} min a day' : '{span} at {n} pages a day', {span, n: a ? g.audio_min : g.pages});
+}
+const rdDl = d => String(DOW[d.getDay()] || '').charAt(0).toUpperCase();
+RETRY.reading = () => loadReading();
+const rdCover = (b, cls = '') => `<span class="rd-cov ${cls}" style="--cv:${esc(b.cover || '#3A3A3C')};--ci:${esc(b.ink || '#FFFFFF')}" aria-hidden="true"><b>${esc(b.title)}</b><small>${esc(b.author || '')}</small></span>`;
+IC.book = SV('<path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v15.5H5.5A1.5 1.5 0 0 1 4 18z"/><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H13v15.5h5.5A1.5 1.5 0 0 0 20 18z"/>');
+IC.back = SV('<path d="M21 6.5H9l-5.5 5.5L9 17.5h12z"/><path d="M12.5 9.5l5 5M17.5 9.5l-5 5"/>');
+IC.ok = SV('<path d="M5 12.5l4.5 4.5L19 7.5" stroke-width="2.4"/>');
+
+function readCard() {
+  if (!setOn('reading') || !rdOk(S.read)) return '';
+  const b = rdMain();
+  if (!b) return `<div class="card rd-card" id="tRead" role="button" tabindex="0"><div class="rd-row"><span class="rd-cov rd-none">${IC.book}</span><div class="main"><span class="rd-k">${L('Reading')}</span><div class="t">${L('Pick your next book')}</div>
+    <div class="m">${L('{n} on your list', {n: rdList('next').length})}</div></div>${IC.chev}</div></div>`;
+  const read = rdDays().has(iso(new Date())), a = rdAudio(b), ex = rdList('now').find(x => rdAudio(x) && x.id !== b.id);
+  const k = read ? L('Read today') : a ? L('Listening') : L('Reading');
+  const go = a ? `<button class="rd-go" data-rdadd="${esc(b.id)}" aria-label="${esc(L('Add 30 minutes to {title}', {title: b.title}))}">${L('+30 min')}</button>`
+    : `<button class="rd-go${read ? ' on' : ''}" data-rdlog="${esc(b.id)}">${read ? IC.ok + L('Update') : L('I read')}</button>`;
+  const sub = ex ? `<div class="rd-sub">${IC.phones}<span class="m num"><b>${esc(ex.title)}</b> · ${esc(rdWhere(ex))}</span><button class="rd-go sm" data-rdadd="${esc(ex.id)}" aria-label="${esc(L('Add 30 minutes to {title}', {title: ex.title}))}">${L('+30 min')}</button></div>` : '';
+  return `<div class="card rd-card${read ? ' done' : ''}" id="tRead" role="button" tabindex="0" aria-label="${esc(L('Reading list'))}"><div class="rd-row">${rdCover(b)}<div class="main"><span class="rd-k">${k}</span><div class="t">${esc(b.title)}</div>
+    <div class="m num">${esc(rdWhere(b))}</div><div class="rd-bar"><i style="width:${rdPct(b)}%"></i></div></div>${go}</div>${sub}</div>`;
+}
+// Today and the Reading page share these: a tap on the card opens the list, the buttons log
+function rdWire(root) {
+  root.querySelectorAll('[data-rdlog]').forEach(x => x.onclick = e => { e.stopPropagation(); hap('light'); rdLogPop(x.dataset.rdlog); });
+  root.querySelectorAll('[data-rdadd]').forEach(x => x.onclick = e => { e.stopPropagation(); rdSend({book: x.dataset.rdadd, add: +(x.dataset.n || 30)}); });
+  root.querySelectorAll('[data-rdbook]').forEach(x => x.onclick = e => { e.stopPropagation(); hap('light'); rdBookPop(x.dataset.rdbook); });
+  root.querySelectorAll('[data-rdfin]').forEach(x => x.onclick = e => { e.stopPropagation(); hap('light'); rdFinishPop(x.dataset.rdfin); });
+  root.querySelectorAll('[data-rdlisten]').forEach(x => x.onclick = e => { e.stopPropagation(); hap('light'); rdListenPop(x.dataset.rdlisten); });
+}
+function rdWireToday() {
+  const c = $('#tRead'); if (!c) return;
+  c.onclick = () => { hap('light'); readSheet(); };
+  c.onkeydown = e => { if (e.key === 'Enter' && e.target === c) readSheet(); };
+  rdWire(c);
+}
+// a log, an Undo, a change: the server answers with the whole list
+async function rdCall(path, o, ok) {
+  try { const d = await api('reading/' + path, o); setRead(d); renderToday(); rdRefresh(); syncNotifySoon(); if (ok) ok(d); return d; }
+  catch (e) { fail(e); return null; }
+}
+function rdSend(body, then) {
+  const b = rdBook(body.book);
+  return rdCall('log', {method: 'POST', json: body}, d => {
+    hap('success'); const e = d.entry, nb = rdBook(body.book);
+    if (then) return then(d);
+    if (nb && !rdAudio(nb) && nb.pages && e && e.to >= nb.pages && e.from < nb.pages) return rdFinishPop(nb.id);   // the last page
+    const msg = body.mark ? L('Marked as read today') : rdAudio(nb || b) ? L('{t} listened', {t: rdHm(nb ? nb.at : 0)}) : L('Page {p} saved', {p: e ? e.to : 0});
+    if (e) toastAct(msg, L('Undo'), () => rdCall('log/' + e.id, {method: 'DELETE'}));
+  });
+}
+// paper and ebooks: the page he's on, on a number pad (the first key replaces the number shown); +2/+5/+10/+20 move it on
+function rdLogPop(id) {
+  const b = rdBook(id); if (!b) return;
+  if (rdAudio(b)) return rdListenPop(id);
+  const was = b.at || 0, max = b.pages || 5000;
+  let val = String(was), fresh = true;
+  const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', 'del'];
+  const p = openPop(b.title, `<div class="rd-pad"><div class="rd-lab">${L('Page you’re on')}</div><div class="rd-disp"><span class="rd-num num" id="rdNum"></span>${b.pages ? `<span class="rd-of num">${L('of {n}', {n: b.pages})}</span>` : ''}</div>
+    <div class="rd-hint num" id="rdHint"></div>
+    <div class="rd-q">${[2, 5, 10, 20].map(n => `<button data-q="${n}">+${n}</button>`).join('')}</div>
+    <div class="rd-keys">${keys.map(k => k ? `<button data-k="${k}"${k === 'del' ? ` aria-label="${L('Delete')}"` : ''}>${k === 'del' ? IC.back : k}</button>` : '<span></span>').join('')}</div>
+    <div class="btns"><button class="btn rd-pri" id="rdSave">${L('Save page')}</button><button class="btn" id="rdMark">${L('I read, skip the page')}</button></div></div>`);
+  const show = () => {
+    const n = +val || 0; p.querySelector('#rdNum').textContent = val || '0';
+    p.querySelector('#rdHint').textContent = n > max ? L('The last page is {n}', {n: max}) : n > was ? L(n - was > 1 ? '{n} pages today' : '{n} page today', {n: n - was}) : n < was ? L('Back from page {p}', {p: was}) : ' ';
+    p.querySelector('#rdSave').disabled = n === was;
+  };
+  p.querySelectorAll('[data-k]').forEach(x => x.onclick = () => {
+    hap('selection'); const k = x.dataset.k;
+    if (k === 'del') { val = fresh ? '' : val.slice(0, -1); }
+    else { val = (fresh ? '' : val) + k; val = String(Math.min(+val, 9999)); }
+    fresh = false; show();
+  });
+  p.querySelectorAll('[data-q]').forEach(x => x.onclick = () => { hap('selection'); val = String(Math.min(max, (+val || 0) + +x.dataset.q)); fresh = true; show(); });
+  p.querySelector('#rdSave').onclick = () => { closePop(); rdSend({book: id, to: Math.min(max, +val || 0)}); };
+  p.querySelector('#rdMark').onclick = () => { closePop(); rdSend({book: id, mark: true}); };
+  show();
+}
+// an audiobook: where he is, in hours and minutes, moved by the buttons
+function rdListenPop(id) {
+  const b = rdBook(id); if (!b) return;
+  const was = b.at || 0, max = b.audio_min || 6000; let val = was;
+  const p = openPop(b.title, `<div class="rd-pad"><div class="rd-lab">${L('Listened so far')}</div><div class="rd-disp"><span class="rd-num num" id="rdNum"></span>${b.audio_min ? `<span class="rd-of num">${L('of {t}', {t: rdHm(b.audio_min)})}</span>` : ''}</div>
+    <div class="rd-hint num" id="rdHint"></div>
+    <div class="rd-q">${[[-15, '−15 min'], [15, '+15 min'], [30, '+30 min'], [60, '+1 h']].map(([n, t]) => `<button data-q="${n}">${L(t)}</button>`).join('')}</div>
+    <div class="btns"><button class="btn rd-pri" id="rdSave">${L('Save')}</button></div></div>`);
+  const show = () => {
+    p.querySelector('#rdNum').textContent = rdHm(val);
+    p.querySelector('#rdHint').textContent = val > was ? L('{t} today', {t: rdHm(val - was)}) : val < was ? L('Back from {t}', {t: rdHm(was)}) : ' ';
+    p.querySelector('#rdSave').disabled = val === was;
+  };
+  p.querySelectorAll('[data-q]').forEach(x => x.onclick = () => { hap('selection'); val = Math.max(0, Math.min(max, val + +x.dataset.q)); show(); });
+  p.querySelector('#rdSave').onclick = () => { closePop(); rdSend({book: id, to: val}); };
+  show();
+}
+// finished: say so first (a tap can't finish a book by mistake), then the next three picks
+function rdFinishPop(id) {
+  const b = rdBook(id); if (!b) return;
+  const p = openPop(L('Finished it?'), `<div class="rd-fin">${rdCover(b, 'lg')}<div class="t">${esc(b.title)}</div><div class="m num">${esc(rdWhere(b))}</div></div>
+    <div class="btns"><button class="btn rd-pri" id="rdYes">${L('Yes, I finished it')}</button><button class="btn" id="rdNo">${L('Not yet')}</button></div>`);
+  p.querySelector('#rdNo').onclick = closePop;
+  p.querySelector('#rdYes').onclick = () => rdCall('finish/' + id, {method: 'POST'}, () => { hap('success'); rdNextPop(id); });
+}
+function rdNextPop(doneId) {
+  const b = rdBook(doneId), nx = rdList('next').slice(0, 3), yr = String(new Date().getFullYear());
+  const n = rdList('done').filter(x => String(x.finished || '').startsWith(yr)).length;
+  const days = b && b.started && b.finished ? Math.max(1, Math.round((fromIso(b.finished) - fromIso(b.started)) / 864e5) + 1) : 0;
+  let pick = nx[0] ? nx[0].id : null;
+  const stat = [b && rdLen(b), days ? L(days > 1 ? 'read in {n} days' : 'read in {n} day', {n: days}) : '', L('{n} this year', {n})].filter(Boolean).join(' · ');
+  const body = () => `<div class="rd-fin">${b ? rdCover(b, 'lg') : ''}<div class="t">${L('Book done')}</div><div class="m num">${esc(stat)}</div></div>
+    ${nx.length ? `<div class="rd-h">${L('What’s next? Pick one')}</div><div class="group rd-picks" role="radiogroup">${nx.map(x => `<button class="cell" role="radio" aria-checked="${x.id === pick}" data-pick="${esc(x.id)}">${rdCover(x, 'sm')}<div class="main"><div class="t">${esc(x.title)}</div>
+      <div class="m">${esc([L(RD_FMT[x.format]), rdLen(x)].filter(Boolean).join(' · '))}</div></div><i class="rd-radio${x.id === pick ? ' on' : ''}"></i></button>`).join('')}</div>
+    <div class="btns"><button class="btn rd-pri" id="rdStart">${L(rdAudio(rdBook(pick)) ? 'Start listening' : 'Start reading')}</button><button class="btn" id="rdLater">${L('Not now')}</button></div>`
+    : `<div class="btns"><button class="btn rd-pri" id="rdAdd">${L('Add a book')}</button><button class="btn" id="rdLater">${L('Not now')}</button></div>`}`;
+  const p = openPop(L('Nice work'), body());
+  const wire = () => {
+    p.querySelectorAll('[data-pick]').forEach(x => x.onclick = () => { hap('selection'); pick = x.dataset.pick; p.innerHTML = body(); wire(); });
+    const s = p.querySelector('#rdStart'); if (s) s.onclick = () => rdStart(pick);
+    const a = p.querySelector('#rdAdd'); if (a) a.onclick = () => rdAddPop();
+    p.querySelector('#rdLater').onclick = closePop;
+  };
+  wire();
+}
+// start a book: a length is needed for the progress bar (pages, or hours for audio); asked here when the list has none
+function rdStart(id, fmt) {
+  const b = rdBook(id); if (!b) return;
+  const f = fmt || b.format, need = f === 'audio' ? !b.audio_min : !b.pages;
+  if (need) return rdBookPop(id, {start: true, fmt: f});
+  rdCall('start/' + id, {method: 'POST', json: {format: f}}, () => { closePop(); toast(L('{title} is on', {title: b.title})); });
+}
+// one book: format (paper, ebook, audio), length, where it sits on the list; changes save as they're made
+function rdBookPop(id, o = {}) {
+  const b0 = rdBook(id); if (!b0) return;
+  let fmt = o.fmt || b0.format;
+  const body = () => {
+    const b = rdBook(id) || b0, a = fmt === 'audio', st = b.status;
+    const len = a ? `<div class="field"><span class="lb">${L('Length')}</span><input id="rdH" type="number" inputmode="numeric" min="0" max="99" placeholder="0" value="${b.audio_min ? Math.floor(b.audio_min / 60) : ''}" aria-label="${L('Hours')}" style="max-width:56px"><span class="rd-u">${L('h')}</span>
+        <input id="rdM" type="number" inputmode="numeric" min="0" max="59" placeholder="0" value="${b.audio_min ? b.audio_min % 60 : ''}" aria-label="${L('Minutes')}" style="max-width:56px"><span class="rd-u">${L('min')}</span></div>`
+      : `<div class="field"><span class="lb">${L('Pages')}</span><input id="rdP" type="number" inputmode="numeric" min="1" max="5000" placeholder="${L('How many?')}" value="${b.pages || ''}"></div>`;
+    const acts = o.start ? `<button class="btn rd-pri" id="rdGo">${L(a ? 'Start listening' : 'Start reading')}</button>`
+      : st === 'now' ? `<button class="btn rd-pri" data-rd${a ? 'listen' : 'log'}="${esc(id)}">${L(a ? 'Update time' : 'Update page')}</button><button class="btn" data-rdfin="${esc(id)}">${L('I finished it')}</button><button class="btn" data-rdmove="next">${L('Put it back on the list')}</button>`
+      : st === 'done' ? `<button class="btn" data-rdre="1">${L('Read it again')}</button>`
+      : `<button class="btn rd-pri" id="rdGo">${L(a ? 'Start listening' : 'Start reading')}</button><button class="btn" data-rdmove="${st === 'later' ? 'next' : 'later'}">${L(st === 'later' ? 'Move to Up next' : 'Move to Later')}</button>`;
+    return `<div class="rd-fin">${rdCover(b, 'lg')}<div class="t">${esc(b.title)}</div><div class="m">${esc(b.author || '')}</div>${b.why ? `<p class="rd-why">${esc(b.why)}</p>` : ''}</div>
+      <div class="seg" id="rdFmt" role="radiogroup">${Object.keys(RD_FMT).map(k => `<button data-v="${k}" role="radio" aria-checked="${k === fmt}" class="${k === fmt ? 'on' : ''}">${L(RD_FMT[k])}</button>`).join('')}</div>
+      <div class="group">${len}</div>${st === 'now' && !o.start ? `<p class="foot rd-foot num">${esc(rdWhere(b))}${rdLeft(b) ? ' · ' + esc(rdLeft(b)) : ''}</p>` : ''}
+      <div class="btns">${acts}${o.start ? '' : `<button class="btn bad" id="rdDel">${L('Remove from the list')}</button>`}</div>`;
+  };
+  const p = openPop(L(o.start ? 'Start a book' : 'Book'), body());
+  const lenNow = () => {
+    if (fmt === 'audio') { const h = +(p.querySelector('#rdH') || {}).value || 0, m = +(p.querySelector('#rdM') || {}).value || 0, t = h * 60 + m; return {audio_min: t > 0 ? Math.min(t, 6000) : null}; }
+    const n = Math.round(+(p.querySelector('#rdP') || {}).value || 0); return {pages: n > 0 ? Math.min(n, 5000) : null};
+  };
+  const save = (extra = {}) => rdCall('book/' + id, {method: 'PUT', json: {...lenNow(), ...extra}});
+  const wire = () => {
+    p.querySelectorAll('#rdFmt button').forEach(x => x.onclick = () => {
+      if (x.dataset.v === fmt) return; hap('selection'); fmt = x.dataset.v;
+      (o.start ? Promise.resolve() : rdCall('book/' + id, {method: 'PUT', json: {format: fmt}})).then(() => { p.innerHTML = body(); wire(); });
+    });
+    p.querySelectorAll('.field input').forEach(x => x.onchange = () => { if (!o.start) save(); });
+    const go = p.querySelector('#rdGo'); if (go) go.onclick = () => {
+      const l = lenNow(); if (!(fmt === 'audio' ? l.audio_min : l.pages)) return toast(L(fmt === 'audio' ? 'How long is it? Hours and minutes are enough.' : 'How many pages? It’s on the last page.'));
+      const b = rdBook(id); rdCall('start/' + id, {method: 'POST', json: {format: fmt, ...l}}, () => { closePop(); toast(L('{title} is on', {title: b ? b.title : ''})); });
+    };
+    p.querySelectorAll('[data-rdmove]').forEach(x => x.onclick = () => { hap('light'); save({status: x.dataset.rdmove}).then(() => closePop()); });
+    const re = p.querySelector('[data-rdre]'); if (re) re.onclick = () => { hap('light'); rdCall('start/' + id, {method: 'POST', json: {format: fmt}}, () => closePop()); };
+    const del = p.querySelector('#rdDel'); if (del) del.onclick = () => {
+      const b = rdBook(id); if (!b) return;
+      rdCall('book/' + id, {method: 'DELETE'}, () => { closePop(); toastAct(L('Removed {title}', {title: b.title}), L('Undo'), () => rdCall('book', {method: 'POST', json: b})); });
+    };
+    rdWire(p);
+  };
+  wire();
+}
+function rdAddPop() {
+  let fmt = 'paper', where = 'next';
+  const body = () => `<div class="group"><div class="field"><input id="rdT" type="text" placeholder="${L('Title')}" maxlength="120" autocomplete="off" style="text-align:left"></div>
+      <div class="field"><input id="rdA" type="text" placeholder="${L('Author')}" maxlength="80" autocomplete="off" style="text-align:left"></div></div>
+    <div class="seg" id="rdFmt" role="radiogroup">${Object.keys(RD_FMT).map(k => `<button data-v="${k}" role="radio" aria-checked="${k === fmt}" class="${k === fmt ? 'on' : ''}">${L(RD_FMT[k])}</button>`).join('')}</div>
+    <div class="group">${fmt === 'audio' ? `<div class="field"><span class="lb">${L('Length')}</span><input id="rdH" type="number" inputmode="numeric" min="0" max="99" placeholder="0" aria-label="${L('Hours')}" style="max-width:56px"><span class="rd-u">${L('h')}</span><input id="rdM" type="number" inputmode="numeric" min="0" max="59" placeholder="0" aria-label="${L('Minutes')}" style="max-width:56px"><span class="rd-u">${L('min')}</span></div>`
+      : `<div class="field"><span class="lb">${L('Pages')}</span><input id="rdP" type="number" inputmode="numeric" min="1" max="5000" placeholder="${L('Optional')}"></div>`}</div>
+    <div class="seg" id="rdWhere" role="radiogroup">${[['now', 'Reading now'], ['next', 'Up next'], ['later', 'Later']].map(([k, t]) => `<button data-v="${k}" role="radio" aria-checked="${k === where}" class="${k === where ? 'on' : ''}">${L(t)}</button>`).join('')}</div>
+    <div class="btns"><button class="btn rd-pri" id="rdSave">${L('Add')}</button></div>`;
+  const p = openPop(L('Add a book'), body());
+  const wire = () => {
+    const seg = (sel, fn) => p.querySelectorAll(sel + ' button').forEach(x => x.onclick = () => { hap('selection'); const t = p.querySelector('#rdT').value, a = p.querySelector('#rdA').value; fn(x.dataset.v); p.innerHTML = body(); p.querySelector('#rdT').value = t; p.querySelector('#rdA').value = a; wire(); });
+    seg('#rdFmt', v => fmt = v); seg('#rdWhere', v => where = v);
+    p.querySelector('#rdSave').onclick = () => {
+      const title = p.querySelector('#rdT').value.trim(); if (!title) return toast(L('Give it a title'));
+      const j = {title, author: p.querySelector('#rdA').value.trim(), format: fmt, status: where};
+      if (fmt === 'audio') { const t = (+p.querySelector('#rdH').value || 0) * 60 + (+p.querySelector('#rdM').value || 0); if (t > 0) j.audio_min = Math.min(t, 6000); }
+      else { const n = Math.round(+p.querySelector('#rdP').value || 0); if (n > 0) j.pages = Math.min(n, 5000); }
+      rdCall('book', {method: 'POST', json: j}, () => { closePop(); hap('success'); toast(L('Added {title}', {title})); });
+    };
+  };
+  wire();
+  setTimeout(() => { const t = p.querySelector('#rdT'); if (t) t.focus(); }, 350);
+}
+// the daily goal and the one alert a day (saved on the server: the iPhone app plans the alert from there too)
+function rdGoalPop() {
+  if (!rdOk(S.read)) return;
+  const body = () => {
+    const g = S.read.goal, r = S.read.remind;
+    const row = (k, t, s) => `<div class="field rd-rem"><div class="lb"><div>${L(t)}</div><div class="rd-s">${L(s)}</div></div><input type="time" data-at="${k}" value="${esc(r[k].at)}"${r[k].on ? '' : ' disabled'} aria-label="${esc(L(t))}"><input type="checkbox" class="sw" data-on="${k}"${r[k].on ? ' checked' : ''} aria-label="${esc(L(t))}"></div>`;
+    return `<div class="rd-h">${L('Pages a day')}</div><div class="seg" id="rdGp" role="radiogroup">${[5, 10, 20, 30].map(n => `<button data-v="${n}" role="radio" aria-checked="${n === g.pages}" class="${n === g.pages ? 'on' : ''}">${n}</button>`).join('')}</div>
+      <div class="rd-h">${L('Audiobook, minutes a day')}</div><div class="seg" id="rdGm" role="radiogroup">${[15, 30, 45, 60].map(n => `<button data-v="${n}" role="radio" aria-checked="${n === g.audio_min}" class="${n === g.audio_min ? 'on' : ''}">${n}</button>`).join('')}</div>
+      <p class="foot rd-foot">${L('A goal, not a rule. Two pages still count as a reading day.')}</p>
+      <div class="rd-h">${L('Remind me')}</div><div class="group">${row('weekday', 'Before bed', 'Monday to Thursday')}${row('friday', 'Friday afternoon', 'Off at noon, longer read')}${row('weekend', 'Weekend', 'Saturday and Sunday')}</div>
+      <p class="foot rd-foot">${L('One nudge a day, none once you’ve read that day.')}</p>`;
+  };
+  const p = openPop(L('Goal and reminder'), body());
+  const put = j => rdCall('settings', {method: 'PUT', json: j}, () => { p.innerHTML = body(); wire(); });
+  const wire = () => {
+    p.querySelectorAll('#rdGp button').forEach(x => x.onclick = () => { hap('selection'); put({goal: {pages: +x.dataset.v}}); });
+    p.querySelectorAll('#rdGm button').forEach(x => x.onclick = () => { hap('selection'); put({goal: {audio_min: +x.dataset.v}}); });
+    p.querySelectorAll('[data-on]').forEach(x => x.onchange = () => { hap('selection'); put({remind: {[x.dataset.on]: {on: x.checked}}}); });
+    p.querySelectorAll('[data-at]').forEach(x => x.onchange = () => { if (/^\d\d:\d\d$/.test(x.value)) put({remind: {[x.dataset.at]: {at: x.value}}}); });
+  };
+  wire();
+}
+// the list: what he's on, this week, the picks, later, finished
+function readBody() {
+  if (!rdOk(S.read)) return `<div class="card" style="margin-top:12px">${errLine(L('Can’t load the reading list.'), 'reading')}</div>`;
+  const now = rdList('now').sort((a, b) => (rdAudio(a) - rdAudio(b))), dys = rdDays(), td = iso(new Date());
+  const hero = b => { const a = rdAudio(b), read = dys.has(td);
+    return `<div class="card rd-hero"><div class="rd-row">${rdCover(b, 'lg')}<div class="main"><span class="rd-k">${L(a ? 'Listening now' : 'Reading now')}</span><div class="t">${esc(b.title)}</div><div class="m">${esc(b.author || '')}</div>
+      <div class="m num rd-at">${esc(rdWhere(b))}</div><div class="rd-bar"><i style="width:${rdPct(b)}%"></i></div><div class="m num">${esc([rdPct(b) + '%', rdLeft(b)].filter(Boolean).join(' · '))}</div></div></div>
+      <div class="rd-acts">${a ? `<button class="rd-go" data-rdadd="${esc(b.id)}" data-n="30">${L('+30 min')}</button><button class="rd-go" data-rdadd="${esc(b.id)}" data-n="60">${L('+1 h')}</button><button class="rd-go alt" data-rdlisten="${esc(b.id)}">${L('Set time')}</button>`
+        : `<button class="rd-go${read ? ' on' : ''}" data-rdlog="${esc(b.id)}">${read ? IC.ok + L('Update page') : L('I read')}</button>`}<button class="rd-go alt" data-rdbook="${esc(b.id)}" aria-label="${esc(L('More about {title}', {title: b.title}))}">${L('More')}</button></div></div>`; };
+  const mon = monday(new Date()), wk = [...Array(7)].map((_, i) => { const d = addDays(mon, i), ds = iso(d), on = dys.has(ds);
+    const pg = S.read.log.filter(e => e.day === ds && e.kind === 'pages').reduce((s, e) => s + Math.max(0, (e.to || 0) - (e.from || 0)), 0);
+    const mn = S.read.log.filter(e => e.day === ds && e.kind === 'min').reduce((s, e) => s + Math.max(0, (e.to || 0) - (e.from || 0)), 0);
+    const v = pg ? L('{n} p.', {n: pg}) : mn ? rdHm(mn) : ds === td ? L('today') : '';
+    return `<div class="rd-d${on ? ' on' : ''}${ds === td ? ' td' : ''}"><span class="l">${esc(rdDl(d))}</span><i>${on ? IC.ok : ''}</i><span class="v num">${esc(v)}</span></div>`; });
+  const nRead = [...Array(7)].filter((_, i) => dys.has(iso(addDays(mon, i)))).length;
+  const row = b => `<button class="cell rd-li" data-rdbook="${esc(b.id)}">${rdCover(b, 'sm')}<div class="main"><div class="t">${esc(b.title)}</div><div class="m">${esc(b.author || '')}</div>${b.why ? `<div class="m wrap rd-why2">${esc(b.why)}</div>` : ''}
+    <div class="rd-chips"><span class="rd-chip${rdAudio(b) ? ' au' : ''}">${esc(rdAudio(b) ? L('Listen on the drive') : [L(RD_FMT[b.format]), rdLen(b)].filter(Boolean).join(' · '))}</span><span class="m num">${esc(rdAudio(b) ? rdLen(b) : rdSpan(b, 0))}</span></div></div></button>`;
+  const yr = String(new Date().getFullYear()), done = rdList('done').sort((a, b) => String(b.finished).localeCompare(String(a.finished)));
+  const next = rdList('next'), later = rdList('later'), g = S.read.goal, r = S.read.remind;
+  const remTxt = ['weekday', 'friday', 'weekend'].filter(k => r[k] && r[k].on).length ? L('{n} pages · {t}', {n: g.pages, t: r.weekday.on ? r.weekday.at : r.friday.on ? r.friday.at : r.weekend.at}) : L('{n} pages · no reminder', {n: g.pages});
+  return (now.length ? now.map(hero).join('') : `<div class="card rd-hero rd-empty"><div class="t">${L('Nothing on the go')}</div><div class="m">${L('Pick one from Up next. Two pages a day is a start.')}</div></div>`)
+    + `<div class="sec-h"><h2>${L('This week')}</h2><span class="more num">${L('{n} of 7 days', {n: nRead})}</span></div><div class="card rd-week">${wk.join('')}</div>`
+    + `<p class="foot">${L('Missed a day? Nothing breaks. Two pages still count, and so does listening on the drive.')}</p>`
+    + (next.length ? `<div class="sec-h"><h2>${L('Up next')}</h2><span class="more">${L('picked for you')}</span></div><div class="group rd-group">${next.map(row).join('')}</div>` : '')
+    + (later.length ? `<div class="sec-h"><h2>${L('Later, once it’s a habit')}</h2><span class="more num">${later.length}</span></div><div class="group rd-group">${later.map(row).join('')}</div>` : '')
+    + `<div class="sec-h"><h2>${L('Finished')}</h2><span class="more num">${L('{n} this year', {n: done.filter(b => String(b.finished || '').startsWith(yr)).length})}</span></div>`
+    + `<div class="group rd-group">${done.length ? done.map(b => `<button class="cell rd-li" data-rdbook="${esc(b.id)}">${rdCover(b, 'sm')}<div class="main"><div class="t">${esc(b.title)}</div><div class="m num">${esc([b.author, b.finished ? mdDay(fromIso(b.finished)) : ''].filter(Boolean).join(' · '))}</div></div></button>`).join('')
+      : `<div class="cell"><div class="main"><div class="m wrap">${L('None yet. The first one is the hardest.')}</div></div></div>`}</div>`
+    + `<div class="group rd-group">${`<button class="cell" id="rdAddB">${sIco('var(--indigo)', IC.plus)}<div class="main"><div class="t">${L('Add a book')}</div></div>${IC.chev}</button>`}<button class="cell" id="rdGoalB">${sIco('var(--indigo)', IC.bell)}<div class="main"><div class="t">${L('Goal and reminder')}</div></div><span class="x num">${esc(remTxt)}</span>${IC.chev}</button></div>`;
+}
+function readSheet() {
+  SHEET_RE = readSheet;
+  const b = openSheet(L('Reading'), `<div class="rd-page">${readBody()}</div>`, {page: true});
+  rdWirePage(b);
+  if (!S.readAt) loadReading();
+}
+function rdWirePage(b) {
+  rdWire(b);
+  const a = b.querySelector('#rdAddB'); if (a) a.onclick = () => { hap('light'); rdAddPop(); };
+  const g = b.querySelector('#rdGoalB'); if (g) g.onclick = () => { hap('light'); rdGoalPop(); };
+  b.querySelectorAll('[data-retry="reading"]').forEach(x => x.onclick = () => loadReading());
+}
+function rdRefresh() {   // the Reading page, if it's the sheet on screen
+  if (shEl.hidden || $('#shT').textContent !== L('Reading')) return;
+  const b = $('#shB'), y = b.scrollTop; b.innerHTML = `<div class="rd-page">${readBody()}</div>`; b.scrollTop = y; rdWirePage(b);
+}
+// the alert plan for the app, same rule as hub_reading.plan(): one a day at that day's time, none once read, none with
+// nothing on the go. The alerts wait for the list to load (or fail: then the last copy kept on this phone, if any)
+function readPlan(now = new Date()) {
+  if (!rdOk(S.read)) return [];
+  const b = rdMain(); if (!b) return [];
+  const N = FOCUS.notify, today = fromIso(iso(now)), done = rdDays(), fr = LANG === 'fr';
+  const head = rdAudio(b) ? (fr ? `Écouter ${b.title} ?` : `Listen to ${b.title}?`)
+    : fr ? `${S.read.goal.pages || 10} pages de ${b.title} ?` : `${S.read.goal.pages || 10} pages of ${b.title}?`;
+  const body = rdAudio(b) ? (b.at ? (fr ? `${rdHm(b.at)} d’écoute. Chaque trajet compte.` : `${rdHm(b.at)} in. Any drive counts.`) : (fr ? 'Mets-le en route sur le trajet. Tout compte.' : 'Press play on the drive. Any amount counts.'))
+    : b.at ? (fr ? `Tu es à la page ${b.at}. Deux pages, ça compte aussi.` : `You’re on page ${b.at}. Two pages count too.`) : (fr ? 'La page 1 suffit pour aujourd’hui.' : 'Page 1 is enough for today.');
+  const out = [];
+  for (let i = 0; i < N.days; i++) {
+    const d = addDays(today, i), ds = iso(d), wd = d.getDay(), k = wd >= 1 && wd <= 4 ? 'weekday' : wd === 5 ? 'friday' : 'weekend', r = S.read.remind[k];
+    if (!r || !r.on || !/^([01]\d|2[0-3]):[0-5]\d$/.test(r.at || '') || done.has(ds)) continue;
+    out.push({id: 'rd:' + ds, at: isoAt(d, r.at), title: head, body});
+  }
+  return out;
+}
 // ---------------------------------------------------------------------  NOTIFICATIONS (iPhone app only: Hub/Notifier.swift)
 // notify.status -> "authorized" | "provisional" | "denied" | "notDetermined"; notify.set {items: [{id, at, title, body}], ask?,
 // skip: ['bin:<day>' ticked out on this phone]} -> {status, scheduled} replaces the pending bin and chore ones. An older app
@@ -3072,6 +3585,7 @@ function notifyPlan(t, now = new Date()) {
       body: L(chores && money ? 'Chores and a money check' : money ? 'Money check' : 'Today’s chores')});
   }
   try { out.push(...remPlan(now)); } catch (e) { /* the reminders never break the bin and chore alerts */ }
+  try { out.push(...readPlan(now)); } catch (e) { /* nor does the reading list */ }
   return out.filter(x => new Date(x.at) > now).sort((a, b) => new Date(a.at) - new Date(b.at)).slice(0, N.max);
 }
 function syncNotifySoon() { if (!NATIVE) return; clearTimeout(ntT); ntT = setTimeout(() => syncNotify(false), 1000); }
@@ -3082,7 +3596,7 @@ async function syncNotify(ask = false) {
     const st = await native('notify.status'); if (typeof st !== 'string') return;
     NOTIFY = st;
     const t = S.today;   // a plan without the calendar or the chores would wipe good alerts: wait for both (a tap sends what's there)
-    if (!ask && (!ntOk(st) || !t || !t.calendar || t.calendar.error || !rtOk(S.routines) || !remOk(S.rem))) return;
+    if (!ask && (!ntOk(st) || !t || !t.calendar || t.calendar.error || !rtOk(S.routines) || !remOk(S.rem) || (!S.readAt && !S.readErr))) return;
     const items = notifyPlan(t || {}, new Date()), key = JSON.stringify(items);
     if (!ask && key === ntLast) return;
     const r = await native('notify.set', {items, ask: !!ask, skip: binOut().map(d => 'bin:' + d)});
@@ -3293,7 +3807,7 @@ function renderToday() {
   if (S.tab !== 'today') return;
   if (!S.today) { $('#today').innerHTML = ilSkel.today(); updateMini(); return; }   // first load only: the real rows resolve over it
   const t = S.today, now = new Date(), items = focusItems(t, now);
-  ilReveal($('#today'), weatherLine(t.weather) + tilesHtml(t, items, now) + focusCard(t, items) + (setOn('brief') && !briefHidden() ? briefCard() : '') + wxCard(t, now) + restToday(t, new Set(items.map(x => x.key)), now) + sysRow() + freshLine(+now));
+  ilReveal($('#today'), weatherLine(t.weather) + tilesHtml(t, items, now) + focusCard(t, items) + (setOn('brief') && !briefHidden() ? briefCard() : '') + readCard() + wxCard(t, now) + restToday(t, new Set(items.map(x => x.key)), now) + sysRow() + freshLine(+now));
   rollIfChanged('focusN', $('#today .sec-h.key .more')); rollIfChanged('temp', $('#tWx .temp'));   // a changed count or temperature rolls in
   const tp = $('#tPlay'); if (tp) tp.onclick = e => { e.stopPropagation(); if ($('#tBrief').dataset.swiped) return; tapPlay(() => togglePlay(cardEp())); };   // a remote for the one player
   const tb = $('#tBrief'); if (tb) { tb.onclick = () => { if (!tb.dataset.swiped) openFromShow(cardEp()); }; briefSwipe(tb); }
@@ -3307,7 +3821,7 @@ function renderToday() {
   $$('#today [data-tile]').forEach(b => b.onclick = () => { const k = b.dataset.tile;
     if (k === 'week') return showTab('week'); if (k === 'done') return doneSheet();
     const h = $('#today .sec-h.key'); if (h) h.scrollIntoView({behavior: RM.matches ? 'auto' : 'smooth', block: 'start'}); });
-  updateBriefCard(); updateMini();
+  rdWireToday(); updateBriefCard(); updateMini();
 }
 // Swipe left on the brief card clears it until the next brief lands. Kept on this device: 'briefHid' = the
 // newest episode's id when it was cleared, so a new episode brings the card back. 1:1 with the finger, left only;
@@ -3384,6 +3898,7 @@ function updateBriefCard(throttled) {
 async function loadToday(fresh) {
   loadRoutines();   // chores: in parallel, never waited on
   loadRem();        // the Hub's own reminders: same
+  loadReading();    // the reading list: same
   S.todayTry = Date.now();   // a refresh under way: no "Updated" line for its first 5 s, so a cold open never flashes it
   setTimeout(() => { if (S.todayTry) renderToday(); }, 5200);   // still waiting after 5 s: say how old Today is
   try {
@@ -5195,7 +5710,7 @@ function wireNewsTr(box) {
 }
 
 // =====================================================================  SETTINGS (the avatar, top right)
-// Kept on this device (LS): 'theme' system / dark / light, 'haptics', 'set' {weather, brief, drive, bins, run} (what
+// Kept on this device (LS): 'theme' system / dark / light, 'haptics', 'set' {weather, brief, reading, drive, bins, run} (what
 // Today shows; warnings and overdue items always show in Focus), and the Brief's 'speed' and 'boost' (shared with
 // Now Playing). Nothing here touches the calendar.
 function setOn(k) { const m = LS.get('set', {}); return m && typeof m === 'object' && typeof m[k] === 'boolean' ? m[k] : true; }   // everything on until switched off
@@ -5229,6 +5744,7 @@ const popEl = $('#pop');
 function openPop(title, html) {
   popEl.querySelector('.pop-t').textContent = title; const b = popEl.querySelector('.pop-b'); b.innerHTML = html; b.scrollTop = 0;
   if (popEl.hidden) { popEl.hidden = false; void popEl.offsetHeight; popEl.classList.add('in'); }
+  else popEl.classList.add('in');   // opened again while it was closing: it stays
   return b;
 }
 function closePop() {
@@ -5447,7 +5963,7 @@ function settingsSheet() {
       + '</div>';
     const nd = doneCount();
     const today = shSec(L('Today')) + '<div class="group">' + sTog('weather', 'var(--cyan)', IC.sun, L('Weather'), setOn('weather'))
-      + sTog('brief', 'var(--purple)', IC.phones, L('Daily Brief'), setOn('brief')) + sTog('drive', 'var(--orange)', IC.car, L('Drive report'), setOn('drive'))
+      + sTog('brief', 'var(--purple)', IC.phones, L('Daily Brief'), setOn('brief')) + sTog('reading', 'var(--indigo)', IC.book, L('Reading'), setOn('reading')) + sTog('drive', 'var(--orange)', IC.car, L('Drive report'), setOn('drive'))
       + sTog('bins', 'var(--green)', IC.bin, L('Bin night'), setOn('bins')) + sTog('run', 'var(--red)', IC.run, L('Run reminder'), setOn('run'))
       + sLink('stDone', 'var(--green)', IC.check, L('Completed'), nd ? String(nd) : '') + '</div>'
       + `<p class="foot">${L('Warnings and overdue items always show in Focus.')}</p>`;
