@@ -553,7 +553,9 @@ body[data-tab=news].stuck #bar::before{bottom:0;-webkit-mask-image:none;mask-ima
 /* pop-up over a sheet (a connector or Claude from Settings): the same bottom sheet look, stacked on top */
 #pop{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;justify-content:flex-end}
 #pop::before{content:"";position:absolute;inset:0;background:var(--scrim);opacity:0;transition:opacity .3s}
-#pop.in::before{opacity:1}
+#pop.in::before{opacity:var(--po,1)}
+#pop.drag .pop-panel,#pop.drag::before{transition:none}
+#shB.edge{transition:none}#shB.edge-back{transition:transform .28s cubic-bezier(.2,.8,.2,1),opacity .28s}
 .pop-panel{position:relative;display:flex;flex-direction:column;min-height:0;max-height:78dvh;margin:0 8px max(8px,calc(var(--sb) - 22px));background:var(--sheet);border-radius:var(--r-sheet);
   box-shadow:inset 0 .5px 0 var(--chrome-hi),inset 0 0 0 var(--edge-w) var(--chrome-edge),var(--lift);transform:translateY(calc(100% + 40px));transition:transform .42s var(--spring)}
 #pop.in .pop-panel{transform:none}
@@ -2563,14 +2565,18 @@ async function restoreEvent(id) {
   } catch (e) { evFail(e); if (window._doneBody) window._doneBody(); }
 }
 const remDoneList = () => remOk(S.rem) ? remItems().filter(x => remDoneAt(x)).sort((a, b) => remDoneAt(b).localeCompare(remDoneAt(a))) : [];
-const doneCount = () => doneList().length + remDoneList().length;
+// chores (repeating rules) ticked today: the routines file keeps only the day of the last tick, so today's are listed
+const rtDoneToday = () => { const td = iso(new Date()); return rtOk(S.routines) ? S.routines.rules.filter(r => (S.routines.done || {})[r.id] === td) : []; };
+const rtDoneRows = () => rtDoneToday().map(r => `<div class="cell"><div class="main"><div class="t">${esc(r.title)}</div><div class="m">${esc(L('Chore') + ' · ' + L('Today'))}</div></div><button class="pill" data-rtundo="${esc(r.id)}">${L('Undo')}</button></div>`).join('');
+const rtUndoWire = (b, after) => b.querySelectorAll('[data-rtundo]').forEach(x => x.onclick = async () => { x.disabled = true; await untickChore(x.dataset.rtundo, iso(new Date())); after(); });
+const doneCount = () => doneList().length + remDoneList().length + rtDoneToday().length;
 function doneSheet() {
   const body = () => {
     const a = doneList(), rs = remDoneList(), td = iso(new Date());
     const rrows = rs.map(x => { const at = new Date(remDoneAt(x)), when = remDoneAt(x).slice(0, 10) === td ? L('Today {time}', {time: hhmm(at)}) : `${dayLabel(at)} · ${hhmm(at)}`;
       const canUndo = x.done || (x.last_done || '').slice(0, 10) === td;
       return `<div class="cell"><div class="main"><div class="t">${esc(x.title)}</div><div class="m num">${esc(when)}</div></div>${canUndo ? `<button class="pill" data-rundo="${esc(x.id)}">${L('Undo')}</button>` : ''}</div>`; }).join('');
-    const remPart = rs.length ? `<div class="sec-h"><h2>${L('Reminders')}</h2></div><div class="group">${rrows}</div><p class="foot">${L('Done reminders stay here 30 days. Undo puts one back on your list.')}</p>` : '';
+    const crows = rtDoneRows(), remPart = rs.length || crows ? `<div class="sec-h"><h2>${L('Reminders')}</h2></div><div class="group">${rrows}${crows}</div><p class="foot">${L('Done reminders stay here 30 days. Undo puts one back on your list.')}</p>` : '';
     const rows = a.map(x => { const s = new Date(x.start), at = new Date(x.done_at);
       const when = x.all_day ? dayLabel(s) : `${dayLabel(s)} · ${hhmm(s)}`;
       return `<div class="cell"><div class="main"><div class="t">${esc(x.title || '')}</div><div class="m num">${esc(when)}${x.kind === 'occurrence' ? ' · ' + L('One occurrence') : ''}</div></div>
@@ -2580,7 +2586,7 @@ function doneSheet() {
   };
   const paint = () => { const b = $('#shB'); if (!b || $('#shT').textContent !== L('Completed')) return (window._doneBody = null);
     b.innerHTML = body(); b.querySelectorAll('[data-restore]').forEach(x => x.onclick = () => { x.disabled = true; restoreEvent(x.dataset.restore); });
-    b.querySelectorAll('[data-rundo]').forEach(x => x.onclick = async () => { x.disabled = true; await remUndo(x.dataset.rundo); paint(); }); };
+    b.querySelectorAll('[data-rundo]').forEach(x => x.onclick = async () => { x.disabled = true; await remUndo(x.dataset.rundo); paint(); }); rtUndoWire(b, paint); };
   SHEET_RE = () => doneSheet();
   openSheet(L('Completed'), body());
   window._doneBody = paint; paint();
@@ -2878,12 +2884,12 @@ function remListSheet(k) {
 }
 function remDoneSheet() {
   const body = () => { const now = new Date(), td = iso(now), xs = remItems().filter(x => remDoneAt(x)).sort((a, b) => remDoneAt(b).localeCompare(remDoneAt(a)));
-    if (!xs.length) return `<div class="empty">${L('Nothing done yet')}</div>`;
+    const crows = rtDoneRows(); if (!xs.length && !crows) return `<div class="empty">${L('Nothing done yet')}</div>`;
     const row = x => { const at = new Date(remDoneAt(x)), when = remDoneAt(x).slice(0, 10) === td ? hhmm(at) : dayLabel(at);
       return `<div class="cell"><div class="main"><div class="t">${esc(x.title)}</div><div class="m num">${esc(when + (x.repeat ? ' · ' + L('Next: {when}', {when: remWhen(x, now)}) : ''))}</div></div>${x.done || (x.last_done || '').slice(0, 10) === td ? `<button class="pill" data-undo="${esc(x.id)}">${L('Undo')}</button>` : ''}</div>`; };
-    return `<div class="group">${xs.map(row).join('')}</div><p class="foot">${L('Done reminders stay here 30 days. Undo puts one back on your list.')}</p>`; };
+    return `<div class="group">${xs.map(row).join('')}${crows}</div><p class="foot">${L('Done reminders stay here 30 days. Undo puts one back on your list.')}</p>`; };
   const paint = () => { const b = $('#shB'); if (!b || $('#shT').textContent !== L('Done')) return (window._remSheet = null);
-    b.innerHTML = body(); b.querySelectorAll('[data-undo]').forEach(x => x.onclick = () => { x.disabled = true; remUndo(x.dataset.undo); }); };
+    b.innerHTML = body(); b.querySelectorAll('[data-undo]').forEach(x => x.onclick = () => { x.disabled = true; remUndo(x.dataset.undo); }); rtUndoWire(b, paint); };
   SHEET_RE = () => remDoneSheet();
   openSheet(L('Done'), body()); window._remSheet = paint; paint();
 }
@@ -4815,6 +4821,63 @@ const popTitle = () => popEl.hidden || !popEl.classList.contains('in') ? '' : po
 popEl.querySelector('.pop-x').onclick = closePop;
 popEl.addEventListener('click', e => { if (e.target === popEl) closePop(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !popEl.hidden) { e.stopPropagation(); closePop(); } }, true);
+{ // drag the pop-up down to close it, like an iOS sheet: by its grabber or header (pointer, captured), or by its body
+  // once that is scrolled to the top (touch). 1:1 with the finger, rubber-banded upward; on release the last 100 ms
+  // velocity is projected: past half the panel it closes (back to the sheet under it), otherwise it springs back.
+  const panel = popEl.querySelector('.pop-panel'), body = popEl.querySelector('.pop-b'); let P = null;
+  const begin = (x, y, edge) => { if (popEl.hidden || !popEl.classList.contains('in')) return; P = {x0: x, y0: y, lock: null, edge, dy: 0, pts: [[performance.now(), y]]}; };
+  const move = (x, y) => {
+    if (!P || P.lock === false) return false;
+    const dx = x - P.x0, dy = y - P.y0;
+    if (P.lock === null) {
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < 10) return P.edge === 'body' ? dy > 0 : true;
+      P.lock = Math.abs(dy) > Math.abs(dx) && (P.edge !== 'body' || dy > 0);
+      if (!P.lock) return false;
+      popEl.classList.add('drag');
+    }
+    const H = panel.offsetHeight; P.dy = dy < 0 ? -rubberband(-dy, H) : dy;
+    panel.style.transform = `translateY(${P.dy}px)`; popEl.style.setProperty('--po', Math.max(0, 1 - Math.max(0, P.dy) / H));
+    P.pts.push([performance.now(), y]); if (P.pts.length > 12) P.pts.shift();
+    return true;
+  };
+  const end = () => {
+    if (!P) return; const d = P; P = null; if (!d.lock) return;
+    popEl.classList.remove('drag'); panel.style.transform = ''; popEl.style.removeProperty('--po');
+    if (d.dy + project(velo(d.pts)) > panel.offsetHeight / 2) closePop();   // the CSS transition takes it the rest of the way
+  };
+  for (const t of [popEl.querySelector('.grab'), popEl.querySelector('.sh-head')]) {
+    t.addEventListener('pointerdown', e => { if (e.button > 0 || e.target.closest('button')) return; try { t.setPointerCapture(e.pointerId); } catch (_) {} begin(e.clientX, e.clientY, 'head'); });
+    t.addEventListener('pointermove', e => { if (P && P.edge === 'head') move(e.clientX, e.clientY); });
+    for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) t.addEventListener(ev, () => { if (P && P.edge === 'head') end(); });
+  }
+  body.addEventListener('touchstart', e => { if (e.touches.length > 1 || P || body.scrollTop > 0) return; begin(e.touches[0].clientX, e.touches[0].clientY, 'body'); }, {passive: true});
+  body.addEventListener('touchmove', e => { if (!P || P.edge !== 'body') return; const p = e.touches[0]; if (move(p.clientX, p.clientY) && e.cancelable) e.preventDefault(); }, {passive: false});
+  for (const ev of ['touchend', 'touchcancel']) body.addEventListener(ev, () => { if (P && P.edge === 'body') end(); });
+}
+{ // a Settings sub-page (connector, Claude, Notifications, Completed events): swipe right from the left edge to go
+  // back, like iOS. The page follows the finger; past 80 px or a quick flick it goes back, otherwise it slides home.
+  const b = $('#shB'); let E = null;
+  b.addEventListener('touchstart', e => {
+    if (e.touches.length > 1 || !shEl.classList.contains('sub') || shPage() || popTitle()) return;
+    const p = e.touches[0], left = b.getBoundingClientRect().left; if (p.clientX - left > 28) return;
+    E = {x0: p.clientX, y0: p.clientY, lock: null, dx: 0, pts: [[performance.now(), p.clientX]]};
+  }, {passive: true});
+  b.addEventListener('touchmove', e => {
+    if (!E || E.lock === false) return; const p = e.touches[0], dx = p.clientX - E.x0, dy = p.clientY - E.y0;
+    if (E.lock === null) { if (Math.max(Math.abs(dx), Math.abs(dy)) < 10) return; E.lock = dx > 0 && Math.abs(dx) > Math.abs(dy); if (!E.lock) { E = null; return; } b.classList.add('edge'); }
+    E.dx = Math.max(0, dx); b.style.transform = `translateX(${E.dx}px)`; b.style.opacity = String(1 - Math.min(.5, E.dx / innerWidth));
+    E.pts.push([performance.now(), p.clientX]); if (E.pts.length > 12) E.pts.shift();
+    if (e.cancelable) e.preventDefault();
+  }, {passive: false});
+  const end = () => {
+    if (!E) return; const d = E; E = null; if (!d.lock) return;
+    b.classList.remove('edge');
+    if (d.dx > 80 || (velo(d.pts) > 500 && d.dx > 30)) { b.style.transform = ''; b.style.opacity = ''; hap('light'); sheetLeft(); return; }
+    b.classList.add('edge-back'); b.style.transform = ''; b.style.opacity = '';
+    setTimeout(() => b.classList.remove('edge-back'), 300);
+  };
+  for (const ev of ['touchend', 'touchcancel']) b.addEventListener(ev, end);
+}
 // ---------- Settings sub-pages: one connector, Claude, scheduled notifications
 let ST_Y = 0;   // Settings' scroll position, kept while a sub-page is open
 const conMuted = n => !!(LS.get('conMute', {}) || {})[n];
