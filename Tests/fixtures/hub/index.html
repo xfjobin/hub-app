@@ -1038,6 +1038,8 @@ span.tile{display:block}
 .rf-qd .seg{margin:0}
 .rf-sp{background:none}
 #rLv{margin-bottom:0}
+#rHint{margin:8px 0 20px;padding:0 6px}
+.cell .m.wrap{white-space:normal}
 </style>
 </head>
 <body data-tab="today">
@@ -1662,7 +1664,7 @@ const FR = {
   'Date': 'Date',
   'Then, like Fold clothes': 'Ensuite, comme Plier le linge',
   'Shows up': 'Apparaît',
-  'Every 2 h until 21:00, until you tick it': 'Aux 2 h jusqu’à 21 h, jusqu’à ce que tu le coches',
+  'Every 2 h until you tick it, up to 21:00': 'Aux 2 h tant que tu ne l’as pas cochée, jusqu’à 21 h',
   'Put the {bin} out': 'Sortir le {bin}',
   '{time} · {names} pickup the next day': '{time} · collecte {names} le lendemain',
   'Nothing planned this week': 'Rien de prévu cette semaine',
@@ -2833,7 +2835,7 @@ function remEdit(x, preset = {}) {
     <div class="group rf">
       <div class="cell">${sIco('var(--gray)', NEXT)}<div class="main"><input id="rTh" class="rf-in" type="text" placeholder="${L('Then, like Fold clothes')}" value="${esc((r.then && r.then.title) || '')}" maxlength="200" autocomplete="off"></div></div>
       <label class="cell" id="rThRow"${r.then && r.then.title ? '' : ' hidden'}><span class="sico rf-sp"></span><div class="main"><div class="t">${L('Shows up')}</div></div><select id="rThA" class="rf-sel">${afterOpts((r.then && r.then.after_min) || 60)}</select>${IC.chev}</label>
-      <label class="cell">${sIco('var(--orange)', BELL)}<div class="main"><div class="t">${L('Keep nudging')}</div><div class="m">${L('Every 2 h until 21:00, until you tick it')}</div></div><input type="checkbox" class="sw" id="rNg"${r.nudge ? ' checked' : ''} aria-label="${L('Keep nudging')}"></label></div>
+      <label class="cell">${sIco('var(--orange)', BELL)}<div class="main"><div class="t">${L('Keep nudging')}</div><div class="m wrap">${L('Every 2 h until you tick it, up to 21:00')}</div></div><input type="checkbox" class="sw" id="rNg"${r.nudge ? ' checked' : ''} aria-label="${L('Keep nudging')}"></label></div>
     ${isNew ? '' : `<div class="btns"><button class="btn bad" id="rDel">${L('Delete reminder')}</button></div>`}`,
     {left: 'Cancel', right: 'Save', onRight: async () => {
       const title = $('#rT').value.trim(); if (!title) { $('#rT').focus(); return toast(L('Give it a title')); }
