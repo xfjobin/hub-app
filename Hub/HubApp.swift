@@ -58,9 +58,25 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
     @MainActor
     static func allowLandscape(_ on: Bool) {
         orientations = on ? .allButUpsideDown : .portrait
+        apply(on ? nil : .portrait)
+    }
+
+    /// PC Remote's rotate button: turns the screen even with the iPhone's rotation lock on.
+    static func force(landscape: Bool) {
+        orientations = landscape ? .landscape : .allButUpsideDown
+        apply(landscape ? .landscapeRight : .portrait)
+    }
+
+    private static func apply(_ to: UIInterfaceOrientationMask?) {
         for case let scene as UIWindowScene in UIApplication.shared.connectedScenes {
-            for w in scene.windows { w.rootViewController?.setNeedsUpdateOfSupportedInterfaceOrientations() }
-            if !on { scene.requestGeometryUpdate(.iOS(interfaceOrientations: .portrait)) { _ in } }
+            for w in scene.windows {
+                var vc = w.rootViewController
+                while let v = vc {   // the presented screen (PC Remote is a full-screen cover) decides too
+                    v.setNeedsUpdateOfSupportedInterfaceOrientations()
+                    vc = v.presentedViewController
+                }
+            }
+            if let to { scene.requestGeometryUpdate(.iOS(interfaceOrientations: to)) { _ in } }
         }
     }
 }

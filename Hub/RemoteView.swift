@@ -131,7 +131,7 @@ private struct RemoteMain: View {
                     Spacer(minLength: 0)
                     VStack(spacing: 8) {
                         if showKeys { keyRow }
-                        toolRow
+                        toolRow(wide: wide)
                         inputBar(wide: wide)
                     }
                     .background(GeometryReader { g in
@@ -353,7 +353,7 @@ private struct RemoteMain: View {
     }
 
     // Small tools above the text bar.
-    private var toolRow: some View {
+    private func toolRow(wide: Bool) -> some View {
         HStack(spacing: 8) {
             toggleButton("cursorarrow.click.2", label: "Right-click next tap", on: model.rightArmed) {
                 model.rightArmed.toggle()
@@ -365,6 +365,11 @@ private struct RemoteMain: View {
                 liveKeys.toggle()
             }
             barButton("cursorarrow.rays", label: "Find the pointer") { model.findPointer() }
+            barButton(wide ? "rectangle.portrait.rotate" : "rectangle.landscape.rotate",
+                      label: wide ? "Portrait" : "Landscape") {
+                model.haptic(.light)
+                AppDelegate.force(landscape: !wide)
+            }
             Spacer(minLength: 0)
             if fieldFocused || liveKeys {
                 barButton("keyboard.chevron.compact.down", label: "Hide the keyboard") { hideKeyboard() }
