@@ -2,7 +2,7 @@
 
 Speaks the same protocol: X25519 pairing, ChaCha20-Poly1305 sealed requests and replies,
 replay and clock checks. Shows two screens, a few windows and one open request from Claude, and
-answers every action. The app's test mode calls op "testlog", which appends to Tests/app-debug.txt.
+answers every action. The app's test mode calls op "testlog", which appends to Tests/remote-debug.txt.
 
 Run: python3 Tests/mock_remote.py 8766   (prints the pairing link on its first line)
 Needs the cryptography package.
@@ -99,7 +99,7 @@ REQUESTS = [{"id": "ab12cd34", "title": "Paste your Fly token into the terminal"
 
 
 def log(line: str) -> None:
-    with open(os.path.join(HERE, "app-debug.txt"), "a") as f:
+    with open(os.path.join(HERE, "remote-debug.txt"), "a") as f:   # app-debug.txt is the Hub page's
         f.write(line + "\n")
     print(line, flush=True)
 

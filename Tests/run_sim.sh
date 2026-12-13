@@ -46,7 +46,8 @@ VERDICT=""
 attempt() {
   local name=$1 page=$2 need=$3; shift 3
   kill $MOCK 2>/dev/null || true; sleep 0.5
-  rm -f Tests/app-debug.txt
+  local dbg=${DEBUGFILE:-Tests/app-debug.txt}
+  rm -f "$dbg"
   MOCK_STATIC="Tests/fixtures/$page" python3 Tests/mock_hub.py 8765 > "Tests/out/mock-$name.log" 2>&1 &
   MOCK=$!; sleep 1
   xcrun simctl terminate "$UDID" com.xfjobin.hub 2>/dev/null || true
@@ -55,7 +56,7 @@ attempt() {
   xcrun simctl launch "$UDID" com.xfjobin.hub -hubLink "$LINK" "$@"
   sleep 12; xcrun simctl io "$UDID" screenshot "Tests/out/$name-1.png"
   sleep 20; xcrun simctl io "$UDID" screenshot "Tests/out/$name-2.png"
-  cp Tests/app-debug.txt "Tests/out/$name-debug.txt" 2>/dev/null || echo "(no app debug log)" > "Tests/out/$name-debug.txt"
+  cp "$dbg" "Tests/out/$name-debug.txt" 2>/dev/null || echo "(no app debug log)" > "Tests/out/$name-debug.txt"
   echo "----- app audio log ($name) -----"; cat "Tests/out/$name-debug.txt"
   VERDICT=$(python3 - "$name" "$need" "${EXPECT:-}" <<'PY'
 import re, sys
@@ -77,6 +78,8 @@ PY
 
 run_case() {
   local name=$1 page=$2 need=$3; shift 3
+  # A branch named test/only-<case> runs just that case (quicker while working on it).
+  if [[ ${GITHUB_REF_NAME:-} == test/only-* && $name != "${GITHUB_REF_NAME#test/only-}" ]]; then return 0; fi
   local needs="t >= $need"; [ -n "${EXPECT:-}" ] && needs="log matching '$EXPECT'"
   echo "===== case $name (page $page, needs $needs) ====="
   attempt "$name" "$page" "$need" "$@"
@@ -213,8 +216,18 @@ python3 -m venv build/remote-venv && build/remote-venv/bin/pip install -q crypto
 build/remote-venv/bin/python Tests/mock_remote.py 8766 > Tests/out/mock-remote.log 2>&1 &
 RMOCK=$!; sleep 2
 RLINK=$(head -1 Tests/out/remote-link.txt)
-EXPECT='remote typed=hello(?s:.*)remote ok paired=1 frame=\d+x\d+ clip=from-pc' run_case remote hub 0 -remoteTest "$RLINK"
+DEBUGFILE=Tests/remote-debug.txt EXPECT='remote typed=hello(?s:.*)remote ok paired=1 frame=\d+x\d+ clip=from-pc' \
+  run_case remote hub 0 -remoteTest "$RLINK"
 kill $RMOCK 2>/dev/null || true
+echo "----- mock PC log -----"; tail -40 Tests/out/mock-remote.log
+# On test/ branches, put small copies of the remote's screenshots in the log (base64 JPEG) to look at them.
+if [[ ${GITHUB_REF_NAME:-} == test/* ]]; then
+  for n in 1 2; do
+    [ -f "Tests/out/remote-$n.png" ] || continue
+    sips -s format jpeg -s formatOptions 55 -Z 1000 "Tests/out/remote-$n.png" --out "build/remote-$n.jpg" > /dev/null
+    echo "SHOT$n $(base64 -i "build/remote-$n.jpg" | tr -d '\n')"
+  done
+fi
 
 echo "===== results ====="; printf "%s" "$RESULTS"
 if printf "%s" "$RESULTS" | grep -q ": FAIL"; then exit 1; fi

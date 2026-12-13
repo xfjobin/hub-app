@@ -1,3 +1,4 @@
 out/
 app-debug.txt
 __pycache__/
+remote-debug.txt
