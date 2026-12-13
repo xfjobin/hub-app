@@ -46,7 +46,8 @@ final class RemoteCanvas: UIView, UIGestureRecognizerDelegate {
     }
     /// Where the picture fits at normal size: the free area in portrait; the whole view in
     /// landscape, where the bars float over the picture (panning still reaches every edge).
-    private var fitArea: CGRect { bounds.width > bounds.height ? bounds : freeRect }
+    /// The picture fits between the bars, so nothing is hidden until you zoom in.
+    private var fitArea: CGRect { freeRect }
 
     private var longPress: UILongPressGestureRecognizer!
     private var pressStart = CGPoint.zero
@@ -215,8 +216,14 @@ final class RemoteCanvas: UIView, UIGestureRecognizerDelegate {
     private func fill() {
         guard box.width > 0 else { return }
         let f = freeRect
-        let byHeight = f.height / (box.height * fitScale)
-        let z = byHeight > 1.25 ? byHeight : 2
+        let z: CGFloat
+        if bounds.width > bounds.height {
+            // Landscape: fill the whole width (the bars sit over the picture, as when zoomed).
+            z = max(bounds.width / (box.width * fitScale), 1.25)
+        } else {
+            let byHeight = f.height / (box.height * fitScale)
+            z = byHeight > 1.25 ? byHeight : 2
+        }
         setZoom(z, at: nil)
         let v = toView(cursor)
         offset.x += f.midX - v.x
