@@ -125,6 +125,7 @@ private struct RemoteMain: View {
                     VStack(spacing: 8) {
                         topBar
                         if model.pcLocked { lockedCard }
+                        else if !model.frontAdmin.isEmpty { adminCard }
                         if let r = model.openRequest { requestCard(r) }
                         if let t = model.toast { toastView(t) }
                     }
@@ -248,6 +249,31 @@ private struct RemoteMain: View {
         RemoteMenu(model: model, mode: model.mode, soundOn: model.soundOn, diffOn: model.diffOn,
                    claudeLocked: model.claudeLocked, wallpaperPaused: model.wallpaperPaused)
             .equatable()
+    }
+
+    // An admin app is in front at the PC: Windows won't take clicks or keys from a normal app like PC Remote.
+    private var adminCard: some View {
+        HStack(alignment: .top, spacing: 10) {
+            Image(systemName: "exclamationmark.shield").font(.system(size: 17, weight: .semibold))
+                .foregroundStyle(.orange)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(model.frontAdmin == "An admin window" ? "An admin window is in front" : "\(model.frontAdmin) is running as admin")
+                    .font(.subheadline.weight(.semibold))
+                Text("Windows blocks clicks and typing from here while it's in front. Switch away to use the PC; it stays open behind until it's closed at the PC.")
+                    .font(.footnote).foregroundStyle(.secondary)
+            }
+            Spacer(minLength: 0)
+            Button { model.awayFromAdmin() } label: {
+                Text("Switch away").font(.subheadline.weight(.semibold))
+                    .padding(.horizontal, 12).frame(height: 34)
+                    .background(Color("Accent"), in: Capsule())
+                    .foregroundStyle(.white)
+            }
+            .buttonStyle(.plain)
+        }
+        .padding(12)
+        .frame(maxWidth: 560, alignment: .leading)
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
     }
 
     // Windows is on its lock screen. With the unlock helper on the PC, your PIN unlocks it from here.
@@ -789,7 +815,6 @@ private struct RemoteMenu: View, Equatable {
             Section("Power") {
                 Button("Lock the PC (Win+L)", systemImage: "lock.desktopcomputer") { model.keys("win+l") }
                 Button("Show the desktop (Win+D)", systemImage: "rectangle.on.rectangle") { model.keys("win+d") }
-                Button("Task Manager", systemImage: "list.bullet.rectangle") { model.keys("ctrl+shift+esc") }
             }
             Section {
                 Button("Forget this iPhone", systemImage: "iphone.slash", role: .destructive) {

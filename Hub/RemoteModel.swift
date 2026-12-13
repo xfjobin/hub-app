@@ -146,6 +146,9 @@ final class RemoteModel: ObservableObject {
     /// The unlock helper is installed on the PC, so the lock screen can take your PIN from here.
     @Published var unlockReady = false
     @Published var unlocking = false
+    /// An app running as admin is in front at the PC (Task Manager, an installer...): Windows drops every
+    /// click and key from here, though the pointer still moves. Its name, or "".
+    @Published var frontAdmin = ""
     /// PC sound plays on this phone.
     @Published var soundOn = false
     /// Send only the parts of the screen that changed (same quality, less data). Off: whole pictures, like before.
@@ -454,6 +457,7 @@ final class RemoteModel: ObservableObject {
         update(\.claudeLocked, d["claude_locked"] as? Bool ?? false)
         update(\.pcLocked, d["pc_locked"] as? Bool ?? false)
         update(\.unlockReady, d["unlock_ready"] as? Bool ?? false)
+        update(\.frontAdmin, d["front_admin"] as? String ?? "")
         if Date().timeIntervalSince(darkSetAt) > 4 { update(\.screensDark, d["dark"] as? Bool ?? false) }
         update(\.claudeControl, d["claude_control"] as? Bool ?? false)
         update(\.hiddenCount, (d["hidden"] as? [Any])?.count ?? 0)
@@ -843,6 +847,23 @@ final class RemoteModel: ObservableObject {
             } catch {
                 show("Couldn't tell Claude: \(error.localizedDescription)")
             }
+        }
+    }
+
+    /// An admin window in front blocks clicks and keys, but switching windows still works: bring the
+    /// next normal window (or the desktop) forward. The admin window stays open behind it.
+    func awayFromAdmin() {
+        Task {
+            guard let c = client else { return }
+            haptic(.light)
+            do {
+                let r = try await c.call("admin.away", timeout: 8)
+                let app = r.dict["app"] as? String ?? ""
+                show(r.dict["ok"] as? Bool == true ? "Switched to \(app.isEmpty ? "another window" : app)" : "Couldn't switch windows on the PC")
+            } catch {
+                show("Couldn't switch windows: \(error.localizedDescription)")
+            }
+            await refreshState()
         }
     }
 
