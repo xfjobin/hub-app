@@ -141,8 +141,11 @@ final class RemoteModel: ObservableObject {
     /// Space the bars and the keyboard cover on the surface, so the picture fits and pans in the rest.
     @Published var freeArea: CGRect?   // window points: between the top bars and the bottom bars/keyboard
     @Published var zoomed = false
-    /// Windows is on the lock screen (only you can unlock it, at the PC).
+    /// Windows is on the lock screen.
     @Published var pcLocked = false
+    /// The unlock helper is installed on the PC, so the lock screen can take your PIN from here.
+    @Published var unlockReady = false
+    @Published var unlocking = false
     /// PC sound plays on this phone.
     @Published var soundOn = false
     /// Send only the parts of the screen that changed (same quality, less data). Off: whole pictures, like before.
@@ -443,6 +446,7 @@ final class RemoteModel: ObservableObject {
         }
         claudeLocked = d["claude_locked"] as? Bool ?? false
         pcLocked = d["pc_locked"] as? Bool ?? false
+        unlockReady = d["unlock_ready"] as? Bool ?? false
         if Date().timeIntervalSince(darkSetAt) > 4 { screensDark = d["dark"] as? Bool ?? false }
         claudeControl = d["claude_control"] as? Bool ?? false
         hiddenCount = (d["hidden"] as? [Any])?.count ?? 0
@@ -719,6 +723,45 @@ final class RemoteModel: ObservableObject {
     func refreshNow() {
         lastInput = Date()
         Task { await fetchFrame() }
+    }
+
+    // MARK: - lock screen
+
+    /// Sends your Windows PIN or password (sealed like everything else) to the PC's unlock helper,
+    /// which types it on the lock screen. Not kept anywhere on the phone.
+    func unlockPC(_ pin: String) {
+        guard !pin.isEmpty, !unlocking else { return }
+        unlocking = true
+        Task {
+            defer { unlocking = false }
+            guard let c = client else { return }
+            do {
+                let r = try await c.call("pc.unlock", ["pin": pin], timeout: 30)
+                let result = r.dict["result"] as? String ?? ""
+                switch result {
+                case "unlocked", "not-locked":
+                    haptic(.success)
+                    pcLocked = false
+                    bases = []
+                    show("PC unlocked")
+                case "still-locked":
+                    haptic(.error)
+                    show("Still locked. Check the PIN and try again")
+                case "too-many-tries":
+                    haptic(.error)
+                    show("Too many tries. Wait 15 minutes or unlock it at the PC")
+                case "not-installed":
+                    show("The unlock helper isn't installed on the PC")
+                default:
+                    haptic(.error)
+                    show("Couldn't unlock it (\(result))")
+                }
+            } catch {
+                haptic(.error)
+                show("Couldn't reach the PC")
+            }
+            await refreshState()
+        }
     }
 
     // MARK: - clipboard

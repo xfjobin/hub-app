@@ -99,6 +99,8 @@ private struct RemoteMain: View {
     @State private var secretsFor: Set<String> = []
     @State private var seenRequest: String?
     @FocusState private var fieldFocused: Bool
+    @State private var unlockPin = ""
+    @FocusState private var pinFocused: Bool
     @State private var coverTop: CGFloat = 0
     @State private var coverBottom: CGFloat = 0
 
@@ -286,20 +288,57 @@ private struct RemoteMain: View {
         .accessibilityLabel("More")
     }
 
-    // Windows is on its lock screen: the remote can see nothing and type nothing there.
+    // Windows is on its lock screen. With the unlock helper on the PC, your PIN unlocks it from here.
     private var lockedCard: some View {
-        HStack(alignment: .top, spacing: 10) {
-            Image(systemName: "lock.desktopcomputer").font(.system(size: 17, weight: .semibold))
-            VStack(alignment: .leading, spacing: 2) {
-                Text("Your PC is locked").font(.subheadline.weight(.semibold))
-                Text("Windows keeps its lock screen away from apps, so it has to be unlocked at the PC.")
-                    .font(.footnote).foregroundStyle(.secondary)
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .top, spacing: 10) {
+                Image(systemName: "lock.desktopcomputer").font(.system(size: 17, weight: .semibold))
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Your PC is locked").font(.subheadline.weight(.semibold))
+                    Text(model.unlockReady
+                         ? "Type your Windows PIN or password to unlock it."
+                         : "The unlock helper isn't installed on the PC, so it has to be unlocked there.")
+                        .font(.footnote).foregroundStyle(.secondary)
+                }
+                Spacer(minLength: 0)
             }
-            Spacer(minLength: 0)
+            if model.unlockReady {
+                HStack(spacing: 8) {
+                    SecureField("PIN or password", text: $unlockPin)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                        .focused($pinFocused)
+                        .submitLabel(.go)
+                        .onSubmit(unlockNow)
+                        .padding(.horizontal, 12)
+                        .frame(height: 40)
+                        .background(Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    Button(action: unlockNow) {
+                        Group {
+                            if model.unlocking { ProgressView().tint(.white) }
+                            else { Text("Unlock").font(.subheadline.weight(.semibold)) }
+                        }
+                        .frame(width: 84, height: 40)
+                        .background(Color("Accent"), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                        .foregroundStyle(.white)
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(unlockPin.isEmpty || model.unlocking)
+                    .opacity(unlockPin.isEmpty && !model.unlocking ? 0.5 : 1)
+                }
+            }
         }
         .padding(12)
         .frame(maxWidth: 560, alignment: .leading)
         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+    }
+
+    private func unlockNow() {
+        guard !unlockPin.isEmpty else { return }
+        let pin = unlockPin
+        unlockPin = ""
+        pinFocused = false
+        model.unlockPC(pin)
     }
 
     // Claude's request: what to do, where, and Done or Can't.
