@@ -3436,6 +3436,7 @@ let wkSpans = [];
 const spanLen = e => Math.round((evEnd(e) - evStart(e)) / 864e5);
 const isSpan = e => e.all_day && spanLen(e) >= 3;
 const VAC_RE = /vacan|vacation|cong[ée]|holiday|time off|day off|days off/i;
+const spanOn = ds => wkSpans.find(e => iso(evStart(e)) <= ds && ds < iso(evEnd(e)));   // the long event over that day
 const spanTag = e => VAC_RE.test(e.title) ? L('Vacation') : String(e.title).length > 24 ? String(e.title).slice(0, 23) + '…' : e.title;
 function wkSpanCard(now) {
   const t0 = fromIso(iso(now)), soon = addDays(t0, 7);
@@ -3560,18 +3561,19 @@ function wkDay(x, now, w) {
   const done = i === 0 && es.length && es.every(e => !e.all_day && evEnd(e) <= now) && !S.wkPast;
   const none = !es.length && !rs.length, sub = mdDay(d);
   const tag = none && wkKnown ? `<small>${L('Free')}</small>` : done ? `<small><button class="wdone" data-wkpast>${L('Nothing left')}</button></small>` : '';
-  const sp = wkSpans.find(e => iso(evStart(e)) === ds), vt = sp ? `<span class="vtag"><i></i>${esc(spanTag(sp))}</span>` : '';
+  const sp = spanOn(ds), vt = sp ? `<span class="vtag"><i></i>${esc(spanTag(sp))}</span>` : '';
   const head = `<div class="wd-h"><div class="l"><b>${wkDayName(d, i)}</b><span>${sub}</span>${tag}${vt}</div>${wkWx(wd)}</div>`;
   return `<div class="wd${none || done ? ' none' : ''}" data-ds="${ds}">${head}` +
     (none || done ? '' : `<div class="card glist">${wkRows(es, rs, now, i === 0)}</div>`) + '</div>';
 }
-const wkQuiet = x => wkKnown && !x.es.length && !x.rs.length && !wkSpans.some(e => iso(evStart(e)) === x.ds);
+const wkQuiet = x => wkKnown && !x.es.length && !x.rs.length;
 function wkDays(list, now, w) {
   let h = '', run = [];
   const flush = () => {
     if (run.length === 1) h += wkDay(run[0], now, w);
     else if (run.length) { const a = run[0], z = run[run.length - 1];
-      h += `<div class="wd none wfree" data-ds="${run.map(r => r.ds).join(' ')}"><div class="wd-h"><div class="l"><b>${esc(wkDayName(a.d, a.i))} – ${esc(wkDayName(z.d, z.i))}</b><small>${L('Free')}</small></div></div></div>`; }
+      const sp = run.every(r => spanOn(r.ds) === spanOn(a.ds)) && spanOn(a.ds), vt = sp ? `<span class="vtag"><i></i>${esc(spanTag(sp))}</span>` : '';
+      h += `<div class="wd none wfree" data-ds="${run.map(r => r.ds).join(' ')}"><div class="wd-h"><div class="l"><b>${esc(wkDayName(a.d, a.i))} – ${esc(wkDayName(z.d, z.i))}</b><small>${L('Free')}</small>${vt}</div></div></div>`; }
     run = [];
   };
   for (const x of list) { if (x.i > 0 && wkQuiet(x, w)) run.push(x); else { flush(); h += wkDay(x, now, w); } }
