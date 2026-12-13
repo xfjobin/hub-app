@@ -1030,6 +1030,9 @@ span.tile{display:block}
 .rf .cell{min-height:54px}
 .rf .cell[hidden],.rf-qd[hidden],.rf-pick[hidden]{display:none}
 .rf .cell>svg{width:14px;height:14px;color:var(--dim);flex:none;margin-left:-4px}
+.rf-selrow{position:relative}
+.rf-val{color:var(--mu);font-size:.95rem;margin-left:8px;white-space:nowrap}
+.rf-over{position:absolute;inset:0;width:100%;height:100%;opacity:0;-webkit-appearance:none;appearance:none;border:0;font-size:16px;cursor:pointer}
 .rf-sel{background:none;border:0;color:var(--mu);font:inherit;font-size:.95rem;text-align:right;text-align-last:right;-webkit-appearance:none;appearance:none;max-width:55%;padding:6px 0}
 .rf-pick{position:relative;display:inline-block;font-weight:500}
 .rf-pick input{position:absolute;inset:-6px -10px;opacity:0;width:auto;height:auto;margin:0}
@@ -2830,11 +2833,11 @@ function remEdit(x, preset = {}) {
       <div class="cell">${ico('var(--red)', I_CAL)}<div class="main"><div class="t">${L('Date')}</div><div class="m acc rf-pick" id="rDSubW"${r.due ? '' : ' hidden'}><span id="rDSub"></span><input type="date" id="rD" value="${esc(r.due || iso(new Date()))}" aria-label="${L('Date')}"></div></div><input type="checkbox" class="sw" id="rHasD"${r.due ? ' checked' : ''} aria-label="${L('Date')}"></div>
       <div class="rf-qd" id="rDRow"${r.due ? '' : ' hidden'}>${remSeg('rQd', [['0', L('Today')], ['1', L('Tomorrow')], ['7', L('In a week')]], '')}</div>
       <div class="cell">${ico('var(--accent)', I_CLK)}<div class="main"><div class="t">${L('Time')}</div><div class="m acc rf-pick" id="rTSubW"${r.time ? '' : ' hidden'}><span id="rTSub"></span><input type="time" id="rTm" value="${esc(r.time || '09:00')}" aria-label="${L('Time')}"></div></div><input type="checkbox" class="sw" id="rHasT"${r.time ? ' checked' : ''} aria-label="${L('Time')}"></div>
-      <label class="cell">${ico('var(--gray)', I_REP)}<div class="main"><div class="t">${L('Repeat')}</div></div><select id="rRep" class="rf-sel">${reps.map(([v, t]) => `<option value="${v}"${v === rep ? ' selected' : ''}>${L(t)}</option>`).join('')}</select>${IC.chev}</label>
-      <label class="cell">${ico('var(--gray)', I_LIST)}<div class="main"><div class="t">${L('List')}</div></div><select id="rLi" class="rf-sel"><option value="">${L('None')}</option>${REM_LISTS.map(([k, n]) => `<option value="${k}"${k === r.list ? ' selected' : ''}>${L(n)}</option>`).join('')}</select>${IC.chev}</label></div>
+      <div class="cell rf-selrow">${ico('var(--gray)', I_REP)}<div class="main"><div class="t">${L('Repeat')}</div></div><span class="rf-val"></span>${IC.chev}<select id="rRep" class="rf-over">${reps.map(([v, t]) => `<option value="${v}"${v === rep ? ' selected' : ''}>${L(t)}</option>`).join('')}</select></div>
+      <div class="cell rf-selrow">${ico('var(--gray)', I_LIST)}<div class="main"><div class="t">${L('List')}</div></div><span class="rf-val"></span>${IC.chev}<select id="rLi" class="rf-over"><option value="">${L('None')}</option>${REM_LISTS.map(([k, n]) => `<option value="${k}"${k === r.list ? ' selected' : ''}>${L(n)}</option>`).join('')}</select></div></div>
     <div class="group rf">
       <div class="cell">${sIco('var(--gray)', NEXT)}<div class="main"><input id="rTh" class="rf-in" type="text" placeholder="${L('Then, like Fold clothes')}" value="${esc((r.then && r.then.title) || '')}" maxlength="200" autocomplete="off"></div></div>
-      <label class="cell" id="rThRow"${r.then && r.then.title ? '' : ' hidden'}><span class="sico rf-sp"></span><div class="main"><div class="t">${L('Shows up')}</div></div><select id="rThA" class="rf-sel">${afterOpts((r.then && r.then.after_min) || 60)}</select>${IC.chev}</label>
+      <div class="cell rf-selrow" id="rThRow"${r.then && r.then.title ? '' : ' hidden'}><span class="sico rf-sp"></span><div class="main"><div class="t">${L('Shows up')}</div></div><span class="rf-val"></span>${IC.chev}<select id="rThA" class="rf-over">${afterOpts((r.then && r.then.after_min) || 60)}</select></div>
       <label class="cell">${sIco('var(--orange)', BELL)}<div class="main"><div class="t">${L('Keep nudging')}</div><div class="m wrap">${L('Every 2 h until you tick it, up to 21:00')}</div></div><input type="checkbox" class="sw" id="rNg"${r.nudge ? ' checked' : ''} aria-label="${L('Keep nudging')}"></label></div>
     ${isNew ? '' : `<div class="btns"><button class="btn bad" id="rDel">${L('Delete reminder')}</button></div>`}`,
     {left: 'Cancel', right: 'Save', onRight: async () => {
@@ -2857,6 +2860,7 @@ function remEdit(x, preset = {}) {
   segWire(b.querySelector('#rQd'), v => { $('#rD').value = iso(addDays(new Date(), +v)); paintSub(); });
   $('#rD').onchange = $('#rTm').onchange = paintSub; $('#rD').oninput = $('#rTm').oninput = paintSub;
   $('#rTh').oninput = () => { $('#rThRow').hidden = !$('#rTh').value.trim(); };
+  b.querySelectorAll('.rf-selrow select').forEach(sel => { const v = sel.parentNode.querySelector('.rf-val'), paint = () => { v.textContent = sel.selectedOptions[0] ? sel.selectedOptions[0].textContent : ''; }; paint(); sel.addEventListener('change', () => { paint(); sel.blur(); }); });
   const nt = $('#rN'), grow = () => { nt.style.height = 'auto'; nt.style.height = nt.scrollHeight + 'px'; }; nt.oninput = grow; setTimeout(grow, 0);
   paintSub();
   const del = b.querySelector('#rDel'); if (del) del.onclick = () => remDelete(r);
@@ -4193,6 +4197,8 @@ function closeNP(instant) {
 }
 $('#npClose').onclick = () => closeNP();
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && npOn && $('#sheet').hidden) closeNP(); });
+// iOS keeps a <select> focused after a pick, so the next menu tap only blurs it; let go after each pick
+document.addEventListener('change', e => { if (e.target.tagName === 'SELECT') e.target.blur(); }, true);
 (() => {   // the swipe: 1:1 with the finger, down only; past 120 px or a quick flick it closes, otherwise it springs back
   const top = $('.np-top'), el = $('#np'); let y0 = null, t0 = 0, dy = 0, id = null;
   top.addEventListener('pointerdown', e => { if (e.target.closest('button') || !npOn) return; y0 = e.clientY; t0 = performance.now(); dy = 0; id = e.pointerId; });
