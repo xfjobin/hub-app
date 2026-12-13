@@ -258,7 +258,7 @@ final class RemoteModel: ObservableObject {
             pcName = r.dict["pc"] as? String ?? pcName
             apply(r.dict)
             phase = .ready
-            online = true
+            update(\.online, true)
             if let id = focusedRequest, let req = requests.first(where: { $0.id == id }) {
                 goTo(req)
             } else if let req = requests.last, target == .monitor(1) {
@@ -360,7 +360,7 @@ final class RemoteModel: ObservableObject {
         }
         do {
             let r = try await c.call("frame", args, timeout: 8)
-            online = true
+            update(\.online, true)
             guard let img = picture(r), let box = Self.rect(r.dict["box"]) else { return }
             let target = Self.rect(r.dict["target"]) ?? box
             var cur = cursor.value
@@ -376,7 +376,7 @@ final class RemoteModel: ObservableObject {
             stopLoop()
             phase = .failed(RemoteError.refused.localizedDescription)
         } catch {
-            online = false
+            update(\.online, false)
         }
     }
 
@@ -424,32 +424,39 @@ final class RemoteModel: ObservableObject {
         return ctx.makeImage().map { UIImage(cgImage: $0) }
     }
 
+    /// Sets a published value only when it really changes. @Published tells SwiftUI on every set, even the
+    /// same value, and every frame (5–8 a second) set online = true: each one redrew the remote and rebuilt
+    /// the open … menu, which jumped back to the top while you scrolled it.
+    func update<T: Equatable>(_ key: ReferenceWritableKeyPath<RemoteModel, T>, _ value: T) {
+        if self[keyPath: key] != value { self[keyPath: key] = value }
+    }
+
     func refreshState() async {
         guard let c = client else { return }
         lastState = Date()
         if let r = try? await c.call("state", timeout: 8) {
             apply(r.dict)
-            online = true
+            update(\.online, true)
         }
     }
 
     private func apply(_ d: [String: Any]) {
-        windows = (d["windows"] as? [[String: Any]] ?? []).compactMap(RWindow.init)
-        monitors = (d["monitors"] as? [[String: Any]] ?? []).compactMap { m in
+        update(\.windows, (d["windows"] as? [[String: Any]] ?? []).compactMap(RWindow.init))
+        update(\.monitors, (d["monitors"] as? [[String: Any]] ?? []).compactMap { m in
             guard let n = (m["n"] as? NSNumber)?.intValue, let r = Self.rect(m["rect"]) else { return nil }
             return RMonitor(id: n, rect: r)
-        }
+        })
         let reqs = (d["requests"] as? [[String: Any]] ?? []).compactMap(RRequest.init)
         if reqs.map(\.id) != requests.map(\.id) {
             if reqs.count > requests.count { haptic(.warning) }
             requests = reqs
         }
-        claudeLocked = d["claude_locked"] as? Bool ?? false
-        pcLocked = d["pc_locked"] as? Bool ?? false
-        unlockReady = d["unlock_ready"] as? Bool ?? false
-        if Date().timeIntervalSince(darkSetAt) > 4 { screensDark = d["dark"] as? Bool ?? false }
-        claudeControl = d["claude_control"] as? Bool ?? false
-        hiddenCount = (d["hidden"] as? [Any])?.count ?? 0
+        update(\.claudeLocked, d["claude_locked"] as? Bool ?? false)
+        update(\.pcLocked, d["pc_locked"] as? Bool ?? false)
+        update(\.unlockReady, d["unlock_ready"] as? Bool ?? false)
+        if Date().timeIntervalSince(darkSetAt) > 4 { update(\.screensDark, d["dark"] as? Bool ?? false) }
+        update(\.claudeControl, d["claude_control"] as? Bool ?? false)
+        update(\.hiddenCount, (d["hidden"] as? [Any])?.count ?? 0)
         if case .window(let h) = target, !windows.contains(where: { $0.id == h }) { target = .monitor(currentMonitor) }
     }
 
@@ -489,10 +496,10 @@ final class RemoteModel: ObservableObject {
                 case .move(let p): _ = try await c.call("move", ["x": Int(p.x), "y": Int(p.y)], timeout: 6)
                 case .scroll(let dy, let dx): _ = try await c.call("scroll", ["dy": dy, "dx": dx], timeout: 6)
                 }
-                online = true
+                update(\.online, true)
             } catch {
                 if case .call(let op, _) = a { show(Self.failText(op, error)) }
-                if let e = error as? RemoteError, case .server(let s) = e, s.contains("isn't answering") { online = false }
+                if let e = error as? RemoteError, case .server(let s) = e, s.contains("isn't answering") { update(\.online, false) }
             }
         }
         draining = false

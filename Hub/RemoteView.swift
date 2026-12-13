@@ -242,50 +242,12 @@ private struct RemoteMain: View {
         .accessibilityLabel("Switch screen")
     }
 
+    /// Its own view, redrawn only when what it shows changes: rebuilding an open SwiftUI menu
+    /// sends it back to the top, so status and picture updates mustn't touch it.
     private var menu: some View {
-        Menu {
-            Picker("Touch", selection: $model.mode) {
-                Label("Trackpad", systemImage: "rectangle.and.hand.point.up.left").tag(RemoteModel.Mode.trackpad)
-                Label("Tap where you click", systemImage: "hand.tap").tag(RemoteModel.Mode.direct)
-            }
-            Section {
-                Toggle(isOn: Binding(get: { model.soundOn }, set: { model.setSound($0) })) {
-                    Label("PC sound", systemImage: "speaker.wave.2")
-                }
-                Toggle(isOn: $model.diffOn) {
-                    Label("Send only what changes", systemImage: "square.grid.3x3.topleft.filled")
-                }
-            }
-            Section {
-                Button(model.claudeLocked ? "Let Claude use the PC" : "Lock Claude out of the PC",
-                       systemImage: model.claudeLocked ? "lock.open" : "lock") {
-                    model.setClaudeLocked(!model.claudeLocked)
-                }
-            }
-            Section {
-                Button(model.wallpaperPaused ? "Play the wallpaper" : "Pause the wallpaper",
-                       systemImage: model.wallpaperPaused ? "play.rectangle" : "pause.rectangle") {
-                    model.setWallpaper(paused: !model.wallpaperPaused)
-                }
-            }
-            Section("Power") {
-                Button("Lock the PC (Win+L)", systemImage: "lock.desktopcomputer") { model.keys("win+l") }
-                Button("Show the desktop (Win+D)", systemImage: "rectangle.on.rectangle") { model.keys("win+d") }
-                Button("Task Manager", systemImage: "list.bullet.rectangle") { model.keys("ctrl+shift+esc") }
-            }
-            Section {
-                Button("Forget this iPhone", systemImage: "iphone.slash", role: .destructive) {
-                    Task { await model.forget() }
-                }
-            }
-        } label: {
-            Image(systemName: "ellipsis")
-                .font(.system(size: 15, weight: .semibold))
-                .frame(width: 36, height: 36)
-                .background(.ultraThinMaterial, in: Circle())
-        }
-        .tint(.white)
-        .accessibilityLabel("More")
+        RemoteMenu(model: model, mode: model.mode, soundOn: model.soundOn, diffOn: model.diffOn,
+                   claudeLocked: model.claudeLocked, wallpaperPaused: model.wallpaperPaused)
+            .equatable()
     }
 
     // Windows is on its lock screen. With the unlock helper on the PC, your PIN unlocks it from here.
@@ -779,4 +741,68 @@ private struct CoverTop: PreferenceKey {
 private struct CoverBottom: PreferenceKey {
     static var defaultValue: CGFloat = .greatestFiniteMagnitude
     static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = min(value, nextValue()) }
+}
+
+// MARK: - the … menu
+
+/// The … menu. Not observing the model on purpose: it redraws only when one of the values below changes
+/// (see .equatable() where it's used), so a new frame or status while it's open can't scroll it back up.
+private struct RemoteMenu: View, Equatable {
+    let model: RemoteModel
+    let mode: RemoteModel.Mode
+    let soundOn: Bool
+    let diffOn: Bool
+    let claudeLocked: Bool
+    let wallpaperPaused: Bool
+
+    nonisolated static func == (a: RemoteMenu, b: RemoteMenu) -> Bool {
+        a.model === b.model && a.mode == b.mode && a.soundOn == b.soundOn && a.diffOn == b.diffOn
+            && a.claudeLocked == b.claudeLocked && a.wallpaperPaused == b.wallpaperPaused
+    }
+
+    var body: some View {
+        Menu {
+            Picker("Touch", selection: Binding(get: { mode }, set: { model.mode = $0 })) {
+                Label("Trackpad", systemImage: "rectangle.and.hand.point.up.left").tag(RemoteModel.Mode.trackpad)
+                Label("Tap where you click", systemImage: "hand.tap").tag(RemoteModel.Mode.direct)
+            }
+            Section {
+                Toggle(isOn: Binding(get: { soundOn }, set: { model.setSound($0) })) {
+                    Label("PC sound", systemImage: "speaker.wave.2")
+                }
+                Toggle(isOn: Binding(get: { diffOn }, set: { model.diffOn = $0 })) {
+                    Label("Send only what changes", systemImage: "square.grid.3x3.topleft.filled")
+                }
+            }
+            Section {
+                Button(claudeLocked ? "Let Claude use the PC" : "Lock Claude out of the PC",
+                       systemImage: claudeLocked ? "lock.open" : "lock") {
+                    model.setClaudeLocked(!claudeLocked)
+                }
+            }
+            Section {
+                Button(wallpaperPaused ? "Play the wallpaper" : "Pause the wallpaper",
+                       systemImage: wallpaperPaused ? "play.rectangle" : "pause.rectangle") {
+                    model.setWallpaper(paused: !wallpaperPaused)
+                }
+            }
+            Section("Power") {
+                Button("Lock the PC (Win+L)", systemImage: "lock.desktopcomputer") { model.keys("win+l") }
+                Button("Show the desktop (Win+D)", systemImage: "rectangle.on.rectangle") { model.keys("win+d") }
+                Button("Task Manager", systemImage: "list.bullet.rectangle") { model.keys("ctrl+shift+esc") }
+            }
+            Section {
+                Button("Forget this iPhone", systemImage: "iphone.slash", role: .destructive) {
+                    Task { await model.forget() }
+                }
+            }
+        } label: {
+            Image(systemName: "ellipsis")
+                .font(.system(size: 15, weight: .semibold))
+                .frame(width: 36, height: 36)
+                .background(.ultraThinMaterial, in: Circle())
+        }
+        .tint(.white)
+        .accessibilityLabel("More")
+    }
 }

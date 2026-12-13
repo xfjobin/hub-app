@@ -133,7 +133,7 @@ final class RemoteCanvas: UIView, UIGestureRecognizerDelegate {
             detailView.isHidden = true
             detailView.image = nil
             centerContent()
-            model.zoomed = false
+            model.update(\.zoomed, false)
         }
         cursor = f.cursor
         if f.detail {
@@ -258,7 +258,7 @@ final class RemoteCanvas: UIView, UIGestureRecognizerDelegate {
         zoom = min(max(z, 1), 10)
         offset = CGPoint(x: a.x - (fixed.x - box.minX) * scale, y: a.y - (fixed.y - box.minY) * scale)
         if zoom == 1 { detailView.isHidden = true }
-        model.zoomed = zoom > 1.05
+        model.update(\.zoomed, zoom > 1.05)
         layoutContent()
     }
 
