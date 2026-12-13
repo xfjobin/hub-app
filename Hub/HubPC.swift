@@ -8,8 +8,8 @@ import UIKit
 ///   state     -> {paired, pc_locked, dark, unlock_ready}
 ///   lock      -> the Windows lock screen
 ///   dark/light-> screens dark at the PC, or back on
-///   unlock    -> asks for the Windows PIN on a native pad, or a password (the page never sees it), Face ID, then
-///                the PC's unlock helper types it on the lock screen
+///   unlock    -> Face ID, then a native PIN pad (or password field; the page never sees either) that tries
+///                each entry right away: the PC's unlock helper types it on the lock screen
 ///   shutdown  -> Face ID, then Windows shuts down in 10 seconds
 /// Replies {ok: true, ...} or {ok: false, error, cancelled?}.
 @MainActor
@@ -35,11 +35,8 @@ enum HubPC {
                 _ = try await client.call("pc.shutdown")
                 return ["ok": true]
             case "unlock":
-                guard let pin = await askPin(), !pin.isEmpty else { return ["ok": false, "cancelled": true, "error": ""] }
                 guard await faceID("Unlock your PC") else { return ["ok": false, "cancelled": true, "error": "Face ID didn't confirm it"] }
-                let d = try await client.call("pc.unlock", ["pin": pin], timeout: 30).dict
-                let r = d["result"] as? String ?? ""
-                return ["ok": r == "unlocked", "result": r, "pc_locked": d["pc_locked"] as? Bool ?? (r != "unlocked")]
+                return await unlockPad(client)
             default:
                 return ["ok": false, "error": "unknown PC action \(action)"]
             }
@@ -56,18 +53,27 @@ enum HubPC {
         return (try? await ctx.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: reason)) ?? false
     }
 
-    /// The iPhone-style PIN pad (PCUnlockPad.swift), with "Use password" for a text field. What's typed
-    /// goes from here to the PC, sealed, and isn't kept.
-    private static func askPin() async -> String? {
-        guard let top = topController() else { return nil }
-        return await withCheckedContinuation { (cont: CheckedContinuation<String?, Never>) in
+    /// The iPhone-style PIN pad (PCUnlockPad.swift), with "Use password" for a text field. Each try goes
+    /// from here to the PC, sealed, and isn't kept; a wrong PIN ("still-locked") keeps the pad open.
+    private static func unlockPad(_ client: RemoteClient) async -> [String: Any] {
+        guard let top = topController() else { return ["ok": false, "error": "Couldn't show the PIN pad"] }
+        return await withCheckedContinuation { (cont: CheckedContinuation<[String: Any], Never>) in
             var finished = false
             var host: UIViewController?
-            let pad = PCUnlockPad { value in
+            let pad = PCUnlockPad(attempt: { pin in
+                do {
+                    let d = try await client.call("pc.unlock", ["pin": pin], timeout: 30).dict
+                    let r = d["result"] as? String ?? ""
+                    if r == "still-locked" { return .wrong }
+                    return .finished(["ok": r == "unlocked", "result": r, "pc_locked": d["pc_locked"] as? Bool ?? (r != "unlocked")])
+                } catch {
+                    return .finished(["ok": false, "error": error.localizedDescription])
+                }
+            }, done: { reply in
                 guard !finished else { return }
                 finished = true
-                host?.dismiss(animated: true) { host = nil; cont.resume(returning: value) }
-            }
+                host?.dismiss(animated: true) { host = nil; cont.resume(returning: reply ?? ["ok": false, "cancelled": true, "error": ""]) }
+            })
             let vc = UIHostingController(rootView: pad)
             vc.modalPresentationStyle = .overFullScreen
             vc.modalTransitionStyle = .crossDissolve

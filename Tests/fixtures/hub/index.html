@@ -1539,7 +1539,7 @@ const FR = {
   'Checking your PC…': 'Vérification du PC…',
   'Can’t reach your PC right now.': 'Impossible de joindre ton PC pour l’instant.',
   'Your PC is locked.': 'Ton PC est verrouillé.',
-  'Unlock asks for your Windows PIN, then Face ID. Shut down asks for Face ID and turns the PC off in 10 seconds.': 'Déverrouiller demande ton NIP Windows, puis Face ID. Éteindre demande Face ID et éteint le PC dans 10 secondes.',
+  'Unlock asks for Face ID, then your Windows PIN, and tries it as soon as it’s typed. Shut down asks for Face ID and turns the PC off in 10 seconds.': 'Déverrouiller demande Face ID, puis ton NIP Windows, essayé dès qu’il est tapé. Éteindre demande Face ID et éteint le PC dans 10 secondes.',
   'PC unlocked': 'PC déverrouillé',
   'The PC doesn’t look locked, so nothing was typed': 'Le PC ne semble pas verrouillé, donc rien n’a été tapé',
   'Still locked. Check the PIN and try again': 'Toujours verrouillé. Vérifie le NIP et réessaie',
@@ -4646,7 +4646,7 @@ function subWire(b, name, again) {   // the switch and the Check again button on
   const a = b.querySelector('#stAgain'); if (a) a.onclick = async () => { a.querySelector('.t').textContent = L('Checking…'); await loadStatus(true); again(); };
 }
 // PC controls in the PC pop-up (app only): sent sealed over PC Remote's pairing, by the app (HubPC.swift).
-// Unlock asks for the Windows PIN in a native field, so the page never sees it.
+// Unlock asks for the Windows PIN on a native pad, so the page never sees it.
 let PCST = null, PC_ARM = 0;
 const PC_UNLOCK = {unlocked: 'PC unlocked', 'not-locked': 'The PC doesn’t look locked, so nothing was typed', 'still-locked': 'Still locked. Check the PIN and try again',
   'too-many-tries': 'Too many tries. Wait 15 minutes or unlock it at the PC', 'not-installed': 'The unlock helper isn’t installed on the PC'};
@@ -4663,7 +4663,7 @@ function pcRows() {
     + btn('pcUnlock', 'var(--green)', IC.unlock, L('Unlock PC'))
     + `<label class="cell">${sIco('var(--gray)', IC.moon)}<div class="main"><div class="t">${L('Screens dark')}</div></div><input type="checkbox" class="sw" id="pcDark"${st && st.dark ? ' checked' : ''} aria-label="${esc(L('Screens dark'))}"></label>`
     + btn('pcOff', 'var(--red)', IC.power, armed ? L('Tap again to shut down') : L('Shut down'), '', ' bad')
-    + `</div><p class="foot">${note ? note + ' ' : ''}${L('Unlock asks for your Windows PIN, then Face ID. Shut down asks for Face ID and turns the PC off in 10 seconds.')}</p>`;
+    + `</div><p class="foot">${note ? note + ' ' : ''}${L('Unlock asks for Face ID, then your Windows PIN, and tries it as soon as it’s typed. Shut down asks for Face ID and turns the PC off in 10 seconds.')}</p>`;
 }
 async function pcState(again) {
   try { const r = await native('pc', {action: 'state'}); PCST = r && r.ok ? r : {paired: true, error: (r && r.error) || true}; }

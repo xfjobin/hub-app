@@ -1,15 +1,25 @@
 import SwiftUI
 import UIKit
 
+/// What one try at unlocking came to: a wrong PIN keeps the pad open for another try; anything else
+/// closes it with that reply.
+enum PCUnlockOutcome { case wrong, finished([String: Any]) }
+
 /// The Unlock PC prompt, styled like the iPhone's own passcode screen: dots and a number pad for the
-/// Windows PIN, or "Use password" for a text field when Windows asks for a password. Whatever is typed
-/// is handed straight back to HubPC (sealed to the PC, never stored). Only the last mode is remembered.
+/// Windows PIN that tries it as soon as the last digit is in, or "Use password" for a text field when
+/// Windows asks for a password. A wrong PIN shakes the dots and clears them, like the iPhone. Whatever is
+/// typed goes straight to HubPC (sealed to the PC, never stored). Only the mode and PIN length are kept.
 struct PCUnlockPad: View {
-    let done: (String?) -> Void
+    let attempt: (String) async -> PCUnlockOutcome
+    let done: ([String: Any]?) -> Void
 
     @AppStorage("pcUnlockMode") private var mode = "pin"
+    @AppStorage("pcPinLength") private var pinLength = 4
     @State private var code = ""
     @State private var password = ""
+    @State private var busy = false
+    @State private var wrong = false
+    @State private var shakes: CGFloat = 0
     @FocusState private var pwFocused: Bool
 
     private let keys: [(String, String)] = [("1", ""), ("2", "ABC"), ("3", "DEF"), ("4", "GHI"), ("5", "JKL"),
@@ -28,9 +38,9 @@ struct PCUnlockPad: View {
                     .font(.system(size: 21, weight: .regular))
                     .foregroundStyle(.white)
                     .padding(.top, 14)
-                Text("Sealed to your PC, never kept")
+                Text(busy && !wrong ? "Unlocking…" : wrong ? (mode == "pin" ? "Wrong PIN, try again" : "Wrong password, try again") : "Sealed to your PC, never kept")
                     .font(.footnote)
-                    .foregroundStyle(.white.opacity(0.55))
+                    .foregroundStyle(wrong ? Color(red: 1, green: 0.42, blue: 0.4) : .white.opacity(0.55))
                     .padding(.top, 4)
                 if mode == "pin" { pinBody } else { passwordBody }
             }
@@ -45,26 +55,23 @@ struct PCUnlockPad: View {
     private var pinBody: some View {
         VStack(spacing: 0) {
             HStack(spacing: 18) {
-                if code.isEmpty {
-                    ForEach(0..<4, id: \.self) { _ in Circle().stroke(.white.opacity(0.85), lineWidth: 1.3).frame(width: 13, height: 13) }
-                } else {
-                    ForEach(0..<code.count, id: \.self) { _ in Circle().fill(.white).frame(width: 13, height: 13) }
+                ForEach(0..<max(pinLength, code.count), id: \.self) { i in
+                    ZStack {
+                        Circle().stroke(.white.opacity(0.85), lineWidth: 1.3)
+                        Circle().fill(.white).opacity(i < code.count ? 1 : 0)
+                    }
+                    .frame(width: 13, height: 13)
                 }
             }
             .frame(height: 20)
+            .modifier(Shake(amount: shakes))
             .padding(.top, 26)
-            .animation(.easeOut(duration: 0.12), value: code.count)
+            .animation(.easeOut(duration: 0.1), value: code.count)
 
-            Button { submit(code) } label: {
-                Text("Unlock")
-                    .font(.system(size: 16, weight: .semibold))
-                    .foregroundStyle(.black)
-                    .padding(.horizontal, 28).padding(.vertical, 10)
-                    .background(Capsule().fill(.white))
-            }
-            .opacity(code.count >= 4 ? 1 : 0)
-            .disabled(code.count < 4)
-            .padding(.top, 18)
+            ProgressView().tint(.white)
+                .opacity(busy && !wrong ? 1 : 0)
+                .frame(height: 40)
+                .padding(.top, 14)
 
             Spacer(minLength: 12)
 
@@ -85,6 +92,7 @@ struct PCUnlockPad: View {
                 Button(code.isEmpty ? "Cancel" : "Delete") {
                     if code.isEmpty { done(nil) } else { code.removeLast(); tap() }
                 }
+                .disabled(busy)
             }
             .font(.system(size: 17))
             .foregroundStyle(.white)
@@ -96,9 +104,11 @@ struct PCUnlockPad: View {
 
     private func key(_ digit: String, _ letters: String) -> some View {
         Button {
-            guard code.count < 16 else { return }
+            guard !busy, code.count < pinLength else { return }
             code.append(digit)
+            wrong = false
             tap()
+            if code.count == pinLength { submit(code) }   // the last digit tries it, no Unlock button
         } label: {
             VStack(spacing: 0) {
                 Text(digit).font(.system(size: 36, weight: .regular))
@@ -112,6 +122,7 @@ struct PCUnlockPad: View {
             .contentShape(Circle())
         }
         .buttonStyle(PadPress())
+        .disabled(busy)
         .accessibilityLabel(digit)
     }
 
@@ -125,6 +136,7 @@ struct PCUnlockPad: View {
                     .submitLabel(.go)
                     .focused($pwFocused)
                     .onSubmit { if !password.isEmpty { submit(password) } }
+                    .onChange(of: password) { _, _ in wrong = false }
                     .foregroundStyle(.white)
                     .padding(.horizontal, 16).padding(.vertical, 13)
                     .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(.white.opacity(0.14)))
@@ -135,8 +147,9 @@ struct PCUnlockPad: View {
                         .frame(width: 46, height: 46)
                         .background(Circle().fill(password.isEmpty ? .white.opacity(0.14) : .white))
                 }
-                .disabled(password.isEmpty)
+                .disabled(password.isEmpty || busy)
             }
+            .modifier(Shake(amount: shakes))
             .padding(.top, 26)
 
             HStack {
@@ -156,12 +169,40 @@ struct PCUnlockPad: View {
     // MARK: -
 
     private func submit(_ s: String) {
-        guard !s.isEmpty else { return }
-        UINotificationFeedbackGenerator().notificationOccurred(.success)
-        done(s)
+        guard !s.isEmpty, !busy else { return }
+        busy = true
+        Task { @MainActor in
+            let outcome = await attempt(s)
+            switch outcome {
+            case .wrong:
+                UINotificationFeedbackGenerator().notificationOccurred(.error)
+                wrong = true
+                withAnimation(.linear(duration: 0.4)) { shakes += 1 }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { code = ""; password = ""; busy = false }
+                if mode == "password" { pwFocused = true }
+            case .finished(let reply):
+                busy = false
+                if (reply["result"] as? String) == "unlocked" {
+                    UINotificationFeedbackGenerator().notificationOccurred(.success)
+                }
+                done(reply)
+            }
+        }
     }
 
     private func tap() { UIImpactFeedbackGenerator(style: .light).impactOccurred() }
+}
+
+/// The iPhone's wrong-passcode shake: a few quick swings left and right, back to centre.
+private struct Shake: GeometryEffect {
+    var amount: CGFloat
+    var animatableData: CGFloat {
+        get { amount }
+        set { amount = newValue }
+    }
+    func effectValue(size: CGSize) -> ProjectionTransform {
+        ProjectionTransform(CGAffineTransform(translationX: 10 * sin(amount * .pi * 6), y: 0))
+    }
 }
 
 /// The key lights up while held, like the iPhone pad.
