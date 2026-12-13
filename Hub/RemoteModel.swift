@@ -136,6 +136,8 @@ final class RemoteModel: ObservableObject {
     let zoomFill = PassthroughSubject<Void, Never>()
     let showPointer = PassthroughSubject<Void, Never>()
     @Published var wallpaperPaused = false
+    /// Screens dark: both monitors look off at the PC while the picture here stays normal.
+    @Published var screensDark = false
     /// Space the bars and the keyboard cover on the surface, so the picture fits and pans in the rest.
     @Published var freeArea: CGRect?   // window points: between the top bars and the bottom bars/keyboard
     @Published var zoomed = false
@@ -375,6 +377,7 @@ final class RemoteModel: ObservableObject {
             requests = reqs
         }
         claudeLocked = d["claude_locked"] as? Bool ?? false
+        if Date().timeIntervalSince(darkSetAt) > 4 { screensDark = d["dark"] as? Bool ?? false }
         claudeControl = d["claude_control"] as? Bool ?? false
         hiddenCount = (d["hidden"] as? [Any])?.count ?? 0
         if case .window(let h) = target, !windows.contains(where: { $0.id == h }) { target = .monitor(currentMonitor) }
@@ -532,6 +535,18 @@ final class RemoteModel: ObservableObject {
         haptic(.light)
         enqueue(.call("wallpaper", ["action": paused ? "pause" : "play"]))
         show(paused ? "Wallpaper paused" : "Wallpaper playing")
+    }
+
+    private var darkSetAt = Date.distantPast
+
+    /// Blacks out the PC's monitors (they also switch off after a minute with no input from here),
+    /// so the room stays dark while the remote keeps working. A real mouse or key at the PC undoes it.
+    func setDark(_ on: Bool) {
+        screensDark = on
+        darkSetAt = Date()
+        haptic(.light)
+        enqueue(.call("dark", ["on": on]))
+        show(on ? "Screens dark at the PC" : "Screens back on")
     }
 
     // MARK: - screens and windows

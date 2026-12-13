@@ -295,8 +295,8 @@ final class RemoteCanvas: UIView, UIGestureRecognizerDelegate {
     /// Finger movement (points) to pointer movement (pixels), faster when the finger moves fast.
     private func pointerDelta(_ d: CGPoint, velocity: CGPoint) -> CGPoint {
         let speed = hypot(velocity.x, velocity.y)
-        let accel = 1.1 + min(speed / 900, 1.6)
-        let k = accel / (fitScale * max(1, zoom * 0.75))
+        let accel = 1.4 + min(speed / 650, 2.8)
+        let k = accel / (fitScale * max(1, zoom * 0.5))
         return CGPoint(x: d.x * k, y: d.y * k)
     }
 
@@ -324,8 +324,11 @@ final class RemoteCanvas: UIView, UIGestureRecognizerDelegate {
             follow()
         case .direct:
             if zoom > 1.05 {
-                offset.x += d.x
-                offset.y += d.y
+                // A quick swipe pans further, so one motion crosses the whole screen.
+                let v = g.velocity(in: self)
+                let gain = 1.3 + min(hypot(v.x, v.y) / 700, 2.2)
+                offset.x += d.x * gain
+                offset.y += d.y * gain
                 layoutContent()
             } else if g.state == .changed || g.state == .began {
                 model.moveCursor(to: toScreen(g.location(in: self)))

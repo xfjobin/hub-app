@@ -365,15 +365,17 @@ private struct RemoteMain: View {
                 liveKeys.toggle()
             }
             barButton("cursorarrow.rays", label: "Find the pointer") { model.findPointer() }
-            barButton(wide ? "rectangle.portrait.rotate" : "rectangle.landscape.rotate",
-                      label: wide ? "Portrait" : "Landscape") {
-                model.haptic(.light)
-                AppDelegate.force(landscape: !wide)
-            }
-            Spacer(minLength: 0)
+            toggleButton("moon.fill", label: "Screens dark", on: model.screensDark) { model.setDark(!model.screensDark) }
             if fieldFocused || liveKeys {
                 barButton("keyboard.chevron.compact.down", label: "Hide the keyboard") { hideKeyboard() }
+            } else {
+                barButton(wide ? "rectangle.portrait.rotate" : "rectangle.landscape.rotate",
+                          label: wide ? "Portrait" : "Landscape") {
+                    model.haptic(.light)
+                    AppDelegate.force(landscape: !wide)
+                }
             }
+            Spacer(minLength: 0)
             barButton("doc.on.doc", label: "Copy from PC") { model.copyFromPC() }
             PasteButton(payloadType: String.self) { strings in
                 let t = strings.joined(separator: "\n")
