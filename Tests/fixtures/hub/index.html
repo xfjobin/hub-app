@@ -547,6 +547,19 @@ body[data-tab=news].stuck #bar::before{bottom:0;-webkit-mask-image:none;mask-ima
 .sh-body .sec-h:first-child{margin-top:6px}
 #sheet.tall:not(.page) .sh-panel{height:calc(100dvh - var(--st) - 28px)}   /* Settings and its sub-pages: one height */
 #sheet.sub #shL .ib{display:block} #sheet.sub #shL .ix{display:none}
+/* pop-up over a sheet (a connector or Claude from Settings): the same bottom sheet look, stacked on top */
+#pop{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;justify-content:flex-end}
+#pop::before{content:"";position:absolute;inset:0;background:var(--scrim);opacity:0;transition:opacity .3s}
+#pop.in::before{opacity:1}
+.pop-panel{position:relative;display:flex;flex-direction:column;min-height:0;max-height:78dvh;margin:0 8px max(8px,calc(var(--sb) - 22px));background:var(--sheet);border-radius:var(--r-sheet);
+  box-shadow:inset 0 .5px 0 var(--chrome-hi),inset 0 0 0 var(--edge-w) var(--chrome-edge),var(--lift);transform:translateY(calc(100% + 40px));transition:transform .42s var(--spring)}
+#pop.in .pop-panel{transform:none}
+.pop-x{width:44px;height:44px;justify-self:start;display:grid;place-items:center}
+.pop-x span{width:32px;height:32px;border-radius:50%;background:var(--fill);color:var(--mu);display:grid;place-items:center}
+.pop-x svg{width:13px;height:13px}
+.pop-t{font-weight:600;font-size:1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;max-width:52vw}
+.pop-b{flex:1;min-height:0;overflow:auto;padding:4px 16px calc(max(var(--sb),12px) + 12px)}
+@media (prefers-reduced-motion:reduce){.pop-panel{transition:none}}
 #sheet.page::before{display:none}
 #sheet.page .sh-panel{margin:0;height:100dvh;max-height:none;border-radius:0;background:var(--bg);box-shadow:none}
 #sheet.page .grab,#sheet.page #shT{display:none}
@@ -969,6 +982,7 @@ span.tile{display:block}
   <button data-tab="news"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="3.5" width="15" height="17" rx="3"/><path d="M8.5 8h7M8.5 12h7M8.5 16h4"/></svg><span data-l>News</span></button>
 </nav>
 
+<div id="pop" hidden><div class="pop-panel" role="dialog" aria-modal="true"><div class="grab"></div><div class="sh-head"><button class="pop-x" aria-label="Close" data-la><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></span></button><div class="pop-t"></div><span></span></div><div class="pop-b"></div></div></div>
 <div id="sheet" hidden>
   <div class="sh-panel" role="dialog" aria-modal="true">
     <div class="grab"></div>
@@ -1671,6 +1685,7 @@ function openSheet(title, html, {left = 'Close', right = '', onLeft = null, onRi
   return b;
 }
 function closeSheet() {
+  if (typeof closePop === 'function') closePop();
   const el = shEl; if (el.hidden || el.classList.contains('out')) return;
   if (document.activeElement && el.contains(document.activeElement)) document.activeElement.blur();
   el.classList.add('out');
@@ -3937,6 +3952,22 @@ Object.assign(IC, {
   pc: SV('<rect x="3.5" y="4.5" width="17" height="11.5" rx="2"/><path d="M9 20h6M12 16v4"/>'),
   info: SV('<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.8h.01" stroke-width="2.2"/>'),
 });
+// ---------- pop-up over the open sheet (connector and Claude details from Settings): tap the X, the dimmed area, or Escape
+const popEl = $('#pop');
+function openPop(title, html) {
+  popEl.querySelector('.pop-t').textContent = title; const b = popEl.querySelector('.pop-b'); b.innerHTML = html; b.scrollTop = 0;
+  if (popEl.hidden) { popEl.hidden = false; void popEl.offsetHeight; popEl.classList.add('in'); }
+  return b;
+}
+function closePop() {
+  if (popEl.hidden || !popEl.classList.contains('in')) return;
+  popEl.classList.remove('in'); hap('light');
+  setTimeout(() => { if (!popEl.classList.contains('in')) { popEl.hidden = true; popEl.querySelector('.pop-b').innerHTML = ''; } }, RM.matches ? 0 : 420);
+}
+const popTitle = () => popEl.hidden || !popEl.classList.contains('in') ? '' : popEl.querySelector('.pop-t').textContent;
+popEl.querySelector('.pop-x').onclick = closePop;
+popEl.addEventListener('click', e => { if (e.target === popEl) closePop(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !popEl.hidden) { e.stopPropagation(); closePop(); } }, true);
 // ---------- Settings sub-pages: one connector, Claude, scheduled notifications
 let ST_Y = 0;   // Settings' scroll position, kept while a sub-page is open
 const conMuted = n => !!(LS.get('conMute', {}) || {})[n];
@@ -3973,8 +4004,7 @@ function connectorSheet(name) {
       + `<div class="group"><button class="cell" id="stAgain"><div class="main"><div class="t acc">${L('Check again')}</div></div></button></div>`
       + `<p class="foot">${L('A connector that answers can still need signing in again in Claude.')}</p></div>`;
   };
-  SHEET_RE = () => connectorSheet(name);
-  const b = openSheet(name, body()), again = () => { if ($('#shT').textContent !== name) return; b.innerHTML = body(); subWire(b, name, again); };
+  const b = openPop(name, body()), again = () => { if (popTitle() !== name) return; b.innerHTML = body(); subWire(b, name, again); };
   subWire(b, name, again);
   if (!S.status) loadStatus(false).then(again);
 }
@@ -3994,8 +4024,7 @@ function claudeSheet() {
       + shSec(L('Alerts')) + `<div class="group">${muteRow('Claude')}</div><p class="foot">${L('Shows a problem row on Today when Claude has an outage.')}</p>`
       + `<div class="group"><button class="cell" id="stAgain"><div class="main"><div class="t acc">${L('Check again')}</div></div></button></div></div>`;
   };
-  SHEET_RE = claudeSheet;
-  const b = openSheet('Claude', body()), again = () => { if ($('#shT').textContent !== 'Claude') return; b.innerHTML = body(); subWire(b, 'Claude', again); };
+  const b = openPop('Claude', body()), again = () => { if (popTitle() !== 'Claude') return; b.innerHTML = body(); subWire(b, 'Claude', again); };
   subWire(b, 'Claude', again);
   if (!S.status) loadStatus(false).then(again);
 }
@@ -4078,7 +4107,7 @@ function settingsSheet() {
     const hp = b.querySelector('#stHap'); if (hp) hp.onchange = () => { LS.set('haptics', hp.checked); hap('selection'); };
     const go = (sel, fn) => { const x = b.querySelector(sel); if (x) x.onclick = () => { hap('light'); sub(fn); }; };
     go('#stLang', languageSheet); go('#stDone', doneSheet); go('#stNew', whatsNewSheet); go('#stNotif', notifSheet);
-    b.querySelectorAll('[data-con]').forEach(x => x.onclick = () => { hap('light'); const n = x.dataset.con; sub(n === 'Claude' ? claudeSheet : () => connectorSheet(n)); });
+    b.querySelectorAll('[data-con]').forEach(x => x.onclick = () => { hap('light'); const n = x.dataset.con; n === 'Claude' ? claudeSheet() : connectorSheet(n); });
     const k = b.querySelector('#stNotify'); if (k) k.onclick = () => askNotify();
     const r = b.querySelector('#stRemote'); if (r) r.onclick = () => { try { native('remote.open').catch(() => {}); } catch (e) {} };
   };
