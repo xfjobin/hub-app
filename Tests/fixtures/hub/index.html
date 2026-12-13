@@ -545,6 +545,8 @@ body[data-tab=news].stuck #bar::before{bottom:0;-webkit-mask-image:none;mask-ima
 .pill.pri{background:var(--accent);color:var(--accent-ink)}
 .sh-body{flex:1;min-height:0;overflow:auto;padding:4px 16px calc(max(var(--sb),12px) + 12px);-webkit-overflow-scrolling:touch}
 .sh-body .sec-h:first-child{margin-top:6px}
+#sheet.tall:not(.page) .sh-panel{height:calc(100dvh - var(--st) - 28px)}   /* Settings and its sub-pages: one height */
+#sheet.sub #shL .ib{display:block} #sheet.sub #shL .ix{display:none}
 #sheet.page::before{display:none}
 #sheet.page .sh-panel{margin:0;height:100dvh;max-height:none;border-radius:0;background:var(--bg);box-shadow:none}
 #sheet.page .grab,#sheet.page #shT{display:none}
@@ -826,6 +828,11 @@ nav#tabs button svg{width:25px;height:25px}
 /* the avatar (Settings), right of the globe */
 #me{position:absolute;right:16px;top:calc(var(--st) + 4px);width:36px;height:36px;border-radius:50%;pointer-events:auto;display:grid;place-items:center;
   background:linear-gradient(180deg,#A5A5AB,#6B6B72);color:#fff;font-size:.78rem;font-weight:600;letter-spacing:.02em;transition:transform var(--t-press) var(--spring)}
+.sico.big{width:58px;height:58px;border-radius:14px}
+.sico.big svg{width:30px;height:30px}
+.st .cell .m{font-size:.88rem;color:var(--mu);margin-top:2px}
+.st .cell .t.acc{color:var(--accent-tx)}
+.nt-t{font-family:var(--mono);font-size:.94rem;color:var(--tx2);flex:none}
 /* his profile photo (avatar.jpg, served by the server only) covers the initials; the initials stay if it's missing */
 #me img.av,.st-av img.av{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%;outline:.5px solid var(--sep);outline-offset:-.5px}
 #me::after{content:"";position:absolute;inset:-4px}
@@ -947,7 +954,7 @@ span.tile{display:block}
     <audio id="audio" preload="auto" playsinline></audio>
 </div>
 
-<header id="bar"><div id="barT"></div><button class="gbtn" id="act" aria-label="Add" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button><button class="gbtn" id="lang" aria-label="Language" data-la><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.3 2.4 3.5 5.2 3.5 8.5s-1.2 6.1-3.5 8.5c-2.3-2.4-3.5-5.2-3.5-8.5s1.2-6.1 3.5-8.5z"/></svg></button><button id="me" aria-label="Settings" data-la>XJ<img class="av" src="avatar.jpg" alt="" onerror="this.remove()"></button></header>
+<header id="bar"><div id="barT"></div><button class="gbtn" id="act" aria-label="Add" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button><button class="gbtn" id="lang" aria-label="Language" data-la><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.3 2.4 3.5 5.2 3.5 8.5s-1.2 6.1-3.5 8.5c-2.3-2.4-3.5-5.2-3.5-8.5s1.2-6.1 3.5-8.5z"/></svg></button><button id="me" aria-label="Settings" data-la>XJ<img class="av" src="avatar.jpg?v=2" alt="" onerror="this.remove()"></button></header>
 
 <div id="mini" class="il-mini" hidden><div class="il-mini-c">
   <img class="il-mini-art" src="icon-180.png" width="40" height="40" alt="">
@@ -1417,6 +1424,35 @@ const FR = {
   'Tip: tap the globe to switch without opening this.': 'Astuce' + NB + ': touche le globe pour changer sans ouvrir ceci.',
   'Can’t translate this page right now.': 'Impossible de traduire cette page pour le moment.',
   'Try again': 'Réessayer',
+  'Details': 'Détails',
+  'Warn me on Today': 'M’avertir dans Aujourd’hui',
+  'Shows a problem row on Today when it’s down.': 'Affiche une ligne de problème dans Aujourd’hui quand il est en panne.',
+  'Shows a problem row on Today when Claude has an outage.': 'Affiche une ligne de problème dans Aujourd’hui quand Claude a une panne.',
+  'Response time': 'Temps de réponse',
+  '{n} ms': '{n} ms',
+  'Last checked': 'Dernière vérification',
+  'Runs on': 'Hébergé sur',
+  'Server': 'Serveur',
+  'Alerts': 'Alertes',
+  'Running': 'En marche',
+  'Can’t check': 'Impossible de vérifier',
+  'Anthropic’s public status for Claude.': 'Le statut public de Claude, par Anthropic.',
+  'Having problems': 'Problèmes en cours',
+  'Incidents': 'Incidents',
+  'Open status page': 'Ouvrir la page de statut',
+  'Nothing scheduled': 'Rien de prévu',
+  'Notifications are off. Allow them in Settings > Hub.': 'Les notifications sont désactivées. Active-les dans Réglages > Hub.',
+  'Bin night, chores and tomorrow’s drive. The Hub plans them and your iPhone sends them.': 'Soir des bacs, tâches et route de demain. Le Hub les planifie et ton iPhone les envoie.',
+  'Your home PC: files, apps, the 3D printer, power and media.': 'Ton PC à la maison : fichiers, applis, l’imprimante 3D, alimentation et médias.',
+  'Your Apple Calendar, the Daily Brief and this Hub.': 'Ton calendrier Apple, le brief quotidien et ce Hub.',
+  'Playback, playlists and song picks.': 'Lecture, listes de lecture et suggestions de chansons.',
+  'CAD documents and parts for 3D printing.': 'Documents CAO et pièces pour l’impression 3D.',
+  'Sleep, HRV, training readiness and activities.': 'Sommeil, VFC, état de préparation et activités.',
+  'Training plan, workouts and fitness.': 'Plan d’entraînement, séances et forme.',
+  'Your card and bank spending, read-only.': 'Tes dépenses de carte et de banque, en lecture seule.',
+  'Your PC, through Fly.io': 'Ton PC, via Fly.io',
+  'Fly.io (this server)': 'Fly.io (ce serveur)',
+  'Fly.io': 'Fly.io',
   // Settings and the Grouped redesign (Dec 13)
   'Settings': 'Réglages',
   'General': 'Général',
@@ -1606,11 +1642,16 @@ function shTo(to, v = 0, preset = SPR.ui, done) { shStop(); sh.sp = spring({from
 // reduced motion: no travel; the panel and its scrim fade (180 ms)
 function shFade(to, done) { shStop(); shSet(0); const a = +(shPanel.style.opacity || (to ? 0 : 1));
   sh.sp = spring({from: a, to, eps: .01, set: v => { shPanel.style.opacity = v; shEl.style.setProperty('--so', v); }, done: () => { sh.sp = null; done && done(); }}); }
+// Settings navigation: SHEET_TALL keeps the panel at full height (so a short sub-page doesn't shrink it and show Today
+// behind), SHEET_SUB gives the left button a back chevron and slides the content in from the right, SHEET_BACK from the
+// left. openSheet reads them once and resets them.
+let SHEET_TALL = false, SHEET_SUB = false, SHEET_BACK = false;
 function openSheet(title, html, {left = 'Close', right = '', onLeft = null, onRight = null, page = false} = {}) {
-  const el = shEl, panel = shPanel;
+  const el = shEl, panel = shPanel, dir = SHEET_SUB ? 1 : SHEET_BACK ? -1 : 0, sub = SHEET_SUB;
+  el.classList.toggle('tall', SHEET_TALL); el.classList.toggle('sub', sub); SHEET_TALL = SHEET_SUB = SHEET_BACK = false;
   el._re = SHEET_RE; SHEET_RE = null;   // how to reopen this sheet after a language switch (null: it stays as it is)
   const fresh = el.hidden || shPage() !== page;
-  $('#shT').textContent = title; $('#shL').setAttribute('aria-label', L(page && left === 'Close' ? 'Back' : left)); $('#shR').textContent = L(right);
+  $('#shT').textContent = title; $('#shL').setAttribute('aria-label', L((page || sub) && left === 'Close' ? 'Back' : left)); $('#shR').textContent = L(right);
   $('#shR').style.visibility = right ? 'visible' : 'hidden';
   $('#shR').className = 'pill' + (right === 'Save' ? ' pri' : '');
   sheet.onL = onLeft; sheet.onR = onRight;
@@ -1622,6 +1663,10 @@ function openSheet(title, html, {left = 'Close', right = '', onLeft = null, onRi
     else { shSet(shOff()); shTo(0); }
   } else if (sh.sp || sh.pos) {   // it was closing or being thrown: turn it round from where it is
     if (RM.matches) shFade(1); else { const r = shStop(); shTo(0, r.v); }
+  }
+  if (!fresh && dir && !RM.matches && b.animate) {   // Settings: a sub-page slides in, back slides the list back
+    const k = [{opacity: 0, transform: `translateX(${dir * 28}px)`}, {opacity: 1, transform: 'none'}];
+    b.animate(k, {duration: 280, easing: 'cubic-bezier(.2,.8,.2,1)'}); $('#shT').animate(k, {duration: 280, easing: 'cubic-bezier(.2,.8,.2,1)'});
   }
   return b;
 }
@@ -2402,8 +2447,8 @@ async function loadStatus(fresh) {
 }
 function sysProblems() {
   const st = S.status; if (!st) return null;
-  const down = ((st.connectors && st.connectors.items) || []).filter(c => !c.ok).length;
-  const cl = st.claude && st.claude.indicator && st.claude.indicator !== 'none' ? 1 : 0;
+  const down = ((st.connectors && st.connectors.items) || []).filter(c => !c.ok && !conMuted(c.name)).length;
+  const cl = st.claude && st.claude.indicator && st.claude.indicator !== 'none' && !conMuted('Claude') ? 1 : 0;
   return down + cl;
 }
 function sysRow() {   // only when a connector or Claude has a problem; everything else is in Settings
@@ -3892,6 +3937,92 @@ Object.assign(IC, {
   pc: SV('<rect x="3.5" y="4.5" width="17" height="11.5" rx="2"/><path d="M9 20h6M12 16v4"/>'),
   info: SV('<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.8h.01" stroke-width="2.2"/>'),
 });
+// ---------- Settings sub-pages: one connector, Claude, scheduled notifications
+let ST_Y = 0;   // Settings' scroll position, kept while a sub-page is open
+const conMuted = n => !!(LS.get('conMute', {}) || {})[n];
+const conMute = (n, off) => { const m = {...(LS.get('conMute', {}) || {})}; if (off) m[n] = true; else delete m[n]; LS.set('conMute', m); };
+const CON_INFO = {   // what each connector is for and where it runs (the server's CONNECTORS list in hub.py)
+  'PC': ['Your home PC: files, apps, the 3D printer, power and media.', 'Your PC, through Fly.io'],
+  'Calendar & Hub': ['Your Apple Calendar, the Daily Brief and this Hub.', 'Fly.io (this server)'],
+  'Spotify': ['Playback, playlists and song picks.', 'Fly.io'],
+  'Onshape': ['CAD documents and parts for 3D printing.', 'Fly.io'],
+  'Garmin': ['Sleep, HRV, training readiness and activities.', 'Fly.io'],
+  'Intervals.icu': ['Training plan, workouts and fitness.', 'Fly.io'],
+  'Plaid': ['Your card and bank spending, read-only.', 'Fly.io'],
+};
+const infoRow = (label, val, cls = '') => `<div class="cell"><div class="main"><div class="t">${label}</div></div><span class="x${cls}">${val}</span></div>`;
+const muteRow = n => `<label class="cell"><div class="main"><div class="t">${L('Warn me on Today')}</div></div><input type="checkbox" class="sw" id="stMute"${conMuted(n) ? '' : ' checked'} aria-label="${esc(L('Warn me on Today'))}"></label>`;
+function subWire(b, name, again) {   // the switch and the Check again button on a connector or Claude page
+  const m = b.querySelector('#stMute'); if (m) m.onchange = () => { conMute(name, !m.checked); hap('selection'); renderToday(); };
+  const a = b.querySelector('#stAgain'); if (a) a.onclick = async () => { a.querySelector('.t').textContent = L('Checking…'); await loadStatus(true); again(); };
+}
+function connectorSheet(name) {
+  const body = () => {
+    const st = S.status, cs = st && st.connectors, c = cs && !cs.error && (cs.items || []).find(x => x.name === name);
+    const [what, where] = CON_INFO[name] || ['', ''];
+    const state = !c ? `<i class="sdot wait"></i> ${L('Checking…')}` : `<i class="sdot${c.ok ? '' : ' bad'}"></i> ${esc(c.ok ? L('Connected') : c.detail || L('Down'))}`;
+    return `<div class="st"><div class="group"><div class="st-me">${sIco('var(--gray)', IC.plug).replace('class="sico"', 'class="sico big"')}<div><div class="t">${esc(name)}</div><div class="m">${state}</div></div></div></div>`
+      + (what ? `<p class="foot" style="margin-top:-6px">${L(what)}</p>` : '')
+      + shSec(L('Details')) + '<div class="group">'
+      + infoRow(L('Status'), c ? esc(c.ok ? L('Running') : c.detail || L('Down')) : '—', c && !c.ok ? ' bad' : '')
+      + (c && Number.isFinite(c.ms) ? infoRow(L('Response time'), L('{n} ms', {n: c.ms}), ' num') : '')
+      + infoRow(L('Last checked'), cs && cs.checked ? hhmm(new Date(cs.checked)) : '—', ' num')
+      + (where ? infoRow(L('Runs on'), L(where)) : '') + (c && c.host ? infoRow(L('Server'), esc(c.host.split('.')[0])) : '')
+      + '</div>' + shSec(L('Alerts')) + `<div class="group">${muteRow(name)}</div>`
+      + `<p class="foot">${L('Shows a problem row on Today when it’s down.')}</p>`
+      + `<div class="group"><button class="cell" id="stAgain"><div class="main"><div class="t acc">${L('Check again')}</div></div></button></div>`
+      + `<p class="foot">${L('A connector that answers can still need signing in again in Claude.')}</p></div>`;
+  };
+  SHEET_RE = () => connectorSheet(name);
+  const b = openSheet(name, body()), again = () => { if ($('#shT').textContent !== name) return; b.innerHTML = body(); subWire(b, name, again); };
+  subWire(b, name, again);
+  if (!S.status) loadStatus(false).then(again);
+}
+function claudeSheet() {
+  const body = () => {
+    const cl = (S.status && S.status.claude) || null, bad = cl && cl.indicator && cl.indicator !== 'none';
+    const state = !cl ? `<i class="sdot wait"></i> ${L('Checking…')}` : cl.error ? `<i class="sdot bad"></i> ${L('Can’t check')}`
+      : `<i class="sdot${bad ? ' bad' : ''}"></i> ${esc(bad ? cl.description || L(STATUS_WORD[cl.indicator] || 'Minor problems') : L('All systems running'))}`;
+    const comps = (cl && cl.components || []).map(c => infoRow(esc(c.name), esc(String(c.status || '').replace(/_/g, ' ')), ' bad')).join('');
+    const incs = (cl && cl.incidents || []).map(i => `<a class="cell" href="${esc(i.url || 'https://status.claude.com')}" target="_blank" rel="noopener"><div class="main"><div class="t">${esc(i.name)}</div><div class="m">${esc(String(i.status || '').replace(/_/g, ' '))}${i.updated ? ' · ' + hhmm(new Date(i.updated)) : ''}</div></div>${IC.chev}</a>`).join('');
+    return `<div class="st"><div class="group"><div class="st-me">${sIco('var(--orange)', IC.spark).replace('class="sico"', 'class="sico big"')}<div><div class="t">Claude</div><div class="m">${state}</div></div></div></div>`
+      + `<p class="foot" style="margin-top:-6px">${L('Anthropic’s public status for Claude.')}</p>`
+      + (comps ? shSec(L('Having problems')) + `<div class="group">${comps}</div>` : '')
+      + (incs ? shSec(L('Incidents')) + `<div class="group">${incs}</div>` : '')
+      + shSec(L('Details')) + '<div class="group">' + infoRow(L('Last checked'), cl && cl.checked ? hhmm(new Date(cl.checked)) : '—', ' num')
+      + `<a class="cell" href="https://status.claude.com" target="_blank" rel="noopener"><div class="main"><div class="t acc">${L('Open status page')}</div></div>${IC.chev}</a></div>`
+      + shSec(L('Alerts')) + `<div class="group">${muteRow('Claude')}</div><p class="foot">${L('Shows a problem row on Today when Claude has an outage.')}</p>`
+      + `<div class="group"><button class="cell" id="stAgain"><div class="main"><div class="t acc">${L('Check again')}</div></div></button></div></div>`;
+  };
+  SHEET_RE = claudeSheet;
+  const b = openSheet('Claude', body()), again = () => { if ($('#shT').textContent !== 'Claude') return; b.innerHTML = body(); subWire(b, 'Claude', again); };
+  subWire(b, 'Claude', again);
+  if (!S.status) loadStatus(false).then(again);
+}
+// the alerts your iPhone has lined up: the server's plan (bins, chores, tomorrow's drive: what the app schedules),
+// minus bins ticked out on this phone; the page's own plan if the server can't answer
+function notifSheet() {
+  const title = L('Notifications');
+  const body = () => {
+    if (!ntOk(NOTIFY)) return `<div class="empty">${L('Notifications are off. Allow them in Settings > Hub.')}</div>`;
+    const d = S.nplan; if (d === undefined) return `<div class="empty">${L('Checking…')}</div>`;
+    const skip = new Set(binOut().map(x => 'bin:' + x)), now = new Date();
+    const items = ((d && d.items) || notifyPlan(S.today || {}, now)).filter(x => x && x.at && !skip.has(x.id) && new Date(x.at) > now)
+      .sort((a, b) => new Date(a.at) - new Date(b.at));
+    if (!items.length) return `<div class="empty">${L('Nothing scheduled')}</div>`;
+    const kind = id => String(id).startsWith('bin:') ? ['var(--green)', IC.bin] : String(id).startsWith('ch:') ? ['var(--accent)', IC.check] : ['var(--orange)', IC.car];
+    const days = {}; for (const x of items) { const at = new Date(x.at), k = iso(at); (days[k] || (days[k] = [])).push(x); }
+    return '<div class="st">' + Object.entries(days).map(([k, xs]) => {
+      const day = fromIso(k), lbl = k === iso(now) ? L('Today') : k === iso(addDays(now, 1)) ? L('Tomorrow') : dayLabel(day);
+      return shSec(lbl) + '<div class="group">' + xs.map(x => { const [c, ic] = kind(x.id);
+        return `<div class="cell">${sIco(c, ic)}<div class="main"><div class="t">${esc(x.title || '')}</div>${x.body ? `<div class="m">${esc(x.body)}</div>` : ''}</div><span class="nt-t">${hhmm(new Date(x.at))}</span></div>`; }).join('') + '</div>';
+    }).join('') + `<p class="foot">${L('Bin night, chores and tomorrow’s drive. The Hub plans them and your iPhone sends them.')}</p></div>`;
+  };
+  SHEET_RE = notifSheet;
+  const b = openSheet(title, body());
+  if (ntOk(NOTIFY)) api('notify-plan').then(d => { S.nplan = d && Array.isArray(d.items) ? d : null; }).catch(() => { S.nplan = null; })
+    .finally(() => { if ($('#shT').textContent === title) b.innerHTML = body(); });
+}
 const sIco = (c, svg) => `<span class="sico" style="--c:${c}">${svg}</span>`;
 const sTog = (k, c, svg, label, on) => `<label class="cell">${sIco(c, svg)}<div class="main"><div class="t">${label}</div></div><input type="checkbox" class="sw" data-set="${k}"${on ? ' checked' : ''} aria-label="${esc(label)}"></label>`;
 const sLink = (id, c, svg, label, val = '') => `<button class="cell" id="${id}">${sIco(c, svg)}<div class="main"><div class="t">${label}</div></div>${val ? `<span class="x">${val}</span>` : ''}${IC.chev}</button>`;
@@ -3900,7 +4031,7 @@ const shSec = t => `<div class="sec-h"><h2>${t}</h2></div>`;
 function settingsSheet() {
   const body = () => {
     const n = sysProblems(), st = S.status, cl = S.changelog, e0 = clOk(cl) && cl.entries[0], d0 = e0 && clDate(e0.date);
-    const me = `<div class="group"><div class="st-me"><span class="st-av">XJ<img class="av" src="avatar.jpg" alt="" onerror="this.remove()"></span><div><div class="t">Xavier Jobin</div><div class="m"><i class="sdot${n === null ? ' wait' : n ? ' bad' : ''}"></i>${
+    const me = `<div class="group"><div class="st-me"><span class="st-av">XJ<img class="av" src="avatar.jpg?v=2" alt="" onerror="this.remove()"></span><div><div class="t">Xavier Jobin</div><div class="m"><i class="sdot${n === null ? ' wait' : n ? ' bad' : ''}"></i>${
       n === null ? L('Checking…') : n ? L(n > 1 ? '{n} problems' : '{n} problem', {n}) : L('Everything is connected')}</div></div></div></div>`;
     const general = shSec(L('General')) + `<div class="group"><div class="cell">${sIco('var(--accent)', IC.half)}<div class="main"><div class="t">${L('Appearance')}</div></div></div>`
       + sSeg('stTheme', themeNow(), [['system', L('System')], ['dark', L('Dark')], ['light', L('Light')]])
@@ -3919,18 +4050,24 @@ function settingsSheet() {
       + `<div class="cell">${sIco('var(--purple)', IC.vol)}<div class="main"><div class="t">${L('Volume boost')}</div></div></div>`
       + sSeg('stBoost', boostLv(), [[0, L('Off')], [1, L('Loud')], [2, L('Max')]]) + '</div>'
       + `<p class="foot">${L('Max is for weak speakers and can crackle.')}</p>`;
-    const notif = NATIVE && NOTIFY ? shSec(L('Notifications')) + notifyRow().replace('<div class="group">', '<div class="group">').replace(/<div class="cell">|<button class="cell" id="stNotify">/, m => m + sIco('var(--red)', IC.bell)) : '';
+    const notif = NATIVE && NOTIFY ? shSec(L('Notifications')) + '<div class="group">' + (NOTIFY === 'notDetermined'
+      ? `<button class="cell" id="stNotify">${sIco('var(--red)', IC.bell)}<div class="main"><div class="t">${L('Notifications')}</div></div><span class="x">${L('Tap to allow')}</span>${IC.chev}</button>`
+      : sLink('stNotif', 'var(--red)', IC.bell, L('Notifications'), esc(ntOk(NOTIFY) ? L('On') + (NOTIFY_N !== null ? L(' · {n} scheduled', {n: NOTIFY_N}) : '') : L('Off')))) + '</div>' : '';
     const items = (st && st.connectors && !st.connectors.error && st.connectors.items) || [], clI = st && st.claude && st.claude.indicator;
     const conRows = !st ? `<div class="cell">${sIco('var(--gray)', IC.plug)}<div class="main"><div class="t">${L('Checking…')}</div></div></div>`
-      : items.map(c => `<button class="cell" data-st="1">${sIco('var(--gray)', IC.plug)}<div class="main"><div class="t">${esc(c.name)}</div></div><span class="x"><i class="sdot${c.ok ? '' : ' bad'}"></i> ${esc(c.ok ? L('Connected') : c.detail || L('Down'))}</span>${IC.chev}</button>`).join('')
-        + `<button class="cell" data-st="1">${sIco('var(--orange)', IC.spark)}<div class="main"><div class="t">Claude</div></div><span class="x"><i class="sdot${clI && clI !== 'none' ? ' bad' : ''}"></i> ${esc(!clI ? '' : clI === 'none' ? L('All good') : L(STATUS_WORD[clI] || 'Minor problems'))}</span>${IC.chev}</button>`;
+      : items.map(c => `<button class="cell" data-con="${esc(c.name)}">${sIco('var(--gray)', IC.plug)}<div class="main"><div class="t">${esc(c.name)}</div></div><span class="x"><i class="sdot${c.ok ? '' : ' bad'}"></i> ${esc(c.ok ? L('Connected') : c.detail || L('Down'))}</span>${IC.chev}</button>`).join('')
+        + `<button class="cell" data-con="Claude">${sIco('var(--orange)', IC.spark)}<div class="main"><div class="t">Claude</div></div><span class="x"><i class="sdot${clI && clI !== 'none' ? ' bad' : ''}"></i> ${esc(!clI ? '' : clI === 'none' ? L('All good') : L(STATUS_WORD[clI] || 'Minor problems'))}</span>${IC.chev}</button>`;
     const conns = shSec(L('Connections')) + `<div class="group">${conRows}${NATIVE ? sLink('stRemote', 'var(--accent)', IC.pc, L('PC Remote')) : ''}</div>`;
     const about = shSec(L('About')) + `<div class="group">${sLink('stNew', 'var(--accent)', IC.spark, L(WN_TITLE))}`
       + `<div class="cell">${sIco('var(--gray)', IC.info)}<div class="main"><div class="t">${L('Last update')}</div></div><span class="x num">${d0 ? esc(mdDay(d0)) : '—'}</span></div></div>`
       + `<p class="foot">${L('Settings are kept on this iPhone. Nothing here changes your calendar.')}</p>`;
     return `<div class="st">${me}${general}${today}${brief}${notif}${conns}${about}</div>`;
   };
-  const back = () => settingsSheet();
+  const back = () => { SHEET_BACK = true; settingsSheet(); };
+  const sub = fn => {   // open a sub-page inside Settings: full height, back chevron, and back returns here
+    ST_Y = b.scrollTop; SHEET_TALL = SHEET_SUB = true; fn(); sheet.onL = back;
+    const re = shEl._re; if (re) shEl._re = function again() { SHEET_TALL = SHEET_SUB = true; re(); sheet.onL = back; shEl._re = again; };
+  };
   const wire = b => {
     const seg = (id, fn) => { const g = b.querySelector('#' + id); if (g) g.querySelectorAll('button').forEach(x => x.onclick = () => {
       if (x.classList.contains('on')) return; g.querySelectorAll('button').forEach(y => { y.classList.toggle('on', y === x); y.setAttribute('aria-checked', String(y === x)); }); hap('selection'); fn(x.dataset.v); }); };
@@ -3939,14 +4076,15 @@ function settingsSheet() {
     seg('stBoost', v => { const prev = boostLv(), lv = +v; LS.set('boost', lv); showBoost(); switchBoost(lv, prev); });
     b.querySelectorAll('input[data-set]').forEach(x => x.onchange = () => { setPut(x.dataset.set, x.checked); hap('selection'); renderToday(); });
     const hp = b.querySelector('#stHap'); if (hp) hp.onchange = () => { LS.set('haptics', hp.checked); hap('selection'); };
-    const go = (sel, fn) => { const x = b.querySelector(sel); if (x) x.onclick = () => { fn(); sheet.onL = back; }; };
-    go('#stLang', languageSheet); go('#stDone', doneSheet); go('#stNew', whatsNewSheet);
-    b.querySelectorAll('[data-st]').forEach(x => x.onclick = () => { statusSheet(); sheet.onL = back; });
+    const go = (sel, fn) => { const x = b.querySelector(sel); if (x) x.onclick = () => { hap('light'); sub(fn); }; };
+    go('#stLang', languageSheet); go('#stDone', doneSheet); go('#stNew', whatsNewSheet); go('#stNotif', notifSheet);
+    b.querySelectorAll('[data-con]').forEach(x => x.onclick = () => { hap('light'); const n = x.dataset.con; sub(n === 'Claude' ? claudeSheet : () => connectorSheet(n)); });
     const k = b.querySelector('#stNotify'); if (k) k.onclick = () => askNotify();
     const r = b.querySelector('#stRemote'); if (r) r.onclick = () => { try { native('remote.open').catch(() => {}); } catch (e) {} };
   };
-  SHEET_RE = settingsSheet;
-  const b = openSheet(L('Settings'), body());
+  SHEET_RE = settingsSheet; SHEET_TALL = true;
+  const backed = SHEET_BACK, b = openSheet(L('Settings'), body());
+  if (backed) b.scrollTop = ST_Y;
   window._setBody = () => { if ($('#sheet').hidden || $('#shT').textContent !== L('Settings')) { window._setBody = null; return; } const y = b.scrollTop; b.innerHTML = body(); b.scrollTop = y; wire(b); };
   wire(b);
   if (!S.status) loadStatus(false);
