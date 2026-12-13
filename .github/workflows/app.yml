@@ -8,6 +8,7 @@ name: Hub app
 #    and shows up in TestFlight on Xavier's iPhone. Until then it skips itself.
 #  The app embeds the HubWidgets extension (Hub.app/PlugIns/HubWidgets.appex); build and
 #  testflight fail if it is missing.
+#  A scheduled run on the 1st of each month uploads a fresh TestFlight build (builds expire after 90 days).
 #  A manual run (workflow_dispatch) on a test/ branch also runs build (no release) and
 #  testflight as a signing dry run: it archives and exports a signed .ipa but does not upload.
 on:
@@ -15,12 +16,26 @@ on:
     branches: [main, "test/**"]   # test/ branches run only the simulator test
     paths-ignore: ["**.md"]
   workflow_dispatch:
+  schedule:
+    # Monthly fresh TestFlight build (each build expires after 90 days), 1st of the month ~9-10 AM Toronto
+    - cron: "17 14 1 * *"
 
 permissions:
   contents: write
   statuses: write   # each simulator case posts its result as a commit status (sim/<case>)
+  actions: write    # keepalive: GitHub turns off schedules in a public repo after 60 days with no commits
 
 jobs:
+  keepalive:
+    # Re-enabling the workflow resets GitHub's 60-day timer, so the monthly build keeps running
+    # even when the app goes months without a change.
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    steps:
+      - run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/app.yml/enable"
+        env:
+          GH_TOKEN: ${{ github.token }}
+
   build:
     if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
     runs-on: macos-15
