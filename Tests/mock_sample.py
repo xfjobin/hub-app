@@ -65,8 +65,13 @@ def weather(d0: date) -> dict:
                      "snow": snow, "sunrise": f"{d.isoformat()}T07:2{i % 4}", "sunset": f"{d.isoformat()}T16:0{i % 6}",
                      "daylight": 31560 - i * 40, "gust": gust})
     y = dict(days[2], date=(d0 - timedelta(days=1)).isoformat())
+    now = datetime.now().replace(minute=0, second=0, microsecond=0)   # the next 12 hours (the strip on Today)
+    temps, codes = [-14, -14, -13, -12, -11, -10, -10, -9, -10, -11, -12, -13], [71, 71, 73, 73, 3, 3, 2, 2, 3, 71, 71, 71]
+    hours = [{"t": (now + timedelta(hours=i)).strftime("%Y-%m-%dT%H:%M"), "temp": temps[i], "code": codes[i],
+              "pop": [60, 70, 80, 60, 30, 20, 10, 0, 10, 40, 50, 60][i], "day": 7 <= (now + timedelta(hours=i)).hour < 16}
+             for i in range(12)]
     return {"now": {"temp": -14.3, "feels": -22.1, "code": 71, "wind": 17, "gust": 38, "day": False},
-            "yesterday": y, "days": days}
+            "yesterday": y, "days": days, "hours": hours}
 
 
 def events(d0: date) -> list:

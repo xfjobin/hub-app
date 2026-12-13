@@ -8,68 +8,73 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
-<meta name="theme-color" content="#F4F5F8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#F2F2F7" media="(prefers-color-scheme: light)">
 <meta name="color-scheme" content="light dark">
+<script>/* Settings > Appearance: System (follows the iPhone), Dark or Light; set before first paint so nothing flashes */(function(){var t="system";try{t=JSON.parse(localStorage.getItem("theme"))||"system"}catch(e){}var r=document.documentElement,l=t==="light"||(t!=="dark"&&matchMedia("(prefers-color-scheme: light)").matches);r.classList.toggle("light",l);r.dataset.theme=t})()</script>
 <meta name="referrer" content="no-referrer">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-180.png">
 <title>Hub</title>
 <style>
-/* ===== Hub design system: "Cobalt" (electric blue on true black). Tokens: roadmap/DESIGN.md ===== */
+/* ===== Hub design system: "Grouped" (Dec 13): Apple-style grouped surfaces on true black, colour only where it means
+   something: blue taps and selection, red overdue, orange warnings, green done and online, purple the Brief, cyan weather.
+   Tokens: roadmap/DESIGN.md. Light is html.light (Settings > Appearance: System follows the iPhone, or Dark / Light). ===== */
 :root{
-  color-scheme:light dark;
-  --bg:#000; --c1:#131418; --c2:#1E2026; --c3:#2B2E35; --sheet:#191A1F;
-  --fill:rgba(225,232,255,.08); --fill2:rgba(225,232,255,.14);
-  --tx:#EEF0F5; --tx2:#C8CBD3; --mu:#9A9EA9; --dim:#646873;
-  --sep:rgba(225,232,255,.10); --rule:rgba(225,232,255,.19);
-  --accent:#3D7BFF; --accent-tx:#4D86FF; --accent-ink:#FFFFFF; --accent-wash:rgba(61,123,255,.16);
-  --link:#4D86FF;
-  --red:#FF5257; --on-red:#1C0402; --red-wash:rgba(255,82,87,.15);
-  --orange:#FF8A3D; --green:#3DD68C;
-  --cap-said:var(--tx); --cap-cur:var(--mu); --cap-past:#767A85; --cap-next:#61656F;
+  color-scheme:dark;
+  --bg:#000; --c1:#1C1C1E; --c2:#2C2C2E; --c3:#3A3A3C; --sheet:#1C1C1E;
+  --fill:rgba(120,120,128,.24); --fill2:rgba(120,120,128,.36);
+  --tx:#F5F5F7; --tx2:#D1D1D6; --mu:#98989F; --dim:#636366;
+  --sep:rgba(84,84,88,.6); --rule:rgba(84,84,88,.9);
+  --accent:#0A84FF; --accent-tx:#3E9BFF; --accent-ink:#FFFFFF; --accent-wash:rgba(10,132,255,.18);
+  --link:#3E9BFF;
+  --red:#FF453A; --on-red:#FFFFFF; --red-wash:rgba(255,69,58,.18);
+  --orange:#FF9F0A; --green:#30D158; --gray:#8E8E93; --cyan:#64D2FF;
+  --purple:#BF5AF2; --purple-tx:#CF84FF; --purple-wash:rgba(191,90,242,.18);
+  --sky:linear-gradient(180deg,#1E2B3E 0%,#0F151E 58%,#000 100%);
+  --cap-said:var(--tx); --cap-cur:var(--mu); --cap-past:#76767C; --cap-next:#5E5E64;
   /* chrome material: translucent, a hairline edge, and a brighter top edge where light catches it */
-  --chrome:rgba(19,20,24,.72); --chrome-edge:rgba(225,232,255,.10); --chrome-hi:rgba(255,255,255,.14); --edge-w:.5px;
+  --chrome:rgba(30,30,32,.74); --chrome-edge:rgba(255,255,255,.10); --chrome-hi:rgba(255,255,255,.14); --edge-w:.5px;
   --blur:blur(24px) saturate(180%);
   --lift:0 12px 32px rgba(0,0,0,.62); --scrim:rgba(0,0,0,.6);
-  --art:#16171C;
-  /* radius scale: 8 controls, 10 segmented track, 12 cards and full-width buttons, 14 mini player and floating
-     chips, 18 tab bar, 22 sheets; icon-only buttons are round */
-  --r:12px; --r-s:8px; --r-seg:10px; --r-chrome:18px; --r-mini:14px; --r-sheet:22px;
+  --art:#1C1C1E;
+  /* radius scale: 10 controls, 9 segmented track, 16 cards, tiles and full-width buttons, 18 mini player and floating
+     chips, 32 the capsule tab bar, 28 sheets; icon-only buttons are round */
+  --r:16px; --r-s:10px; --r-seg:9px; --r-chrome:32px; --r-mini:18px; --r-sheet:28px;
   --edge:20px;
   --st:env(safe-area-inset-top,0px); --sb:env(safe-area-inset-bottom,0px);
-  --tabh:60px; --tabb:max(calc(var(--sb) - 12px),14px);
+  --tabh:64px; --tabb:max(calc(var(--sb) - 12px),14px);
   --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,monospace;
   --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display",system-ui,sans-serif;
   --spring:cubic-bezier(.32,.72,0,1); --ease-out:cubic-bezier(.2,.8,.2,1); --t-press:100ms; --t-state:200ms; --t-move:380ms;
-  /* list geometry: row padding, time column, text edge (time 52 + 4 + bar 3 + 12) */
-  --rp:12px; --tmw:3.06rem; --te:calc(var(--rp) + var(--tmw) + 19px);
-  --cardline:none; --knob:#EEF0F5;
+  /* list geometry: row padding, time column, text edge (time 52 + 4 + bar 4 + 12) */
+  --rp:12px; --tmw:3.06rem; --te:calc(var(--rp) + var(--tmw) + 20px);
+  --cardline:none; --knob:#FFFFFF;
 }
-@media (prefers-color-scheme:light){:root{
-  --bg:#F4F5F8; --c1:#FFFFFF; --c2:#EDEFF3; --c3:#E0E3E9; --sheet:#FFFFFF;
-  --fill:rgba(16,24,48,.05); --fill2:rgba(16,24,48,.10);
-  --tx:#101218; --tx2:#343844; --mu:#5C6170; --dim:#A0A4AF;
-  --sep:rgba(16,24,48,.10); --rule:rgba(16,24,48,.20);
-  --accent:#2563F0; --accent-tx:#1D5EEB; --accent-ink:#FFFFFF; --accent-wash:rgba(37,99,240,.11);
-  --link:#1D5EEB;
-  --red:#C8261B; --on-red:#FFFFFF; --red-wash:rgba(200,38,27,.10);
-  --orange:#B4430A; --green:#117A45;
-  --cap-past:#747985; --cap-next:#858995;
-  --chrome:rgba(250,251,253,.78); --chrome-edge:rgba(16,24,48,.10); --chrome-hi:rgba(255,255,255,.6);
-  --lift:0 10px 28px rgba(20,32,70,.13),0 1px 2px rgba(20,32,70,.08); --scrim:rgba(16,18,24,.32);
-  --cardline:inset 0 0 0 .5px rgba(16,24,48,.10); --knob:#FFFFFF;
-}}
+html.light{
+  color-scheme:light;
+  --bg:#F2F2F7; --c1:#FFFFFF; --c2:#E9E9EE; --c3:#DCDCE1; --sheet:#F2F2F7;
+  --fill:rgba(118,118,128,.12); --fill2:rgba(118,118,128,.2);
+  --tx:#111114; --tx2:#3A3A3F; --mu:#6C6C72; --dim:#AEAEB2;
+  --sep:rgba(60,60,67,.2); --rule:rgba(60,60,67,.32);
+  --accent:#007AFF; --accent-tx:#0068DB; --accent-ink:#FFFFFF; --accent-wash:rgba(0,122,255,.12);
+  --link:#0068DB;
+  --red:#E0342B; --on-red:#FFFFFF; --red-wash:rgba(224,52,43,.10);
+  --orange:#C46A00; --green:#1E9E48; --gray:#8E8E93; --cyan:#0E8FC0;
+  --purple:#9B3FD1; --purple-tx:#8A2FC2; --purple-wash:rgba(155,63,209,.12);
+  --sky:linear-gradient(180deg,#C6D6EA 0%,#DFE7F1 58%,#F2F2F7 100%);
+  --cap-past:#76767C; --cap-next:#8E8E93;
+  --chrome:rgba(250,250,252,.8); --chrome-edge:rgba(0,0,0,.08); --chrome-hi:rgba(255,255,255,.7);
+  --lift:0 10px 28px rgba(0,0,0,.12),0 1px 2px rgba(0,0,0,.06); --scrim:rgba(0,0,0,.3);
+  --art:#E9E9EE; --cardline:none; --knob:#FFFFFF;
+}
 /* accessibility settings: solid chrome without blur; more contrast = stronger hairlines, lighter meta text, a ruled edge on chrome */
 @media (prefers-contrast:more){:root{
-  --sep:rgba(225,232,255,.32); --rule:rgba(225,232,255,.45); --mu:#C8CBD3; --chrome-edge:var(--rule); --edge-w:1px;
-  --cap-past:#9A9EA9; --cap-next:#8A8E99; --chrome:rgba(19,20,24,.92)}}
-@media (prefers-contrast:more) and (prefers-color-scheme:light){:root{
-  --sep:rgba(16,24,48,.32); --rule:rgba(16,24,48,.45); --mu:#343844;
-  --cap-past:#5C6170; --cap-next:#6B707D; --chrome:rgba(250,251,253,.94)}}
+  --sep:rgba(120,120,128,.6); --rule:rgba(120,120,128,.8); --mu:#C7C7CC; --chrome-edge:var(--rule); --edge-w:1px;
+  --cap-past:#98989F; --cap-next:#8E8E93; --chrome:rgba(30,30,32,.92)}
+  html.light{--sep:rgba(60,60,67,.36); --rule:rgba(60,60,67,.5); --mu:#3A3A3F; --cap-past:#5E5E64; --cap-next:#6C6C72; --chrome:rgba(250,250,252,.94)}}
 /* reduced transparency last: solid chrome wins over the contrast blocks' translucent chrome */
-@media (prefers-reduced-transparency:reduce){:root{--chrome:#131418; --blur:none}}
-@media (prefers-reduced-transparency:reduce) and (prefers-color-scheme:light){:root{--chrome:#FAFBFD}}
+@media (prefers-reduced-transparency:reduce){:root{--chrome:#1C1C1E; --blur:none} html.light{--chrome:#FAFAFC}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{font-size:17px}
 @supports (font:-apple-system-body){html{font:-apple-system-body}}
@@ -220,7 +225,6 @@ nav#tabs button.unread::after{content:"";position:absolute;top:calc(50% - 18px -
 .pbtn,#play{border-radius:50%;display:grid;place-items:center;flex:none;color:var(--accent-tx);background:var(--accent-wash);box-shadow:inset 0 0 0 1.5px var(--accent);transition:transform var(--t-press) var(--spring),background var(--t-state) var(--ease-out)}
 .pbtn{width:48px;height:48px}
 .pbtn svg{width:20px;height:20px}
-@media (prefers-color-scheme:light){.pbtn,#play{background:var(--accent);color:var(--accent-ink);box-shadow:0 2px 8px rgba(37,99,240,.28)}}
 .dayh{font-size:.76rem;font-weight:600;color:var(--mu);padding:12px 16px 2px}
 /* event row: strict time column, calendar bar, title */
 .ev{display:flex;padding:11px var(--rp) 11px var(--rp);align-items:stretch;position:relative;min-height:58px}
@@ -229,7 +233,7 @@ nav#tabs button.unread::after{content:"";position:absolute;top:calc(50% - 18px -
 .ev .tm small{display:block;color:var(--mu);font-weight:400;font-size:.8rem}
 .ev .tm.ad{font-family:var(--sans);font-size:.76rem;letter-spacing:0;padding-top:3px}
 .ev .bar{width:3px;border-radius:2px;flex:none;margin:0 12px 0 4px}
-@media (prefers-color-scheme:light){.ev .bar{filter:brightness(.9) saturate(1.15)}}
+html.light .ev .bar{filter:brightness(.9) saturate(1.15)}
 .ev .main{flex:1;min-width:0}
 .ev .t{font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .ev .m{color:var(--mu);font-size:.88rem;line-height:1.35;margin-top:2px}
@@ -292,7 +296,7 @@ nav#tabs button.unread::after{content:"";position:absolute;top:calc(50% - 18px -
 .fo .ck{width:26px;height:26px;margin:0 calc(var(--tmw) / 2 + 6px) 0 calc(var(--tmw) / 2 - 13px)}.fo .ck svg{width:15px;height:15px}
 .fo.red .ic{background:var(--red-wash);color:var(--red)}
 .fo.red .ic svg{width:18px;height:18px}
-@media (prefers-color-scheme:light){.fo.red .ic{background:var(--red);color:var(--on-red)}}
+html.light .fo.red .ic{background:var(--red);color:var(--on-red)}
 .fo .main{flex:1;min-width:0;display:block}
 .fo .t{font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .fo .m{display:block;font-size:.88rem;line-height:1.35;margin-top:2px;color:var(--mu)}
@@ -350,7 +354,7 @@ nav#tabs button.unread::after{content:"";position:absolute;top:calc(50% - 18px -
 .wd.none .w>svg,.wd.none .w b{color:var(--mu)}
 .wd.late .wd-h .l b{color:var(--red)}
 .badge{min-width:22px;height:22px;border-radius:11px;padding:0 7px;background:var(--red-wash);color:var(--red);font-size:.76rem;font-weight:700;line-height:22px;text-align:center;flex:none}
-@media (prefers-color-scheme:light){.badge{background:var(--red);color:var(--on-red)}}
+html.light .badge{background:var(--red);color:var(--on-red)}
 .wd.late .wd-h{justify-content:flex-start;gap:10px}
 .ev.past{opacity:.45}
 .wd .foot{padding-left:4px}
@@ -426,7 +430,6 @@ body[data-tab=news].stuck #bar::before{bottom:0;-webkit-mask-image:none;mask-ima
   font-size:1rem;font-weight:600;color:var(--accent-tx);background:var(--accent-wash);box-shadow:inset 0 0 0 1.5px var(--accent);font-variant-numeric:tabular-nums;transition:transform var(--t-press) var(--spring),background var(--t-state) var(--ease-out)}
 .sh-play svg{width:18px;height:18px;flex:none}
 .sh-play .x{font-weight:500;opacity:.85}
-@media (prefers-color-scheme:light){.sh-play{background:var(--accent);color:var(--accent-ink);box-shadow:0 2px 8px rgba(37,99,240,.28)}}
 .sh-k{font-size:.8rem;line-height:1.3;font-weight:600;letter-spacing:.01em;color:var(--mu);font-variant-numeric:tabular-nums}
 .sh-t{font-size:1.18rem;line-height:1.3;font-weight:700;letter-spacing:-.01em;margin-top:3px;text-wrap:balance}
 .sh-d{margin:6px 0 0;color:var(--tx2);font-size:.94rem;line-height:1.45;text-wrap:pretty;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
@@ -556,7 +559,7 @@ body[data-tab=news].stuck #bar::before{bottom:0;-webkit-mask-image:none;mask-ima
 
 /* ---------- forms, groups inside sheets */
 .group{background:var(--c2);border-radius:var(--r);overflow:hidden;margin-bottom:22px}
-@media (prefers-color-scheme:light){.group{background:var(--bg);box-shadow:inset 0 0 0 .5px var(--sep)}}
+html.light .group{background:var(--c1)}
 .field{display:flex;align-items:center;gap:14px;min-height:50px;padding:0 16px;position:relative}
 .field label,.field .lb{flex:none;white-space:nowrap}
 .field .lb{flex:1}
@@ -568,7 +571,7 @@ input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and
 .seg button{flex:1;height:36px;border-radius:var(--r-s);font-size:.88rem;font-weight:500;color:var(--mu);position:relative;transition:background var(--t-state) var(--ease-out),color var(--t-state) var(--ease-out)}
 .seg button::after{content:"";position:absolute;inset:-4px 0}
 .seg button.on{background:var(--c3);color:var(--tx);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.25)}
-@media (prefers-color-scheme:light){.seg button.on{background:var(--c1);box-shadow:0 1px 3px rgba(16,24,48,.14)}}
+html.light .seg button.on{background:var(--c1);box-shadow:0 1px 3px rgba(0,0,0,.14)}
 .btn{display:grid;place-items:center;width:100%;height:50px;border-radius:var(--r);background:var(--fill);color:var(--tx);font-weight:600;text-align:center;transition:transform var(--t-press) var(--spring)}
 .btn.pri{background:var(--accent);color:var(--accent-ink)}
 .btn.bad{color:var(--red)}
@@ -801,6 +804,99 @@ main{overscroll-behavior-y:none}
 .il-e-knob{fill:var(--mu)}
 .il-e-acc{fill:var(--accent)}
 /* ===== il: INTEGRATE END ===== */
+/* ===== Grouped (Dec 13): the redesign's components. Last, so they win over the older rules above. ===== */
+/* section headers: bold, like Reminders and Weather; inside sheets they stay small grey labels */
+.sec-h{margin:30px 0 10px;scroll-margin-top:calc(var(--st) + 56px)}
+.sec-h h2{font-size:1.3rem;line-height:1.2;font-weight:700;letter-spacing:-.012em;color:var(--tx)}
+.sec-h .more{font-size:.88rem;font-weight:500;color:var(--mu)}
+.sec-h.key h2{color:var(--tx)} .sec-h.key .more{color:var(--mu)}
+#today .sec-h.first{margin-top:26px}
+.sh-body .sec-h{margin:22px 0 8px}
+.sh-body .sec-h h2{font-size:.8rem;line-height:1.3;font-weight:600;letter-spacing:.01em;color:var(--mu)}
+.lt .kick{font-weight:600;color:var(--tx2)}
+/* Today sits under a sky that fades into the page (it scrolls with the content) */
+body[data-tab=today] main{background:var(--sky) 0 0/100% 520px no-repeat local}
+#barT{left:104px;right:104px}
+/* the capsule tab bar: the selected tab sits in a pill that slides between tabs (--i) */
+nav#tabs{width:min(calc(100% - 28px),380px);border-radius:var(--r-chrome)}
+nav#tabs::before{top:6px;bottom:6px;height:auto;border-radius:26px;background:var(--fill);clip-path:none}
+nav#tabs button{font-size:.64rem;gap:2px}
+nav#tabs button svg{width:25px;height:25px}
+.il-mini{width:min(calc(100% - 28px),380px)}
+/* the avatar (Settings), right of the globe */
+#me{position:absolute;right:16px;top:calc(var(--st) + 4px);width:36px;height:36px;border-radius:50%;pointer-events:auto;display:grid;place-items:center;
+  background:linear-gradient(180deg,#A5A5AB,#6B6B72);color:#fff;font-size:.78rem;font-weight:600;letter-spacing:.02em;transition:transform var(--t-press) var(--spring)}
+#me::after{content:"";position:absolute;inset:-4px}
+#lang{right:60px}
+body[data-tab=notes] #me,body[data-tab=hours] #me{display:none}
+#me.pr{scale:.92}
+/* ticks: a grey ring that fills blue, like Reminders */
+.rem .o,.ck{border-width:1.8px}
+.ck{color:#fff}
+.ck.done{background:var(--accent);border-color:var(--accent)}
+input[type=checkbox]:checked{background:var(--accent);border-color:var(--accent)}
+input[type=checkbox]:checked::after{border-color:#fff}
+.ev .bar{width:4px}
+/* the weather at the top of Today: a big temperature, the day on the right */
+.hero{display:flex;align-items:flex-end;gap:12px;width:100%;text-align:left;padding:0 4px 18px;border-radius:var(--r)}
+.hero .temp{font-size:4rem;line-height:1;font-weight:200;letter-spacing:-.05em;flex:none;font-family:var(--sans)}
+.hero .temp .mn{margin-right:.02em}
+.hero .hc{flex:1;min-width:0;display:block;text-align:right;padding-bottom:5px}
+.hero .cond{display:flex;align-items:center;justify-content:flex-end;gap:6px;font-weight:600;font-size:1.06rem}
+.hero .cond svg{width:22px;height:22px;flex:none}
+.hero .hl{display:block;font-size:.88rem;color:var(--tx2);margin-top:3px}
+.hero .sub{display:block;font-size:.76rem;line-height:1.35;color:var(--mu);margin-top:2px}
+/* count tiles, like Reminders' smart lists */
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{display:grid;grid-template-columns:1fr auto;align-items:start;gap:8px;padding:10px 12px 11px;min-height:82px;background:var(--c1);border-radius:var(--r);text-align:left;box-shadow:var(--cardline);transition:background var(--t-press)}
+.tile .ti{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--c);color:#fff}
+.tile .ti svg{width:17px;height:17px}
+.tile b{font-size:1.6rem;line-height:30px;font-weight:700;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.tile .l{grid-column:1/-1;align-self:end;font-size:.88rem;line-height:1.2;font-weight:600;color:var(--mu)}
+.tile.zero b{color:var(--dim)}
+.tile.pr{background:var(--c2)}
+span.tile{display:block}
+/* the weather card: the next hours, then the drive */
+.wxcard{overflow:hidden}
+.hrs{display:flex;overflow-x:auto;scrollbar-width:none;padding:12px 6px 12px;-webkit-overflow-scrolling:touch}
+.hrs::-webkit-scrollbar{display:none}
+.hr{flex:1 0 50px;display:flex;flex-direction:column;align-items:center;gap:7px;font-variant-numeric:tabular-nums}
+.hr .h{font-size:.76rem;font-weight:600;color:var(--mu);white-space:nowrap}
+.hr:first-child .h{color:var(--tx)}
+.hr svg{width:24px;height:24px}
+.hr .p{font-size:.66rem;line-height:.8rem;height:.8rem;margin:-5px 0 -2px;font-weight:700;color:var(--cyan)}
+.hr b{font-size:.94rem;font-weight:600}
+.wxcard .drv{border-top:.5px solid var(--sep);border-radius:0;padding:12px 14px;min-height:48px}
+.wxcard .hrs+.drv{border-top:.5px solid var(--sep)}
+.wxcard>.drv:first-child{border-top:0}
+/* the Brief is purple wherever it shows: the card on Today, the show page, Now Playing, the mini player */
+.brief{border-radius:18px}
+.brief img{width:56px;height:56px;border-radius:12px}
+.brief .k{display:block;font-size:.76rem;line-height:1.3;font-weight:600;letter-spacing:.01em;color:var(--purple-tx);margin-bottom:1px}
+.pbtn,#play{background:var(--purple);color:#fff;box-shadow:none}
+.pbar i,.sh-pp .tr i,.il-mini-line{background:var(--purple)}
+.sh-play{background:var(--purple);color:#fff;box-shadow:none}
+.sh-pp,.il-mini-play{color:var(--purple-tx)}
+#seek{--tr:linear-gradient(90deg,var(--purple) var(--p,0%),var(--fill2) var(--p,0%))}
+#boost.on{background:var(--purple-wash);color:var(--purple-tx)}
+/* Settings: grouped rows with a coloured icon square, like the iPhone's Settings */
+.st .cell{min-height:46px;padding:8px 16px;gap:14px}
+.st .cell .main .t{font-weight:400}
+.st .cell .m{white-space:normal}
+.st .cell+.cell::before{left:59px}
+.st .x{color:var(--mu);font-size:.94rem}
+.st .x .sdot{margin-right:2px}
+.sico{width:29px;height:29px;border-radius:7px;display:grid;place-items:center;color:#fff;background:var(--c,var(--gray));flex:none}
+.sico svg{width:18px;height:18px}
+.st-me{display:flex;align-items:center;gap:14px;padding:14px 16px}
+.st-av{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(180deg,#A5A5AB,#6B6B72);color:#fff;font-size:1.35rem;font-weight:600;flex:none}
+.st-me .t{font-size:1.18rem;font-weight:600}
+.st-me .m{font-size:.82rem;color:var(--mu);display:flex;align-items:center;gap:6px;margin-top:3px}
+.sdot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);flex:none}
+.sdot.bad{background:var(--red)} .sdot.wait{background:var(--gray)}
+.st-seg{padding:2px 16px 12px}
+.st-seg .seg{margin:0}
+.st .foot{padding:8px 16px 0;margin:-14px 0 22px}
 </style>
 </head>
 <body data-tab="today">
@@ -849,7 +945,7 @@ main{overscroll-behavior-y:none}
     <audio id="audio" preload="auto" playsinline></audio>
 </div>
 
-<header id="bar"><div id="barT"></div><button class="gbtn" id="act" aria-label="Add" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button><button class="gbtn" id="lang" aria-label="Language" data-la><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.3 2.4 3.5 5.2 3.5 8.5s-1.2 6.1-3.5 8.5c-2.3-2.4-3.5-5.2-3.5-8.5s1.2-6.1 3.5-8.5z"/></svg></button></header>
+<header id="bar"><div id="barT"></div><button class="gbtn" id="act" aria-label="Add" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button><button class="gbtn" id="lang" aria-label="Language" data-la><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.3 2.4 3.5 5.2 3.5 8.5s-1.2 6.1-3.5 8.5c-2.3-2.4-3.5-5.2-3.5-8.5s1.2-6.1 3.5-8.5z"/></svg></button><button id="me" aria-label="Settings" data-la>XJ</button></header>
 
 <div id="mini" class="il-mini" hidden><div class="il-mini-c">
   <img class="il-mini-art" src="icon-180.png" width="40" height="40" alt="">
@@ -885,9 +981,9 @@ const ilEv = i => `<div class="ev il-row"><div class="tm">${ilB('86%')}<small>${
 const ilCard = rows => `<div class="card glist">${rows.join('')}</div>`;
 const ilSkel = {
   // Focus (its label is real: it never changes), the brief card, the weather line, one more section
-  today: () => `<div class="il-skel" data-at="${Date.now()}"><section><div class="sec-h first key il-keep"><h2>${L('Focus')}</h2></div>${ilCard([0, 1, 2, 3].map(ilFo))}</section>`
+  today: () => `<div class="il-skel" data-at="${Date.now()}"><div class="hero il-row"><span class="temp">${ilB('1.6em')}</span><span class="hc"><span class="cond">${ilB('5em')}</span><span class="hl">${ilB('8em')}</span></span></div>`
+    + `<div class="tiles il-row">${'<span class="tile"></span>'.repeat(4)}</div><section><div class="sec-h first key il-keep"><h2>${L('Focus')}</h2></div>${ilCard([0, 1, 2, 3].map(ilFo))}</section>`
     + `<div class="card brief il-row"><span class="il-tile"></span><div class="main"><div class="t">${ilB('58%')}</div><div class="m">${ilB('4.6em')}</div></div><span class="il-pb"></span></div>`
-    + `<div class="wxc il-row"><span class="temp">${ilB('72%')}</span><span class="main"><span class="cond">${ilB('6.5em')}</span><span class="sub">${ilB('74%')}</span></span></div>`
     + `<section><div class="sec-h il-row"><h2>${ilB('6.5em')}</h2></div>${ilCard([4, 5].map(ilEv))}</section></div>`,
   // heads: [{name:'Today', date:'Thu Dec 10', rows:4}, ...]: day names come from the clock, so they are real
   week: heads => `<div class="il-skel" data-at="${Date.now()}">${heads.map((h, d) => `<div class="wd"><div class="wd-h il-keep"><div class="l"><b>${h.name}</b><span>${h.date}</span></div><div class="w il-row">${ilB('5.4em')}</div></div>`
@@ -906,7 +1002,7 @@ const ilSkel = {
     : `<p class="il-row">${p.map(w => ilB(w + '%')).join('')}</p>`).join('')}</div>`,
 };
 // What resolves as one row in real content (outermost match only)
-const IL_ROWS = '.sh-pw,.sh-ep,.sec-h,.fo,.ev,.rem,.now,.brief,.wxc,.drv,.cell,.wd-h,.chl,.wwarn,.foot,.nchips,.nsec>h2,.nsec>.over,.story>*,.qa,.errl,.empty,#caps>p,#caps>h3';
+const IL_ROWS = '.hero,.tiles,.wxcard,.sh-pw,.sh-ep,.sec-h,.fo,.ev,.rem,.now,.brief,.wxc,.drv,.cell,.wd-h,.chl,.wwarn,.foot,.nchips,.nsec>h2,.nsec>.over,.story>*,.qa,.errl,.empty,#caps>p,#caps>h3';
 function ilReveal(box, html) {
   const sk = box.querySelector(':scope > .il-skel:not(.il-ghost)');
   // no fade when reduced motion asks, or when the skeleton was up under 150 ms (data already cached): it would only cut through the text
@@ -1319,6 +1415,31 @@ const FR = {
   'Tip: tap the globe to switch without opening this.': 'Astuce' + NB + ': touche le globe pour changer sans ouvrir ceci.',
   'Can’t translate this page right now.': 'Impossible de traduire cette page pour le moment.',
   'Try again': 'Réessayer',
+  // Settings and the Grouped redesign (Dec 13)
+  'Settings': 'Réglages',
+  'General': 'Général',
+  'Appearance': 'Apparence',
+  'Dark': 'Sombre',
+  'Light': 'Clair',
+  'Haptics': 'Retour haptique',
+  'Weather': 'Météo',
+  'Drive report': 'Rapport de route',
+  'Bin night': 'Soir des bacs',
+  'Run reminder': 'Rappel de course',
+  'Warnings and overdue items always show in Focus.': 'Les avertissements et les rappels en retard restent toujours dans Priorités.',
+  'Max is for weak speakers and can crackle.': 'Max sert aux haut-parleurs faibles et peut grésiller.',
+  'Off': 'Non',
+  'Connections': 'Connexions',
+  'Connected': 'Connecté',
+  'Down': 'En panne',
+  'Everything is connected': 'Tout est connecté',
+  'About': 'À propos',
+  'Last update': 'Dernière mise à jour',
+  'Settings are kept on this iPhone. Nothing here changes your calendar.': 'Les réglages restent sur cet iPhone. Rien ici ne change ton calendrier.',
+  'Now': 'Maint.',
+  'Next hours': 'Prochaines heures',
+  'Next 7 days': '7 prochains jours',
+  'Completed': 'Faits',
   'Headlines translated. The app translates the whole page.': 'Titres traduits. L’app traduit la page au complet.',
 };
 const L = (s, v) => {
@@ -1339,7 +1460,7 @@ const ckSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
 // selection, success, warning, error. Used for: a tick (success), pull-to-refresh arming and a tap on a play button that
 // starts the brief (light, see tapPlay), a tab change, a speed change and a chapter boundary while scrubbing (selection),
 // an error toast (error). Nothing else: playback the app starts itself (autoplay, Siri) stays silent.
-const hap = style => { if (!NATIVE) return; try { Promise.resolve(native('haptic', {style})).catch(() => {}); } catch (e) {} };
+const hap = style => { if (!NATIVE || LS.get('haptics', true) === false) return; try { Promise.resolve(native('haptic', {style})).catch(() => {}); } catch (e) {} };
 
 // ---------- motion. One spring driver (Apple's two parameters: response in s, damping ratio), stepped on rAF in 4 ms
 // substeps so a long frame never explodes it. It always starts from the live value and velocity, and stop() hands
@@ -1775,9 +1896,9 @@ function focusItems(t, now = new Date()) {
   for (const e of evs) {
     const s = new Date(e.start), en = new Date(e.end || e.start), isBin = FOCUS.binCalendar.test(e.calendar || '');
     const bin = isBin && (FOCUS.bins.find(b => b[0].test(e.title)) || [0, '', [142, 142, 147]]);
-    if (isBin && e.all_day && evDay(e) === tomorrow) { if (!out0.includes(tomorrow))
+    if (isBin && e.all_day && evDay(e) === tomorrow) { if (!out0.includes(tomorrow) && setOn('bins'))
       out.push({score: P.binTonight[late], color: bin[2], icon: 'bin', text: L('Tonight: put the {bin} out', {bin: binName(bin[1])}), why: L('{names} pickup tomorrow', {names: plainTitle(e.title)}), key: eKey(e), bin: tomorrow}); }
-    else if (isBin && e.all_day && evDay(e) === today) { if (now.getHours() < 8 && !out0.includes(today))
+    else if (isBin && e.all_day && evDay(e) === today) { if (now.getHours() < 8 && !out0.includes(today) && setOn('bins'))
       out.push({score: P.binMorning, color: bin[2], icon: 'bin', text: L('{Bin} goes out this morning', {Bin: cap1(binName(bin[1])), bin: binName(bin[1])}), why: L('{names} pickup today', {names: plainTitle(e.title)}), key: eKey(e), bin: today}); }
     else if (e.all_day && evOn(e, today)) out.push({score: P.allDayToday, tone: 'blue', icon: 'cal', text: e.title, why: L('All day today'), key: eKey(e), go: 'week', ev: ev(e)});
     else if (!e.all_day && iso(s) === today && en > now) {
@@ -1810,11 +1931,11 @@ function focusItems(t, now = new Date()) {
   // the drive: a road that isn't bare (or bad weather at the next drive) rises to the top; a good road stays silent
   try { const c = closureFocus(t); if (c) out.push(c); } catch (e) { /* the works never break Focus */ }
   try { const a = alertFocus(t, now); if (a) out.push(a); } catch (e) { /* the alerts never break Focus */ }
-  try { const r = driveFocus(t, now); if (r) out.push(r); } catch (e) { /* the drive never breaks Focus */ }
+  try { const r = setOn('drive') && driveFocus(t, now); if (r) out.push(r); } catch (e) { /* the drive never breaks Focus */ }
 
   // chores and money checks: light rows with a tick, never red, never "overdue" (they simply leave at midnight)
   try { out.push(...choreFocus(now)); } catch (e) { /* chores never break Focus */ }
-  try { const r = runFocus(t, now); if (r) out.push(r); } catch (e) { /* the run row never breaks Focus */ }
+  try { const r = setOn('run') && runFocus(t, now); if (r) out.push(r); } catch (e) { /* the run row never breaks Focus */ }
   try { const n = notifyFocus(t, now); if (n) out.push(n); } catch (e) { /* the alerts offer never breaks Focus */ }
 
   const hid = hideMap(now);
@@ -2231,14 +2352,33 @@ function notifyRow() {   // Status sheet, app only
   return `<div class="group">${row}</div>`;
 }
 
-function weatherLine(w) {
-  if (!w || w.error || !w.now || !w.days || !w.days.length) return `<div class="card" style="margin-top:20px">${errLine(L('Can’t load the weather.'), 'today')}</div>`;
+function weatherLine(w) {   // the big temperature at the top of Today (Settings > Weather can hide it)
+  if (!setOn('weather')) return '';
+  if (!w || w.error || !w.now || !w.days || !w.days.length) return `<div class="card" style="margin-bottom:10px">${errLine(L('Can’t load the weather.'), 'today')}</div>`;
   const n = w.now, t0 = w.days[0], [label, icon] = wx(n.code, n.day);
   const W = FOCUS.weather, warn = (on, txt) => on ? `<span class="warn">${IC.triS}${txt}</span>` : txt;
   const precip = t0.snow >= 0.5 ? warn(t0.snow >= W.snow, L('{n} cm snow', {n: Math.round(t0.snow) || '<1'})) : t0.rain >= 0.5 ? warn(t0.rain >= W.rain, L('{n} mm rain', {n: Math.round(t0.rain) || '<1'})) : L('{n}% precip', {n: t0.pop ?? 0});
-  return `<button class="wxc" id="tWx" aria-label="${L('Weather, open the week')}"><span class="temp">${deg(n.temp).replace('−', '<span class="mn">−</span>')}</span>
-    <span class="main"><span class="cond">${IC[icon]}${label}<span class="hl hi">${L('H {t}', {t: deg(t0.hi)})} <em>${L('L {t}', {t: deg(t0.lo)})}</em></span></span>
-    <span class="sub num">${[L('Feels {t}', {t: deg(n.feels)}), precip, warn(n.gust >= W.gust, L('Gusts {n} km/h', {n: Math.round(n.gust)}))].map(x => `<span class="nw">${x}</span>`).join(' · ')}</span></span></button>`;
+  return `<button class="hero" id="tWx" aria-label="${L('Weather, open the week')}"><span class="temp num">${deg(n.temp).replace('−', '<span class="mn">−</span>')}</span>
+    <span class="hc"><span class="cond">${IC[icon]}${label}</span><span class="hl num">${[L('Feels {t}', {t: deg(n.feels)}), L('H {t}', {t: deg(t0.hi)}), L('L {t}', {t: deg(t0.lo)})].map(x => `<span class="nw">${x}</span>`).join(' · ')}</span>
+    <span class="sub num">${[precip, warn(n.gust >= W.gust, L('Gusts {n} km/h', {n: Math.round(n.gust)}))].map(x => `<span class="nw">${x}</span>`).join(' · ')}</span></span></button>`;
+}
+// the next hours (Open-Meteo hourly, from the server) and the drive line, in one card under the brief
+function wxCard(t, now) {
+  const w = t.weather, hrs = setOn('weather') && w && !w.error && Array.isArray(w.hours) ? w.hours.filter(h => h && h.t && isNum(h.temp)).slice(0, 12) : [];
+  const drv = setOn('drive') ? driveLine(t, now) : '';
+  if (!hrs.length && !drv) return '';
+  const hl = (h, i) => i === 0 ? L('Now') : +h.t.slice(11, 13) + (LANG === 'fr' ? ' h' : ':00');
+  const strip = hrs.length ? `<div class="hrs">${hrs.map((h, i) => `<div class="hr"><span class="h">${hl(h, i)}</span>${IC[wx(h.code, h.day !== false)[1]]}<span class="p">${h.pop >= 30 ? h.pop + '%' : ''}</span><b>${deg(h.temp)}</b></div>`).join('')}</div>` : '';
+  return section(L(hrs.length ? 'Next hours' : 'Drive'), '', `<div class="card wxcard">${strip}${drv}</div>`);
+}
+// four counts under the weather, like Reminders' smart lists: a tap goes where the count lives
+function tilesHtml(t, items, now) {
+  const rems = (t.reminders && !t.reminders.error && t.reminders.items) || [];
+  const late = rems.filter(r => isLate(r, now)).length, td = iso(now), end = iso(addDays(now, 7));
+  const wk = ((t.calendar && !t.calendar.error && t.calendar.events) || []).filter(e => !evGone(e) && evDay(e) >= td && evDay(e) < end && (e.all_day || new Date(e.end || e.start) > now)).length;
+  const tile = (k, c, icon, n, label) => `<button class="tile${n ? '' : ' zero'}" data-tile="${k}" aria-label="${esc(label + ', ' + n)}"><span class="ti" style="--c:${c}">${icon}</span><b>${n}</b><span class="l">${label}</span></button>`;
+  return `<div class="tiles">${tile('focus', 'var(--accent)', IC.focus, items.length, L('Focus'))}${tile('late', 'var(--red)', IC.bang, late, L('Overdue'))}`
+    + `${tile('week', 'var(--gray)', IC.cal, wk, L('Next 7 days'))}${tile('done', 'var(--green)', IC.check, doneList().length, L('Completed'))}</div>`;
 }
 function evRow(e, now) {
   const s = new Date(e.start), en = new Date(e.end || e.start), col = fcol(e.calendar), past = now && !e.all_day && en < now;
@@ -2256,7 +2396,7 @@ function remRow(x, now, short) {
 const STATUS_WORD = {none: 'All good', minor: 'Minor problems', major: 'Major outage', critical: 'Critical outage', maintenance: 'Maintenance'};
 async function loadStatus(fresh) {
   try { S.status = await api('status' + (fresh ? '?fresh=1' : '')); LS.set('c:status', S.status); } catch (e) { S.status = S.status || null; }
-  renderToday(); if (window._stBody) window._stBody();
+  renderToday(); if (window._stBody) window._stBody(); if (window._setBody) window._setBody();
 }
 function sysProblems() {
   const st = S.status; if (!st) return null;
@@ -2264,16 +2404,10 @@ function sysProblems() {
   const cl = st.claude && st.claude.indicator && st.claude.indicator !== 'none' ? 1 : 0;
   return down + cl;
 }
-function sysRow() {
-  const n = sysProblems();
-  // PC Remote lives in the iPhone app (native screen), so the row only shows there.
-  const rem = NATIVE ? `<button class="cell" id="tRemote"><div class="main"><div class="t">${L('PC Remote')}</div><div class="m">${L('Control your PC from this iPhone')}</div></div>${IC.chev}</button>` : '';
-  const sys = n === null ? '' : `<button class="cell" id="tSys"><div class="main"><div class="t">${L('Connectors and Claude')}</div></div>
-    <span class="x${n ? ' bad' : ' ok'}">${n ? IC.tri + L(n > 1 ? '{n} problems' : '{n} problem', {n}) : IC.okc + L('All running')}</span>${IC.chev}</button>`;
-  const nd = doneList().length;
-  const done = nd ? `<button class="cell" id="tDone"><div class="main"><div class="t">${L('Completed events')}</div><div class="m">${L('{n} in the last 30 days', {n: nd})}</div></div>${IC.chev}</button>` : '';
-  if (!rem && !sys && !done) return '';
-  return section(L('System'), '', `<div class="card glist">${rem}${done}${sys}</div>`);
+function sysRow() {   // only when a connector or Claude has a problem; everything else is in Settings
+  const n = sysProblems(); if (!n) return '';
+  return section(L('System'), '', `<div class="card glist"><button class="cell" id="tSys"><div class="main"><div class="t">${L('Connectors and Claude')}</div></div>
+    <span class="x bad">${IC.tri}${L(n > 1 ? '{n} problems' : '{n} problem', {n})}</span>${IC.chev}</button></div>`);
 }
 function statusSheet() {
   const body = () => {
@@ -2389,7 +2523,7 @@ function renderToday() {
   if (S.tab !== 'today') return;
   if (!S.today) { $('#today').innerHTML = ilSkel.today(); updateMini(); return; }   // first load only: the real rows resolve over it
   const t = S.today, now = new Date(), items = focusItems(t, now);
-  ilReveal($('#today'), focusCard(t, items) + briefCard() + weatherLine(t.weather) + driveLine(t, now) + restToday(t, new Set(items.map(x => x.key)), now) + sysRow() + freshLine(+now));
+  ilReveal($('#today'), weatherLine(t.weather) + tilesHtml(t, items, now) + focusCard(t, items) + (setOn('brief') ? briefCard() : '') + wxCard(t, now) + restToday(t, new Set(items.map(x => x.key)), now) + sysRow() + freshLine(+now));
   rollIfChanged('focusN', $('#today .sec-h.key .more')); rollIfChanged('temp', $('#tWx .temp'));   // a changed count or temperature rolls in
   const tp = $('#tPlay'); if (tp) tp.onclick = e => { e.stopPropagation(); tapPlay(() => togglePlay(cardEp())); };   // a remote for the one player
   const tb = $('#tBrief'); if (tb) tb.onclick = () => openFromShow(cardEp());
@@ -2400,13 +2534,16 @@ function renderToday() {
   const tdn = $('#tDone'); if (tdn) tdn.onclick = () => doneSheet();
   const tr = $('#tRemote'); if (tr) tr.onclick = () => { try { native('remote.open').catch(() => {}); } catch (e) {} };
   const hs = $('#hideShow'); if (hs) hs.onclick = () => { LS.set('hide', {}); tickRender(); };
+  $$('#today [data-tile]').forEach(b => b.onclick = () => { const k = b.dataset.tile;
+    if (k === 'week') return showTab('week'); if (k === 'done') return doneSheet();
+    const h = $('#today .sec-h.key'); if (h) h.scrollIntoView({behavior: RM.matches ? 'auto' : 'smooth', block: 'start'}); });
   updateBriefCard(); updateMini();
 }
 // The brief card is a live view of the Brief tab's player: same audio element, same position.
 const cardEp = () => (cur && touched && S.episodes.find(e => e.id === cur.id)) || S.episodes[0];
 function briefCard() {
   const ep = cardEp(); if (!ep) return '';
-  return `<div class="card brief" id="tBrief" data-ep="${esc(ep.id)}"><img src="icon-180.png" width="52" height="52" alt=""><div class="main"><div class="t" id="tbT"></div><div class="m num"><span id="tbM"></span><span id="tbR"></span></div>
+  return `<div class="card brief" id="tBrief" data-ep="${esc(ep.id)}"><img src="icon-180.png" width="52" height="52" alt=""><div class="main"><div class="k">${L('Daily Brief')}</div><div class="t" id="tbT"></div><div class="m num"><span id="tbM"></span><span id="tbR"></span></div>
     <div class="pbar" id="tbBar" hidden><i id="tbLine"></i></div></div>
     <button class="pbtn" id="tPlay" aria-label="${L('Play')}"></button></div>`;
 }
@@ -3725,6 +3862,94 @@ function wireNewsTr(box) {
     renderNews();
   });
 }
+
+// =====================================================================  SETTINGS (the avatar, top right)
+// Kept on this device (LS): 'theme' system / dark / light, 'haptics', 'set' {weather, brief, drive, bins, run} (what
+// Today shows; warnings and overdue items always show in Focus), and the Brief's 'speed' and 'boost' (shared with
+// Now Playing). Nothing here touches the calendar.
+function setOn(k) { const m = LS.get('set', {}); return m && typeof m === 'object' && typeof m[k] === 'boolean' ? m[k] : true; }   // everything on until switched off
+function setPut(k, v) { const m = LS.get('set', {}); const o = m && typeof m === 'object' && !Array.isArray(m) ? m : {}; o[k] = !!v; LS.set('set', o); }
+const themeNow = () => { const t = LS.get('theme', 'system'); return t === 'dark' || t === 'light' ? t : 'system'; };
+const MQL = matchMedia('(prefers-color-scheme: light)');
+function applyTheme() {
+  const t = themeNow(), light = t === 'light' || (t === 'system' && MQL.matches), r = document.documentElement;
+  r.classList.toggle('light', light); r.dataset.theme = t;
+  for (const m of $$('meta[name="theme-color"]')) m.setAttribute('content', light ? '#F2F2F7' : '#000000');
+}
+if (MQL.addEventListener) MQL.addEventListener('change', applyTheme); else if (MQL.addListener) MQL.addListener(applyTheme);
+Object.assign(IC, {
+  focus: SV('<circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2.6" fill="currentColor"/>'),
+  half: SV('<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/>'),
+  globe: SV('<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.3 2.4 3.5 5.2 3.5 8.5s-1.2 6.1-3.5 8.5c-2.3-2.4-3.5-5.2-3.5-8.5s1.2-6.1 3.5-8.5z"/>'),
+  tap: SV('<path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V10l4.2.8a2 2 0 0 1 1.6 2.2l-.6 4.5a3 3 0 0 1-3 2.5h-3.4a3 3 0 0 1-2.5-1.4L5.5 15a1.5 1.5 0 0 1 2.3-1.9L9 14.3"/>'),
+  car: SV('<path d="M5 16.5V12l1.8-4.6A2 2 0 0 1 8.7 6h6.6a2 2 0 0 1 1.9 1.4L19 12v4.5"/><path d="M4 12.5h16v4H4z"/><path d="M6.5 16.5v2M17.5 16.5v2"/>'),
+  run: SV('<circle cx="14.5" cy="4.5" r="1.8"/><path d="M8 21l3-6 3.2 2.6V21"/><path d="M6.5 11.5L9 8.2l4.2.8 2.3 3.2 3 .8"/><path d="M12.8 9.3 11 15"/>'),
+  speed: SV('<path d="M4.5 16a8 8 0 1 1 15 0"/><path d="M12 15.5l3.5-5"/>'),
+  vol: SV('<path d="M4 9.5h3l4.5-4v13L7 14.5H4z"/><path d="M15 9.6a3.4 3.4 0 0 1 0 4.8M17.6 7.2a6.8 6.8 0 0 1 0 9.6"/>'),
+  bell: SV('<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z"/><path d="M10 20.5h4"/>'),
+  pc: SV('<rect x="3.5" y="4.5" width="17" height="11.5" rx="2"/><path d="M9 20h6M12 16v4"/>'),
+  info: SV('<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.8h.01" stroke-width="2.2"/>'),
+});
+const sIco = (c, svg) => `<span class="sico" style="--c:${c}">${svg}</span>`;
+const sTog = (k, c, svg, label, on) => `<label class="cell">${sIco(c, svg)}<div class="main"><div class="t">${label}</div></div><input type="checkbox" class="sw" data-set="${k}"${on ? ' checked' : ''} aria-label="${esc(label)}"></label>`;
+const sLink = (id, c, svg, label, val = '') => `<button class="cell" id="${id}">${sIco(c, svg)}<div class="main"><div class="t">${label}</div></div>${val ? `<span class="x">${val}</span>` : ''}${IC.chev}</button>`;
+const sSeg = (id, cur, opts) => `<div class="st-seg"><div class="seg" id="${id}" role="radiogroup">${opts.map(([v, t]) => `<button data-v="${esc(v)}" role="radio" aria-checked="${String(v) === String(cur)}" class="${String(v) === String(cur) ? 'on' : ''}">${t}</button>`).join('')}</div></div>`;
+const shSec = t => `<div class="sec-h"><h2>${t}</h2></div>`;
+function settingsSheet() {
+  const body = () => {
+    const n = sysProblems(), st = S.status, cl = S.changelog, e0 = clOk(cl) && cl.entries[0], d0 = e0 && clDate(e0.date);
+    const me = `<div class="group"><div class="st-me"><span class="st-av">XJ</span><div><div class="t">Xavier Jobin</div><div class="m"><i class="sdot${n === null ? ' wait' : n ? ' bad' : ''}"></i>${
+      n === null ? L('Checking…') : n ? L(n > 1 ? '{n} problems' : '{n} problem', {n}) : L('Everything is connected')}</div></div></div></div>`;
+    const general = shSec(L('General')) + `<div class="group"><div class="cell">${sIco('var(--accent)', IC.half)}<div class="main"><div class="t">${L('Appearance')}</div></div></div>`
+      + sSeg('stTheme', themeNow(), [['system', L('System')], ['dark', L('Dark')], ['light', L('Light')]])
+      + sLink('stLang', 'var(--accent)', IC.globe, L('Language'), LANG === 'fr' ? 'Français' : 'English')
+      + (NATIVE ? `<label class="cell">${sIco('var(--gray)', IC.tap)}<div class="main"><div class="t">${L('Haptics')}</div></div><input type="checkbox" class="sw" id="stHap"${LS.get('haptics', true) !== false ? ' checked' : ''} aria-label="${esc(L('Haptics'))}"></label>` : '')
+      + '</div>';
+    const nd = doneList().length;
+    const today = shSec(L('Today')) + '<div class="group">' + sTog('weather', 'var(--cyan)', IC.sun, L('Weather'), setOn('weather'))
+      + sTog('brief', 'var(--purple)', IC.phones, L('Daily Brief'), setOn('brief')) + sTog('drive', 'var(--orange)', IC.car, L('Drive report'), setOn('drive'))
+      + sTog('bins', 'var(--green)', IC.bin, L('Bin night'), setOn('bins')) + sTog('run', 'var(--red)', IC.run, L('Run reminder'), setOn('run'))
+      + sLink('stDone', 'var(--green)', IC.check, L('Completed events'), nd ? String(nd) : '') + '</div>'
+      + `<p class="foot">${L('Warnings and overdue items always show in Focus.')}</p>`;
+    const sp = [...SPEEDS].sort((a, b) => a - b);
+    const brief = shSec(L('Daily Brief')) + `<div class="group"><div class="cell">${sIco('var(--purple)', IC.speed)}<div class="main"><div class="t">${L('Playback speed')}</div></div></div>`
+      + sSeg('stSpeed', speed(), sp.map(v => [v, dec(v) + '×']))
+      + `<div class="cell">${sIco('var(--purple)', IC.vol)}<div class="main"><div class="t">${L('Volume boost')}</div></div></div>`
+      + sSeg('stBoost', boostLv(), [[0, L('Off')], [1, L('Loud')], [2, L('Max')]]) + '</div>'
+      + `<p class="foot">${L('Max is for weak speakers and can crackle.')}</p>`;
+    const notif = NATIVE && NOTIFY ? shSec(L('Notifications')) + notifyRow().replace('<div class="group">', '<div class="group">').replace(/<div class="cell">|<button class="cell" id="stNotify">/, m => m + sIco('var(--red)', IC.bell)) : '';
+    const items = (st && st.connectors && !st.connectors.error && st.connectors.items) || [], clI = st && st.claude && st.claude.indicator;
+    const conRows = !st ? `<div class="cell">${sIco('var(--gray)', IC.plug)}<div class="main"><div class="t">${L('Checking…')}</div></div></div>`
+      : items.map(c => `<button class="cell" data-st="1">${sIco('var(--gray)', IC.plug)}<div class="main"><div class="t">${esc(c.name)}</div></div><span class="x"><i class="sdot${c.ok ? '' : ' bad'}"></i> ${esc(c.ok ? L('Connected') : c.detail || L('Down'))}</span>${IC.chev}</button>`).join('')
+        + `<button class="cell" data-st="1">${sIco('var(--orange)', IC.spark)}<div class="main"><div class="t">Claude</div></div><span class="x"><i class="sdot${clI && clI !== 'none' ? ' bad' : ''}"></i> ${esc(!clI ? '' : clI === 'none' ? L('All good') : L(STATUS_WORD[clI] || 'Minor problems'))}</span>${IC.chev}</button>`;
+    const conns = shSec(L('Connections')) + `<div class="group">${conRows}${NATIVE ? sLink('stRemote', 'var(--accent)', IC.pc, L('PC Remote')) : ''}</div>`;
+    const about = shSec(L('About')) + `<div class="group">${sLink('stNew', 'var(--accent)', IC.spark, L(WN_TITLE))}`
+      + `<div class="cell">${sIco('var(--gray)', IC.info)}<div class="main"><div class="t">${L('Last update')}</div></div><span class="x num">${d0 ? esc(mdDay(d0)) : '—'}</span></div></div>`
+      + `<p class="foot">${L('Settings are kept on this iPhone. Nothing here changes your calendar.')}</p>`;
+    return `<div class="st">${me}${general}${today}${brief}${notif}${conns}${about}</div>`;
+  };
+  const back = () => settingsSheet();
+  const wire = b => {
+    const seg = (id, fn) => { const g = b.querySelector('#' + id); if (g) g.querySelectorAll('button').forEach(x => x.onclick = () => {
+      if (x.classList.contains('on')) return; g.querySelectorAll('button').forEach(y => { y.classList.toggle('on', y === x); y.setAttribute('aria-checked', String(y === x)); }); hap('selection'); fn(x.dataset.v); }); };
+    seg('stTheme', v => { LS.set('theme', v); applyTheme(); });
+    seg('stSpeed', v => { const s = +v; LS.set('speed', s); audio.playbackRate = s; showSpeed(); });
+    seg('stBoost', v => { const prev = boostLv(), lv = +v; LS.set('boost', lv); showBoost(); switchBoost(lv, prev); });
+    b.querySelectorAll('input[data-set]').forEach(x => x.onchange = () => { setPut(x.dataset.set, x.checked); hap('selection'); renderToday(); });
+    const hp = b.querySelector('#stHap'); if (hp) hp.onchange = () => { LS.set('haptics', hp.checked); hap('selection'); };
+    const go = (sel, fn) => { const x = b.querySelector(sel); if (x) x.onclick = () => { fn(); sheet.onL = back; }; };
+    go('#stLang', languageSheet); go('#stDone', doneSheet); go('#stNew', whatsNewSheet);
+    b.querySelectorAll('[data-st]').forEach(x => x.onclick = () => { statusSheet(); sheet.onL = back; });
+    const k = b.querySelector('#stNotify'); if (k) k.onclick = () => askNotify();
+    const r = b.querySelector('#stRemote'); if (r) r.onclick = () => { try { native('remote.open').catch(() => {}); } catch (e) {} };
+  };
+  SHEET_RE = settingsSheet;
+  const b = openSheet(L('Settings'), body());
+  window._setBody = () => { if ($('#sheet').hidden || $('#shT').textContent !== L('Settings')) { window._setBody = null; return; } const y = b.scrollTop; b.innerHTML = body(); b.scrollTop = y; wire(b); };
+  wire(b);
+  if (!S.status) loadStatus(false);
+}
+$('#me').onclick = () => { hap('light'); settingsSheet(); };
 
 // ---------- the Language sheet: the Hub's language, English / Français (each name in its own language)
 function languageSheet() {

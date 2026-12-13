@@ -17,11 +17,11 @@ private extension Color {
         self.init(uiColor: UIColor { $0.userInterfaceStyle == .dark ? ui(dark) : ui(light) })
     }
 
-    static let hubBackground = Color(light: 0xF4F5F8, dark: 0x000000)  // LaunchBackground
-    static let hubAccent = Color(light: 0x2563F0, dark: 0x3D7BFF)      // Accent (fills, non-text)
-    static let hubAccentText = Color(light: 0x1D5EEB, dark: 0x4D86FF)  // --accent-tx
-    static let hubText = Color(light: 0x101218, dark: 0xEEF0F5)        // --tx
-    static let hubMuted = Color(light: 0x5C6170, dark: 0x9A9EA9)       // --mu
+    static let hubBackground = Color(light: 0xF2F2F7, dark: 0x000000)  // LaunchBackground
+    static let hubAccent = Color(light: 0x007AFF, dark: 0x0A84FF)      // Accent (fills, non-text)
+    static let hubAccentText = Color(light: 0x0068DB, dark: 0x3E9BFF)  // --accent-tx
+    static let hubText = Color(light: 0x111114, dark: 0xF5F5F7)        // --tx
+    static let hubMuted = Color(light: 0x6C6C72, dark: 0x98989F)       // --mu
 }
 
 struct DayEntry: TimelineEntry {
