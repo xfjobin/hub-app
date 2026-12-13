@@ -3,6 +3,7 @@ import SwiftUI
 
 @main
 struct HubApp: App {
+    @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @StateObject private var store = LinkStore()
     @Environment(\.scenePhase) private var scenePhase
 
@@ -29,8 +30,30 @@ struct HubApp: App {
     }
 }
 
+/// Only for the orientation: the Hub stays portrait, PC Remote can turn sideways.
+final class AppDelegate: NSObject, UIApplicationDelegate {
+    static var orientations: UIInterfaceOrientationMask = .portrait
+
+    func application(_ application: UIApplication,
+                     supportedInterfaceOrientationsFor window: UIWindow?) -> UIInterfaceOrientationMask {
+        Self.orientations
+    }
+
+    @MainActor
+    static func allowLandscape(_ on: Bool) {
+        orientations = on ? .allButUpsideDown : .portrait
+        for case let scene as UIWindowScene in UIApplication.shared.connectedScenes {
+            for w in scene.windows { w.rootViewController?.setNeedsUpdateOfSupportedInterfaceOrientations() }
+            if !on { scene.requestGeometryUpdate(.iOS(interfaceOrientations: .portrait)) { _ in } }
+        }
+    }
+}
+
 struct RootView: View {
     @EnvironmentObject var store: LinkStore
+    @ObservedObject private var remote = RemoteRouter.shared
+    /// Simulator test only: -remoteTest <pairing link> opens PC Remote and runs its self-test.
+    private let remoteTest = UserDefaults.standard.string(forKey: "remoteTest").flatMap(URL.init(string:))
 
     var body: some View {
         ZStack {
@@ -44,6 +67,11 @@ struct RootView: View {
             } else {
                 SetupView()
             }
+        }
+        .onOpenURL { RemoteRouter.shared.handle($0) }
+        .onAppear { if remoteTest != nil { remote.show = true } }
+        .fullScreenCover(isPresented: $remote.show) {
+            RemoteView(router: remote, testLink: remoteTest)
         }
     }
 }

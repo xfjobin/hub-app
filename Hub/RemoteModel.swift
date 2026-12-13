@@ -1,0 +1,669 @@
+import Combine
+import LocalAuthentication
+import SwiftUI
+import UIKit
+
+// PC Remote, part 2: what the screen shows and every action Xavier takes, talking to RemoteClient.
+
+struct RWindow: Identifiable, Hashable {
+    let id: Int          // hwnd
+    let title: String, app: String, proc: String
+    let rect: CGRect
+    let minimized: Bool, front: Bool
+
+    init?(_ d: [String: Any]) {
+        guard let h = (d["hwnd"] as? NSNumber)?.intValue else { return nil }
+        id = h
+        title = d["title"] as? String ?? ""
+        proc = d["proc"] as? String ?? ""
+        app = (d["app"] as? String).flatMap { $0.isEmpty ? nil : $0 } ?? proc.replacingOccurrences(of: ".exe", with: "")
+        rect = RemoteModel.rect(d["rect"]) ?? .zero
+        minimized = d["min"] as? Bool ?? false
+        front = d["front"] as? Bool ?? false
+    }
+}
+
+struct RMonitor: Identifiable, Hashable {
+    let id: Int          // 1, 2 … (1 is the main screen)
+    let rect: CGRect
+}
+
+struct RRequest: Identifiable, Hashable {
+    let id: String, title: String, kind: String, window: String, app: String
+    let steps: [String]
+    let hwnd: Int
+    let created: Date
+
+    init?(_ d: [String: Any]) {
+        guard let id = d["id"] as? String else { return nil }
+        self.id = id
+        title = d["title"] as? String ?? "Claude needs you"
+        kind = d["kind"] as? String ?? "other"
+        window = d["window"] as? String ?? ""
+        app = d["app"] as? String ?? ""
+        steps = d["steps"] as? [String] ?? []
+        hwnd = (d["hwnd"] as? NSNumber)?.intValue ?? 0
+        created = Date(timeIntervalSince1970: (d["created"] as? NSNumber)?.doubleValue ?? 0)
+    }
+
+    var icon: String {
+        switch kind {
+        case "type_secret": return "key.fill"
+        case "sign_in": return "person.badge.key.fill"
+        case "approve": return "checkmark.shield.fill"
+        case "check": return "eye.fill"
+        default: return "hand.point.up.left.fill"
+        }
+    }
+
+    var wantsSecret: Bool { kind == "type_secret" || kind == "sign_in" }
+}
+
+/// One picture of the PC: `box` is the part of the desktop it shows, in real screen pixels.
+struct RemoteFrame {
+    let image: UIImage
+    let box: CGRect
+    let target: CGRect
+    let cursor: CGPoint
+    let detail: Bool     // a sharper picture of only part of the target (when zoomed in)
+}
+
+enum RemoteTarget: Equatable {
+    case monitor(Int)
+    case window(Int)
+}
+
+/// Opens PC Remote from a link (xavierhub://pair or xavierhub://remote), Siri, or the Hub page.
+@MainActor
+final class RemoteRouter: ObservableObject {
+    static let shared = RemoteRouter()
+    @Published var show = false
+    @Published var pendingPair: PairLink?
+    @Published var pendingRequest: String?
+
+    @discardableResult
+    func handle(_ url: URL) -> Bool {
+        guard url.scheme?.lowercased() == "xavierhub" else { return false }
+        switch url.host?.lowercased() {
+        case "pair":
+            pendingPair = PairLink(url)
+            show = true
+        case "remote":
+            let q = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []
+            pendingRequest = q.first { $0.name == "r" }?.value
+            show = true
+        default:
+            return false
+        }
+        return true
+    }
+
+    func open() { show = true }
+}
+
+@MainActor
+final class RemoteModel: ObservableObject {
+    enum Phase: Equatable { case locked, unpaired, pairing, connecting, ready, failed(String) }
+    enum Mode: String { case trackpad, direct }
+
+    @Published var phase: Phase = .locked
+    @Published var pcName = "PC"
+    @Published var windows: [RWindow] = []
+    @Published var monitors: [RMonitor] = []
+    @Published var requests: [RRequest] = []
+    @Published var claudeLocked = false
+    @Published var claudeControl = false
+    @Published var hiddenCount = 0
+    @Published var target: RemoteTarget = .monitor(1)
+    @Published var online = true
+    @Published var toast: String?
+    @Published var mode: Mode = Mode(rawValue: UserDefaults.standard.string(forKey: "remote.mode") ?? "") ?? .trackpad {
+        didSet { UserDefaults.standard.set(mode.rawValue, forKey: "remote.mode") }
+    }
+    @Published var rightArmed = false      // the next tap is a right-click
+    @Published var held: Set<String> = []  // sticky ctrl / alt / shift / win for the next key or click
+    @Published var focusedRequest: String?
+
+    /// Pictures for the surface (not @Published: 5–8 a second would redraw all of SwiftUI).
+    let frames = PassthroughSubject<RemoteFrame, Never>()
+    private(set) var lastFrame: RemoteFrame?
+    /// Where the PC's mouse pointer is, in screen pixels (moved right away by trackpad drags).
+    let cursor = CurrentValueSubject<CGPoint, Never>(.zero)
+    /// The part of the screen the surface shows when zoomed in (nil at normal size).
+    var visibleRegion: (() -> CGRect?)?
+    /// Asks the surface to go back to normal size.
+    let zoomReset = PassthroughSubject<Void, Never>()
+    @Published var zoomed = false
+
+    private var client: RemoteClient?
+    private var loop: Task<Void, Never>?
+    private var lastInput = Date.distantPast
+    private var lastState = Date.distantPast
+    private var tick = 0
+    private var active = true
+    private var unlockedAt: Date?
+    private var backgroundAt: Date?
+    let testMode: Bool
+
+    init(test: Bool = false) {
+        testMode = test
+        if let p = RemoteVault.load() { pcName = p.pcName }
+    }
+
+    static func rect(_ v: Any?) -> CGRect? {
+        guard let a = v as? [NSNumber], a.count == 4 else { return nil }
+        let l = a[0].doubleValue, t = a[1].doubleValue
+        return CGRect(x: l, y: t, width: a[2].doubleValue - l, height: a[3].doubleValue - t)
+    }
+
+    var isPaired: Bool { RemoteVault.load() != nil }
+    var openRequest: RRequest? {
+        if let id = focusedRequest, let r = requests.first(where: { $0.id == id }) { return r }
+        return requests.last
+    }
+
+    var currentMonitor: Int {
+        if case .monitor(let n) = target { return n }
+        return 1
+    }
+
+    // MARK: - opening, Face ID, pairing
+
+    func start(router: RemoteRouter) async {
+        if testMode { unlockedAt = Date() }
+        if unlockedAt == nil || phase == .locked {
+            guard await unlock() else { phase = .locked; return }
+        }
+        if let link = router.pendingPair {
+            router.pendingPair = nil
+            await pair(link)
+        } else if router.pendingPair == nil, let r = router.pendingRequest {
+            focusedRequest = r
+            router.pendingRequest = nil
+        }
+        await connect()
+    }
+
+    func unlock() async -> Bool {
+        if testMode { return true }
+        let ctx = LAContext()
+        ctx.localizedFallbackTitle = "Use passcode"
+        var err: NSError?
+        guard ctx.canEvaluatePolicy(.deviceOwnerAuthentication, error: &err) else {
+            unlockedAt = Date()   // no Face ID and no passcode on this phone: nothing to ask
+            return true
+        }
+        do {
+            let ok = try await ctx.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: "Open PC Remote")
+            if ok { unlockedAt = Date(); phase = .connecting }
+            return ok
+        } catch {
+            return false
+        }
+    }
+
+    func pair(_ link: PairLink) async {
+        phase = .pairing
+        do {
+            let p = try await RemoteClient.pair(link)
+            pcName = p.pcName
+            client = nil
+            show("Paired with \(p.pcName)")
+            testLog("remote paired")
+        } catch {
+            phase = .failed(error.localizedDescription)
+            testLog("remote pair error \(error.localizedDescription)")
+        }
+    }
+
+    func connect() async {
+        if case .failed = phase, !isPaired { return }
+        guard let p = RemoteVault.load() else { phase = .unpaired; return }
+        do {
+            if client == nil || client?.pairing != p { client = try RemoteClient(p) }
+            phase = .connecting
+            let r = try await client!.call("hello")
+            pcName = r.dict["pc"] as? String ?? pcName
+            apply(r.dict)
+            phase = .ready
+            online = true
+            if let id = focusedRequest, let req = requests.first(where: { $0.id == id }) {
+                goTo(req)
+            } else if let req = requests.last, target == .monitor(1) {
+                goTo(req)
+            }
+            startLoop()
+        } catch RemoteError.refused {
+            RemoteVault.save(nil)
+            client = nil
+            phase = .failed(RemoteError.refused.localizedDescription)
+        } catch {
+            phase = .failed(error.localizedDescription)
+        }
+    }
+
+    func forget() async {
+        if let c = client { _ = try? await c.call("unpair", timeout: 5) }
+        RemoteVault.save(nil)
+        client = nil
+        stopLoop()
+        phase = .unpaired
+    }
+
+    // MARK: - app going to background and back
+
+    func scene(_ s: ScenePhase) {
+        switch s {
+        case .active:
+            active = true
+            if let t = backgroundAt, Date().timeIntervalSince(t) > 300, !testMode {
+                unlockedAt = nil
+                phase = .locked
+                stopLoop()
+            } else if phase == .ready {
+                startLoop()
+            }
+            backgroundAt = nil
+        case .background:
+            active = false
+            backgroundAt = Date()
+            stopLoop()
+        default:
+            break
+        }
+    }
+
+    func close() {
+        stopLoop()
+    }
+
+    // MARK: - picture loop
+
+    func startLoop() {
+        guard loop == nil else { return }
+        loop = Task { [weak self] in
+            while !Task.isCancelled {
+                guard let self else { return }
+                let busy = Date().timeIntervalSince(self.lastInput) < 4
+                await self.fetchFrame()
+                if Date().timeIntervalSince(self.lastState) > (busy ? 2.5 : 4) { await self.refreshState() }
+                let wait: Double = !self.online ? 2 : busy ? 0.12 : 0.8
+                try? await Task.sleep(nanoseconds: UInt64(wait * 1_000_000_000))
+            }
+        }
+    }
+
+    func stopLoop() {
+        loop?.cancel()
+        loop = nil
+    }
+
+    private func frameArgs() -> [String: Any] {
+        var a: [String: Any] = ["q": 55, "max_w": 1600, "max_h": 1600]
+        switch target {
+        case .monitor(let n): a["monitor"] = n
+        case .window(let h): a["hwnd"] = h
+        }
+        return a
+    }
+
+    func fetchFrame() async {
+        guard let c = client else { return }
+        tick += 1
+        var args = frameArgs()
+        // Zoomed in: most pictures are a sharp one of only the part on screen, every 4th the whole target.
+        var detail = false
+        if let r = visibleRegion?(), tick % 4 != 0 {
+            args["region"] = [Int(r.minX), Int(r.minY), Int(r.maxX), Int(r.maxY)]
+            args["q"] = 70
+            detail = true
+        }
+        do {
+            let r = try await c.call("frame", args, timeout: 8)
+            online = true
+            guard let img = UIImage(data: r.blob), let box = Self.rect(r.dict["box"]) else { return }
+            let target = Self.rect(r.dict["target"]) ?? box
+            var cur = cursor.value
+            if let cp = r.dict["cursor"] as? [NSNumber], cp.count == 2, Date().timeIntervalSince(lastInput) > 0.6 {
+                cur = CGPoint(x: cp[0].doubleValue, y: cp[1].doubleValue)
+                cursor.send(cur)
+            }
+            let f = RemoteFrame(image: img, box: box, target: target, cursor: cur, detail: detail && box != target)
+            lastFrame = f
+            frames.send(f)
+            if case .window = self.target, box.width < 8 { self.target = .monitor(currentMonitor) }
+        } catch RemoteError.refused {
+            stopLoop()
+            phase = .failed(RemoteError.refused.localizedDescription)
+        } catch {
+            online = false
+        }
+    }
+
+    func refreshState() async {
+        guard let c = client else { return }
+        lastState = Date()
+        if let r = try? await c.call("state", timeout: 8) {
+            apply(r.dict)
+            online = true
+        }
+    }
+
+    private func apply(_ d: [String: Any]) {
+        windows = (d["windows"] as? [[String: Any]] ?? []).compactMap(RWindow.init)
+        monitors = (d["monitors"] as? [[String: Any]] ?? []).compactMap { m in
+            guard let n = (m["n"] as? NSNumber)?.intValue, let r = Self.rect(m["rect"]) else { return nil }
+            return RMonitor(id: n, rect: r)
+        }
+        let reqs = (d["requests"] as? [[String: Any]] ?? []).compactMap(RRequest.init)
+        if reqs.map(\.id) != requests.map(\.id) {
+            if reqs.count > requests.count { haptic(.warning) }
+            requests = reqs
+        }
+        claudeLocked = d["claude_locked"] as? Bool ?? false
+        claudeControl = d["claude_control"] as? Bool ?? false
+        hiddenCount = (d["hidden"] as? [Any])?.count ?? 0
+        if case .window(let h) = target, !windows.contains(where: { $0.id == h }) { target = .monitor(currentMonitor) }
+    }
+
+    // MARK: - input, in order (pointer moves and scrolls are merged so a slow link doesn't lag behind)
+
+    private enum Action {
+        case call(String, [String: Any])
+        case move(CGPoint)
+        case scroll(Int, Int)
+    }
+
+    private var queue: [Action] = []
+    private var draining = false
+
+    private func enqueue(_ a: Action) {
+        lastInput = Date()
+        switch (a, queue.last) {
+        case (.move, .move?):
+            queue[queue.count - 1] = a
+        case (.scroll(let dy, let dx), .scroll(let y0, let x0)?):
+            queue[queue.count - 1] = .scroll(dy + y0, dx + x0)
+        default:
+            queue.append(a)
+        }
+        guard !draining else { return }
+        draining = true
+        Task { await drain() }
+    }
+
+    private func drain() async {
+        while !queue.isEmpty {
+            let a = queue.removeFirst()
+            guard let c = client else { queue.removeAll(); break }
+            do {
+                switch a {
+                case .call(let op, let args): _ = try await c.call(op, args, timeout: 10)
+                case .move(let p): _ = try await c.call("move", ["x": Int(p.x), "y": Int(p.y)], timeout: 6)
+                case .scroll(let dy, let dx): _ = try await c.call("scroll", ["dy": dy, "dx": dx], timeout: 6)
+                }
+                online = true
+            } catch {
+                if case .call(let op, _) = a { show(Self.failText(op, error)) }
+                if let e = error as? RemoteError, case .server(let s) = e, s.contains("isn't answering") { online = false }
+            }
+        }
+        draining = false
+    }
+
+    private static func failText(_ op: String, _ e: Error) -> String {
+        let what = ["type": "Typing", "secret": "Typing", "click": "Click", "keys": "Keys", "focus": "Switching windows",
+                    "clip.set": "Paste"][op] ?? "That"
+        return "\(what) didn't reach the PC: \(e.localizedDescription)"
+    }
+
+    /// Moves the pointer (screen pixels), right away on the phone, queued to the PC.
+    func moveCursor(to p: CGPoint) {
+        let p = clampToDesktop(p)
+        cursor.send(p)
+        enqueue(.move(p))
+    }
+
+    func clampToDesktop(_ p: CGPoint) -> CGPoint {
+        let all = monitors.map(\.rect).reduce(CGRect.null) { $0.union($1) }
+        guard !all.isNull else { return p }
+        // Clamp to the screen the point is on (or the nearest one), so the pointer never sits in a gap.
+        let screen = monitors.first { $0.rect.contains(p) }?.rect
+            ?? monitors.min { dist($0.rect, p) < dist($1.rect, p) }!.rect
+        return CGPoint(x: min(max(p.x, screen.minX), screen.maxX - 1), y: min(max(p.y, screen.minY), screen.maxY - 1))
+    }
+
+    private func dist(_ r: CGRect, _ p: CGPoint) -> CGFloat {
+        let dx = max(r.minX - p.x, 0, p.x - r.maxX), dy = max(r.minY - p.y, 0, p.y - r.maxY)
+        return dx * dx + dy * dy
+    }
+
+    /// A click. at = nil clicks where the pointer is.
+    func click(at p: CGPoint? = nil, button: String = "left", count: Int = 1) {
+        var b = button
+        if rightArmed { b = "right"; rightArmed = false }
+        var args: [String: Any] = ["button": b, "count": count]
+        if let p {
+            let q = clampToDesktop(p)
+            args["x"] = Int(q.x)
+            args["y"] = Int(q.y)
+            cursor.send(q)
+        }
+        if !held.isEmpty { args["mods"] = Array(held); held = [] }
+        haptic(b == "right" ? .rigid : .light)
+        enqueue(.call("click", args))
+    }
+
+    func press(_ down: Bool, at p: CGPoint? = nil) {
+        var args: [String: Any] = ["button": "left", "down": down]
+        if let p {
+            let q = clampToDesktop(p)
+            args["x"] = Int(q.x)
+            args["y"] = Int(q.y)
+            cursor.send(q)
+        }
+        if down { haptic(.medium) }
+        enqueue(.call("button", args))
+    }
+
+    func scroll(dy: Int, dx: Int = 0) {
+        guard dy != 0 || dx != 0 else { return }
+        enqueue(.scroll(dy, dx))
+    }
+
+    func keys(_ combo: String, times: Int = 1) {
+        var c = combo
+        if !held.isEmpty {
+            let order = ["ctrl", "alt", "shift", "win"].filter { held.contains($0) }
+            c = (order + [combo]).joined(separator: "+")
+            held = []
+        }
+        haptic(.light)
+        enqueue(.call("keys", ["combo": c, "times": times]))
+    }
+
+    func toggleHeld(_ k: String) {
+        if held.contains(k) { held.remove(k) } else { held.insert(k) }
+        haptic(.light)
+    }
+
+    /// Types text on the PC. secret: the PC logs only its length and hides the window from Claude for a while.
+    func type(_ text: String, enter: Bool, secret: Bool) {
+        guard !text.isEmpty || enter else { return }
+        var args: [String: Any] = ["text": text, "enter": enter]
+        if let r = openRequest { args["req"] = r.id }
+        haptic(.light)
+        enqueue(.call(secret ? "secret" : "type", args))
+        if !secret, testMode { testLog("remote typed=\(text)") }
+    }
+
+    /// One character from the live keyboard (sent as typed, no Enter).
+    func liveKey(_ text: String) {
+        if text == "\n" { enqueue(.call("keys", ["combo": "enter"])); return }
+        enqueue(.call("type", ["text": text, "enter": false]))
+    }
+
+    // MARK: - screens and windows
+
+    func switchScreen() {
+        let ns = monitors.map(\.id).sorted()
+        guard !ns.isEmpty else { return }
+        switch target {
+        case .window: target = .monitor(currentMonitor)
+        case .monitor(let n):
+            let i = ns.firstIndex(of: n) ?? 0
+            target = .monitor(ns[(i + 1) % ns.count])
+        }
+        haptic(.light)
+        refreshNow()
+    }
+
+    func show(monitor n: Int) {
+        target = .monitor(n)
+        refreshNow()
+    }
+
+    /// Brings a window to the front on the PC and shows only that window.
+    func focus(_ w: RWindow, view: Bool = true) {
+        haptic(.medium)
+        Task {
+            guard let c = client else { return }
+            do {
+                _ = try await c.call("focus", ["hwnd": w.id])
+                if view { target = .window(w.id) }
+                await refreshState()
+                refreshNow()
+            } catch {
+                show(Self.failText("focus", error))
+            }
+        }
+    }
+
+    func windowAction(_ w: RWindow, _ action: String) {
+        enqueue(.call("window", ["hwnd": w.id, "action": action]))
+        Task { try? await Task.sleep(nanoseconds: 400_000_000); await refreshState(); refreshNow() }
+    }
+
+    func goTo(_ r: RRequest) {
+        focusedRequest = r.id
+        if let w = windows.first(where: { $0.id == r.hwnd }) {
+            focus(w)
+        } else if r.hwnd == 0 {
+            target = .monitor(currentMonitor)
+        }
+    }
+
+    func monitorOf(_ w: RWindow) -> Int {
+        monitors.first { $0.rect.contains(CGPoint(x: w.rect.midX, y: w.rect.midY)) }?.id ?? 1
+    }
+
+    func refreshNow() {
+        lastInput = Date()
+        Task { await fetchFrame() }
+    }
+
+    // MARK: - clipboard
+
+    func copyFromPC() {
+        Task {
+            guard let c = client else { return }
+            do {
+                let r = try await c.call("clip.get")
+                switch r.dict["kind"] as? String {
+                case "text":
+                    let t = r.dict["text"] as? String ?? ""
+                    UIPasteboard.general.string = t
+                    show(t.count == 1 ? "Copied 1 character from the PC" : "Copied \(t.count) characters from the PC")
+                    testLog("remote clip=\(t)")
+                case "image":
+                    if let img = UIImage(data: r.blob) {
+                        UIPasteboard.general.image = img
+                        show("Copied a picture from the PC")
+                    }
+                default:
+                    show("The PC's clipboard is empty")
+                }
+                haptic(.success)
+            } catch {
+                show("Couldn't read the PC's clipboard: \(error.localizedDescription)")
+            }
+        }
+    }
+
+    /// Puts text on the PC's clipboard and pastes it where the cursor is (Ctrl+V).
+    func pasteToPC(_ text: String, paste: Bool = true) {
+        guard !text.isEmpty else { show("Your iPhone's clipboard has no text"); return }
+        enqueue(.call("clip.set", ["text": text, "paste": paste]))
+        show(paste ? "Pasted on the PC" : "On the PC's clipboard")
+        haptic(.success)
+    }
+
+    // MARK: - requests from Claude
+
+    func finish(_ r: RRequest, done: Bool, note: String = "", letClaudeSee: Bool = false) {
+        Task {
+            guard let c = client else { return }
+            var args: [String: Any] = ["req": r.id, "outcome": done ? "done" : "cant", "note": note]
+            if letClaudeSee { args["hide"] = false }
+            do {
+                _ = try await c.call("done", args)
+                requests.removeAll { $0.id == r.id }
+                if focusedRequest == r.id { focusedRequest = nil }
+                show(done ? "Claude will pick it up from here" : "Told Claude you couldn't")
+                haptic(.success)
+            } catch {
+                show("Couldn't tell Claude: \(error.localizedDescription)")
+            }
+        }
+    }
+
+    func setClaudeLocked(_ on: Bool) {
+        Task {
+            guard let c = client else { return }
+            if let r = try? await c.call("lock", ["on": on]) {
+                claudeLocked = r.dict["locked"] as? Bool ?? on
+                show(on ? "Claude can't use the PC until you unlock it" : "Claude can use the PC again")
+            }
+        }
+    }
+
+    // MARK: - feedback
+
+    func show(_ text: String) {
+        toast = text
+        let t = text
+        Task {
+            try? await Task.sleep(nanoseconds: 2_600_000_000)
+            if toast == t { toast = nil }
+        }
+    }
+
+    func haptic(_ s: UIImpactFeedbackGenerator.FeedbackStyle) {
+        UIImpactFeedbackGenerator(style: s).impactOccurred()
+    }
+
+    func haptic(_ n: UINotificationFeedbackGenerator.FeedbackType) {
+        UINotificationFeedbackGenerator().notificationOccurred(n)
+    }
+
+    /// Simulator test only: a line in the mock PC's log.
+    func testLog(_ line: String) {
+        guard testMode, let c = client ?? RemoteVault.load().flatMap({ try? RemoteClient($0) }) else { return }
+        Task { _ = try? await c.call("testlog", ["line": line], timeout: 5) }
+    }
+
+    /// Simulator test: pair, look, type, copy, then report.
+    func runSelfTest(link: URL) async {
+        guard let l = PairLink(link) else { return }
+        await pair(l)
+        await connect()
+        guard phase == .ready, let c = client else { testLog("remote test failed phase=\(phase)"); return }
+        try? await Task.sleep(nanoseconds: 1_500_000_000)
+        type("hello", enter: true, secret: false)
+        try? await Task.sleep(nanoseconds: 1_000_000_000)
+        let f = lastFrame.map { "\(Int($0.image.size.width * $0.image.scale))x\(Int($0.image.size.height * $0.image.scale))" } ?? "none"
+        var clip = "none"
+        if let r = try? await c.call("clip.get"), let t = r.dict["text"] as? String { clip = t }
+        testLog("remote ok paired=1 frame=\(f) clip=\(clip) windows=\(windows.count) screens=\(monitors.count)")
+    }
+}

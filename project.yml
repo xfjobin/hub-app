@@ -25,7 +25,13 @@ targets:
           UIColorName: LaunchBackground
         UIBackgroundModes: [audio, fetch]
         BGTaskSchedulerPermittedIdentifiers: [com.xfjobin.hub.refresh]
-        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        # Portrait for the Hub; PC Remote unlocks landscape (AppDelegate in HubApp.swift).
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        UIRequiresFullScreen: true
+        CFBundleURLTypes:
+          - CFBundleURLName: com.xfjobin.hub.remote
+            CFBundleURLSchemes: [xavierhub]
+        NSFaceIDUsageDescription: PC Remote asks for Face ID before it shows and controls your PC.
         UIStatusBarStyle: UIStatusBarStyleDefault
         ITSAppUsesNonExemptEncryption: false
         NSAppTransportSecurity:

@@ -28,6 +28,17 @@ struct OpenTodayIntent: AppIntent {
     }
 }
 
+struct OpenRemoteIntent: AppIntent {
+    static let title: LocalizedStringResource = "Open PC Remote"
+    static let openAppWhenRun: Bool = true
+
+    @MainActor
+    func perform() async throws -> some IntentResult {
+        RemoteRouter.shared.open()
+        return .result()
+    }
+}
+
 struct HubShortcuts: AppShortcutsProvider {
     static var appShortcuts: [AppShortcut] {
         AppShortcut(intent: PlayBriefIntent(),
@@ -41,6 +52,11 @@ struct HubShortcuts: AppShortcutsProvider {
                               "Show my day in \(.applicationName)"],
                     shortTitle: "Open Today",
                     systemImageName: "sun.max")
+        AppShortcut(intent: OpenRemoteIntent(),
+                    phrases: ["Open PC Remote in \(.applicationName)",
+                              "Control my PC with \(.applicationName)"],
+                    shortTitle: "PC Remote",
+                    systemImageName: "desktopcomputer")
     }
 }
 

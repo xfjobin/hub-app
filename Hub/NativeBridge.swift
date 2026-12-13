@@ -58,6 +58,9 @@ final class NativeBridge: NSObject, WKScriptMessageHandlerWithReply {
                     let texts = body["texts"] as? [String] ?? []
                     let to = body["to"] as? String ?? "en"
                     replyHandler(try await HubTranslation.translate(texts, from: body["from"] as? String ?? "", to: to), nil)
+                case "remote.open":   // the Hub page's PC Remote button
+                    RemoteRouter.shared.open()
+                    replyHandler(RemoteVault.load() != nil, nil)
                 case "lang.set":
                     let lang = body["lang"] as? String == "fr" ? "fr" : "en"
                     UserDefaults.standard.set(lang, forKey: "hubLang")
