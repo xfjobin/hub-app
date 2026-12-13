@@ -668,6 +668,8 @@ textarea{display:block;min-height:42vh;resize:none;font-size:1rem;line-height:1.
 #toast{position:fixed;left:50%;bottom:calc(var(--tabb) + var(--tabh) + 16px);transform:translate(-50%,10px);background:var(--chrome);color:var(--tx);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);box-shadow:inset 0 .5px 0 var(--chrome-hi),inset 0 0 0 var(--edge-w) var(--chrome-edge),var(--lift);
   padding:11px 18px;border-radius:var(--r-mini);font-size:.88rem;font-weight:500;z-index:40;max-width:86vw;text-align:center;opacity:0;pointer-events:none;transition:opacity var(--t-state) var(--ease-out),transform var(--t-move) var(--spring)}
 #toast.show{opacity:1;transform:translate(-50%,0)}
+#toast.act{display:flex;align-items:center;gap:14px;text-align:left}#toast.act.show{pointer-events:auto}
+#toast .ta{color:var(--acc);font:inherit;font-weight:600;background:none;border:0;padding:6px 2px;margin:-6px 0}
 body.mini #toast{bottom:calc(var(--tabb) + var(--tabh) + 76px)}
 body.np #toast{bottom:auto;top:calc(var(--st) + 12px);transform:translate(-50%,-10px)}
 body.np #toast.show{transform:translate(-50%,0)}
@@ -1201,6 +1203,22 @@ const FR = {
   'Hide until tomorrow': 'Masquer jusqu’à demain',
   'Only hides it here. Nothing changes in Reminders or Calendar.': 'Masqué ici seulement. Rien ne change dans Rappels ni dans Calendrier.',
   'Hidden until tomorrow': 'Masqué jusqu’à demain',
+  // done events: the tick on a calendar row in Priorities (deletes it from the calendar, kept 30 days for Restore)
+  '{title}: done': '{title}' + NB + ': fait',
+  'Done, removed from your calendar': 'Fait, retiré de ton calendrier',
+  'Undo': 'Annuler',
+  'Back in your calendar': 'Remis dans ton calendrier',
+  'Completed events': 'Événements faits',
+  'Last 30 days': '30 derniers jours',
+  'Restore': 'Restaurer',
+  'Restore puts it back in your calendar. Only events you tick here show up.': 'Restaurer le remet dans ton calendrier. Seuls les événements cochés ici apparaissent.',
+  'Done {date} at {time}': 'Fait le {date} à {time}',
+  'Nothing completed yet': 'Rien de fait pour l’instant',
+  '{n} in the last 30 days': '{n} dans les 30 derniers jours',
+  'One occurrence': 'Une occurrence',
+  'That event isn’t in your calendar any more': 'Cet événement n’est plus dans ton calendrier',
+  'The calendar can’t be reached right now': 'Le calendrier ne répond pas pour l’instant',
+  'not in the history any more': 'Plus dans l’historique',
   // Status sheet and What's new
   'All good': 'Tout va bien',
   'Minor problems': 'Problèmes mineurs',
@@ -1397,7 +1415,13 @@ async function api(path, o = {}) {
   return d;
 }
 let toastT;
-function toast(msg, kind) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); if (kind === 'error') hap('error'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2600); }
+function toast(msg, kind) { const t = $('#toast'); t.classList.remove('act'); t.textContent = msg; t.classList.add('show'); if (kind === 'error') hap('error'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2600); }
+// a toast with one button (Undo): stays 5 s, the button works while it shows
+function toastAct(msg, label, fn) {
+  const t = $('#toast'); t.classList.add('act'); t.innerHTML = `<span>${esc(msg)}</span><button class="ta">${esc(label)}</button>`;
+  t.querySelector('.ta').onclick = () => { clearTimeout(toastT); t.classList.remove('show'); fn(); };
+  t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 5000);
+}
 // one wording per fact: offline = "No connection"; the server not answering = "Can’t reach the hub"
 const NO_HUB = 'Can’t reach the hub';
 const fail = e => toast(!navigator.onLine ? L('No connection') : e instanceof TypeError || /^HTTP 5/.test(e && e.message) ? L(NO_HUB) : (e.message || String(e)), 'error');
@@ -1684,6 +1708,8 @@ const dayWord = (i, d) => i === 0 ? L('today') : i === 1 ? L('tomorrow') : DAY[d
 //   'binOut' = [pickup ISO days]   the bin row's tick: that day's "Tonight" and "this morning" rows and its 7 PM alert go;
 //              one tick covers every bin of that day. Days before today are pruned on every read.
 //   'runDone' = ISO day            the run row's tick: "Run today" is gone for that day (any other day: the row is back).
+// Calendar rows (ev = {uid, start}) get a tick too, but that one is not stored here: it deletes the event on iCloud (one
+// occurrence of a repeating event) through /api/hub/events/done, kept 30 days on the server for Undo / Completed events.
 const FOCUS = {
   max: 4,
   evening: 16,              // from this hour, "tonight / tomorrow" rows move up
@@ -1731,9 +1757,10 @@ function wxFacts(d, nowGust) {
 function focusItems(t, now = new Date()) {
   const P = FOCUS.score, out = [], late = now.getHours() >= FOCUS.evening ? 1 : 0;
   const today = iso(now), tomorrow = iso(addDays(now, 1));
-  const rems = (t.reminders && t.reminders.items) || [], evs = (t.calendar && t.calendar.events) || [];
+  const rems = (t.reminders && t.reminders.items) || [], evs = ((t.calendar && t.calendar.events) || []).filter(e => !evGone(e));
   const w = t.weather && !t.weather.error && t.weather.days ? t.weather : null;
   const rKey = r => 'r:' + r.title + '|' + r.due, eKey = e => 'e:' + e.title + '|' + e.start;
+  const ev = e => e.uid ? {uid: e.uid, start: e.start} : null;   // a calendar row with a tick (done = off the calendar)
 
   for (const r of rems) {
     const d = r.due ? new Date(r.due) : null, dd = d ? dayDiff(d, now) : null, at = d && hasTime(d) ? hhmm(d) : '';
@@ -1752,16 +1779,16 @@ function focusItems(t, now = new Date()) {
       out.push({score: P.binTonight[late], color: bin[2], icon: 'bin', text: L('Tonight: put the {bin} out', {bin: binName(bin[1])}), why: L('{names} pickup tomorrow', {names: plainTitle(e.title)}), key: eKey(e), bin: tomorrow}); }
     else if (isBin && e.all_day && evDay(e) === today) { if (now.getHours() < 8 && !out0.includes(today))
       out.push({score: P.binMorning, color: bin[2], icon: 'bin', text: L('{Bin} goes out this morning', {Bin: cap1(binName(bin[1])), bin: binName(bin[1])}), why: L('{names} pickup today', {names: plainTitle(e.title)}), key: eKey(e), bin: today}); }
-    else if (e.all_day && evOn(e, today)) out.push({score: P.allDayToday, tone: 'blue', icon: 'cal', text: e.title, why: L('All day today'), key: eKey(e), go: 'week'});
+    else if (e.all_day && evOn(e, today)) out.push({score: P.allDayToday, tone: 'blue', icon: 'cal', text: e.title, why: L('All day today'), key: eKey(e), go: 'week', ev: ev(e)});
     else if (!e.all_day && iso(s) === today && en > now) {
       const m = (s - now) / 6e4, span = `${hhmm(s)}–${hhmm(en)}`;
-      if (m <= 0) out.push({score: P.eventNow, tone: 'blue', icon: 'cal', text: e.title, why: L('Now · until {time}', {time: hhmm(en)}), key: eKey(e), go: 'week'});
-      else out.push({score: P.eventToday - Math.min(30, m / 10), tone: 'blue', icon: 'cal', text: e.title, why: `${inTime(m)} · ${span}`, key: eKey(e), go: 'week'});
+      if (m <= 0) out.push({score: P.eventNow, tone: 'blue', icon: 'cal', text: e.title, why: L('Now · until {time}', {time: hhmm(en)}), key: eKey(e), go: 'week', ev: ev(e)});
+      else out.push({score: P.eventToday - Math.min(30, m / 10), tone: 'blue', icon: 'cal', text: e.title, why: `${inTime(m)} · ${span}`, key: eKey(e), go: 'week', ev: ev(e)});
     }
     else if (!e.all_day && iso(s) === tomorrow && (!firstTomorrow || s < new Date(firstTomorrow.start))) firstTomorrow = e;
   }
   if (firstTomorrow) { const s = new Date(firstTomorrow.start);
-    out.push({score: P.tomorrowFirst[late], tone: 'blue', icon: 'cal', text: firstTomorrow.title, why: L('Tomorrow {from}–{to}', {from: hhmm(s), to: hhmm(new Date(firstTomorrow.end || firstTomorrow.start))}), key: eKey(firstTomorrow), go: 'week'}); }
+    out.push({score: P.tomorrowFirst[late], tone: 'blue', icon: 'cal', text: firstTomorrow.title, why: L('Tomorrow {from}–{to}', {from: hhmm(s), to: hhmm(new Date(firstTomorrow.end || firstTomorrow.start))}), key: eKey(firstTomorrow), go: 'week', ev: ev(firstTomorrow)}); }
 
   if (w) w.days.slice(0, FOCUS.weather.days).forEach(d => {
     const i = dayDiff(fromIso(d.date), now); if (i < 0) return;
@@ -1895,9 +1922,9 @@ function runFocus(t, now = new Date()) {
 const section = (title, more, inner, foot = '', cls = '') => `<section><div class="sec-h${cls}"><h2>${title}</h2>${more ? `<span class="more">${more}</span>` : ''}</div>${inner}${foot}</section>`;
 function focusCard(t, items) {
   let body;
-  if (items.length) body = items.map(x => { const tag = x.go ? 'button' : 'div';
-    const lead = x.bin ? binBtn(x.bin) : x.chore ? choreBtn(x.chore, x.text) : x.run ? runBtn() : x.rid && NATIVE ? ckBtn(x.rid) : `<span class="ic">${IC[x.icon] || IC.ring}</span>`;
-    return `<${tag} class="fo${x.tone ? ' ' + x.tone : ''}${x.tone === 'red' && x.rid ? ' late' : ''}" data-key="${esc(x.key)}"${x.pin ? ' data-pin="1"' : ''}${x.go ? ` data-go="${x.go}"` : ''}>${lead}<span class="main"><span class="t">${esc(x.text)}</span><span class="m num">${esc(x.why)}</span></span></${tag}>`; }).join('');
+  if (items.length) body = items.map(x => { const tag = x.go && !x.ev ? 'button' : 'div';
+    const lead = x.bin ? binBtn(x.bin) : x.chore ? choreBtn(x.chore, x.text) : x.run ? runBtn() : x.ev ? evBtn(x.ev, x.text) : x.rid && NATIVE ? ckBtn(x.rid) : `<span class="ic">${IC[x.icon] || IC.ring}</span>`;
+    return `<${tag}${x.ev && x.go ? ' role="button" tabindex="0"' : ''} class="fo${x.tone ? ' ' + x.tone : ''}${x.tone === 'red' && x.rid ? ' late' : ''}" data-key="${esc(x.key)}"${x.pin ? ' data-pin="1"' : ''}${x.go ? ` data-go="${x.go}"` : ''}>${lead}<span class="main"><span class="t">${esc(x.text)}</span><span class="m num">${esc(x.why)}</span></span></${tag}>`; }).join('');
   const off = [t.calendar && t.calendar.error && L('Calendar'), t.reminders && t.reminders.error && L('Reminders')].filter(Boolean);
   if (S.today && !items.length && off.length > 1) return section(L('Focus'), '', `<div class="card">${errLine(L('Can’t load Calendar and Reminders.'), 'today')}</div>`, '', ' first key');
   const inner = items.length ? `<div class="card glist">${body}</div>` : ilEmpty('today', L('Nothing urgent'), L('No deadlines, events or alerts.'), 'il-empty-in');   // nothing to do: a picture, no card
@@ -2031,6 +2058,55 @@ async function tickBin(b) {
   await t.gone;
   const a = binOut(); if (!a.includes(day)) a.push(day); LS.set('binOut', a);
   tickRender(); syncNotifySoon();
+}
+// ---------------------------------------------------------------------  DONE EVENTS (tick on a calendar row in Priorities)
+// POST /api/hub/events/done {uid, start} deletes the event on iCloud (a repeating one: only that occurrence) and keeps it
+// on the server 30 days; POST /api/hub/events/restore {id} puts it back. Today carries the history as done_events.
+S.evGone = {};   // 'uid|start' -> true: ticked here, gone from Today and Week at once (the server's next answer agrees)
+const evGone = e => !!(e && e.uid && S.evGone[e.uid + '|' + e.start]);
+const evBtn = (e, title) => `<button class="ck" data-uid="${esc(e.uid)}" data-start="${esc(e.start)}" aria-label="${esc(L('{title}: done', {title}))}">${ckSvg}</button>`;
+const evFail = e => e instanceof TypeError || !navigator.onLine ? fail(e) : toast(L(e.message || String(e)), 'error');
+const doneList = () => (S.today && Array.isArray(S.today.done_events) ? S.today.done_events : []);
+function setDone(h) { if (S.today && Array.isArray(h)) { S.today.done_events = h; LS.set('c:today', {at: S.todayAt || Date.now(), d: S.today}); } }
+async function tickEvent(b) {
+  if (b.classList.contains('done')) return;
+  const uid = b.dataset.uid, start = b.dataset.start, k = uid + '|' + start, t = tickRow(b);
+  const save = api('events/done', {method: 'POST', json: {uid, start}});
+  save.catch(() => {});
+  await t.gone; S.evGone[k] = true; tickRender();
+  try {
+    const d = await save;
+    const c = S.today && S.today.calendar;
+    if (c && Array.isArray(c.events)) c.events = c.events.filter(e => !(e.uid === uid && e.start === start));
+    delete S.evGone[k]; setDone(d.history); renderToday(); renderWk();
+    toastAct(L('Done, removed from your calendar'), L('Undo'), () => restoreEvent(d.done.id));
+  } catch (e) {
+    delete S.evGone[k]; renderToday(); renderWk(); evFail(e);   // it comes back
+  }
+}
+async function restoreEvent(id) {
+  try {
+    const d = await api('events/restore', {method: 'POST', json: {id}});
+    setDone(d.history); hap('success'); toast(L('Back in your calendar'));
+    if (window._doneBody) window._doneBody();
+    loadToday(true);
+  } catch (e) { evFail(e); if (window._doneBody) window._doneBody(); }
+}
+function doneSheet() {
+  const body = () => {
+    const a = doneList();
+    const rows = a.map(x => { const s = new Date(x.start), at = new Date(x.done_at);
+      const when = x.all_day ? dayLabel(s) : `${dayLabel(s)} · ${hhmm(s)}`;
+      return `<div class="cell"><div class="main"><div class="t">${esc(x.title || '')}</div><div class="m num">${esc(when)}${x.kind === 'occurrence' ? ' · ' + L('One occurrence') : ''}</div></div>
+        <button class="pill" data-restore="${esc(x.id)}">${L('Restore')}</button></div>`; }).join('');
+    return a.length ? `<div class="sec-h"><h2>${L('Last 30 days')}</h2></div><div class="group">${rows}</div><p class="foot">${L('Restore puts it back in your calendar. Only events you tick here show up.')}</p>`
+      : `<div class="empty">${L('Nothing completed yet')}</div>`;
+  };
+  const paint = () => { const b = $('#shB'); if (!b || $('#shT').textContent !== L('Completed events')) return (window._doneBody = null);
+    b.innerHTML = body(); b.querySelectorAll('[data-restore]').forEach(x => x.onclick = () => { x.disabled = true; restoreEvent(x.dataset.restore); }); };
+  SHEET_RE = () => doneSheet();
+  openSheet(L('Completed events'), body());
+  window._doneBody = paint; paint();
 }
 function loadRoutines() {
   const seq = ++S.rtSeq;
@@ -2194,8 +2270,10 @@ function sysRow() {
   const rem = NATIVE ? `<button class="cell" id="tRemote"><div class="main"><div class="t">${L('PC Remote')}</div><div class="m">${L('Control your PC from this iPhone')}</div></div>${IC.chev}</button>` : '';
   const sys = n === null ? '' : `<button class="cell" id="tSys"><div class="main"><div class="t">${L('Connectors and Claude')}</div></div>
     <span class="x${n ? ' bad' : ' ok'}">${n ? IC.tri + L(n > 1 ? '{n} problems' : '{n} problem', {n}) : IC.okc + L('All running')}</span>${IC.chev}</button>`;
-  if (!rem && !sys) return '';
-  return section(L('System'), '', `<div class="card glist">${rem}${sys}</div>`);
+  const nd = doneList().length;
+  const done = nd ? `<button class="cell" id="tDone"><div class="main"><div class="t">${L('Completed events')}</div><div class="m">${L('{n} in the last 30 days', {n: nd})}</div></div>${IC.chev}</button>` : '';
+  if (!rem && !sys && !done) return '';
+  return section(L('System'), '', `<div class="card glist">${rem}${done}${sys}</div>`);
 }
 function statusSheet() {
   const body = () => {
@@ -2319,6 +2397,7 @@ function renderToday() {
   $$('#today [data-go]').forEach(b => b.onclick = () => b.dataset.go === 'status' ? statusSheet() : b.dataset.go === 'drive' ? driveSheet() : b.dataset.go === 'alert' ? alertSheet() : b.dataset.go === 'notify' ? askNotify() : showTab(b.dataset.go));
   const td = $('#tDrive'); if (td) td.onclick = () => driveSheet();
   const ts = $('#tSys'); if (ts) ts.onclick = () => statusSheet();
+  const tdn = $('#tDone'); if (tdn) tdn.onclick = () => doneSheet();
   const tr = $('#tRemote'); if (tr) tr.onclick = () => { try { native('remote.open').catch(() => {}); } catch (e) {} };
   const hs = $('#hideShow'); if (hs) hs.onclick = () => { LS.set('hide', {}); tickRender(); };
   updateBriefCard(); updateMini();
@@ -2419,6 +2498,7 @@ document.addEventListener('click', async e => {
   if (b.dataset.bin) return tickBin(b);
   if (b.dataset.chore) return tickChore(b);
   if (b.dataset.run) return tickRun(b);
+  if (b.dataset.uid) return tickEvent(b);
   if (b.classList.contains('done')) return;
   const t = tickRow(b);
   const ok = await Promise.all([Promise.resolve(native('complete', {id: b.dataset.rid})).then(() => true, () => false), t.gone]).then(r => r[0]);
