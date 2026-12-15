@@ -1,5 +1,6 @@
 import EventKit
 import Foundation
+import LocalAuthentication
 import UIKit
 import WebKit
 
@@ -21,6 +22,8 @@ import WebKit
 ///                      (Apple's Translation framework, iOS 18+; errors on iOS 17 and the page asks the server)
 ///   pc {action: "state" | "lock" | "dark" | "light" | "unlock" | "shutdown"} -> {ok, ...} (HubPC.swift)
 ///   lang.set {lang: "en" | "fr"} -> true: the Hub's language, kept for the background refresh's alerts
+///   auth {reason?}     -> {ok} or {ok: false, cancelled?, error?}: Face ID, or the iPhone passcode (the page's
+///                         lock on past briefs, which talk money). Errors when the phone has no passcode at all.
 /// Details and the `-hubNotifyTest 1` simulator hook: Notifier.swift.
 final class NativeBridge: NSObject, WKScriptMessageHandlerWithReply {
     func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage,
@@ -64,6 +67,8 @@ final class NativeBridge: NSObject, WKScriptMessageHandlerWithReply {
                     replyHandler(RemoteVault.load() != nil, nil)
                 case "pc":   // the PC pop-up's buttons (HubPC.swift)
                     replyHandler(await HubPC.run(body["action"] as? String ?? ""), nil)
+                case "auth":
+                    replyHandler(await Self.auth(body["reason"] as? String ?? "Unlock past briefs"), nil)
                 case "lang.set":
                     let lang = body["lang"] as? String == "fr" ? "fr" : "en"
                     UserDefaults.standard.set(lang, forKey: "hubLang")
@@ -74,6 +79,23 @@ final class NativeBridge: NSObject, WKScriptMessageHandlerWithReply {
             } catch {
                 replyHandler(nil, error.localizedDescription)
             }
+        }
+    }
+
+    /// Face ID with the iPhone passcode as the fallback. No passcode on the phone means no lock: say so.
+    @MainActor private static func auth(_ reason: String) async -> [String: Any] {
+        let ctx = LAContext()
+        ctx.localizedFallbackTitle = "Use passcode"
+        var err: NSError?
+        guard ctx.canEvaluatePolicy(.deviceOwnerAuthentication, error: &err) else {
+            return ["ok": false, "error": "Set a passcode on this iPhone to unlock past briefs"]
+        }
+        do {
+            return ["ok": try await ctx.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: reason)]
+        } catch {
+            let code = (error as? LAError)?.code
+            let cancelled = code == .userCancel || code == .appCancel || code == .systemCancel
+            return ["ok": false, "cancelled": cancelled, "error": cancelled ? "" : error.localizedDescription]
         }
     }
 

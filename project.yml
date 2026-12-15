@@ -31,7 +31,7 @@ targets:
         CFBundleURLTypes:
           - CFBundleURLName: com.xfjobin.hub.remote
             CFBundleURLSchemes: [xavierhub]
-        NSFaceIDUsageDescription: PC Remote asks for Face ID before it shows and controls your PC.
+        NSFaceIDUsageDescription: The Hub asks for Face ID before it opens past briefs and before PC Remote shows and controls your PC.
         UIApplicationShortcutItems:
           - UIApplicationShortcutItemType: com.xfjobin.hub.remote
             UIApplicationShortcutItemTitle: PC Remote

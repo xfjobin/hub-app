@@ -458,6 +458,14 @@ body[data-tab=news].stuck #bar::before{bottom:0;-webkit-mask-image:none;mask-ima
 .sh-pp::after{content:"";position:absolute;inset:-6px -6px}
 .sh-pp svg{width:13px;height:13px;flex:none}
 .sh-pp.done{color:var(--mu)}
+/* past briefs are locked (they talk money): a lock pill in place of play, Unlock / Lock on the section */
+.sh-pp.lk{color:var(--mu)}
+.sec-h .lkb{background:none;border:0;padding:0;margin:0;font-family:inherit;cursor:pointer;color:var(--purple-tx);-webkit-tap-highlight-color:transparent}
+.lk-caps{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:56px 24px 40px;color:var(--mu)}
+.lk-caps svg{width:30px;height:30px;color:var(--dim);margin-bottom:6px}
+.lk-caps b{color:var(--tx);font-size:1.06rem;font-weight:600}
+.lk-caps p{margin:0 0 12px;font-size:.92rem;line-height:1.35;max-width:26ch}
+.lk-go{height:40px;padding:0 20px;border-radius:20px;border:0;background:var(--fill);color:var(--purple-tx);font:inherit;font-weight:600;cursor:pointer}
 .sh-pp .tr{display:block;width:22px;height:3px;border-radius:2px;background:var(--fill2);overflow:hidden}
 .sh-pp .tr i{display:block;height:100%;background:var(--accent)}
 .ep-head{margin:0 var(--edge);padding:0 0 12px;flex:none;display:flex;gap:12px;align-items:center;border-bottom:.5px solid var(--sep)}
@@ -1684,6 +1692,15 @@ const FR = {
   'Chapters': 'Chapitres',
   'Episodes': 'Épisodes',
   'Past episodes': 'Épisodes précédents',
+  'Locked': 'Verrouillé',
+  'Unlock': 'Déverrouiller',
+  'Lock': 'Verrouiller',
+  'Unlock past briefs': 'Déverrouiller les anciens briefs',
+  'Open the Hub app to unlock past briefs': 'Ouvre l’app Hub pour déverrouiller les anciens briefs',
+  'Update the Hub app in TestFlight to unlock past briefs': 'Mets à jour l’app Hub dans TestFlight pour déverrouiller les anciens briefs',
+  'Couldn’t unlock': 'Déverrouillage impossible',
+  'Captions locked': 'Sous-titres verrouillés',
+  'Past briefs talk money, so they stay locked.': 'Les anciens briefs parlent d’argent, alors ils restent verrouillés.',
   'Latest episode': 'Dernier épisode',
   'News, every morning': 'Nouvelles, chaque matin',
   'Resume': 'Reprendre',
@@ -4796,7 +4813,7 @@ function showChapter() {
   markReadMore(); updateMini(); updateBriefCard();
 }
 $('#chap').onclick = () => listSheet();
-$('#caps').addEventListener('click', e => { const r = e.target.closest('.rm'); if (r) return openNews(r.dataset.n, r.dataset.k); const c = e.target.closest('.cue'); if (c) seekTo(cues[+c.dataset.i].a + 0.01, true); });
+$('#caps').addEventListener('click', e => { if (e.target.closest('.lk-go')) return unlockPast(); const r = e.target.closest('.rm'); if (r) return openNews(r.dataset.n, r.dataset.k); const c = e.target.closest('.cue'); if (c) seekTo(cues[+c.dataset.i].a + 0.01, true); });
 for (const ev of ['touchmove', 'wheel']) $('#caps').addEventListener(ev, () => { if (cues.length && follow) { follow = false; $('#follow').hidden = false; } }, {passive: true});
 $('#follow').onclick = () => { follow = true; $('#follow').hidden = true; scrollToCue(false); };
 // ---------- one player. Today's card, the mini player and the Brief tab all drive this same <audio>.
@@ -4813,10 +4830,11 @@ function playNow() {
 }
 function togglePlay(ep) {   // call straight from a tap handler
   ep = ep || cur || S.episodes[0]; if (!ep) return;
+  if (isLocked(ep) && !(cur && cur.id === ep.id && !audio.paused)) { unlockPast().then(ok => { if (ok) togglePlay(ep); }); return; }   // pausing never asks
   if (!cur || cur.id !== ep.id) openEpisode(ep, false);   // sets cur synchronously; a load already in progress is never restarted
   if (audio.paused) playNow(); else audio.pause();
 }
-function playEpisode(ep) { if (!ep) return; if (!cur || cur.id !== ep.id) openEpisode(ep, false); if (audio.paused) playNow(); }
+function playEpisode(ep) { if (!ep) return; if (isLocked(ep) && !(cur && cur.id === ep.id && !audio.paused)) { unlockPast().then(ok => { if (ok) playEpisode(ep); }); return; } if (!cur || cur.id !== ep.id) openEpisode(ep, false); if (audio.paused) playNow(); }
 // a tap on a play button: a light haptic when the tap starts playback (or switches to another episode), none on pause.
 // Only from tap handlers: the app's autoplay and the Siri intent call togglePlay/playEpisode/playNow and stay silent.
 function playingId() { return cur && !audio.paused ? cur.id : null; }
@@ -4998,6 +5016,64 @@ if ('mediaSession' in navigator) {
   h('nexttrack', () => { const i = chapters.indexOf(curChapter()); if (i >= 0 && chapters[i + 1]) seekTo(chapters[i + 1].t, false); });
 }
 
+// ---------- Past briefs are private: they talk money (net worth), so only the newest brief is open. An older one plays
+// and shows its captions only after Face ID (or the iPhone passcode) in the app, and they lock again as soon as the app
+// goes to the background. While locked, the page never fetches a past brief's captions or text. Audio already playing
+// keeps playing when it locks (pause never asks); its captions are hidden.
+let vaultOpen = false, vaultAsk = null;
+const isLocked = ep => !!ep && !vaultOpen && S.episodes.length > 1 && ep.id !== S.episodes[0].id;
+const LOCK_SVG = SV('<rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>');
+function unlockPast() {
+  if (vaultOpen) return Promise.resolve(true);
+  if (vaultAsk) return vaultAsk;
+  vaultAsk = (async () => {
+    if (!NATIVE) { toast(L('Open the Hub app to unlock past briefs')); return false; }
+    let r = null;
+    try { r = await native('auth', {reason: L('Unlock past briefs')}); }
+    catch (e) {   // an app build from before the lock answers "unknown op"
+      toast(/unknown op/i.test(String((e && e.message) || e)) ? L('Update the Hub app in TestFlight to unlock past briefs') : L('Couldn’t unlock'), 'error');
+      return false;
+    }
+    if (r && r.ok) { vaultOpen = true; hap('success'); vaultChanged(); return true; }
+    if (r && !r.cancelled && r.error) toast(r.error, 'error');
+    return false;
+  })();
+  return vaultAsk.finally(() => { vaultAsk = null; });
+}
+function lockPast() { if (!vaultOpen) return; vaultOpen = false; vaultChanged(); }
+function vaultChanged() {
+  renderShow();
+  if (!cur) return;
+  if (isLocked(cur)) { if (!cur.capsLocked) showLockedCaps(); }
+  else if (cur.capsLocked) loadCaps(cur);
+}
+function showLockedCaps() {
+  if (cur) cur.capsLocked = true;
+  cues = []; cueEls = []; cueIdx = -1; chapters = []; follow = true; $('#follow').hidden = true;
+  const box = $('#caps'); box.classList.add('plain');
+  ilReveal(box, `<div class="lk-caps">${LOCK_SVG}<b>${esc(L('Captions locked'))}</b><p>${esc(L('Past briefs talk money, so they stay locked.'))}</p><button class="lk-go">${esc(L('Unlock'))}</button></div>`);
+  showChapter(); seekGaps();
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden) lockPast(); });
+window.addEventListener('pagehide', lockPast);
+async function loadCaps(ep) {
+  const me = cur; if (!me || me.id !== ep.id) return;
+  if (isLocked(ep)) return showLockedCaps();
+  me.capsLocked = false;
+  $('#caps').innerHTML = ilSkel.caps(); $('#caps').classList.remove('plain');
+  try {
+    if (ep.vtt) {
+      const r = await fetch(`ep/${ep.id}.vtt?b=${ep.bytes}`); if (!r.ok) throw new Error();
+      const t = await r.text(); if (cur !== me || isLocked(ep)) return;
+      cues = parseVTT(t); renderCaps(); showChapter();
+    } else {
+      const full = await api('episodes/' + ep.id); if (cur !== me || isLocked(ep)) return;
+      $('#caps').classList.add('plain');
+      ilReveal($('#caps'), (full.text || '').split(/\n\s*\n/).map(p => `<p>${esc(p)}</p>`).join('') + `<p class="meta">${L('No captions for this one: it was made before captions existed.')}</p>`);
+    }
+  } catch { if (cur === me && !isLocked(ep)) ilReveal($('#caps'), errLine(L('Can’t load the captions.'))); }
+}
+
 async function openEpisode(ep, autoplay) {
   if (!ep) return;
   if (cur && cur.id !== ep.id) savePos(true);
@@ -5010,16 +5086,7 @@ async function openEpisode(ep, autoplay) {
   $('#caps').innerHTML = ilSkel.caps(); cues = []; cueEls = []; cueIdx = -1; chapters = []; follow = true; $('#follow').hidden = true; showChapter(); seekGaps();
   if ('mediaSession' in navigator) navigator.mediaSession.metadata = new MediaMetadata({title: epTitle(ep), artist: L('Daily Brief'), album: 'Hub',
     artwork: [{src: 'icon-512.png', sizes: '512x512', type: 'image/png'}]});
-  try {
-    if (ep.vtt) {
-      const r = await fetch(`ep/${ep.id}.vtt?b=${ep.bytes}`); if (!r.ok) throw new Error();
-      cues = parseVTT(await r.text()); renderCaps(); showChapter();
-    } else {
-      const full = await api('episodes/' + ep.id);
-      $('#caps').classList.add('plain');
-      ilReveal($('#caps'), (full.text || '').split(/\n\s*\n/).map(p => `<p>${esc(p)}</p>`).join('') + `<p class="meta">${L('No captions for this one: it was made before captions existed.')}</p>`);
-    }
-  } catch { ilReveal($('#caps'), errLine(L('Can’t load the captions.'))); }
+  await loadCaps(ep);
   const lvAt = boostLv();
   // inside the iPhone app, a blob: URL won't play in the web view: stream from the server instead
   let blob = NATIVE ? null : await cachedBlob(ep);
@@ -5074,10 +5141,11 @@ function shPlayHtml(ep) {
   return `${ic}<span>${esc(word)}</span><span class="x">· ${esc(x)}</span>`;
 }
 function shPillHtml(ep) {
+  if (isLocked(ep)) return `${LOCK_SVG}<span>${esc(L('Locked'))}</span>`;
   const s = shState(ep), t = s.done ? L('Played') : s.started ? L('{t} left', {t: mins(s.left)}) : mins(ep.seconds);
   return `${s.playing ? pauseSvg : playSvg}${s.started ? `<span class="tr"><i style="width:${(s.prog * 100).toFixed(1)}%"></i></span>` : ''}<span>${esc(t)}</span>`;
 }
-const shAria = ep => `${L(shState(ep).playing ? 'Pause' : 'Play')}, ${shTitle(ep)}`;
+const shAria = ep => isLocked(ep) ? `${L('Locked')}, ${shTitle(ep)}` : `${L(shState(ep).playing ? 'Pause' : 'Play')}, ${shTitle(ep)}`;
 function renderShow() {
   if (S.tab !== 'brief') return;
   $('#shTop').innerHTML = `<img class="sh-art" src="icon-512.png" width="224" height="224" alt=""><h1 class="sh-name" id="showT">${esc(L('Daily Brief'))}</h1><div class="sh-by">${esc(L('News, every morning'))}</div>`;
@@ -5090,11 +5158,11 @@ function renderShow() {
   const past = eps.slice(1);
   const card = (e, lead) => `<div class="sh-ep card${lead ? ' lead' : ''}" data-open="${esc(e.id)}" role="button" tabindex="0">`
     + `<div class="sh-eh"><img src="icon-180.png" width="56" height="56" alt=""><div>${shK(e)}<div class="sh-t">${esc(shTitle(e))}</div></div></div>`
-    + `${e.blurb ? `<p class="sh-d">${esc(shText(e.blurb))}</p>` : ''}`
-    + `<div class="sh-ef"><button class="sh-pp${shState(e).done ? ' done' : ''}" data-play="${esc(e.id)}" aria-label="${esc(shAria(e))}">${shPillHtml(e)}</button>${IC.chev}</div></div>`;
+    + `${e.blurb && !isLocked(e) ? `<p class="sh-d">${esc(shText(e.blurb))}</p>` : ''}`
+    + `<div class="sh-ef"><button class="sh-pp${isLocked(e) ? ' lk' : shState(e).done ? ' done' : ''}" data-play="${esc(e.id)}" aria-label="${esc(shAria(e))}">${shPillHtml(e)}</button>${IC.chev}</div></div>`;
   ilReveal(box, `<div class="sh-pw"><button class="sh-play" id="shPlay" data-play="${esc(ep.id)}" aria-label="${esc(shAria(ep))}">${shPlayHtml(ep)}</button></div>`
     + `<div class="sec-h"><h2>${esc(L('Latest episode'))}</h2></div>${card(ep, true)}`
-    + (past.length ? `<div class="sec-h"><h2>${esc(L('Past episodes'))}</h2></div><div class="sh-list">${past.map(e => card(e)).join('')}</div>` : ''));
+    + (past.length ? `<div class="sec-h"><h2>${esc(L('Past episodes'))}</h2><button class="more lkb" id="pastLock">${esc(L(vaultOpen ? 'Lock' : 'Unlock'))}</button></div><div class="sh-list">${past.map(e => card(e)).join('')}</div>` : ''));
   navFade();
 }
 // the pills follow playback without redrawing the page (a second at most between updates while it plays)
@@ -5105,16 +5173,18 @@ function updateShow(throttled) {
   for (const b of $$('#shRest [data-play]')) {
     const ep = S.episodes.find(e => e.id === b.dataset.play); if (!ep) continue;
     const h = b.id === 'shPlay' ? shPlayHtml(ep) : shPillHtml(ep);
-    if (b._h !== h) { b._h = h; b.innerHTML = h; b.setAttribute('aria-label', shAria(ep)); b.classList.toggle('done', b.id !== 'shPlay' && shState(ep).done); }
+    if (b._h !== h) { b._h = h; b.innerHTML = h; b.setAttribute('aria-label', shAria(ep)); b.classList.toggle('done', b.id !== 'shPlay' && !isLocked(ep) && shState(ep).done); b.classList.toggle('lk', isLocked(ep)); }
   }
 }
 function openFromShow(ep) {   // an episode tapped: Now Playing with it (what was playing keeps playing, switched to this one)
+  if (isLocked(ep) && !(cur && cur.id === ep.id)) { unlockPast().then(ok => { if (ok) openFromShow(ep); }); return; }
   if (!cur || cur.id !== ep.id) { const was = !audio.paused; tapPlay(() => { openEpisode(ep, false); if (was) playNow(); }); }
   openNP();
 }
 $('#shRest').addEventListener('click', e => {
   const p = e.target.closest('[data-play]'), o = e.target.closest('[data-open]');
   const ep = id => S.episodes.find(x => x.id === id);
+  if (e.target.closest('#pastLock')) { if (vaultOpen) lockPast(); else unlockPast(); return; }
   if (p) { e.stopPropagation(); const x = ep(p.dataset.play); if (x) tapPlay(() => togglePlay(x)); return; }
   if (o) { const x = ep(o.dataset.open); if (x) openFromShow(x); }
 });
@@ -5158,7 +5228,7 @@ function listSheet(which) {
   const eps = S.episodes.map(e => {
     const p = LS.get('pos:' + e.id, 0), done = LS.get('done:' + e.id, false), on = e.id === (cur && cur.id);
     const pos = on ? posNow() : p, dd = (on && audio.duration) || e.seconds || 0, prog = !done && dd && pos > 2 ? Math.min(1, pos / dd) : 0;
-    const st = done ? L('Played') : prog ? L('{t} left', {t: fmtT(dd - pos)}) : mins(e.seconds);
+    const st = isLocked(e) ? L('Locked') : done ? L('Played') : prog ? L('{t} left', {t: fmtT(dd - pos)}) : mins(e.seconds);
     return `<button class="cell row${on ? ' on' : ''}" data-id="${e.id}"><img src="icon-180.png" width="44" height="44" alt=""><div class="main"><div class="t">${esc(epTitle(e))}</div><div class="m num">${st}${e.vtt ? '' : L(' · no captions')}</div>${prog ? `<div class="prog"><i style="width:${(prog * 100).toFixed(1)}%"></i></div>` : ''}</div>${on ? IC.wave : ''}</button>`;
   }).join('');
   SHEET_RE = () => listSheet(which);
@@ -5479,12 +5549,14 @@ function applyState(st, first, live) {
     if (live) { try { LS.set('c:state', st); } catch {} }
     const newest = S.episodes[0] && S.episodes[0].id;
     Object.assign(S, {episodes: st.episodes, notes: st.notes, files: st.files, projects: st.projects, target: st.target, stateDone: true});
+    if (cur && isLocked(cur) && !cur.capsLocked) showLockedCaps();   // a new brief came in: the one open is a past brief now
     buildNews(); renderNewsDot();
     if (S.tab === 'notes') renderNotes();
     S.stateErr = false; renderToday(); renderNews(); renderShow(); markReadMore();
     if (first || (st.episodes[0] && st.episodes[0].id !== newest && audio.paused)) {
       const want = first ? LS.get('ep', null) : null;
-      const ep = (first && want && st.episodes.find(e => e.id === want && !LS.get('done:' + e.id, false))) || st.episodes[0];
+      let ep = (first && want && st.episodes.find(e => e.id === want && !LS.get('done:' + e.id, false))) || st.episodes[0];
+      if (isLocked(ep)) ep = st.episodes[0];   // a past brief is locked: open the newest instead
       if (ep && (!cur || ep.id !== cur.id || ep.bytes !== cur.bytes)) openEpisode(ep, false);
       else if (!ep) { ilReveal($('#caps'), ilEmpty('brief', L('No episodes yet'), L('The next brief lands in the morning.'))); $('#epTitle').textContent = ''; $('#epSub').textContent = ''; }
       $('#np').classList.toggle('noep', !ep && !cur);

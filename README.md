@@ -38,6 +38,9 @@ https://xavier-calendar-mcp.fly.dev/hub/<token>/.
     download sheet. On iOS 17, or on any error, the page asks the server (`POST /api/hub/translate`) instead.
   - `lang.set {lang}` → `true`: stores the Hub's language (`"en"` or `"fr"`) so the background refresh asks
     for `notify-plan?lang=fr` and the alerts it schedules are in French too.
+- Lock on past briefs (they talk money), same bridge: `auth {reason}` → `{ok}` or `{ok: false, cancelled, error}`:
+  Face ID, with the iPhone passcode as the fallback. The page keeps only the newest brief open and asks this before
+  it plays an older one or shows its captions; it locks again when the app goes to the background.
 - Links outside the Hub open in Safari; a rotated link asks for the new one.
 - Siri and Shortcuts: "Play today's brief in Hub" opens the app and plays the newest brief; "Open Hub today" opens Today.
   For the drive, put it on the Action button: Settings > Action Button > Shortcut > Hub > Play today's brief.
