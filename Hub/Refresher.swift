@@ -3,7 +3,8 @@ import Foundation
 
 /// Background refresh: iOS wakes the app now and then (it decides when: not a guaranteed alert time)
 /// and the app fetches GET <base>/api/hub/notify-plan with the Hub token, then hands the plan to
-/// Notifier.apply, which replaces the pending alerts of the kinds the plan covers (bins, chores, drive).
+/// Notifier.apply, which replaces the pending alerts of the kinds the plan covers (bins, chores, drive),
+/// then sets the app icon badge from the plan's "badge" count when the server sends one.
 /// The same run is the bridge op notify.refresh. No link, an error, a non-200 answer (an older server
 /// answers 404) or a bad plan: {error} and nothing changes. Never asks for notification permission.
 @MainActor
@@ -40,7 +41,14 @@ enum Refresher {
         guard let plan = (try? JSONSerialization.jsonObject(with: answer.0)) as? [String: Any],
               let items = plan["items"] as? [[String: Any]], let parts = plan["parts"] as? [String: Any]
         else { return ["error": "bad plan"] }
-        return await Notifier.shared.apply(items: items, parts: parts)
+        var out = await Notifier.shared.apply(items: items, parts: parts)
+        // The app icon badge: what's waiting today (Hub reminders due or overdue + today's chores). A server without
+        // "badge", or a plan that couldn't count, keeps the last badge. setBadge never asks for permission.
+        if let n = (plan["badge"] as? NSNumber)?.intValue, n >= 0,
+           let b = try? await Notifier.shared.setBadge(n) {
+            out["badge"] = b["count"] ?? n
+        }
+        return out
     }
 
     static func runQuiet() async {

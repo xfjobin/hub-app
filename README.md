@@ -25,7 +25,8 @@ https://xavier-calendar-mcp.fly.dev/hub/<token>/.
   (and whether) it runs: it is not a guaranteed alert.** Each run fetches `GET <base>/api/hub/notify-plan`
   (Bearer token) — `{items: [{id, at, title, body}], parts: {bins, chores, drive}, now}` — and, for each kind
   whose part is `true` (ids `bin:`, `ch:`, `drive:`), replaces that kind's pending alerts with the plan's,
-  minus the stored `skip` ids; a kind that is `false` keeps what it has. Never asks for permission; nothing
+  minus the stored `skip` ids; a kind that is `false` keeps what it has. When the plan has `badge` (a count: Hub reminders due or overdue plus today's chores), the run also sets
+  the app icon badge to it (same rule as `badge.set`). Never asks for permission; nothing
   changes when notifications aren't allowed, there's no link, or the server answers an error (an older
   server answers 404).
 - Haptics and the app icon badge, same bridge:

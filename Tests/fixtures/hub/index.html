@@ -148,6 +148,12 @@ nav#tabs button svg{width:24px;height:24px;transition:transform var(--t-press) v
 nav#tabs button.on{color:var(--accent-tx)}
 /* H-30: a new News write-up is waiting (renderNewsDot): a dot just off the icon's top-right corner, clear of the glyph (follows the label's text size) */
 nav#tabs button.unread::after{content:"";position:absolute;top:calc(50% - 18px - .4rem);left:calc(50% + 7.5px);width:8px;height:8px;border-radius:50%;background:var(--accent);pointer-events:none}
+/* Dec 16: a red count bubble on a tab (renderTabBadges), like an iOS app badge: top-right of the icon, white bold numerals */
+nav#tabs button .tbadge{position:absolute;top:calc(50% - 21px - .4rem);left:calc(50% + 4px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;
+  background:var(--red);color:#fff;font:600 .68rem/18px -apple-system,system-ui,sans-serif;font-variant-numeric:tabular-nums;text-align:center;letter-spacing:0;
+  pointer-events:none;transform-origin:30% 70%;animation:tbIn var(--t-state,.25s) var(--spring,ease-out)}
+@keyframes tbIn{from{transform:scale(.4);opacity:0}}
+@media (prefers-reduced-motion:reduce){nav#tabs button .tbadge{animation:none}}
 @keyframes rise{from{opacity:0;transform:translate(-50%,12px)}}
 
 /* ---------- section labels, grouped lists */
@@ -1679,6 +1685,7 @@ const FR = {
   '{n} question': '{n} question',
   '{n} questions': '{n} questions',
   'News, new write-up': 'Nouvelles, nouveau résumé',
+  'Reminders, {n} waiting': 'Rappels, {n} en attente',
   'Why it matters to you': 'Pourquoi ça te concerne',
   'No news yet': 'Pas encore de nouvelles',
   'It shows up after the morning brief.': 'Elles arrivent après le brief du matin.',
@@ -2871,7 +2878,7 @@ function loadRoutines() {
   return api('routines?days=15').then(d => {
     if (seq !== S.rtSeq) return;   // a tick answered meanwhile: its answer is newer
     S.routines = rtOk(d) ? d : null; LS.set('c:routines', {at: Date.now(), d: S.routines});
-  }).catch(() => { /* chores just don't show */ }).finally(() => { S.rtAt = Date.now(); if (seq === S.rtSeq) { renderToday(); renderWk(); syncNotifySoon(); } });
+  }).catch(() => { /* chores just don't show */ }).finally(() => { S.rtAt = Date.now(); if (seq === S.rtSeq) { renderToday(); renderWk(); syncNotifySoon(); syncBadge(); } });
 }
 async function untickChore(id, ds) {
   const seq = ++S.rtSeq;
@@ -3006,6 +3013,7 @@ function remModel(now = new Date()) {
     far: later.filter(x => x.due > iso(addDays(now, 7)))};
 }
 function renderRem() {
+  syncBadge();   // the tab's bubble and the app icon follow every change to the reminders
   const box = $('#remBody'); if (!box) return;
   if (S.tab !== 'rem') { box.dataset.stale = '1'; return; }
   delete box.dataset.stale;
@@ -3623,13 +3631,32 @@ async function syncNotify(ask = false) {
   } catch (e) { /* an older app ("unknown op") or no answer: no row, no error */ }
   finally { if (NOTIFY !== was) { bdLast = null; renderToday(); } if (window._stBody) window._stBody(); syncBadge(); }
 }
-// The app icon badge = how many reminders are overdue (isLate: Today's red rows). App only, and only once alerts are
+// Dec 16 (Xavier: "add notification bubbles to the hub"): what's waiting on him today = the Hub's own reminders due today
+// or overdue, chore-level ones due (or with no date), and the chores (routines) due today: the Reminders tab's Today and
+// Chores tiles without the bin row. Same rule as badge_count() in hub.py (the app's background refresh sets the icon from it).
+// null while the reminders or the chores aren't loaded (nothing shows rather than a wrong number).
+function waitingCount(now = new Date()) {
+  if (!remOk(S.rem) || !rtOk(S.routines)) return null;
+  const td = iso(now);
+  return remOpen().filter(x => x.level === 'chore' ? !x.due || x.due <= td : !!x.due && x.due <= td).length + choresOn(td).length;
+}
+// the red count bubble on the Reminders tab (none at 0); "99+" past 99
+function renderTabBadges() {
+  const b = $('#tabs button[data-tab="rem"]'); if (!b) return;
+  const n = waitingCount(), txt = n > 99 ? '99+' : String(n || '');
+  let el = b.querySelector('.tbadge');
+  if (!n) { if (el) el.remove(); b.removeAttribute('aria-label'); return; }
+  if (!el) { el = document.createElement('span'); el.className = 'tbadge'; el.setAttribute('aria-hidden', 'true'); b.appendChild(el); }
+  if (el.textContent !== txt) el.textContent = txt;
+  b.setAttribute('aria-label', L('Reminders, {n} waiting', {n}));
+}
+// The app icon badge = the same count as the Reminders tab bubble (waitingCount). App only, and only once alerts are
 // allowed: badge.set {count} -> {status, count} does nothing otherwise and never asks. Sent only when the count changes;
-// an unknown count (no reminders yet, or they failed) keeps the last badge. An older app answers "unknown op": nothing shows.
+// an unknown count (reminders or chores not loaded yet) keeps the last badge. An older app answers "unknown op": nothing shows.
 function syncBadge() {
+  renderTabBadges();
   if (!NATIVE || !ntOk(NOTIFY)) return;
-  const r = S.today && S.today.reminders; if (!r || r.error || (r.items && !Array.isArray(r.items))) return;
-  const now = new Date(), n = (r.items || []).filter(x => isLate(x, now)).length;
+  const n = waitingCount(); if (n === null) return;
   if (n === bdLast) return;
   bdLast = n;
   try { Promise.resolve(native('badge.set', {count: n})).catch(() => { bdLast = null; }); } catch (e) { bdLast = null; }
