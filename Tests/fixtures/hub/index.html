@@ -1206,6 +1206,28 @@ span.tile{display:block}
 .field.rd-rem input[type=time]{margin-left:0}
 .rd-rem input[type=time]:disabled{opacity:.4}
 .rd-page{padding-bottom:30px}
+/* GTA VI map (Dec 21): his own map app, full-bleed over the Hub, inside the safe areas (an iframe gets no insets of
+   its own). Only chrome: a small X in the map's own HUD style, top right on a phone (its sidebar button is top left,
+   its control bar sits below), top centre from 640px. Prefix gm- */
+body.gm-on{overflow:hidden}
+#gm-ov{position:fixed;inset:0;z-index:60;background:#080c16;color:#fff;animation:gm-in .26s cubic-bezier(.2,.8,.2,1)}
+#gm-ov.gm-out{animation:gm-out .2s ease-in forwards}
+@keyframes gm-in{from{opacity:0;transform:scale(.97)}}
+@keyframes gm-out{to{opacity:0;transform:scale(.97)}}
+@media (prefers-reduced-motion:reduce){#gm-ov,#gm-ov.gm-out{animation-duration:.01s}}
+.gm-fr{position:absolute;top:var(--st);bottom:var(--sb);left:env(safe-area-inset-left,0px);right:env(safe-area-inset-right,0px);width:calc(100% - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px));height:calc(100% - var(--st) - var(--sb));border:0;display:block;background:#080c16;opacity:0;transition:opacity .25s}
+#gm-ov.gm-ready .gm-fr{opacity:1}
+.gm-wait{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-size:.9rem;color:rgba(255,255,255,.6)}
+#gm-ov.gm-ready .gm-wait{display:none}
+.gm-spin{width:26px;height:26px;border-radius:50%;border:2.5px solid rgba(255,255,255,.18);border-top-color:#fff;animation:gm-rot .8s linear infinite}
+@keyframes gm-rot{to{transform:rotate(360deg)}}
+.gm-slow{display:none;color:#fff;text-decoration:none;padding:8px 14px;border-radius:12px;background:rgba(255,255,255,.12)}
+#gm-ov.gm-late .gm-slow{display:block}
+.gm-x{position:absolute;top:calc(var(--st) + 12px);right:calc(env(safe-area-inset-right,0px) + 12px);width:40px;height:40px;display:flex;align-items:center;justify-content:center;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:rgba(8,12,22,.72);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#fff;padding:0;cursor:pointer;z-index:2}
+.gm-x svg{width:18px;height:18px}
+.gm-x:active{transform:scale(.92)}
+@media (min-width:640px){.gm-x{right:auto;left:50%;margin-left:-20px}}
+.gm-edge{position:absolute;left:0;top:calc(var(--st) + 64px);bottom:calc(var(--sb) + 64px);width:12px;z-index:1}
 </style>
 </head>
 <body data-tab="today">
@@ -2005,6 +2027,11 @@ const FR = {
   'Read it again': 'Le relire',
   'Read today': 'Lu aujourd’hui',
   'Reading': 'Lecture',
+  'Apps': 'Apps',
+  'GTA VI Map': 'Carte GTA VI',
+  'Close map': 'Fermer la carte',
+  'Loading the map…': 'Chargement de la carte…',
+  'Open in Safari': 'Ouvrir dans Safari',
   'Reading list': 'Liste de lecture',
   'Reading now': 'En lecture',
   'Remind me': 'Me rappeler',
@@ -2358,6 +2385,7 @@ const SV = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stro
 const CL = '<path d="M7 15h10a4 4 0 0 0 .5-7.97A6 6 0 0 0 6.2 8.1 3.5 3.5 0 0 0 7 15z"/>';
 const IC = {
   plus: SV('<path d="M12 5v14M5 12h14"/>'),
+  map: SV('<path d="M9 4.5L3.5 6.5v13L9 17.5l6 2 5.5-2v-13L15 6.5z"/><path d="M9 4.5v13M15 6.5v13"/>'),
   plug: SV('<path d="M9 2v5M15 2v5"/><path d="M6 7h12v4a6 6 0 0 1-12 0z"/><path d="M12 17v5"/>'),
   bolt: SV('<path d="M13 2L4.5 13.5H12L11 22l8.5-11.5H12z"/>'),
   sun: SV('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'),
@@ -6083,7 +6111,8 @@ function settingsSheet() {
     const about = shSec(L('About')) + `<div class="group">${sLink('stNew', 'var(--accent)', IC.spark, L(WN_TITLE))}`
       + `<div class="cell">${sIco('var(--gray)', IC.info)}<div class="main"><div class="t">${L('Last update')}</div></div><span class="x num">${d0 ? esc(mdDay(d0)) : '—'}</span></div></div>`
       + `<p class="foot">${L('Settings are kept on this iPhone. Nothing here changes your calendar.')}</p>`;
-    return `<div class="st">${me}${general}${today}${brief}${notif}${conns}${about}</div>`;
+    const apps = shSec(L('Apps')) + `<div class="group">${sLink('stGta', '#FF375F', IC.map, L('GTA VI Map'))}</div>`;
+    return `<div class="st">${me}${apps}${general}${today}${brief}${notif}${conns}${about}</div>`;
   };
   const back = () => { SHEET_BACK = true; settingsSheet(); };
   const sub = fn => {   // open a sub-page inside Settings: full height, back chevron, and back returns here
@@ -6099,6 +6128,7 @@ function settingsSheet() {
     b.querySelectorAll('input[data-set]').forEach(x => x.onchange = () => { setPut(x.dataset.set, x.checked); hap('selection'); renderToday(); });
     const hp = b.querySelector('#stHap'); if (hp) hp.onchange = () => { LS.set('haptics', hp.checked); hap('selection'); };
     const go = (sel, fn) => { const x = b.querySelector(sel); if (x) x.onclick = () => { hap('light'); sub(fn); }; };
+    const gm = b.querySelector('#stGta'); if (gm) gm.onclick = () => openMap();
     go('#stLang', languageSheet); go('#stDone', doneSheet); go('#stNew', whatsNewSheet); go('#stNotif', notifSheet);
     b.querySelectorAll('[data-con]').forEach(x => x.onclick = () => { hap('light'); const n = x.dataset.con; n === 'Claude' ? claudeSheet() : connectorSheet(n); });
     const k = b.querySelector('#stNotify'); if (k) k.onclick = () => askNotify();
@@ -6112,6 +6142,39 @@ function settingsSheet() {
   if (!S.status) loadStatus(false);
 }
 $('#me').onclick = () => { hap('light'); settingsSheet(); };
+
+// ---------- GTA VI map: his own map web app shown full-bleed over the Hub (iframe of GitHub Pages). Closes with the
+// X, Escape or a swipe right from the left edge. The iframe is dropped on close to free
+// memory; the map keeps its own view and filters in its storage.
+const GM_URL = 'https://xfjobin.github.io/gta6-map/?lang=en';
+let gmEl = null, gmT = 0;
+function closeMap() {
+  if (!gmEl || gmEl.classList.contains('gm-out')) return;
+  const el = gmEl; clearTimeout(gmT); hap('light');
+  const done = () => { el.remove(); if (gmEl === el) gmEl = null; document.body.classList.remove('gm-on'); };
+  if (RM.matches) return done();
+  el.classList.add('gm-out'); el.addEventListener('animationend', done, {once: true}); setTimeout(done, 400);
+}
+function openMap() {
+  if (gmEl) return;
+  hap('light');
+  const el = gmEl = document.createElement('div');
+  el.id = 'gm-ov'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', L('GTA VI Map'));
+  el.innerHTML = `<div class="gm-wait"><i class="gm-spin"></i><span>${L('Loading the map…')}</span><a class="gm-slow" href="${GM_URL}" target="_blank" rel="noopener">${L('Open in Safari')}</a></div>`
+    + `<iframe class="gm-fr" src="${GM_URL}" title="${esc(L('GTA VI Map'))}" allow="fullscreen; clipboard-write" referrerpolicy="no-referrer"></iframe>`
+    + `<div class="gm-edge" aria-hidden="true"></div>`
+    + `<button class="gm-x" aria-label="${esc(L('Close map'))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`;
+  document.body.append(el); document.body.classList.add('gm-on');
+  el.querySelector('iframe').addEventListener('load', () => { clearTimeout(gmT); el.classList.add('gm-ready'); }, {once: true});
+  gmT = setTimeout(() => el.classList.add('gm-late'), 10000);
+  el.querySelector('.gm-x').onclick = closeMap;
+  const edge = el.querySelector('.gm-edge'); let x0 = null, y0 = 0;
+  edge.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, {passive: true});
+  edge.addEventListener('touchmove', e => { if (x0 === null) return; const dx = e.touches[0].clientX - x0, dy = Math.abs(e.touches[0].clientY - y0);
+    if (dx > 70 && dx > dy * 1.5) { x0 = null; closeMap(); } }, {passive: true});
+  edge.addEventListener('touchend', () => { x0 = null; }, {passive: true});
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && gmEl) { e.stopPropagation(); closeMap(); } }, true);
 
 // ---------- the Language sheet: the Hub's language, English / Français (each name in its own language)
 function languageSheet() {

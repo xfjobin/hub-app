@@ -118,12 +118,17 @@ struct HubWebView: UIViewRepresentable {
             runPendingIntent()
         }
 
+        static let embedHosts: Set<String> = ["xfjobin.github.io"]
+
         // Pages of the Hub stay inside; anything else (news sources, maps…) opens in Safari.
         func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction,
                      decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
             guard let url = action.request.url else { return decisionHandler(.cancel) }
             let inside = url.host == parent.link.host || url.scheme == "about" || url.scheme == "blob" || url.scheme == "data"
-            if inside {
+            // Apps the Hub shows inside itself in a frame (Settings > Apps > GTA VI Map): the frame may load them.
+            let embedded = action.targetFrame.map { !$0.isMainFrame } == true && action.navigationType != .linkActivated
+                && Self.embedHosts.contains(url.host?.lowercased() ?? "")
+            if inside || embedded {
                 decisionHandler(.allow)
             } else {
                 if action.navigationType == .linkActivated || action.targetFrame == nil || action.targetFrame?.isMainFrame == true {
