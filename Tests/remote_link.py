@@ -213,7 +213,8 @@ class Link:
             store["m"] = b64e(MLKEM768PrivateKey.generate().private_bytes_raw())     # the 64-byte seed
             store["phones"] = {}
             save()
-        store.setdefault("phones", {})
+        if not isinstance(store.get("phones"), dict):
+            store["phones"] = {}
         self._x = X25519PrivateKey.from_private_bytes(b64d(store["x"], 32))
         self._m = MLKEM768PrivateKey.from_seed_bytes(b64d(store["m"], 64))
         self.x_pub = self._x.public_key().public_bytes_raw()
