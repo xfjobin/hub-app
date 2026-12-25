@@ -48,7 +48,7 @@ struct RemoteView: View {
         .sheet(isPresented: $scanning) {
             RemoteScan { link in
                 scanning = false
-                Task { await model.pair(link); await model.connect() }
+                Task { if await model.pair(link) { await model.connect() } }
             }
         }
         .preferredColorScheme(.dark)

@@ -226,7 +226,8 @@ final class RemoteModel: ObservableObject {
         }
     }
 
-    func pair(_ link: PairLink) async {
+    @discardableResult
+    func pair(_ link: PairLink) async -> Bool {
         phase = .pairing
         do {
             let p = try await RemoteClient.pair(link)
@@ -239,9 +240,11 @@ final class RemoteModel: ObservableObject {
                 show("Paired, but this iPhone couldn't save it: you'll need a new code next time")
             }
             testLog("remote paired")
+            return true
         } catch {
             phase = .failed(error.localizedDescription)
             testLog("remote pair error \(error.localizedDescription)")
+            return false
         }
     }
 

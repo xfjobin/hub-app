@@ -24,7 +24,7 @@ Session, every time the app connects (and again every hour).
 Requests: POST /remote/v2/api, header X-Session, body = 8-byte number + sealed JSON {op, args, n, t}.
   The number is checked against a sliding window (each is good once), and n against the last requests of
   that phone, so nothing recorded can be played again, in the same session or a new one. t is how long after
-  the hello the phone sent it (milliseconds): one held back on the way for over 30 seconds is refused.
+  the hello he tapped (milliseconds, below 0 if he tapped before it): one held back on the way for over 30 seconds is refused.
   Replies are sealed to the same session and number.
 
 There is one version and one set of algorithms. Nothing is negotiated, so there is nothing to talk down.
@@ -55,7 +55,7 @@ PAIR_MINUTES = 10          # guesses aren't counted: the code is 256 random bits
 SESSION_HOURS = 2          # the phone makes a new one every hour, so it never meets this limit
 SESSIONS_PER_PHONE = 8
 WINDOW = 1024              # how far behind the newest number a late request may be
-LATE = 30                  # seconds a request may take to get here
+LATE = 30                  # seconds from the tap to here, so t is negative when a new session had to be made first
 LATE_FOR = {"file.put": 90}    # a piece of a file on a slow connection; doing one late harms nothing
 X_LEN, EK_LEN, CT_LEN, SECRET_LEN = 32, 1184, 1088, 32
 QR_START = f"PCR{VERSION}|"
@@ -281,9 +281,9 @@ class Link:
                 self.code = None
                 return 410, {"error": "This pairing code expired. Ask Claude for a new one."}, {"event": "expired"}
             code = self.code[0]
+            if not hmac.compare_digest(code_id, pair_id(code)):           # a stranger guessing: can't matter
+                return 403, {"error": "That pairing code is wrong."}, {"event": "wrong-id"}
             try:
-                if not hmac.compare_digest(code_id, pair_id(code)):
-                    raise Refused("wrong code")
                 t1 = transcript(b"pair 1", fingerprint(self.x_pub, self.ek), code_id, px, pm, ct)
                 s_static = lp(code, self._m.decapsulate(ct), dh(self._x, px))
                 name = _json(unseal(derive(s_static, t1, b"pair phone"), box, t1)).get("name")

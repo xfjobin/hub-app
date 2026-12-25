@@ -15,8 +15,8 @@ import UIKit
 // - Each connection: fresh keys on both sides, proved with the root key, dropped once the session keys
 //   are made. New ones every hour. Recorded traffic stays closed even if the root key leaks later.
 // - Requests: POST <pc>/remote/v2/api, header X-Session, body = 8-byte number + ChaCha20-Poly1305 sealed
-//   JSON {op, args, n, t}; t is the milliseconds since the hello, so one held back on the way is refused.
-//   Replies are sealed [4-byte header length][header JSON][bytes].
+//   JSON {op, args, n, t}; t is when he tapped, in milliseconds after the hello, so one held back on
+//   the way is refused. Replies are sealed [4-byte header length][header JSON][bytes].
 //
 // There is only this version: no older one to fall back to, and nothing is negotiated.
 
@@ -137,12 +137,14 @@ enum RemoteVault {
     static func save(_ p: RemotePairing?) -> Bool {
         let q: [String: Any] = [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: service,
                                 kSecAttrAccount as String: "pairing"]
-        SecItemDelete(q as CFDictionary)
-        guard let p, let d = try? JSONEncoder().encode(p) else { return true }
-        var add = q
-        add[kSecValueData as String] = d
-        add[kSecAttrAccessible as String] = kSecAttrAccessibleWhenUnlockedThisDeviceOnly
-        return SecItemAdd(add as CFDictionary, nil) == errSecSuccess
+        guard let p, let d = try? JSONEncoder().encode(p) else {
+            SecItemDelete(q as CFDictionary)
+            return p == nil
+        }
+        let new: [String: Any] = [kSecValueData as String: d,
+                                  kSecAttrAccessible as String: kSecAttrAccessibleWhenUnlockedThisDeviceOnly]
+        if SecItemUpdate(q as CFDictionary, new as CFDictionary) == errSecSuccess { return true }
+        return SecItemAdd(q.merging(new) { $1 } as CFDictionary, nil) == errSecSuccess
     }
 }
 
@@ -155,6 +157,7 @@ struct RemoteReply {
 
 /// What the pairing code on the PC's screen says: PCR2|<one-time secret, then the fingerprint>|<address>.
 struct PairLink: Equatable {
+    static let pc = "xavier-pc-mcp.fly.dev"
     let code: Data          // one-time secret
     let fingerprint: Data   // of the PC's two public keys
     let base: String
@@ -164,8 +167,11 @@ struct PairLink: Equatable {
         guard parts.count == 3, parts[0] == "PCR2", let both = B64URL.decode(parts[1]), both.count == 64,
               let base = URL(string: parts[2]), let scheme = base.scheme?.lowercased(), let host = base.host
         else { return nil }
-        let local = host == "127.0.0.1" || host == "localhost"
-        guard scheme == "https" || (scheme == "http" && local) else { return nil }
+        #if targetEnvironment(simulator)
+        guard scheme == "http", host == "127.0.0.1" else { return nil }
+        #else
+        guard scheme == "https", host == PairLink.pc else { return nil }     // only his own PC, whatever the code says
+        #endif
         code = Data(both.prefix(32))
         fingerprint = Data(both.suffix(32))
         self.base = "\(scheme)://\(host)\(base.port.map { ":\($0)" } ?? "")"
@@ -188,7 +194,12 @@ struct RemoteSession {
     let made = ContinuousClock.now      // keeps counting while the phone sleeps, and no one can set it
 
     var age: Duration { made.duration(to: .now) }
-    var milliseconds: Int64 { age.components.seconds * 1000 + age.components.attoseconds / 1_000_000_000_000_000 }
+
+    /// Milliseconds from the hello to that moment; below 0 when it was before.
+    func milliseconds(to t: ContinuousClock.Instant) -> Int64 {
+        let c = made.duration(to: t).components
+        return c.seconds * 1000 + c.attoseconds / 1_000_000_000_000_000
+    }
 
     func aad(_ way: String, _ number: Data) -> Data { RemoteCrypto.label + Data("|\(way)|".utf8) + id + number }
 }
@@ -313,7 +324,8 @@ final class RemoteClient: @unchecked Sendable {
         guard let url = URL(string: p.base + "/remote/v2/api") else { throw RemoteError.notPaired }
         let cfg = URLSessionConfiguration.ephemeral
         cfg.httpMaximumConnectionsPerHost = 4
-        cfg.timeoutIntervalForRequest = 15
+        cfg.timeoutIntervalForRequest = 15      // silence
+        cfg.timeoutIntervalForResource = 100    // the whole answer, however slowly it drips
         cfg.requestCachePolicy = .reloadIgnoringLocalCacheData
         let session = URLSession(configuration: cfg)
         pairing = p
@@ -344,22 +356,25 @@ final class RemoteClient: @unchecked Sendable {
     @MainActor
     static func pair(_ link: PairLink) async throws -> RemotePairing {
         guard #available(iOS 26.0, *) else { throw RemoteError.oldIOS }
-        return try await RemoteHandshake.pair(link, name: UIDevice.current.name,
-                                              post: poster(link.base, URLSession(configuration: .ephemeral)))
+        let cfg = URLSessionConfiguration.ephemeral
+        cfg.timeoutIntervalForResource = 30
+        return try await RemoteHandshake.pair(link, name: UIDevice.current.name, post: poster(link.base, URLSession(configuration: cfg)))
     }
 
     func call(_ op: String, _ args: [String: Any] = [:], timeout: Double = 12) async throws -> RemoteReply {
         let n = UUID().uuidString.replacingOccurrences(of: "-", with: "").lowercased()
-        if let r = try await send(op, args, n, timeout: timeout) { return r }
+        let tapped = ContinuousClock.now    // both tries carry this moment, so an old tap can't be passed off as new
+        if let r = try await send(op, args, n, tapped, timeout: timeout) { return r }
         // The PC restarted or the session ended: once more in a new one. Same n, so the PC never does it twice.
-        if let r = try await send(op, args, n, timeout: timeout) { return r }
+        if let r = try await send(op, args, n, tapped, timeout: timeout) { return r }
         throw RemoteError.server("Your PC keeps ending the connection. Try again in a moment.")
     }
 
     /// nil: the PC doesn't know this session (it is dropped here).
-    private func send(_ op: String, _ args: [String: Any], _ n: String, timeout: Double) async throws -> RemoteReply? {
+    private func send(_ op: String, _ args: [String: Any], _ n: String, _ tapped: ContinuousClock.Instant,
+                      timeout: Double) async throws -> RemoteReply? {
         let (s, number) = try await sessions.next()
-        let plain = try JSONSerialization.data(withJSONObject: ["op": op, "args": args, "n": n, "t": s.milliseconds])
+        let plain = try JSONSerialization.data(withJSONObject: ["op": op, "args": args, "n": n, "t": s.milliseconds(to: tapped)])
         var req = URLRequest(url: url, timeoutInterval: timeout)
         req.httpMethod = "POST"
         req.setValue(s.id.hex, forHTTPHeaderField: "X-Session")
@@ -371,6 +386,7 @@ final class RemoteClient: @unchecked Sendable {
         case 401:
             await sessions.drop(s)
             return nil
+        case 409: throw RemoteError.server("Your PC already got that one.")
         case 502, 503, 504: throw RemoteError.server("Your PC isn't answering (it may be asleep or restarting).")
         case let status: throw RemoteError.server("Your PC answered \(status).")
         }
