@@ -91,8 +91,12 @@ final class SceneDelegate: NSObject, UIWindowSceneDelegate {
 struct RootView: View {
     @EnvironmentObject var store: LinkStore
     @ObservedObject private var remote = RemoteRouter.shared
-    /// Simulator test only: -remoteTest <pairing link> opens PC Remote and runs its self-test.
-    private let remoteTest = UserDefaults.standard.string(forKey: "remoteTest").flatMap(URL.init(string:))
+    /// Simulator test only: -remoteTest <pairing code> opens PC Remote and runs its self-test.
+    #if targetEnvironment(simulator)
+    private let remoteTest = UserDefaults.standard.string(forKey: "remoteTest")
+    #else
+    private let remoteTest: String? = nil
+    #endif
 
     var body: some View {
         ZStack {

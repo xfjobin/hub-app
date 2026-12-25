@@ -5,11 +5,12 @@ No Windows code here: remote.py uses it, and the tests run it anywhere.
 What is standard, from maintained libraries (cryptography here, CryptoKit on the iPhone): X25519,
 ML-KEM-768 (FIPS 203), HKDF-SHA256, HMAC-SHA256, ChaCha20-Poly1305. This file only puts them together:
 
-Pairing, once. The link texted to Xavier carries a one-time 32-byte code and the fingerprint of this
-PC's two public keys. It never goes to a server: it sits in the link's #fragment.
+Pairing, once. This PC shows a QR code on its own screen (pair_window.py), with a one-time 32-byte
+secret and the fingerprint of its two public keys, and the Hub app scans it. It is never texted, never a
+web link and never sent anywhere, so nobody between the phone and the PC sees it or can swap it.
   phone  GET  /remote/v2/keys    this PC's public keys; the phone checks the fingerprint
   phone  POST /remote/v2/pair    {id, x, m, ct, box}   fresh X25519 and ML-KEM keys, a secret sealed to
-                                 this PC's ML-KEM key, and a box only someone with the code can make
+                                 this PC's ML-KEM key, and a box only someone who saw the code can make
   PC     ->   {x, ct, box}       fresh X25519 key, a secret sealed to the phone's ML-KEM key, and a box
                                  only the PC that owns the fingerprinted keys can make
   Both now hold a 32-byte root key made from the code and all four secrets. The code is used up.
@@ -20,9 +21,10 @@ Session, every time the app connects (and again every hour).
   Session keys come from the root key and the fresh secrets, one key per direction. The fresh private
   keys are dropped right away, so a root key stolen later opens nothing recorded earlier.
 
-Requests: POST /remote/v2/api, header X-Session, body = 8-byte number + sealed JSON {op, args, n}.
+Requests: POST /remote/v2/api, header X-Session, body = 8-byte number + sealed JSON {op, args, n, t}.
   The number is checked against a sliding window (each is good once), and n against the last requests of
-  that phone, so nothing recorded can be played again, in the same session or a new one.
+  that phone, so nothing recorded can be played again, in the same session or a new one. t is how long after
+  the hello the phone sent it (milliseconds): one held back on the way for over 30 seconds is refused.
   Replies are sealed to the same session and number.
 
 There is one version and one set of algorithms. Nothing is negotiated, so there is nothing to talk down.
@@ -49,12 +51,14 @@ from cryptography.hazmat.primitives.kdf.hkdf import HKDF
 
 VERSION = 2
 LABEL = b"pc-remote-v2"
-PAIR_MINUTES = 10
-PAIR_TRIES = 5
+PAIR_MINUTES = 10          # guesses aren't counted: the code is 256 random bits
 SESSION_HOURS = 2          # the phone makes a new one every hour, so it never meets this limit
 SESSIONS_PER_PHONE = 8
 WINDOW = 1024              # how far behind the newest number a late request may be
+LATE = 30                  # seconds a request may take to get here
+LATE_FOR = {"file.put": 90}    # a piece of a file on a slow connection; doing one late harms nothing
 X_LEN, EK_LEN, CT_LEN, SECRET_LEN = 32, 1184, 1088, 32
+QR_START = f"PCR{VERSION}|"
 
 
 class Refused(Exception):
@@ -112,7 +116,7 @@ def unseal(key: bytes, box: bytes, aad: bytes) -> bytes:
 
 
 def pack(header: dict, blob: bytes = b"") -> bytes:
-    h = json.dumps(header, separators=(",", ":"), ensure_ascii=False).encode()
+    h = json.dumps(header, separators=(",", ":"), ensure_ascii=False).encode("utf-8", "replace")
     return struct.pack(">I", len(h)) + h + blob
 
 
@@ -182,7 +186,13 @@ class Session:
                     raise Refused("replay")
                 self.bits |= bit
             self.used = time.monotonic()
-        return number, _json(plain)
+        req = _json(plain)
+        t = req.get("t")
+        if isinstance(t, bool) or not isinstance(t, (int, float)):
+            raise Refused("no time")
+        if not time.monotonic() - self.made - t / 1000 <= LATE_FOR.get(str(req.get("op")), LATE):
+            raise Refused("late")
+        return number, req
 
     def reply(self, number: bytes, header: dict, blob: bytes = b"") -> bytes:
         return seal(self.s2c, pack(header, blob), reply_aad(self.sid, number))
@@ -195,9 +205,9 @@ class Link:
     """This PC's keys, its paired phones and their live sessions.
     store is a dict that save() keeps on disk: {x, m, phones: {id: {root, name, added, last}}}."""
 
-    def __init__(self, store: dict, save):
+    def __init__(self, store: dict, save, lock=None):
         self.store, self.save = store, save
-        self.lock = threading.RLock()
+        self.lock = lock or threading.RLock()       # save() must hold the same one while it reads store
         if not store.get("x") or not store.get("m"):
             store["x"] = b64e(X25519PrivateKey.generate().private_bytes_raw())
             store["m"] = b64e(MLKEM768PrivateKey.generate().private_bytes_raw())     # the 64-byte seed
@@ -208,8 +218,8 @@ class Link:
         self._m = MLKEM768PrivateKey.from_seed_bytes(b64d(store["m"], 64))
         self.x_pub = self._x.public_key().public_bytes_raw()
         self.ek = self._m.public_key().public_bytes_raw()
-        self.code: tuple[bytes, float] | None = None      # the open pairing link, and when it ends
-        self.tries = 0
+        self.code: tuple[bytes, float] | None = None      # the open pairing code, and when it ends
+        self.guessed = False                              # someone tried this one with a wrong code
         self.sessions: OrderedDict[bytes, Session] = OrderedDict()
         self.hellos: OrderedDict[bytes, None] = OrderedDict()               # hellos already answered
         self.done: dict[str, OrderedDict[str, None]] = {}                   # phone -> its last request ids
@@ -230,12 +240,30 @@ class Link:
 
     # ---- pairing
 
-    def start_pairing(self) -> str:
-        """The part of the pairing link after the #. Only for the text to Xavier."""
+    def start_pairing(self, base: str) -> str:
+        """What the QR code says. Only for this PC's own screen. base is where the phone reaches this PC."""
         with self.lock:
             code = secrets.token_bytes(SECRET_LEN)
-            self.code, self.tries = (code, time.monotonic() + PAIR_MINUTES * 60), 0
-            return f"v={VERSION}&s={b64e(code)}&f={b64e(fingerprint(self.x_pub, self.ek))}"
+            self.code, self.guessed = (code, time.monotonic() + PAIR_MINUTES * 60), False
+            return f"{QR_START}{b64e(code + fingerprint(self.x_pub, self.ek))}|{base}"
+
+    def stop_pairing(self) -> None:
+        with self.lock:
+            self.code = None
+
+    @property
+    def pairing(self) -> bool:
+        with self.lock:
+            return self.code is not None and time.monotonic() <= self.code[1]
+
+    def sweep(self) -> None:
+        """Drops the keys of ended sessions and a pairing code whose time is up. Called now and then."""
+        with self.lock:
+            now = time.monotonic()
+            for s in [s for s in self.sessions.values() if now - s.made > SESSION_HOURS * 3600]:
+                del self.sessions[s.sid]
+            if not self.pairing:
+                self.code = None
 
     def public_keys(self) -> dict:
         return {"v": VERSION, "x": b64e(self.x_pub), "m": b64e(self.ek)}
@@ -251,7 +279,7 @@ class Link:
         with self.lock:
             if not self.code or time.monotonic() > self.code[1]:
                 self.code = None
-                return 410, {"error": "This pairing link expired. Ask Claude for a new one."}, {"event": "expired"}
+                return 410, {"error": "This pairing code expired. Ask Claude for a new one."}, {"event": "expired"}
             code = self.code[0]
             try:
                 if not hmac.compare_digest(code_id, pair_id(code)):
@@ -264,17 +292,24 @@ class Link:
                 secret, ct2 = encapsulate(pm)
                 s_all = s_static + lp(secret, dh(fresh, px))
             except Refused as e:
-                self.tries += 1
-                if self.tries >= PAIR_TRIES:
-                    self.code = None
-                return 403, {"error": "That pairing code is wrong."}, {"event": "wrong-code", "why": str(e), "tries": self.tries}
-            self.code = None                                              # used up
+                first, self.guessed = not self.guessed, True
+                return 403, {"error": "That pairing code is wrong."}, {"event": "wrong-code", "why": str(e), "first": first}
             t2 = transcript(b"pair 2", t1, box, fresh_pub, ct2)
             device = secrets.token_hex(12)
-            name = (name if isinstance(name, str) else "")[:60] or "iPhone"
+            name = "".join(c for c in name if c.isprintable())[:40].strip() if isinstance(name, str) else ""
+            name = name or "iPhone"
+            never = {i: p for i, p in self.phones.items() if not p.get("last")}      # paired, never connected
+            for i in never:
+                del self.phones[i]
             self.phones[device] = {"root": b64e(derive(s_all, t2, b"root")), "name": name,
                                    "added": time.strftime("%Y-%m-%d %H:%M"), "last": ""}
-            self.save()
+            try:
+                self.save()
+            except OSError as e:                                          # as if it never happened: scan again
+                del self.phones[device]
+                self.phones.update(never)
+                return 500, {"error": "Your PC couldn't save the pairing. Try again."}, {"event": "not-saved", "why": str(e)}
+            self.code = None                                              # used up
         answer = seal(derive(s_all, t2, b"pair pc"),
                       json.dumps({"ok": True, "v": VERSION, "pc": pc_name, "device": device}).encode(), t2)
         return 200, {"x": b64e(fresh_pub), "ct": b64e(ct2), "box": b64e(answer)}, \
@@ -317,13 +352,17 @@ class Link:
             self.hellos[t1] = None
             while len(self.hellos) > 2048:
                 self.hellos.popitem(last=False)
-            now = time.monotonic()
-            for old in [o for o in self.sessions.values() if now - o.made > SESSION_HOURS * 3600]:
-                del self.sessions[old.sid]
+            self.sweep()
             mine = sorted((o for o in self.sessions.values() if o.device == device), key=lambda o: o.used)
             for old in mine[:max(0, len(mine) - SESSIONS_PER_PHONE + 1)]:
                 del self.sessions[old.sid]
             self.sessions[sid] = s
+            if not self.phones[device].get("last"):                       # its first time here: the pairing worked
+                self.phones[device]["last"] = time.strftime("%Y-%m-%d %H:%M")
+                try:
+                    self.save()
+                except OSError:
+                    pass                                                  # the next save writes it
         return 200, {"s": sid.hex(), "x": b64e(fresh_pub), "ct": b64e(ct),
                      "mac": b64e(mac(derive(s_all, t2, b"hello pc"), t2))}, {"event": "session", "device": device}
 
@@ -355,87 +394,5 @@ class Link:
 
 
 def pair_id(code: bytes) -> bytes:
-    """Names the pairing link without giving its code away."""
+    """Names the pairing code without giving it away."""
     return derive(code, b"", b"pair id")[:16]
-
-
-# ---------------------------------------------------------------- the phone's side, for the tests
-
-
-class TestPhone:
-    """What RemoteCore.swift does, in Python. Only the tests use it. post(path, body, headers) -> (status, bytes)."""
-
-    __test__ = False
-
-    def __init__(self, post, get_keys):
-        self.post, self.get_keys = post, get_keys
-        self.device, self.root, self.sid, self.number = "", b"", b"", 0
-
-    def pair(self, fragment: str, name: str = "Test iPhone") -> dict:
-        q = dict(p.split("=", 1) for p in fragment.split("&"))
-        assert q["v"] == str(VERSION)
-        code, fp = b64d(q["s"], 32), b64d(q["f"], 32)
-        keys = self.get_keys()
-        pcx, pcm = b64d(keys["x"], X_LEN), b64d(keys["m"], EK_LEN)
-        if fingerprint(pcx, pcm) != fp:
-            raise Refused("not that PC")
-        x, m = X25519PrivateKey.generate(), MLKEM768PrivateKey.generate()
-        px, pm = x.public_key().public_bytes_raw(), m.public_key().public_bytes_raw()
-        secret, ct = encapsulate(pcm)
-        t1 = transcript(b"pair 1", fp, pair_id(code), px, pm, ct)
-        s_static = lp(code, secret, dh(x, pcx))
-        box = seal(derive(s_static, t1, b"pair phone"), json.dumps({"name": name}).encode(), t1)
-        status, out = self.post("/remote/v2/pair", json.dumps(
-            {"id": b64e(pair_id(code)), "x": b64e(px), "m": b64e(pm), "ct": b64e(ct), "box": b64e(box)}).encode(), {})
-        if status != 200:
-            raise Refused(f"status {status}")
-        d = json.loads(out)
-        fx, ct2 = b64d(d["x"], X_LEN), b64d(d["ct"], CT_LEN)
-        t2 = transcript(b"pair 2", t1, box, fx, ct2)
-        s_all = s_static + lp(m.decapsulate(ct2), dh(x, fx))
-        info = _json(unseal(derive(s_all, t2, b"pair pc"), b64d(d["box"]), t2))
-        self.device, self.root = info["device"], derive(s_all, t2, b"root")
-        return info
-
-    def hello_body(self) -> tuple[bytes, tuple]:
-        x, m = X25519PrivateKey.generate(), MLKEM768PrivateKey.generate()
-        px, pm = x.public_key().public_bytes_raw(), m.public_key().public_bytes_raw()
-        t1 = transcript(b"hello 1", self.device.encode(), px, pm)
-        proof = mac(derive(self.root, b"", b"hello phone"), t1)
-        return json.dumps({"d": self.device, "x": b64e(px), "m": b64e(pm), "mac": b64e(proof)}).encode(), (x, m, t1, proof)
-
-    def finish_hello(self, out: bytes, mine: tuple) -> None:
-        x, m, t1, proof = mine
-        d = json.loads(out)
-        sid, fx, ct = bytes.fromhex(d["s"]), b64d(d["x"], X_LEN), b64d(d["ct"], CT_LEN)
-        t2 = transcript(b"hello 2", t1, proof, sid, fx, ct)
-        s_all = lp(self.root, m.decapsulate(ct), dh(x, fx))
-        if not hmac.compare_digest(b64d(d["mac"], 32), mac(derive(s_all, t2, b"hello pc"), t2)):
-            raise Refused("not that PC")
-        self.sid, self.number = sid, 0
-        self.c2s, self.s2c = derive(s_all, t2, b"phone to pc"), derive(s_all, t2, b"pc to phone")
-
-    def connect(self) -> None:
-        body, mine = self.hello_body()
-        status, out = self.post("/remote/v2/hello", body, {})
-        if status != 200:
-            raise Refused(f"status {status}")
-        self.finish_hello(out, mine)
-
-    def request(self, op: str, args: dict | None = None, n: str | None = None) -> tuple[bytes, bytes]:
-        self.number += 1
-        number = self.number.to_bytes(8, "big")
-        plain = json.dumps({"op": op, "args": args or {}, "n": n or secrets.token_hex(16)}).encode()
-        return number, number + seal(self.c2s, plain, request_aad(self.sid, number))
-
-    def read(self, number: bytes, out: bytes) -> tuple[dict, bytes]:
-        d = unseal(self.s2c, out, reply_aad(self.sid, number))
-        (size,) = struct.unpack(">I", d[:4])
-        return json.loads(d[4:4 + size]), d[4 + size:]
-
-    def call(self, op: str, args: dict | None = None, n: str | None = None) -> tuple[dict, bytes]:
-        number, body = self.request(op, args, n)
-        status, out = self.post("/remote/v2/api", body, {"X-Session": self.sid.hex()})
-        if status != 200:
-            raise Refused(f"status {status}")
-        return self.read(number, out)

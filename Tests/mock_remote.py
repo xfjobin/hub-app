@@ -3,7 +3,7 @@
 Uses the PC's own encryption code (remote_link.py, the same file as in the PC connector). Shows two screens, a few windows and one open request from Claude, and
 answers every action. The app's test mode calls op "testlog", which appends to Tests/remote-debug.txt.
 
-Run: python3 Tests/mock_remote.py 8766   (prints the pairing link on its first line)
+Run: python3 Tests/mock_remote.py 8766   (prints the pairing code on its first line)
 Needs the cryptography package.
 """
 import base64
@@ -190,7 +190,7 @@ class H(BaseHTTPRequestHandler):
                 number, req = s.open(body)
             except Refused as e:
                 log(f"mock refused {e}")
-                return self.send(409 if str(e) == "replay" else 403, b"")
+                return self.send({"replay": 409, "late": 401, "no time": 401}.get(str(e), 403), b"")
             n = str(req.get("n", ""))
             if not LINK.first_time(s.device, n):
                 return self.send(200, s.reply(number, {"n": n, "ok": False, "error": "already done"}))
@@ -209,7 +209,7 @@ class H(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
-    link = f"xavierhub://pair?{LINK.start_pairing()}&u=http://127.0.0.1:{PORT}"
+    link = LINK.start_pairing(f"http://127.0.0.1:{PORT}")
     print(link, flush=True)
     with open(os.path.join(HERE, "out", "remote-link.txt"), "w") as f:
         f.write(link)

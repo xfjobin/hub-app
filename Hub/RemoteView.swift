@@ -10,9 +10,10 @@ struct RemoteView: View {
     @StateObject private var model: RemoteModel
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.dismiss) private var dismiss
-    let testLink: URL?
+    @State private var scanning = false
+    let testLink: String?
 
-    init(router: RemoteRouter, testLink: URL? = nil) {
+    init(router: RemoteRouter, testLink: String? = nil) {
         self.router = router
         self.testLink = testLink
         _model = StateObject(wrappedValue: RemoteModel(test: testLink != nil))
@@ -30,8 +31,8 @@ struct RemoteView: View {
                               button: "Unlock", action: { Task { await model.start(router: router) } }, close: close)
             case .unpaired:
                 RemoteMessage(icon: "desktopcomputer", title: "Pair this iPhone with your PC",
-                              text: "Ask Claude to pair PC Remote with your phone. You'll get a text with a link: open it on this iPhone and you're set. It only takes one tap, once. (Paired before? PC Remote has new encryption, so it needs a new link this one time.)",
-                              button: nil, action: {}, close: close)
+                              text: "At your PC, ask Claude to pair PC Remote. A code shows on the PC's screen: scan it here and you're set. (Paired before? PC Remote has new encryption, so it needs this one more time.)",
+                              button: "Scan the code", action: { scanning = true }, close: close)
             case .pairing:
                 RemoteMessage(icon: "link", title: "Pairing with your PC…", text: "", button: nil, action: {},
                               close: close, busy: true)
@@ -40,7 +41,14 @@ struct RemoteView: View {
                               action: {}, close: close, busy: true)
             case .failed(let why):
                 RemoteMessage(icon: "exclamationmark.triangle.fill", title: "Can't reach your PC", text: why,
-                              button: "Try again", action: { Task { await model.connect() } }, close: close)
+                              button: "Try again", action: { Task { await model.retry() } }, close: close,
+                              second: ("Scan a new code", { scanning = true }))
+            }
+        }
+        .sheet(isPresented: $scanning) {
+            RemoteScan { link in
+                scanning = false
+                Task { await model.pair(link); await model.connect() }
             }
         }
         .preferredColorScheme(.dark)
@@ -57,11 +65,6 @@ struct RemoteView: View {
             AppDelegate.allowLandscape(false)
         }
         .onChange(of: scenePhase) { _, s in model.scene(s) }
-        .onChange(of: router.pendingPair) { _, link in
-            guard let link else { return }
-            router.pendingPair = nil
-            Task { await model.pair(link); await model.connect() }
-        }
         .onChange(of: router.pendingRequest) { _, id in
             guard let id else { return }
             router.pendingRequest = nil
@@ -715,6 +718,7 @@ private struct RemoteMessage: View {
     let action: () -> Void
     let close: () -> Void
     var busy = false
+    var second: (title: String, action: () -> Void)?
 
     var body: some View {
         VStack(spacing: 0) {
@@ -743,6 +747,9 @@ private struct RemoteMessage: View {
                         .background(Color("Accent"), in: Capsule())
                         .foregroundStyle(.white)
                         .padding(.top, 6)
+                }
+                if let second {
+                    Button(second.title, action: second.action).font(.subheadline).foregroundStyle(.secondary)
                 }
             }
             .frame(maxWidth: 360)

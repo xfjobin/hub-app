@@ -8,13 +8,15 @@ import UIKit
 // first lines explain the whole exchange. In short:
 //
 // - Every key comes from X25519 and ML-KEM-768 together, so an attacker has to break both.
-// - Pairing: a text with a one-time link, https://<pc>/remote/pair#v=2&s=<code>&f=<fingerprint of the
-//   PC's keys>  ->  xavierhub://pair?v=2&s=…&f=…&u=<pc>. The phone checks the fingerprint, both sides prove
-//   themselves, and each keeps the same root key (here: Keychain, this device only).
+// - Pairing: the PC shows a one-time QR code on its own screen, PCR2|<code and fingerprint of the PC's
+//   keys>|https://<pc>, and only the scanner in this app reads it (RemoteScan.swift). No link or web page
+//   can start a pairing. The phone checks the fingerprint, both sides prove themselves, and each keeps the
+//   same root key (here: Keychain, this device only).
 // - Each connection: fresh keys on both sides, proved with the root key, dropped once the session keys
 //   are made. New ones every hour. Recorded traffic stays closed even if the root key leaks later.
 // - Requests: POST <pc>/remote/v2/api, header X-Session, body = 8-byte number + ChaCha20-Poly1305 sealed
-//   JSON {op, args, n}. Replies are sealed [4-byte header length][header JSON][bytes].
+//   JSON {op, args, n, t}; t is the milliseconds since the hello, so one held back on the way is refused.
+//   Replies are sealed [4-byte header length][header JSON][bytes].
 //
 // There is only this version: no older one to fall back to, and nothing is negotiated.
 
@@ -26,13 +28,14 @@ struct RemotePairing: Codable, Equatable {
 }
 
 enum RemoteError: LocalizedError {
-    case notPaired, badLink, refused, expired, server(String), badReply, wrongPC, oldIOS, oldPC
+    case notPaired, badCode, refused, expired, pairingFailed, server(String), badReply, wrongPC, oldIOS, oldPC
     var errorDescription: String? {
         switch self {
         case .notPaired: return "This iPhone isn't paired with your PC yet."
-        case .badLink: return "That pairing link is incomplete. Ask Claude for a new one."
-        case .refused: return "Your PC doesn't know this iPhone anymore. Ask Claude to pair PC Remote again."
-        case .expired: return "That pairing link expired or was already used. Ask Claude for a new one."
+        case .badCode: return "That isn't a pairing code from your PC."
+        case .pairingFailed: return "Pairing didn't work. Ask Claude for a new code and scan it again."
+        case .refused: return "Your PC doesn't know this iPhone anymore. If that stays, ask Claude to pair PC Remote again and scan the new code."
+        case .expired: return "That pairing code expired or was already used. Ask Claude for a new one."
         case .server(let s): return s
         case .badReply: return "Your PC sent something this app couldn't read."
         case .wrongPC: return "Something that isn't your PC answered, so this app stopped."
@@ -150,39 +153,42 @@ struct RemoteReply {
     var dict: [String: Any] { header["data"] as? [String: Any] ?? [:] }
 }
 
-/// The parts of a pairing link (xavierhub://pair?v=2&s=…&f=…&u=…).
+/// What the pairing code on the PC's screen says: PCR2|<one-time secret, then the fingerprint>|<address>.
 struct PairLink: Equatable {
     let code: Data          // one-time secret
     let fingerprint: Data   // of the PC's two public keys
     let base: String
 
-    init?(_ url: URL) {
-        guard let c = URLComponents(url: url, resolvingAgainstBaseURL: false) else { return nil }
-        let q = Dictionary((c.queryItems ?? []).map { ($0.name, $0.value ?? "") }, uniquingKeysWith: { a, _ in a })
-        guard q["v"] == "2", let code = q["s"].flatMap(B64URL.decode), code.count == 32,
-              let print = q["f"].flatMap(B64URL.decode), print.count == 32,
-              let u = q["u"], let base = URL(string: u), let scheme = base.scheme?.lowercased(), let host = base.host
+    init?(_ scanned: String) {
+        let parts = scanned.split(separator: "|", omittingEmptySubsequences: false).map(String.init)
+        guard parts.count == 3, parts[0] == "PCR2", let both = B64URL.decode(parts[1]), both.count == 64,
+              let base = URL(string: parts[2]), let scheme = base.scheme?.lowercased(), let host = base.host
         else { return nil }
         let local = host == "127.0.0.1" || host == "localhost"
         guard scheme == "https" || (scheme == "http" && local) else { return nil }
-        self.code = code
-        self.fingerprint = print
+        code = Data(both.prefix(32))
+        fingerprint = Data(both.suffix(32))
         self.base = "\(scheme)://\(host)\(base.port.map { ":\($0)" } ?? "")"
     }
 
-    /// Simulator test only: the same link for another PC.
+    #if targetEnvironment(simulator)
+    /// Simulator test only: the same code for another PC.
     init(otherPC l: PairLink) {
         code = l.code
         fingerprint = Data(l.fingerprint.map { $0 ^ 1 })
         base = l.base
     }
+    #endif
 }
 
 /// The keys of one connection. They live in memory only.
 struct RemoteSession {
     let id: Data
     let toPC: SymmetricKey, fromPC: SymmetricKey
-    let made = Date()
+    let made = ContinuousClock.now      // keeps counting while the phone sleeps, and no one can set it
+
+    var age: Duration { made.duration(to: .now) }
+    var milliseconds: Int64 { age.components.seconds * 1000 + age.components.attoseconds / 1_000_000_000_000_000 }
 
     func aad(_ way: String, _ number: Data) -> Data { RemoteCrypto.label + Data("|\(way)|".utf8) + id + number }
 }
@@ -211,7 +217,7 @@ enum RemoteHandshake {
             "id": B64URL.encode(Data(id)), "x": B64URL.encode(px), "m": B64URL.encode(pm),
             "ct": B64URL.encode(sealed.encapsulated), "box": B64URL.encode(box)]))
         if status == 410 { throw RemoteError.expired }
-        guard status == 200 else { throw RemoteError.server(o["error"] as? String ?? "Pairing failed (\(status)).") }
+        guard status == 200 else { throw RemoteError.pairingFailed }     // only a sealed answer may put words on screen
 
         let fresh = try C.field(o, "x", C.x25519), ct = try C.field(o, "ct", C.mlkemBox), proof = try C.field(o, "box")
         let t2 = C.transcript("pair 2", t1, box, fresh, ct)
@@ -276,7 +282,7 @@ actor RemoteSessions {
 
     func next() async throws -> (RemoteSession, Data) {
         while true {
-            if let s = session, abs(s.made.timeIntervalSinceNow) < 3600 {
+            if let s = session, s.age < .seconds(3600) {
                 number += 1
                 return (s, withUnsafeBytes(of: number.bigEndian) { Data($0) })
             }
@@ -315,14 +321,14 @@ final class RemoteClient: @unchecked Sendable {
         self.session = session
         sessions = RemoteSessions {
             guard #available(iOS 26.0, *) else { throw RemoteError.oldIOS }
-            return try await RemoteHandshake.hello(p, post: Self.poster(p.base, session))
+            return try await RemoteHandshake.hello(p, post: RemoteClient.poster(p.base, session))
         }
     }
 
     /// POST a JSON body (or GET without one) and read a JSON answer. Nothing in these is secret by itself.
     private static func poster(_ base: String, _ session: URLSession) -> (String, Data?) async throws -> (Int, [String: Any]) {
         { path, body in
-            guard let u = URL(string: base + path) else { throw RemoteError.badLink }
+            guard let u = URL(string: base + path) else { throw RemoteError.badCode }
             var req = URLRequest(url: u, timeoutInterval: 12)
             if let body {
                 req.httpMethod = "POST"
@@ -334,7 +340,7 @@ final class RemoteClient: @unchecked Sendable {
         }
     }
 
-    /// Pair with the PC from a pairing link. Returns the pairing (RemoteVault.save keeps it).
+    /// Pair with the PC from the code on its screen. Returns the pairing (RemoteVault.save keeps it).
     @MainActor
     static func pair(_ link: PairLink) async throws -> RemotePairing {
         guard #available(iOS 26.0, *) else { throw RemoteError.oldIOS }
@@ -353,7 +359,7 @@ final class RemoteClient: @unchecked Sendable {
     /// nil: the PC doesn't know this session (it is dropped here).
     private func send(_ op: String, _ args: [String: Any], _ n: String, timeout: Double) async throws -> RemoteReply? {
         let (s, number) = try await sessions.next()
-        let plain = try JSONSerialization.data(withJSONObject: ["op": op, "args": args, "n": n])
+        let plain = try JSONSerialization.data(withJSONObject: ["op": op, "args": args, "n": n, "t": s.milliseconds])
         var req = URLRequest(url: url, timeoutInterval: timeout)
         req.httpMethod = "POST"
         req.setValue(s.id.hex, forHTTPHeaderField: "X-Session")

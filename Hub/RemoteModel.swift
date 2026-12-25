@@ -73,21 +73,18 @@ enum RemoteTarget: Equatable {
     case window(Int)
 }
 
-/// Opens PC Remote from a link (xavierhub://pair or xavierhub://remote), Siri, or the Hub page.
+/// Opens PC Remote from a link (xavierhub://remote), Siri, or the Hub page. No link can pair it: that takes
+/// the code on the PC's screen, scanned here (RemoteScan.swift).
 @MainActor
 final class RemoteRouter: ObservableObject {
     static let shared = RemoteRouter()
     @Published var show = false
-    @Published var pendingPair: PairLink?
     @Published var pendingRequest: String?
 
     @discardableResult
     func handle(_ url: URL) -> Bool {
         guard url.scheme?.lowercased() == "xavierhub" else { return false }
         switch url.host?.lowercased() {
-        case "pair":
-            pendingPair = PairLink(url)
-            show = true
         case "remote":
             let q = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []
             pendingRequest = q.first { $0.name == "r" }?.value
@@ -204,10 +201,7 @@ final class RemoteModel: ObservableObject {
         if unlockedAt == nil || phase == .locked {
             guard await unlock() else { phase = .locked; return }
         }
-        if let link = router.pendingPair {
-            router.pendingPair = nil
-            await pair(link)
-        } else if router.pendingPair == nil, let r = router.pendingRequest {
+        if let r = router.pendingRequest {
             focusedRequest = r
             router.pendingRequest = nil
         }
@@ -242,7 +236,7 @@ final class RemoteModel: ObservableObject {
             if RemoteVault.save(p) || testMode {
                 show("Paired with \(p.pcName)")
             } else {
-                show("Paired, but this iPhone couldn't save it: you'll need a new link next time")
+                show("Paired, but this iPhone couldn't save it: you'll need a new code next time")
             }
             testLog("remote paired")
         } catch {
@@ -274,6 +268,12 @@ final class RemoteModel: ObservableObject {
         } catch {
             phase = .failed(error.localizedDescription)
         }
+    }
+
+    /// "Try again" on the error screen.
+    func retry() async {
+        guard isPaired else { phase = .unpaired; return }
+        await connect()
     }
 
     func forget() async {
@@ -901,10 +901,12 @@ final class RemoteModel: ObservableObject {
     }
 
     /// Simulator test: pair, look, type, copy, then report.
-    func runSelfTest(link: URL) async {
+    func runSelfTest(link: String) async {
         guard let l = PairLink(link) else { return }
         var wrongPC = 0
+        #if targetEnvironment(simulator)
         do { _ = try await RemoteClient.pair(PairLink(otherPC: l)) } catch RemoteError.wrongPC { wrongPC = 1 } catch {}
+        #endif
         await pair(l)
         await connect()
         guard phase == .ready, let c = client else { testLog("remote test failed phase=\(phase)"); return }
