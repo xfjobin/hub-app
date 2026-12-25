@@ -30,7 +30,7 @@ struct RemoteView: View {
                               button: "Unlock", action: { Task { await model.start(router: router) } }, close: close)
             case .unpaired:
                 RemoteMessage(icon: "desktopcomputer", title: "Pair this iPhone with your PC",
-                              text: "Ask Claude to pair PC Remote with your phone. You'll get a text with a link: open it on this iPhone and you're set. It only takes one tap, once.",
+                              text: "Ask Claude to pair PC Remote with your phone. You'll get a text with a link: open it on this iPhone and you're set. It only takes one tap, once. (Paired before? PC Remote has new encryption, so it needs a new link this one time.)",
                               button: nil, action: {}, close: close)
             case .pairing:
                 RemoteMessage(icon: "link", title: "Pairing with your PC…", text: "", button: nil, action: {},

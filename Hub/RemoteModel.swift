@@ -269,9 +269,7 @@ final class RemoteModel: ObservableObject {
             }
             startLoop()
         } catch RemoteError.refused {
-            RemoteVault.save(nil)
-            pairing = nil
-            client = nil
+            // The pairing stays saved: a refusal isn't sealed, so anything in between could have sent it.
             phase = .failed(RemoteError.refused.localizedDescription)
         } catch {
             phase = .failed(error.localizedDescription)
@@ -905,6 +903,8 @@ final class RemoteModel: ObservableObject {
     /// Simulator test: pair, look, type, copy, then report.
     func runSelfTest(link: URL) async {
         guard let l = PairLink(link) else { return }
+        var wrongPC = 0
+        do { _ = try await RemoteClient.pair(PairLink(otherPC: l)) } catch RemoteError.wrongPC { wrongPC = 1 } catch {}
         await pair(l)
         await connect()
         guard phase == .ready, let c = client else { testLog("remote test failed phase=\(phase)"); return }
@@ -935,6 +935,14 @@ final class RemoteModel: ObservableObject {
         setSound(false, quiet: true)
         showFiles = true
         try? await Task.sleep(nanoseconds: 1_500_000_000)
+        // Encryption: a wrong fingerprint was refused above; a changed reply is refused; a PC restart is picked up.
+        var changed = 0, restart = 0, made = 0
+        do { _ = try await c.call("test.corrupt") } catch RemoteError.badReply { changed = 1 } catch {}
+        _ = try? await c.call("test.restart")
+        if (try? await c.call("state")) != nil { restart = 1 }
+        made = ((try? await c.call("test.sessions"))?.header["data"] as? NSNumber)?.intValue ?? 0
+        testLog("remote2 crypto wrongpc=\(wrongPC) changed=\(changed) restart=\(restart) sessions=\(made)")
+        try? await Task.sleep(nanoseconds: 500_000_000)
         testLog("remote2 done")
     }
 }

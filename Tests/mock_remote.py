@@ -1,7 +1,6 @@
 """A stand-in for Xavier's PC (remote.py in the PC connector) for the simulator test of PC Remote.
 
-Speaks the same protocol: X25519 pairing, ChaCha20-Poly1305 sealed requests and replies,
-replay and clock checks. Shows two screens, a few windows and one open request from Claude, and
+Uses the PC's own encryption code (remote_link.py, the same file as in the PC connector). Shows two screens, a few windows and one open request from Claude, and
 answers every action. The app's test mode calls op "testlog", which appends to Tests/remote-debug.txt.
 
 Run: python3 Tests/mock_remote.py 8766   (prints the pairing link on its first line)
@@ -16,17 +15,12 @@ import time
 import zlib
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-from cryptography.hazmat.primitives import hashes, serialization
-from cryptography.hazmat.primitives.asymmetric.x25519 import X25519PrivateKey, X25519PublicKey
-from cryptography.hazmat.primitives.ciphers.aead import ChaCha20Poly1305
-from cryptography.hazmat.primitives.kdf.hkdf import HKDF
+from remote_link import Link, Refused
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 8766
-CODE = "testcode0000"
-PC = X25519PrivateKey.generate()
-DEVICES: dict[str, bytes] = {}   # device id -> key
-SEEN: set[str] = set()
+LINK = Link({}, lambda: None)
+HELLOS = [0]
 
 
 def b64e(b: bytes) -> str:
@@ -35,29 +29,6 @@ def b64e(b: bytes) -> str:
 
 def b64d(s: str) -> bytes:
     return base64.urlsafe_b64decode(s + "=" * (-len(s) % 4))
-
-
-def raw(pub) -> bytes:
-    return pub.public_bytes(serialization.Encoding.Raw, serialization.PublicFormat.Raw)
-
-
-def derive(peer: bytes, device: str) -> bytes:
-    shared = PC.exchange(X25519PublicKey.from_public_bytes(peer))
-    return HKDF(hashes.SHA256(), 32, b"pc-remote-v1", b"pc-remote key " + device.encode()).derive(shared)
-
-
-def seal(key: bytes, data: bytes, aad: bytes) -> bytes:
-    nonce = os.urandom(12)
-    return nonce + ChaCha20Poly1305(key).encrypt(nonce, data, aad)
-
-
-def unseal(key: bytes, box: bytes, aad: bytes) -> bytes:
-    return ChaCha20Poly1305(key).decrypt(box[:12], box[12:], aad)
-
-
-def pack(header: dict, blob: bytes = b"") -> bytes:
-    h = json.dumps(header).encode()
-    return struct.pack(">I", len(h)) + h + blob
 
 
 def png(w: int, h: int) -> bytes:
@@ -125,7 +96,7 @@ def state() -> dict:
 
 def dispatch(op: str, a: dict):
     if op == "hello":
-        return {"pc": "XAVIER-PC (test)", "v": 1, **state()}, b""
+        return {"pc": "XAVIER-PC (test)", "v": 2, **state()}, b""
     if op == "state":
         return state(), b""
     if op == "frame":
@@ -170,6 +141,13 @@ def dispatch(op: str, a: dict):
     if op == "testlog":
         log(str(a.get("line", "")))
         return True, b""
+    if op == "test.corrupt":     # the reply gets changed on the way (below): the app must refuse it
+        return True, b""
+    if op == "test.restart":     # like a restart of the connector: the sessions are gone, the pairing isn't
+        LINK.sessions.clear()
+        return True, b""
+    if op == "test.sessions":
+        return HELLOS[0], b""
     if op in ("type", "secret"):
         print(f"{op} {len(str(a.get('text', '')))} chars enter={a.get('enter')}", flush=True)
         return True, b""
@@ -195,41 +173,43 @@ class H(BaseHTTPRequestHandler):
 
     def do_POST(self):
         body = self.rfile.read(int(self.headers.get("Content-Length") or 0))
-        if self.path == "/remote/pair":
-            d = json.loads(body or b"{}")
-            if d.get("code") != CODE:
-                return self.send(403, b'{"error":"bad code"}', "application/json")
-            device = os.urandom(12).hex()
-            key = derive(b64d(d["pub"]), device)
-            DEVICES[device] = key
-            proof = seal(key, json.dumps({"ok": True, "pc": "XAVIER-PC (test)", "v": 1}).encode(), b"pair|" + device.encode())
-            log("mock paired")
-            return self.send(200, json.dumps({"device": device, "proof": b64e(proof)}).encode(), "application/json")
-        if self.path == "/remote/api":
-            device = self.headers.get("X-Device", "")
-            key = DEVICES.get(device)
-            if not key:
-                return self.send(403, b"")
+        if self.path == "/remote/v2/pair":
+            code, out, what = LINK.pair(body, "XAVIER-PC (test)")
+            log("mock " + what["event"])
+            return self.send(code, json.dumps(out).encode(), "application/json")
+        if self.path == "/remote/v2/hello":
+            code, out, what = LINK.hello(body)
+            HELLOS[0] += code == 200
+            print("hello", what["event"], flush=True)
+            return self.send(code, json.dumps(out).encode(), "application/json")
+        if self.path == "/remote/v2/api":
+            s = LINK.session(self.headers.get("X-Session", ""))
+            if s is None:
+                return self.send(401, b"")
             try:
-                req = json.loads(unseal(key, body, b"req|" + device.encode()))
-            except Exception:
-                return self.send(403, b"")
+                number, req = s.open(body)
+            except Refused as e:
+                log(f"mock refused {e}")
+                return self.send(409 if str(e) == "replay" else 403, b"")
             n = str(req.get("n", ""))
-            if abs(float(req.get("ts", 0)) - time.time()) > 120 or n in SEEN:
-                return self.send(409, seal(key, pack({"n": n, "ok": False, "error": "stale", "time": time.time()}),
-                                           b"res|" + device.encode()))
-            SEEN.add(n)
+            if not LINK.first_time(s.device, n):
+                return self.send(200, s.reply(number, {"n": n, "ok": False, "error": "already done"}))
             try:
                 data, blob = dispatch(str(req.get("op")), req.get("args") or {})
-                out = pack({"n": n, "ok": True, "data": data}, blob)
+                out = s.reply(number, {"n": n, "ok": True, "data": data}, blob)
             except Exception as e:
-                out = pack({"n": n, "ok": False, "error": str(e)})
-            return self.send(200, seal(key, out, b"res|" + device.encode()))
+                out = s.reply(number, {"n": n, "ok": False, "error": str(e)})
+            return self.send(200, out[:-1] + bytes([out[-1] ^ 1]) if req.get("op") == "test.corrupt" else out)
+        self.send(404, b"")
+
+    def do_GET(self):
+        if self.path == "/remote/v2/keys":
+            return self.send(200, json.dumps(LINK.public_keys()).encode(), "application/json")
         self.send(404, b"")
 
 
 if __name__ == "__main__":
-    link = f"xavierhub://pair?c={CODE}&k={b64e(raw(PC.public_key()))}&u=http://127.0.0.1:{PORT}"
+    link = f"xavierhub://pair?{LINK.start_pairing()}&u=http://127.0.0.1:{PORT}"
     print(link, flush=True)
     with open(os.path.join(HERE, "out", "remote-link.txt"), "w") as f:
         f.write(link)

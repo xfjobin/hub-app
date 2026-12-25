@@ -216,7 +216,7 @@ python3 -m venv build/remote-venv && build/remote-venv/bin/pip install -q crypto
 build/remote-venv/bin/python Tests/mock_remote.py 8766 > Tests/out/mock-pc.log 2>&1 &
 RMOCK=$!; sleep 2
 RLINK=$(head -1 Tests/out/remote-link.txt)
-DEBUGFILE=Tests/remote-debug.txt EXPECT='remote typed=hello(?s:.*)remote ok paired=1 frame=\d+x\d+ clip=from-pc(?s:.*)remote2 diff full=\d+ tiles=[1-9]\d* same=[1-9]\d* size=480x270(?s:.*)remote2 upload=ok 400000(?s:.*)remote2 download=ok 1800(?s:.*)remote2 sound=on(?s:.*)remote2 done' \
+DEBUGFILE=Tests/remote-debug.txt EXPECT='remote typed=hello(?s:.*)remote ok paired=1 frame=\d+x\d+ clip=from-pc(?s:.*)remote2 diff full=\d+ tiles=[1-9]\d* same=[1-9]\d* size=480x270(?s:.*)remote2 upload=ok 400000(?s:.*)remote2 download=ok 1800(?s:.*)remote2 sound=on(?s:.*)remote2 crypto wrongpc=1 changed=1 restart=1 sessions=2(?s:.*)remote2 done' \
   run_case remote hub 0 -remoteTest "$RLINK"
 kill $RMOCK 2>/dev/null || true
 echo "----- mock PC log -----"; tail -40 Tests/out/mock-pc.log
