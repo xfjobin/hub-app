@@ -26,6 +26,7 @@ from datetime import date, datetime, timedelta
 import json
 import os
 import re
+import socketserver
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -88,7 +89,7 @@ class H(http.server.BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
 
     def log_message(self, fmt, *a):
-        sys.stderr.write("[mock] " + (fmt % a) + "\n")
+        sys.stderr.write(datetime.now().strftime("%H:%M:%S ") + "[mock] " + (fmt % a) + "\n")
 
     def out(self, code, body, ct, extra=None, head=False):
         self.send_response(code)
@@ -338,7 +339,14 @@ class H(http.server.BaseHTTPRequestHandler):
         self.json({"id": nid, **body})
 
 
+class Server(http.server.ThreadingHTTPServer):
+    def server_bind(self):
+        """Without HTTPServer's name lookup of 127.0.0.1: on a Mac runner it can take half a minute, and nothing answers meanwhile."""
+        socketserver.TCPServer.server_bind(self)
+        self.server_name, self.server_port = self.server_address[:2]
+
+
 if __name__ == "__main__":
     port = int(sys.argv[1]) if len(sys.argv) > 1 else 8765
     print(f"http://127.0.0.1:{port}/hub/{TOKEN}/", flush=True)
-    http.server.ThreadingHTTPServer(("127.0.0.1", port), H).serve_forever()
+    Server(("127.0.0.1", port), H).serve_forever()

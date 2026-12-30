@@ -49,14 +49,23 @@ attempt() {
   local dbg=${DEBUGFILE:-Tests/app-debug.txt}
   rm -f "$dbg"
   MOCK_STATIC="Tests/fixtures/$page" python3 Tests/mock_hub.py 8765 > "Tests/out/mock-$name.log" 2>&1 &
-  MOCK=$!; sleep 1
+  MOCK=$!
+  # The app starts once the mock Hub answers; the wait is printed, so a slow runner doesn't read as a broken page.
+  local t0=$SECONDS
+  until curl -s -o /dev/null -m 2 "$LINK"; do
+    if [ $((SECONDS - t0)) -ge 60 ]; then echo "mock Hub not answering after 60 s"; break; fi
+    sleep 0.5
+  done
+  echo "mock Hub up after $((SECONDS - t0)) s"
   xcrun simctl terminate "$UDID" com.xfjobin.hub 2>/dev/null || true
   xcrun simctl uninstall "$UDID" com.xfjobin.hub; xcrun simctl install "$UDID" "$APP"   # fresh storage per case
   xcrun simctl privacy "$UDID" grant reminders com.xfjobin.hub || true
+  local launched; launched=$(date +%H:%M:%S)
   xcrun simctl launch "$UDID" com.xfjobin.hub -hubLink "$LINK" "$@"
   sleep 12; xcrun simctl io "$UDID" screenshot "Tests/out/$name-1.png"
   sleep 20; xcrun simctl io "$UDID" screenshot "Tests/out/$name-2.png"
   cp "$dbg" "Tests/out/$name-debug.txt" 2>/dev/null || echo "(no app debug log)" > "Tests/out/$name-debug.txt"
+  echo "----- first requests ($name), launched $launched -----"; grep "\[mock\]" "Tests/out/mock-$name.log" | head -12 | cut -c1-110 || true
   echo "----- app audio log ($name) -----"; cat "Tests/out/$name-debug.txt"
   VERDICT=$(python3 - "$name" "$need" "${EXPECT:-}" <<'PY'
 import re, sys
