@@ -65,6 +65,8 @@ final class NativeBridge: NSObject, WKScriptMessageHandlerWithReply {
                     let what = await Notifier.shared.press(id, action == "tap" ? UNNotificationDefaultActionIdentifier : action,
                                                            day: body["day"] as? String ?? "")
                     replyHandler("\(what) waiting=\(Alerts.waiting)", nil)
+                case "notify.delivered":
+                    replyHandler(await Notifier.shared.delivered(), nil)
                 #endif
                 case "haptic":
                     Self.haptic(body["style"] as? String ?? "light")

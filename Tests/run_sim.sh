@@ -235,7 +235,12 @@ window.hubAlertsCase = () => {
       window.hubLog('alerts later ' + await press('ch:2026-12-29', 'hub.later'));
       window.hubLog('alerts bin ' + await press('bin:2026-12-30', 'hub.done') + ' ' + (await bridge('notify.acts')).bins.join() + '/' + (await bridge('notify.acts')).bins.length);
       window.hubLog('alerts offline ' + await press('rm:offline:0', 'hub.done'));
+      const soon = new Date(Date.now() + 2500).toISOString().slice(0, 19) + 'Z';   // two that fire now: the ticked one leaves the lock screen
+      await bridge('notify.set', {items: ['rm:stay:0', 'rm:gone:0'].map(id => ({id, at: soon, title: id, body: 'alerts test'}))});
+      await new Promise(r => setTimeout(r, 5000));
+      const d0 = (await bridge('notify.delivered')).join();
       await bridge('notify.refresh');
+      window.hubLog('alerts shown=' + d0 + ' left=' + (await bridge('notify.delivered')).join());
       await bridge('notify.set', {items: [item('ch:2026-12-31', 10, 0)]});
       const p = await bridge('notify.pending');
       window.hubLog('alerts ids=' + p.map(x => x.id).sort().join(','));
@@ -253,7 +258,7 @@ window.hubAlertsCase = () => {
 window.hubAlertsCase();
 JS
 )
-EXPECT='alerts style=string sent hub.todo ts waiting=0(?s:.*)alerts later later hub.todo ts(?s:.*)alerts bin bin hub.todo ts waiting=0 2026-12-30/0(?s:.*)alerts offline queued hub.todo ts waiting=1(?s:.*)alerts ids=brief:2026-12-29,ch:2026-12-31,drive:next,snz:ch:2026-12-29(?s:.*)alerts tap open hub.brief active(?s:.*)alerts tab=brief toast=\S' \
+EXPECT='alerts style=string sent hub.todo ts waiting=0(?s:.*)alerts later later hub.todo ts(?s:.*)alerts bin bin hub.todo ts waiting=0 2026-12-30/0(?s:.*)alerts offline queued hub.todo ts waiting=1(?s:.*)alerts shown=rm:gone:0,rm:stay:0 left=rm:stay:0(?s:.*)alerts ids=brief:2026-12-29,ch:2026-12-31,drive:next,snz:ch:2026-12-29(?s:.*)alerts tap open hub.brief active(?s:.*)alerts tab=brief toast=\S' \
   run_case alerts hub 0 -hubNotifyTest 1 -hubTestJS "$ALERTS"
 
 # 10. PC Remote: pair with a mock PC (same protocol as remote.py in the PC connector), show its screen,

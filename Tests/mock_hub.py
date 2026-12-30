@@ -14,7 +14,7 @@ Routines (chores): GET /api/hub/routines answers the sample scenario's chores or
 scenario set, POST /api/hub/routines {id, done, date?} ticks a chore in memory (reset when the scenario changes).
 Sample /api/hub/today includes the A-73 "road" report and the "drive" windows (weather at drive time).
 GET /api/hub/notify-plan (any scenario) answers a fixed plan for the app's background refresh (sim case bgrefresh):
-bins and drive covered, chores not; bin:next, bin:skipme and drive:next tomorrow evening (local time).
+bins and drive covered, chores not, rm:stay and ch:2026-12-29 still open; bin:next, bin:skipme and drive:next tomorrow evening (local time).
 GET /api/hub/reminders answers an empty list (the Hub's own reminders, Reminders tab) unless a fixture has one.
 GET and PUT /api/hub/brief-alert keep the morning alert's times in memory; POST /api/hub/alerts/done {id, day} (the Done
 button on an alert) answers {ok, done: [id]}, or 503 for an id with "offline" in it (sim case alerts).
@@ -80,6 +80,7 @@ def notify_plan():
              {"id": "bin:skipme", "at": at(19, 5), "title": "Put the green bin out", "body": "Skipped by the page"},
              {"id": "drive:next", "at": at(19, 30), "title": "Tomorrow\u2019s drive", "body": "A-73: test road report"}]
     return {"items": items, "parts": {"bins": True, "chores": False, "drive": True},
+            "open": ["rm:stay", "ch:2026-12-29"],   # what is still to do (sim case alerts)
             "now": now.isoformat(timespec="seconds")}
 
 

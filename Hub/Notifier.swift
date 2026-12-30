@@ -188,6 +188,9 @@ final class Notifier {
         return ["style": style, "timeSensitive": s.timeSensitiveSetting == .enabled]
     }
 
+    /// Ids on the lock screen or in Notification Center (simulator test).
+    func delivered() async -> [String] { await center.deliveredNotifications().map(\.request.identifier).sorted() }
+
     /// Simulator test (bridge op notify.press): acts as if `action` had been pressed on this pending alert.
     func press(_ id: String, _ action: String, day: String) async -> String {
         guard let r = await center.pendingNotificationRequests().first(where: { $0.identifier == id }) else { return "no such alert" }
