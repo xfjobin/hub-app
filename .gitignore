@@ -3,4 +3,5 @@ build/
 Payload/
 Hub.ipa
 Hub/Info.plist
+Hub/Hub.entitlements
 HubWidgets/Info.plist

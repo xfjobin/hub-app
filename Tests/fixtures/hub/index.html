@@ -32,7 +32,6 @@
   --orange:#FF9F0A; --green:#30D158; --gray:#8E8E93; --cyan:#64D2FF; --mint:#66D4CF; --mint-w:rgba(102,212,207,.16);
   --purple:#BF5AF2; --purple-tx:#CF84FF; --purple-wash:rgba(191,90,242,.18);
   --indigo:#5E5CE6; --indigo-tx:#9D9BFF; --indigo-wash:rgba(94,92,230,.22);
-  --sky:linear-gradient(180deg,#1E2B3E 0%,#0F151E 58%,#000 100%);
   --cap-said:var(--tx); --cap-cur:var(--mu); --cap-past:#76767C; --cap-next:#5E5E64;
   /* chrome material: translucent, a hairline edge, and a brighter top edge where light catches it */
   --chrome:rgba(30,30,32,.74); --chrome-edge:rgba(255,255,255,.10); --chrome-hi:rgba(255,255,255,.14); --edge-w:.5px;
@@ -64,7 +63,6 @@ html.light{
   --orange:#C46A00; --green:#1E9E48; --gray:#8E8E93; --cyan:#0E8FC0; --mint:#0F8F8A; --mint-w:rgba(15,143,138,.14);
   --purple:#9B3FD1; --purple-tx:#8A2FC2; --purple-wash:rgba(155,63,209,.12);
   --indigo:#5856D6; --indigo-tx:#4644B8; --indigo-wash:rgba(88,86,214,.12);
-  --sky:linear-gradient(180deg,#C6D6EA 0%,#DFE7F1 58%,#F2F2F7 100%);
   --cap-past:#76767C; --cap-next:#8E8E93;
   --chrome:rgba(250,250,252,.8); --chrome-edge:rgba(0,0,0,.08); --chrome-hi:rgba(255,255,255,.7);
   --lift:0 10px 28px rgba(0,0,0,.12),0 1px 2px rgba(0,0,0,.06); --scrim:rgba(0,0,0,.3);
@@ -158,7 +156,7 @@ nav#tabs button .tbadge{position:absolute;top:calc(50% - 21px - .4rem);left:calc
 
 /* ---------- section labels, grouped lists */
 .sec-h{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:0 4px;margin:28px 0 8px}
-.sec-h h2,.glabel,.wk-sep,.brief .k,.ep-k,.nsec .over{font-size:.8rem;line-height:1.3;font-weight:600;letter-spacing:.01em;color:var(--mu)}
+.sec-h h2,.glabel,.brief .k,.ep-k,.nsec .over{font-size:.8rem;line-height:1.3;font-weight:600;letter-spacing:.01em;color:var(--mu)}
 .sec-h h2{margin:0}
 .sec-h .more{font-size:.8rem;font-weight:600;color:var(--mu);white-space:nowrap}
 .sec-h.key h2,.sec-h.key .more{color:var(--accent-tx)}
@@ -302,9 +300,10 @@ html.light .ev .bar{filter:brightness(.9) saturate(1.15)}
 /* ---------- focus (Today), weather readout */
 .sec-h.first{margin-top:10px}
 .fo{display:flex;align-items:center;width:100%;text-align:left;padding:10px var(--rp);min-height:62px;position:relative;transition:background var(--t-press);-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
-.fo .ic{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;flex:none;color:var(--mu);margin:0 calc(var(--tmw) / 2 + 4px) 0 calc(var(--tmw) / 2 - 15px)}
+.fo{--te:calc(var(--rp) + 42px)}
+.fo .ic{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;flex:none;color:var(--mu);margin:0 12px 0 0}
 .fo .ic svg{width:22px;height:22px}
-.fo .ck{width:26px;height:26px;margin:0 calc(var(--tmw) / 2 + 6px) 0 calc(var(--tmw) / 2 - 13px)}.fo .ck svg{width:15px;height:15px}
+.fo .ck{width:26px;height:26px;margin:0 14px 0 2px}.fo .ck svg{width:15px;height:15px}
 .fo.red .ic{background:var(--red-wash);color:var(--red)}
 .fo.red .ic svg{width:18px;height:18px}
 html.light .fo.red .ic{background:var(--red);color:var(--on-red)}
@@ -325,6 +324,8 @@ html.light .fo.red .ic{background:var(--red);color:var(--on-red)}
 .warn svg{display:inline-block;width:1.05em;height:1.05em;vertical-align:-.17em;margin-right:3px}
 /* the drive: orange Focus row (triangle), one muted line under the weather, the Drive sheet's road and weather rows */
 .fo.orange .ic{color:var(--orange)}
+.wxi{flex:none;width:24px;height:24px;color:var(--mu)}.wxi svg{width:24px;height:24px;display:block}
+.cell .x.wxhot,.cell .m.wxhot{color:var(--orange)}
 .drv{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:4px;text-align:left;font-size:.82rem;line-height:1.3;color:var(--mu);border-radius:var(--r-s);transition:background var(--t-press)}
 .drv .main{flex:1;min-width:0}
 .drv:active{background:var(--fill)}
@@ -340,37 +341,10 @@ html.light .fo.red .ic{background:var(--red);color:var(--on-red)}
 .drs .md.alt p{margin:0 0 .6em}.drs .md.alt p:last-child{margin-bottom:0}
 
 /* ---------- week */
-.wd{margin-top:28px}
-.wd:first-child{margin-top:10px}
-.wd-h{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 12px;padding:0 4px;margin-bottom:8px;min-height:26px}
-.wd-h .l{flex:none;white-space:nowrap;display:flex;align-items:baseline}
-.wd-h .l small{font-size:.8rem;color:var(--mu);margin-left:8px}
-.wwarn{margin:-4px 0 8px;padding:0 4px;font-size:.8rem;line-height:1.35}
-.wd.none .wwarn{margin:2px 0 0}
-.wd-h .l b{flex:none;font-size:1.18rem;line-height:1.3;font-weight:700;letter-spacing:-.01em}
-.wd-h .l span{font-family:var(--mono);font-size:.8rem;font-weight:500;color:var(--mu);margin-left:8px}
-.wd-h .w{display:flex;align-items:center;justify-content:flex-end;gap:7px;font-size:.88rem;color:var(--mu);flex:none;margin-left:auto;white-space:nowrap}
-.wd-h .w svg,.wd-h .w span{flex:none}
-.wd-h .w>svg{width:20px;height:20px;color:var(--tx)}
-.wd-h .w .hi{font-size:.84rem}
-.wd-h .w b{font-weight:600;color:var(--tx)}
-.wd.none{margin-top:18px}
 /* Week: chores due that day, one quiet line (a small ring, no tick) */
-.chl{display:flex;align-items:baseline;gap:7px;margin:-2px 0 8px;padding:0 4px;font-size:.8rem;line-height:1.35;color:var(--mu)}
-.chl i{flex:none;width:9px;height:9px;border-radius:50%;border:1.3px solid var(--dim);transform:translateY(.5px)}
-.wd.none .chl{margin:2px 0 0}
-.wd.none+.wd.none{margin-top:10px}
-.wd.none .wd-h{margin-bottom:0}
-.wd.none .l b{font-size:1rem;font-weight:600;letter-spacing:0;color:var(--mu)}
-.wd.none .w>svg,.wd.none .w b{color:var(--mu)}
-.wd.late .wd-h .l b{color:var(--red)}
 .badge{min-width:22px;height:22px;border-radius:11px;padding:0 7px;background:var(--red-wash);color:var(--red);font-size:.76rem;font-weight:700;line-height:22px;text-align:center;flex:none}
 html.light .badge{background:var(--red);color:var(--on-red)}
-.wd.late .wd-h{justify-content:flex-start;gap:10px}
 .ev.past{opacity:.45}
-.wd .foot{padding-left:4px}
-.wk-sep{margin:40px 4px 0;display:flex;align-items:center;gap:12px}
-.wk-sep::after{content:"";flex:1;height:1px;background:var(--rule)}
 
 /* ---------- news */
 .nchips{position:sticky;top:calc(var(--st) + 44px);z-index:5;display:flex;gap:8px;overflow-x:auto;margin:6px -16px 0;padding:6px 16px 10px;scrollbar-width:none}
@@ -755,7 +729,6 @@ main{overscroll-behavior-y:none}
   .chev{transition:none}
 }
 /* ---------- padding faults found by the stageshow films */
-.wwarn svg{margin-right:6px}                     /* the triangle no longer touches its words */
 .glist>.now:first-child{margin-top:7px}          /* the now line as a card's first row: same air as the side */
 
 /* ===== il: INTEGRATE START — skeleton.css (paste after the Hub's own rules) =====
@@ -850,8 +823,6 @@ main{overscroll-behavior-y:none}
 .sh-body .sec-h{margin:22px 0 8px}
 .sh-body .sec-h h2{font-size:.8rem;line-height:1.3;font-weight:600;letter-spacing:.01em;color:var(--mu)}
 .lt .kick{font-weight:600;color:var(--tx2)}
-/* Today sits under a sky that fades into the page (it scrolls with the content) */
-body[data-tab=today] main{background:var(--sky) 0 0/100% 520px no-repeat local}
 #barT{left:104px;right:104px}
 /* the capsule tab bar: the selected tab sits in a pill that slides between tabs (--i) */
 nav#tabs{width:min(calc(100% - 20px),420px);border-radius:var(--r-chrome)}
@@ -875,9 +846,6 @@ nav#tabs button svg{width:25px;height:25px}
 #act{right:104px}
 body[data-tab=rem] #barT{left:148px;right:148px}
 #remBody .sec-h .more{font-family:var(--sans);letter-spacing:0}
-.rem.sch .o{border-color:var(--dim)}
-.rem.sch.cho .o{border-color:var(--orange);opacity:.6}
-.rem.sch .nm{font-weight:400}
 body[data-tab=notes] #me,body[data-tab=hours] #me{display:none}
 #me.pr{scale:.92}
 /* ticks: a grey ring that fills blue, like Reminders */
@@ -948,67 +916,11 @@ span.tile{display:block}
 .st-seg .seg{margin:0}
 .st .foot{padding:8px 16px 0;margin:-14px 0 22px}
 /* ===== Week (Dec 13): built for a glance. A 7-day strip, one "Up next" card, short day lists, the week after folded. ===== */
-#wkBody .tm,#wkBody .wd-h .l span,#wkBody .hi{font-family:var(--sans);letter-spacing:0}
-#wkBody .wd{margin-top:24px;scroll-margin-top:calc(var(--st) + 64px)}
-#wkBody .wd.none{margin-top:16px}
-#wkBody .wd.none+.wd.none{margin-top:10px}
-#wkBody .wd-h .l span{font-size:.88rem;font-weight:400}
-#wkBody .sec-h.wk-h{margin:28px 0 2px}
-#wkBody .sec-h.wk-h+.wd{margin-top:12px}
-.wstrip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));padding:8px 4px;margin-top:10px}
-.wsd{display:flex;flex-direction:column;align-items:center;gap:4px;padding:4px 0 3px;border-radius:12px;transition:background var(--t-press)}
-.wsd:active{background:var(--fill)}
-.wsd .wl{font-size:.68rem;font-weight:600;letter-spacing:.03em;text-transform:uppercase;color:var(--mu)}
-.wsd .wsn{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:1.12rem;font-weight:600;font-family:var(--sans)}
-.wsd.today .wl{color:var(--accent-tx)}
-.wsd.today .wsn{background:var(--accent);color:#fff}
+#wkBody .tm,#wkBody .hi{font-family:var(--sans);letter-spacing:0}
 .wdots{display:flex;gap:3px;height:6px}
 .wdots i{width:6px;height:6px;border-radius:50%}
-.nxt{display:flex;align-items:stretch;gap:12px;width:100%;text-align:left;padding:14px 14px 14px 12px;margin-top:10px;transition:background var(--t-press)}
-.nxt:active{background:var(--c2)}
-.nxt .bar{width:4px;border-radius:2px;flex:none}
-.nxt .main{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
-.nxt .t{font-size:1.18rem;font-weight:600;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.nxt .m{font-size:.88rem;line-height:1.35;color:var(--mu)}
-.nxt .m.loc{color:var(--tx2)}
-.nxt .rel.soon{color:var(--accent-tx);font-weight:600}
 #wkBody .ev .tm.on{color:var(--accent-tx)}
-.wpast{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:44px;padding:10px 16px 10px var(--te);text-align:left;font-size:.88rem;color:var(--mu);position:relative}
-.wpast .chev,.wmore .chev{transform:rotate(90deg)}
-.wpast[aria-expanded=true] .chev,.wmore.open .chev{transform:rotate(-90deg)}
-.wpast+.ev::before,.wpast+.rem::before{content:"";position:absolute;top:0;left:var(--te);right:0;height:.5px;background:var(--sep)}
-.wmore{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:13px 16px;margin-top:28px;transition:background var(--t-press)}
-.wmore:active{background:var(--c2)}
-.wmore .main{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-.wmore .t{font-weight:600}
-.wmore .m{font-size:.88rem;color:var(--mu)}
-.wk-later>.wd:first-child{margin-top:20px}
-#wkBody .wd-h .wkw{gap:5px;font-size:.84rem;color:var(--mu)}
-#wkBody .wd-h .wkw>svg{width:16px;height:16px;color:var(--mu)}
-#wkBody .wd-h .wkw .hi{font-size:.84rem}
-.wdone{color:var(--mu);font:inherit;padding:0}
-.wsd{grid-row:1;position:relative;z-index:1}
-.wsd .wl{line-height:1.2}
-.wstrip:has(.wband) .wsd{padding-bottom:9px}
-.wband{grid-row:1;align-self:end;height:3px;margin:0 6px 2px;border-radius:2px;background:var(--mint);pointer-events:none;z-index:0}
-.wband.ol{margin-left:-4px;border-top-left-radius:0;border-bottom-left-radius:0}
-.wband.or{margin-right:-4px;border-top-right-radius:0;border-bottom-right-radius:0}
-.vac{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 14px;margin-top:10px;transition:background var(--t-press)}
-.vac:active{background:var(--c2)}
-.vac .ic{width:34px;height:34px;border-radius:10px;background:var(--mint-w);display:grid;place-items:center;flex:none}
-.vac .ic svg{width:20px;height:20px;color:var(--mint)}
-.vac .main{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-.vac .t{font-weight:600}
-.vac .m{font-size:.86rem;color:var(--mu)}
-.vac .m b{color:var(--mint);font-weight:600}
-.vac .prog{height:4px;border-radius:2px;background:var(--fill);margin-top:6px;overflow:hidden}
-.vac .prog i{display:block;height:100%;background:var(--mint);border-radius:2px}
-#wkBody .wd-h .l .vtag{display:inline-flex;align-items:center;gap:4px;margin-left:8px;color:var(--mint);font-size:.78rem;font-weight:600;font-family:var(--sans)}
-#wkBody .wd-h .l .vtag i{width:6px;height:6px;border-radius:50%;background:var(--mint)}
-.wadd{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:44px;margin-top:14px;color:var(--accent-tx);font-size:.92rem;font-weight:500}
-.wadd svg{width:16px;height:16px}
 /* Reminders tab (the Hub's own reminders + chores) */
-.rtiles{margin-top:4px}
 .rem.hrm{cursor:default}
 .rem.hrm .nm{font-weight:500}
 .rem .bang{color:var(--red);font-weight:700;margin-right:1px}
@@ -1018,25 +930,12 @@ span.tile{display:block}
 .rem .nd svg{width:16px;height:16px}
 .glabel.rg{padding:0 4px;margin:14px 0 6px}
 .glabel.rg:first-child{margin-top:0}
-.rnx{padding:14px 16px 14px;position:relative}
-.rnx .nt{font-size:1.25rem;line-height:1.25;font-weight:700;letter-spacing:-.01em}
-.rnx .nm2{color:var(--mu);font-size:.88rem;margin-top:4px}
-.rnx.late .nm2{color:var(--red);font-weight:500}
-.rnx.cho .nm2{color:var(--orange)}
-.rnx .bang{color:var(--red)}
-.rnx .nthen{display:flex;align-items:center;gap:6px;margin-top:8px;color:var(--mu);font-size:.88rem}
-.rnx .nthen svg{width:16px;height:16px;flex:none}
-.rnx .nbtn{display:flex;gap:10px;margin-top:14px}
-.rnx .nbtn .btn{height:44px;flex:1}
-.rnx .ck{display:none}
-.rnx.ticked{opacity:.55;transition:opacity var(--t-state) var(--ease-out)}
-.rnx.gone{opacity:0;transition:opacity 120ms var(--ease-out)}
 .empty.sm{padding:14px 16px;font-size:.88rem;text-align:left;color:var(--mu)}
 .rhint{margin:-10px 0 18px;padding:0 4px}
 .qd{display:flex;gap:6px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none}
 .qd button{flex:none;height:32px;padding:0 10px;border-radius:var(--r-s);background:var(--fill);font-size:.82rem;font-weight:600;color:var(--accent-tx)}
 .field select{margin-left:auto;max-width:60%;min-height:36px;padding:0 10px;border-radius:var(--r-s);background:var(--fill);color:var(--tx);font:inherit;font-size:.95rem;border:0;-webkit-appearance:none;appearance:none;text-align:right}
-.field[hidden],.nbtn [hidden]{display:none}
+.field[hidden]{display:none}
 /* the reminder sheet: grouped rows like Apple's Reminders, no boxes inside boxes */
 .rf-top{padding:2px 16px}
 .rf-title,.rf-notes,.rf-in{display:block;width:100%;background:none;border:0;color:var(--tx);font:inherit;outline:none;-webkit-appearance:none;appearance:none}
@@ -1084,20 +983,8 @@ span.tile{display:block}
 .cv-d.vb::after{content:"";position:absolute;left:0;right:0;bottom:1px;height:3px;background:var(--mint);pointer-events:none}
 .cv-d.vb.va::after{left:6px;border-top-left-radius:2px;border-bottom-left-radius:2px}
 .cv-d.vb.vz::after{right:6px;border-top-right-radius:2px;border-bottom-right-radius:2px}
-.cv-ev{width:100%;text-align:left;transition:background var(--t-press)}
-.cv-ev:active,#wkBody .ev[data-cvev]:active{background:var(--fill)}
+#wkBody .ev[data-cvev]:active{background:var(--fill)}
 #wkBody .ev[data-cvev]{cursor:pointer}
-.cv-none{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 6px 4px 16px;min-height:52px;color:var(--mu);font-size:.92rem}
-.cv-none button{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 10px;color:var(--accent-tx);font-weight:500}
-.cv-none button svg{width:16px;height:16px}
-.cvs.today .wsn{background:none;color:var(--accent-tx)}
-.cvs.sel .wsn{background:var(--tx);color:var(--bg)}
-.cvs.sel.today .wsn{background:var(--accent);color:var(--accent-ink)}
-.cv-ad{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-.cv-chip{display:flex;align-items:center;gap:7px;max-width:100%;min-height:36px;padding:0 12px;border-radius:var(--r-s);background:var(--c1);font-size:.88rem;font-weight:600}
-.cv-chip:active{background:var(--c2)}
-.cv-chip i{width:8px;height:8px;border-radius:50%;background:var(--bc);flex:none}
-.cv-chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cv-tlc{margin-top:10px;padding:12px 8px 12px 0}
 .cv-tl{position:relative}
 .cv-hr{position:absolute;left:54px;right:0;height:0;border-top:.5px solid var(--sep)}
@@ -1111,11 +998,6 @@ span.tile{display:block}
 .cv-now{position:absolute;left:56px;right:0;height:0;border-top:2px solid var(--red);pointer-events:none;z-index:2}
 .cv-now::before{content:"";position:absolute;left:-5px;top:-6px;width:10px;height:10px;border-radius:50%;background:var(--red)}
 .cv-now span{position:absolute;left:-56px;width:46px;top:-.65em;text-align:right;font-size:.7rem;line-height:1.2;font-weight:600;color:var(--red);background:var(--c1)}
-.cv-top{padding:4px 4px 18px}
-.cv-tt{font-size:1.35rem;line-height:1.2;font-weight:700;letter-spacing:-.01em;overflow-wrap:anywhere}
-.cv-loc{margin-top:4px;color:var(--mu)}
-.cv-when{margin-top:12px;line-height:1.4;color:var(--tx2)}
-.cv-rep{margin-top:4px;font-size:.9rem;color:var(--mu)}
 .cv-cn{display:flex;align-items:center;gap:8px;color:var(--mu);min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .cv-cn i{width:10px;height:10px;border-radius:50%;flex:none}
 .cv-v{color:var(--mu)}
@@ -1228,15 +1110,309 @@ body.gm-on{overflow:hidden}
 .gm-x:active{transform:scale(.92)}
 @media (min-width:640px){.gm-x{right:auto;left:50%;margin-left:-20px}}
 .gm-edge{position:absolute;left:0;top:calc(var(--st) + 64px);bottom:calc(var(--sb) + 64px);width:12px;z-index:1}
+/* ===== Horizon (Dec 28 2026): the look of every page, his pick ("Horizon looks great", then "Build it"). A coloured sky behind
+   the page says what kind of day it is, one big thin number leads, an arc shows where the day (or a vacation) stands, and
+   everything else sits on glass. Last, so it wins over the rules above. Prefix hz-. roadmap/DESIGN.md "Horizon". ===== */
+:root{
+  --glass:rgba(255,255,255,.075); --glass2:rgba(255,255,255,.15); --gline:rgba(255,255,255,.1);
+  --glassline:inset 0 0 0 .5px rgba(255,255,255,.1),inset 0 .5px 0 rgba(255,255,255,.14);
+  --on:rgba(235,240,250,.66); --arc:rgba(255,255,255,.2); --arc-day:#7DB8FF; --arc-ok:#7BE3A8; --arc-rem:#A9B4FF; --arc-rim:rgba(10,16,30,.85);
+  --bar1:rgba(255,255,255,.42); --pink:#FF6A88; --late:#FF7A70; --day:#8FE6DE;
+  --r:22px; --r-s:12px; --r-seg:18px; --r-sheet:30px;
+  --sheet:rgba(28,30,38,.8); --sheet-blur:blur(40px) saturate(180%);
+  --chrome:rgba(26,28,36,.72);
+}
+html.light{
+  --glass:rgba(255,255,255,.72); --glass2:rgba(118,118,128,.16); --gline:rgba(60,60,67,.14);
+  --glassline:inset 0 0 0 .5px rgba(255,255,255,.8),0 1px 2px rgba(20,30,50,.05);
+  --on:rgba(30,36,48,.68); --arc:rgba(20,40,70,.16); --arc-day:#1F7AE0; --arc-ok:#1E9E48; --arc-rem:#5856D6; --arc-rim:rgba(255,255,255,.9);
+  --bar1:rgba(30,36,48,.34); --pink:#C92B55; --late:#C92B22; --day:#0B7C77;
+  --sheet:rgba(244,245,249,.88); --chrome:rgba(250,250,252,.8);
+}
+@media (prefers-contrast:more){:root{--on:#D6DAE2; --gline:rgba(255,255,255,.3); --glassline:inset 0 0 0 1px rgba(255,255,255,.34); --chrome:rgba(26,28,36,.92); --sheet:#1C1E26}
+  html.light{--on:#30353F; --gline:rgba(60,60,67,.36); --glassline:inset 0 0 0 1px rgba(60,60,67,.36); --chrome:rgba(250,250,252,.94); --sheet:#F4F5F9}}
+@media (prefers-reduced-transparency:reduce){:root{--glass:#16181F; --glass2:#272A33; --sheet:#1C1E26; --sheet-blur:none; --chrome:#1C1E26}
+  html.light{--glass:#FFFFFF; --glass2:#E3E5EA; --sheet:#F4F5F9; --chrome:#FAFAFC}}
+/* cards, rows and groups are glass wherever they sit: the old card tokens point at it */
+main,#shB,.pop-b,#np{--c1:var(--glass);--c2:var(--glass2);--sep:var(--gline);--rule:var(--gline);--cardline:var(--glassline);--mu:var(--on)}
+
+/* ---------- the sky: one gradient per kind of day, cross-faded */
+main{isolation:isolate}
+#sky{position:absolute;left:0;right:0;top:0;height:640px;z-index:-1;pointer-events:none}
+#sky i{position:absolute;inset:0;opacity:0;transition:opacity .9s var(--ease-out)}
+body::before{content:"";position:absolute;left:0;right:0;top:0;height:var(--gap,0px)}   /* pull to refresh: the sky goes on above the page */
+#sky i,body::before{
+  background:radial-gradient(90% 46% at 82% 2%,var(--g1),transparent 70%),radial-gradient(110% 40% at 10% 16%,var(--g2),transparent 72%),linear-gradient(180deg,var(--s1) 0%,var(--s2) 38%,var(--s3) 72%,var(--bg) 100%) 0 0/100% 640px no-repeat}
+#sky i.on{opacity:1}
+.sk-off{--g1:rgba(116,226,218,.5);--g2:rgba(38,110,160,.45);--s1:#12454D;--s2:#0B2836;--s3:#050E15}
+.sk-work{--g1:rgba(96,170,255,.5);--g2:rgba(28,84,176,.5);--s1:#143B72;--s2:#0B2145;--s3:#050C1A}
+.sk-trip{--g1:rgba(190,226,255,.5);--g2:rgba(58,140,200,.5);--s1:#2B5F86;--s2:#14344F;--s3:#071320}
+.sk-busy{--g1:rgba(122,120,255,.5);--g2:rgba(24,92,190,.45);--s1:#222C68;--s2:#131A40;--s3:#080B1A}
+.sk-clear{--g1:rgba(92,222,150,.42);--g2:rgba(24,120,130,.5);--s1:#114A41;--s2:#0A2A2A;--s3:#041110}
+.sk-brief{--g1:rgba(214,130,255,.46);--g2:rgba(96,58,190,.5);--s1:#43246E;--s2:#22133F;--s3:#0C0718}
+.sk-news{--g1:rgba(150,176,214,.4);--g2:rgba(52,84,134,.45);--s1:#26374F;--s2:#141E2E;--s3:#080C13}
+.sk-read{--g1:rgba(150,148,255,.46);--g2:rgba(70,68,190,.45);--s1:#2A2B74;--s2:#171845;--s3:#090A1C}
+html.light .sk-off{--g1:rgba(116,226,218,.6);--g2:rgba(150,205,240,.55);--s1:#BFE7E6;--s2:#D6EBF0;--s3:#E9F1F5}
+html.light .sk-work{--g1:rgba(130,190,255,.6);--g2:rgba(150,190,245,.55);--s1:#BCD6F6;--s2:#D5E4F6;--s3:#E8EEF7}
+html.light .sk-trip{--g1:rgba(255,255,255,.7);--g2:rgba(150,205,240,.6);--s1:#B9DBF1;--s2:#D3E6F3;--s3:#E8EFF6}
+html.light .sk-busy{--g1:rgba(178,176,255,.6);--g2:rgba(150,185,245,.5);--s1:#CBCDF7;--s2:#DCDFF7;--s3:#EAECF7}
+html.light .sk-clear{--g1:rgba(150,235,185,.6);--g2:rgba(150,215,215,.5);--s1:#C2EBD5;--s2:#D8EEE6;--s3:#EAF2F1}
+html.light .sk-brief{--g1:rgba(226,180,255,.6);--g2:rgba(190,170,245,.5);--s1:#E0CDF6;--s2:#E8DFF7;--s3:#EFECF7}
+html.light .sk-news{--g1:rgba(190,206,230,.6);--g2:rgba(170,195,230,.45);--s1:#CDD9E9;--s2:#DDE5EF;--s3:#EBEEF4}
+html.light .sk-read{--g1:rgba(190,188,255,.6);--g2:rgba(170,172,240,.45);--s1:#CFCFF7;--s2:#DFE0F8;--s3:#ECECF7}
+
+/* ---------- header: a small title level with the round buttons; the hero under it does the talking */
+.lt{display:flex;flex-direction:column-reverse;padding:calc(var(--st) + 4px) 20px 0}
+.ltr{height:36px}
+.lt h1{font-size:1.3rem;line-height:36px;letter-spacing:-.01em;white-space:nowrap}
+.lt .kick{margin:0;font-weight:500;color:var(--on)}
+.newp{margin-top:0}
+#act,#lang{background:var(--glass2);color:var(--tx)}
+#me{box-shadow:0 0 0 .5px var(--gline)}
+.sec-h{margin:26px 0 10px}
+.sec-h h2{font-size:1.12rem;font-weight:600}
+#today .sec-h.first{margin-top:22px}
+.hero{padding-top:14px}
+.hero .temp{font-size:4.5rem;line-height:.9}
+.hero .cond{font-size:1.12rem}
+
+/* ---------- the hero: one big thin number, two or three lines beside it */
+.hz-hero{display:flex;align-items:flex-end;gap:12px;padding:16px 4px 0;min-height:97px}
+.hz-big{flex:none;font-size:5.4rem;line-height:.86;font-weight:200;letter-spacing:-.055em;font-variant-numeric:tabular-nums}
+.hz-big.w{font-size:3.2rem;line-height:1;letter-spacing:-.045em;white-space:nowrap}
+.hz-side{flex:1;min-width:0;text-align:right;padding-bottom:1px}
+.hz-side b{display:block;font-size:1.12rem;line-height:1.25;font-weight:600}
+.hz-side span,.hz-side button{display:block;font-size:.88rem;line-height:1.35;color:var(--on);margin-top:2px;margin-left:auto;text-align:right}
+.hz-side button{position:relative}
+.hz-side button::after{content:"";position:absolute;inset:-12px -6px -12px -20px}
+/* the arc: a day from 5:00 to 22:00, or a vacation from its first day to its last, drawn like the sun's path */
+.hz-arc{position:relative;margin-top:12px}
+.hz-arc svg.p{width:100%;height:auto;overflow:visible}
+.hz-arc .kn{fill:#fff}
+html.light .hz-arc .kn{stroke:var(--arc-day);stroke-width:2.5}
+.hz-arc .kh{fill:#fff;opacity:.16}
+html.light .hz-arc .kh{fill:var(--arc-day);opacity:.14}
+.hz-in{position:absolute;left:13%;right:13%;top:38%;display:flex;flex-direction:column;align-items:center;text-align:center;font-size:1rem;line-height:1.2;color:var(--kc,var(--tx))}
+button.hz-in::after{content:"";position:absolute;inset:-12px 0}
+.hz-in .n{display:block;width:100%;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hz-in .n svg{display:inline-block;vertical-align:-4px;margin-right:7px;width:20px;height:20px}
+.hz-in small{font-size:.82rem;font-weight:400;color:var(--on);margin-top:3px;font-variant-numeric:tabular-nums}
+.hz-ends{display:flex;justify-content:space-between;font-size:.76rem;color:var(--on);padding:5px 2px 0;font-variant-numeric:tabular-nums}
+
+/* ---------- controls: capsules */
+.seg{background:var(--glass2);border-radius:18px;padding:2px}
+.seg button{height:32px;border-radius:16px;font-weight:600;color:var(--on)}
+.seg button::after{inset:-7px 0}
+.seg button.on,html.light .seg button.on{background:rgba(255,255,255,.2);color:var(--tx);box-shadow:none}
+html.light .seg button.on{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.seg.cv-seg{position:relative;margin:16px 0 12px;background:var(--glass2)}
+.seg.cv-seg::before{content:"";position:absolute;top:2px;bottom:2px;left:2px;width:calc((100% - 4px) / 3);border-radius:16px;background:rgba(255,255,255,.2);transform:translateX(calc(var(--s,0) * 100%));transition:transform var(--t-move) var(--spring)}
+html.light .seg.cv-seg::before{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.seg.cv-seg button.on,html.light .seg.cv-seg button.on{background:none;box-shadow:none}
+.btn{border-radius:25px;background:var(--glass2)}
+.btn.pri{background:var(--accent)}
+.btns.two{flex-direction:row}
+.btns.two .btn{flex:1;min-width:0}
+.pill,.retry{border-radius:18px;background:var(--glass2)}
+.pill.pri{background:var(--accent)}
+.chip{border-radius:18px;background:var(--glass);box-shadow:none}
+.chip.on{background:var(--tx);color:var(--bg);box-shadow:none}
+.chap,#speed span{border-radius:18px}
+#shL span,.pop-x span{background:var(--glass2);color:var(--tx2)}
+.qd button,.field input[type=date],.field input[type=time],.field select,.rf-pick.cv-pk{border-radius:16px;background:var(--glass2)}
+
+/* one typeface: numbers line up with tabular figures, no monospace outside code */
+.tm,.temp,.times,.more,.hi,#barT small,.nsec>h2 em,#caps h3 em,.chap em,.badge,#speed span,.now span,.chlist .x,.nt-t{font-family:var(--sans);letter-spacing:0;font-variant-numeric:tabular-nums}
+.hero .temp{letter-spacing:-.05em}
+
+/* ---------- glass panels */
+.hz-gl{border-radius:var(--r);background:var(--glass);box-shadow:var(--glassline);overflow:hidden}
+.hz-gl+.hz-gl,.hz-gl+.hz-two,.hz-two+.hz-gl,.hz-gl+.hz-lists,.hz-gl+.errl+.hz-gl{margin-top:12px}
+.hz-gh{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 16px 5px;font-size:.82rem;line-height:1.3;font-weight:600;color:var(--on)}
+.hz-gh small{font-size:inherit;font-weight:400}
+.hz-ib{position:relative;width:28px;height:28px;margin:-4px -4px -4px 0;border-radius:50%;background:var(--glass2);color:var(--tx);display:grid;place-items:center;flex:none;transition:transform var(--t-press) var(--spring)}
+.hz-ib::after{content:"";position:absolute;inset:-8px}
+.hz-ib svg{width:16px;height:16px}
+.hz-trk{display:block;position:relative;height:5px;border-radius:3px;background:var(--gline);margin:3px 0;overflow:hidden}
+.hz-trk i{position:absolute;top:0;bottom:0;border-radius:3px;min-width:9px}
+.hz-trk .v{left:0;right:0;border-radius:0;opacity:.36}
+/* Upcoming: one row a day, like the forecast */
+.hz-fr{display:grid;grid-template-columns:2.8rem minmax(0,1fr) auto;column-gap:12px;align-items:center;width:100%;text-align:left;padding:11px 16px;min-height:54px;position:relative;transition:background var(--t-press)}
+.hz-fr+.hz-fr::before,.hz-r+.hz-r::before,.hz-er+.hz-er::before{content:"";position:absolute;top:0;left:16px;right:16px;height:.5px;background:var(--gline)}
+.hz-fr:active,.hz-er:active{background:var(--glass)}
+.hz-fr .d{font-weight:600;line-height:1.15;white-space:nowrap}
+.hz-fr .d small{display:block;font-size:.76rem;font-weight:400;color:var(--on);margin-top:2px}
+.hz-fr .w{display:flex;align-items:center;justify-content:flex-end;gap:6px;min-width:3.2rem;font-size:.88rem;color:var(--on);white-space:nowrap;font-variant-numeric:tabular-nums}
+.hz-fr .w svg{width:19px;height:19px;flex:none}
+.hz-fr .e{display:flex;align-items:baseline;gap:8px;font-size:.94rem;font-weight:500;line-height:1.3;margin-bottom:3px}
+.hz-fr .e b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:0 1 auto;min-width:0}
+.hz-fr .e em{font-style:normal;font-size:.82rem;font-weight:400;color:var(--on);flex:none;font-variant-numeric:tabular-nums}
+.hz-fr .sp{display:block;font-size:.82rem;font-weight:600;color:var(--kc);margin-bottom:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hz-fr .hz-wn{display:block;font-size:.76rem;font-weight:500;color:var(--orange);margin-bottom:3px}
+.hz-fr.past .d,.hz-fr .e.past{opacity:.5}
+.hz-more{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;height:46px;font-size:.88rem;font-weight:500;color:var(--on);border-top:.5px solid var(--gline)}
+.hz-more:active{background:var(--glass)}
+.hz-more svg.chev{width:7px;height:12px;color:inherit;transform:rotate(90deg)}
+.hz-more[aria-expanded=true] svg.chev{transform:rotate(-90deg)}
+/* countdowns: a trip ahead, two at most */
+.hz-two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.hz-cd{display:flex;flex-direction:column;text-align:left;padding:14px 16px 15px;min-height:148px;border-radius:var(--r);background:var(--glass);box-shadow:var(--glassline);transition:background var(--t-press)}
+.hz-cd:only-child{grid-column:1/-1}
+.hz-cd:active{background:var(--glass2)}
+.hz-cd .k{display:flex;align-items:center;gap:6px;font-size:.8rem;font-weight:600;color:var(--on)}
+.hz-cd .k svg{width:17px;height:17px;color:var(--kc)}
+.hz-cd .b{font-size:2.6rem;font-weight:200;letter-spacing:-.04em;line-height:1.1;margin:4px 0 8px;font-variant-numeric:tabular-nums}
+.hz-cd .b small{font-size:1rem;font-weight:400;letter-spacing:0;margin-left:5px}
+.hz-cd .t{margin-top:auto;font-size:.88rem;font-weight:600;line-height:1.25}
+.hz-cd .m{font-size:.8rem;color:var(--on);margin-top:1px;font-variant-numeric:tabular-nums}
+.hz-cap{display:flex;align-items:center;justify-content:center;gap:7px;width:max-content;min-height:44px;margin:16px auto 0;padding:0 18px 0 14px;border-radius:22px;background:var(--glass);box-shadow:var(--glassline);font-size:.88rem;font-weight:600;color:var(--tx)}
+.hz-cap svg{width:17px;height:17px;color:var(--mint)}
+/* one event or all-day row: icon, name, time */
+.hz-er{display:grid;grid-template-columns:26px minmax(0,1fr) auto;column-gap:13px;align-items:center;width:100%;text-align:left;padding:11px 16px;min-height:54px;position:relative;transition:background var(--t-press)}
+.hz-er+.hz-er::before{left:55px}
+.hz-er>svg{width:24px;height:24px;color:var(--kc)}
+.hz-er .n{display:block;min-width:0;font-weight:500;line-height:1.25}
+.hz-er .n b{font-weight:500;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.hz-er .n small{display:block;font-size:.82rem;line-height:1.3;color:var(--on);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hz-er .w{font-size:.88rem;color:var(--on);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.hz-er .w small{display:block;font-size:.8rem;opacity:.8}
+.hz-none{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 8px 6px 16px;min-height:56px;color:var(--on)}
+.hz-none button{white-space:nowrap;display:flex;align-items:center;gap:6px;height:36px;padding:0 14px 0 10px;border-radius:18px;background:var(--glass2);color:var(--tx);font-size:.88rem;font-weight:600;position:relative}
+.hz-none button::after{content:"";position:absolute;inset:-4px}
+.hz-none button svg{width:16px;height:16px}
+
+/* ---------- Month */
+.cv-mh{margin:0;padding:6px 6px 4px 16px}
+.cv-mh b{font-size:1.12rem;white-space:nowrap}
+.cv-nav{margin-right:0}
+.cv-nav button{color:var(--tx)}
+.cv-nav .cv-tdy{font-size:.88rem;font-weight:600}
+.cv-dow,.cv-grid{padding:0 6px}
+.cv-grid{padding-bottom:10px}
+.cv-dow span{font-size:.74rem;color:var(--on)}
+.cv-d{min-height:52px;gap:4px;padding:3px 0 6px}
+.cv-d .n{font-size:1.18rem;font-weight:300}
+.cv-d.out .n{color:inherit;opacity:.32}
+.cv-d.today .n{color:var(--day);font-weight:700}
+.cv-d.sel .n,.cv-d.sel.today .n,.cv-d.sel:active .n,.cv-d.sel.today:active .n{background:#fff;color:#0A1E26;font-weight:600;opacity:1}
+html.light .cv-d.sel .n,html.light .cv-d.sel.today .n{background:var(--tx);color:#fff}
+.cv-d.vb::after{display:none}
+.hz-ct{position:relative;display:block;width:100%;height:4px}
+.hz-ct .v{position:absolute;top:0;bottom:0;left:0;right:0;opacity:.4}
+.hz-ct .v.a{left:9px;border-radius:2px 0 0 2px}.hz-ct .v.z{right:9px;border-radius:0 2px 2px 0}.hz-ct .v.a.z{border-radius:2px}
+.hz-ct .s{position:absolute;top:0;bottom:0;left:calc(50% - 15px);width:30px}
+.hz-ct .s i{position:absolute;top:0;bottom:0;border-radius:2px;min-width:6px}
+
+/* ---------- Day */
+.hz-strip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));margin-bottom:12px}
+.hz-strip button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 0 8px;border-radius:16px;font-size:.74rem;font-weight:600;color:var(--on)}
+.hz-strip b{font-size:1.3rem;line-height:1.2;font-weight:300;color:var(--tx);font-variant-numeric:tabular-nums}
+.hz-strip .today b{color:var(--day);font-weight:600}
+.hz-strip .sel{background:var(--glass2)}
+.hz-strip .sel b{font-weight:500}
+.hz-strip .wdots{height:5px}
+.hz-strip .wdots i{width:5px;height:5px}
+/* the hours: the sky of that day, night to noon to night (always dark enough for white text, both themes) */
+.cv-tlc{--tx:#F5F5F7;--orange:#FF9F0A;--green:#30D158;--mint:#66D4CF;--cyan:#64D2FF;--pink:#FF6A88;--red:#FF453A;--accent-tx:#3E9BFF;--indigo-tx:#9D9BFF;margin-top:0;padding:0;border-radius:var(--r);overflow:hidden;box-shadow:var(--glassline);color:#fff}
+.hz-gl+.cv-tlc{margin-top:12px}
+.cv-hr{left:0;border-top:.5px solid rgba(255,255,255,.14)}
+.cv-hr:first-child{border-top:0}
+.cv-hr span{left:12px;width:auto;top:5px;text-align:left;font-size:.72rem;color:rgba(255,255,255,.72)}
+.cv-evs{left:60px;right:10px}
+.cv-b{flex-direction:row;align-items:flex-start;gap:9px;padding:7px 12px;border-radius:13px;background:rgba(8,14,30,.52);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.2);font-size:.92rem;line-height:1.25;color:#fff}
+.cv-b svg{width:19px;height:19px;flex:none;color:var(--kc)}
+.cv-b .x2{flex:1;min-width:0;display:block;color:#fff;font-size:inherit}
+.cv-b b{display:block;font-weight:600}
+.cv-b .x2 span{display:block;font-size:.78rem;color:rgba(255,255,255,.75)}
+.cv-b>span.num{flex:none;margin-left:auto;font-size:.82rem;color:rgba(255,255,255,.75)}
+.cv-b.sh{align-items:center;padding:0 12px;border-radius:12px}
+.cv-b.sh svg{width:17px;height:17px}
+.cv-b.nar{gap:6px;padding-left:8px;padding-right:8px}
+.cv-b:active{background:rgba(8,14,30,.7);filter:none}
+.cv-now{left:60px;border-top:1.5px solid #fff;opacity:.95}
+.cv-now::before{left:-5px;top:-5.75px;background:#fff}
+.cv-now span{left:-52px;width:auto;top:-.8em;padding:2px 6px;border-radius:9px;background:#fff;color:#0A1E26}
+
+/* ---------- Reminders */
+.hz-r{display:flex;align-items:center;gap:13px;padding:11px 16px;min-height:58px;position:relative}
+.rem.hz-r+.rem.hz-r::before{left:55px;right:16px;background:var(--gline)}
+.hz-r .ck,.rem.hz-r .ck{width:26px;height:26px;margin:0;border:0;box-shadow:inset 0 0 0 1.8px var(--rc,var(--on))}
+.hz-r .ck.done{box-shadow:none;background:var(--rf,var(--accent));animation:hzPop .32s cubic-bezier(.34,1.36,.64,1)}
+.hz-r .ck svg{width:16px;height:16px}
+@keyframes hzPop{0%{transform:scale(.8)}60%{transform:scale(1.12)}100%{transform:none}}
+.hz-r>svg{width:24px;height:24px;flex:none;margin:0 1px;color:var(--on)}
+.hz-r .t{flex:1;min-width:0}
+.hz-r .nm{display:block;font-weight:500;line-height:1.25}
+.hz-r .m{font-size:.82rem;line-height:1.3;color:var(--on);margin-top:1px}
+.hz-r.late{--rc:var(--late)}
+.hz-r.late .m{color:var(--late);font-weight:500}
+.hz-r .bang{color:var(--late)}
+.hz-r .at{flex:none;font-size:1.3rem;font-weight:300;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.hz-r .at.s{font-size:.88rem;font-weight:400;letter-spacing:0;color:var(--on)}
+.hz-r.cho{--rc:var(--orange);--rf:var(--orange)}
+/* a chore: its icon (or a tick once due), a bar that fills up to its day, the day */
+.rem.hz-cr{display:grid;grid-template-columns:26px minmax(0,1fr) 52px 4.2rem;gap:11px;padding:12px 16px;min-height:50px}
+.hz-cr .nm{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hz-cr .hz-trk i{left:0;background:var(--bar1);transition:width .6s var(--spring)}
+.hz-cr em{font-style:normal;font-size:.88rem;color:var(--on);text-align:right;white-space:nowrap}
+.hz-cr.due .hz-trk i{background:var(--orange)}
+.hz-cr.due em{color:var(--orange);font-weight:600}
+.hz-cr:active,.hz-r[data-hr]:active{background:var(--glass)}
+.hz-lists{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.hz-lists button{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:13px 4px 11px;border-radius:18px;background:var(--glass);box-shadow:var(--glassline);font-size:.76rem;font-weight:500;color:var(--tx2);transition:background var(--t-press)}
+.hz-lists button:active{background:var(--glass2)}
+.hz-lists svg{width:22px;height:22px;color:var(--on)}
+.hz-lists i{position:absolute;top:7px;right:9px;font-style:normal;font-size:.74rem;font-weight:600;color:var(--tx);font-variant-numeric:tabular-nums}
+.hz-hint{margin:14px 4px 0;font-size:.82rem;line-height:1.4;color:var(--on)}
+
+/* ---------- sheets and pop-ups: smoked glass over the page */
+.sh-panel,.pop-panel{background:var(--sheet);-webkit-backdrop-filter:var(--sheet-blur);backdrop-filter:var(--sheet-blur)}
+.group,html.light .group{background:var(--glass);border-radius:20px}
+html.light #shB .group,html.light .pop-b .group{background:rgba(255,255,255,.86)}
+.sh-body .card,.pop-b .card{border-radius:20px}
+#sheet.bare #shT{opacity:0}
+.hz-eh{padding:0 4px 20px}
+.hz-eh .k{display:flex;align-items:center;gap:8px;font-size:.88rem;font-weight:600;color:var(--kc)}
+.hz-eh .k svg{width:21px;height:21px}
+.hz-eh h2{margin:8px 0 0;font-size:1.65rem;line-height:1.12;font-weight:700;letter-spacing:-.015em;overflow-wrap:anywhere;text-wrap:balance}
+.hz-eh p{margin:6px 0 0;color:var(--tx2);line-height:1.35;font-variant-numeric:tabular-nums}
+.hz-eh p.l{color:var(--on)}
+.rf-title{font-size:1.18rem}
+#cHow button{flex:1 1 auto;padding:0 8px}
+/* full-screen pages (Reading) get their own sky */
+#sheet.page .sh-panel{-webkit-backdrop-filter:none;backdrop-filter:none;isolation:isolate;
+  background:radial-gradient(90% 300px at 82% 0,rgba(150,148,255,.42),transparent 70%),linear-gradient(180deg,#2A2B74 0,#171845 240px,#090A1C 460px,var(--bg) 640px)}
+html.light #sheet.page .sh-panel{background:radial-gradient(90% 300px at 82% 0,rgba(190,188,255,.6),transparent 70%),linear-gradient(180deg,#CFCFF7 0,#DFE0F8 240px,#ECECF7 460px,var(--bg) 640px)}
+#sheet.page #shL span,#sheet.page .pill:not(.pri){background:var(--glass2);box-shadow:none}
+#sheet.page .group{background:var(--glass)}
+.rd-card,.rd-hero,.brief{border-radius:var(--r)}
+.rd-chip{border-radius:10px;background:var(--glass2)}
+.rd-keys button{border-radius:26px;background:var(--glass)}
+
+/* ---------- Brief, Now Playing, News */
+.sh-art{border-radius:26px;box-shadow:0 18px 50px rgba(0,0,0,.45)}
+html.light .sh-art{box-shadow:0 14px 36px rgba(70,40,110,.22)}
+#np{background:radial-gradient(90% 300px at 82% 0,rgba(214,130,255,.4),transparent 70%),linear-gradient(180deg,#43246E 0,#22133F 260px,#0C0718 500px,var(--bg) 720px),var(--bg)}
+html.light #np{background:radial-gradient(90% 300px at 82% 0,rgba(226,180,255,.6),transparent 70%),linear-gradient(180deg,#E0CDF6 0,#E8DFF7 260px,#EFECF7 500px,var(--bg) 720px),var(--bg)}
+#np{--cap-cur:rgba(255,255,255,.6);--cap-past:rgba(255,255,255,.44);--cap-next:rgba(255,255,255,.36)}
+html.light #np{--cap-cur:rgba(20,16,34,.62);--cap-past:rgba(20,16,34,.5);--cap-next:rgba(20,16,34,.44)}
+.ep-head{border-bottom-color:var(--gline)}
+.sh-pp{background:var(--glass2)}
+.nsec>h2 em{font-family:var(--sans);font-weight:300;font-size:1.3rem;color:var(--on);letter-spacing:-.02em}
+.why{border-left:0;border-radius:18px;padding:13px 16px}
+.nchips{padding-top:8px}
+@media (prefers-reduced-motion:reduce){#sky i{transition:none}.hz-r .ck.done{animation:none}.seg.cv-seg::before,.hz-cr .hz-trk i{transition:none}}
+/* ===== Horizon END ===== */
 </style>
 </head>
 <body data-tab="today">
 <div id="ptr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="2.5" x2="12" y2="6.5" transform="rotate(0 12 12)" opacity="0.12"/><line x1="12" y1="2.5" x2="12" y2="6.5" transform="rotate(45 12 12)" opacity="0.25"/><line x1="12" y1="2.5" x2="12" y2="6.5" transform="rotate(90 12 12)" opacity="0.38"/><line x1="12" y1="2.5" x2="12" y2="6.5" transform="rotate(135 12 12)" opacity="0.50"/><line x1="12" y1="2.5" x2="12" y2="6.5" transform="rotate(180 12 12)" opacity="0.62"/><line x1="12" y1="2.5" x2="12" y2="6.5" transform="rotate(225 12 12)" opacity="0.75"/><line x1="12" y1="2.5" x2="12" y2="6.5" transform="rotate(270 12 12)" opacity="0.88"/><line x1="12" y1="2.5" x2="12" y2="6.5" transform="rotate(315 12 12)" opacity="1.00"/></svg></div>
 <main id="main">
+  <div id="sky" aria-hidden="true"><i class="sk-off"></i><i class="sk-work"></i><i class="sk-trip"></i><i class="sk-busy"></i><i class="sk-clear"></i><i class="sk-brief"></i><i class="sk-news"></i></div>
   <div class="lt"><span class="kick" id="kick"></span><div class="ltr"><h1 id="title"></h1><button class="newp" id="newPill" aria-label="What’s new" data-la data-l hidden>New</button></div></div>
   <section id="v-today" class="view"><div id="today"></div></section>
 
-  <section id="v-week" class="view" hidden><div id="cvSeg" class="seg cv-seg" role="group"></div><div id="wkBody"></div></section>
+  <section id="v-week" class="view" hidden><div id="cvTop"></div><div id="cvSeg" class="seg cv-seg" role="group"></div><div id="wkBody"></div></section>
 
   <section id="v-rem" class="view" hidden><div id="remBody"></div></section>
 
@@ -1306,7 +1482,7 @@ body.gm-on{overflow:hidden}
 
 <script>
 /* ===== il: INTEGRATE START — skeleton.js =====
-   ilSkel.today() / .week(heads) / .news() / .caps() / ilB(): the markup a skeleton needs, as strings.
+   ilSkel.today() / .week() / .rem() / .news() / .caps() / ilB(): the markup a skeleton needs, as strings.
    ilReveal(box, html): put real content where a skeleton stands; rows resolve top to bottom.
    ilText(el, text): the same for one line (the Brief header's title and sub-line). */
 const ilB = w => `<span class="il-l"><span class="il-b" style="--w:${w}"></span></span>`;
@@ -1320,9 +1496,12 @@ const ilSkel = {
     + `<div class="tiles il-row">${'<span class="tile"></span>'.repeat(4)}</div><section><div class="sec-h first key il-keep"><h2>${L('Focus')}</h2></div>${ilCard([0, 1, 2, 3].map(ilFo))}</section>`
     + `<div class="card brief il-row"><span class="il-tile"></span><div class="main"><div class="t">${ilB('58%')}</div><div class="m">${ilB('4.6em')}</div></div><span class="il-pb"></span></div>`
     + `<section><div class="sec-h il-row"><h2>${ilB('6.5em')}</h2></div>${ilCard([4, 5].map(ilEv))}</section></div>`,
-  // heads: [{name:'Today', date:'Thu Dec 10', rows:4}, ...]: day names come from the clock, so they are real
-  week: heads => `<div class="il-skel" data-at="${Date.now()}">${heads.map((h, d) => `<div class="wd"><div class="wd-h il-keep"><div class="l"><b>${h.name}</b><span>${h.date}</span></div><div class="w il-row">${ilB('5.4em')}</div></div>`
-    + ilCard(Array.from({ length: h.rows || 3 }, (_, i) => ilEv(i + d * 2))) + '</div>').join('')}</div>`,
+  // Upcoming: ten days (their names come from the clock, so they are real), bars where the events will be
+  week: () => `<div class="il-skel" data-at="${Date.now()}"><div class="hz-gl"><div class="hz-gh"><span>${L('Next {n} days', {n: 10})}</span></div>${Array.from({length: 10}, (_, i) => { const d = addDays(new Date(), i);
+    return `<div class="hz-fr il-row"><span class="d">${i ? dayShort(d) : LANG === 'fr' ? 'Auj.' : 'Today'}<small>${mdDay(d)}</small></span><span>${i % 3 === 1 ? ilB(IL_W[i % 6][0] + '%') : ''}<span class="hz-trk"></span></span><span class="w">${ilB('2.2em')}</span></div>`; }).join('')}</div></div>`,
+  // Reminders: the count, the arc, two panels
+  rem: () => `<div class="il-skel" data-at="${Date.now()}"><div class="hz-hero il-row"><div class="hz-big">${ilB('.7em')}</div><div class="hz-side"><b>${ilB('5em')}</b><span>${ilB('3em')}</span></div></div>${hzDayArc(new Date(), [], 'var(--arc-rem)', '')}<div style="height:16px"></div>`
+    + `<div class="hz-gl">${[0, 1, 2, 3, 4].map(i => `<div class="hz-r il-row"><span class="t">${ilB(IL_W[i][0] + '%')}</span></div>`).join('')}</div></div>`,
   // chips, then one section: index and name, the overline, two stories
   news: () => `<div class="il-skel" data-at="${Date.now()}"><div class="nchips il-row">${[66, 82, 60, 94].map(w => `<span class="chip il-chip" style="--w:${w}px"></span>`).join('')}</div>`
     + `<div class="art"><section class="nsec"><h2 class="il-row"><em>${ilB('1.5em')}</em>${ilB('4.6em')}</h2><p class="over il-row">${ilB('5.2em')}</p>`
@@ -1337,7 +1516,7 @@ const ilSkel = {
     : `<p class="il-row">${p.map(w => ilB(w + '%')).join('')}</p>`).join('')}</div>`,
 };
 // What resolves as one row in real content (outermost match only)
-const IL_ROWS = '.vac,.wadd,.wstrip,.nxt,.rnx,.wmore,.wpast,.hero,.tiles,.wxcard,.sh-pw,.sh-ep,.sec-h,.fo,.ev,.rem,.now,.brief,.wxc,.drv,.cell,.wd-h,.chl,.wwarn,.foot,.nchips,.nsec>h2,.nsec>.over,.story>*,.qa,.errl,.empty,#caps>p,#caps>h3';
+const IL_ROWS = '.hz-hero,.hz-arc,.hz-gh,.hz-fr,.hz-cd,.hz-cap,.hz-more,.hz-lists,.hero,.tiles,.wxcard,.sh-pw,.sh-ep,.sec-h,.fo,.ev,.rem,.now,.brief,.wxc,.drv,.cell,.wd-h,.chl,.wwarn,.foot,.nchips,.nsec>h2,.nsec>.over,.story>*,.qa,.errl,.empty,#caps>p,#caps>h3';
 function ilReveal(box, html) {
   const sk = box.querySelector(':scope > .il-skel:not(.il-ghost)');
   // no fade when reduced motion asks, or when the skeleton was up under 150 ms (data already cached): it would only cut through the text
@@ -1489,7 +1668,19 @@ const FR = {
   'Feels {t}': 'Ressenti {t}',
   'feels {t}': 'ressenti {t}',
   '{label}, high {hi}, low {lo}': '{label}, max. {hi}, min. {lo}',
-  'Weather, open the week': 'Météo, ouvrir la semaine',
+  'Weather, open the forecast': 'Météo, ouvrir les prévisions',
+  '{what} at home': '{what} à la maison',
+  '{what} at home {when}': '{what} à la maison {when}',
+  '{what} on today’s drive': '{what} sur le trajet d’aujourd’hui',
+  '{what} on tomorrow’s drive': '{what} sur le trajet de demain',
+  '{what} on the drive {from}–{to}': '{what} sur le trajet, {from}–{to}',
+  'Low visibility': 'Faible visibilité',
+  '{n} connectors are down': '{n} connecteurs ne répondent pas',
+  'This morning: put the {bin} out': 'Ce matin' + NB + ': sortir le {bin}',
+  'Strongest gusts': 'Rafales max.',
+  'Chance of precipitation': 'Risque de précipitations',
+  'Daylight': 'Clarté',
+  '{n} cm': '{n} cm', '{n} mm': '{n} mm', '{n} km/h': '{n} km/h',
   'Can’t load the weather.': 'Impossible de charger la météo.',
   // Focus: reminders and events
   'Focus': 'Priorités',
@@ -1648,6 +1839,7 @@ const FR = {
   '{n} in the last 30 days': '{n} dans les 30 derniers jours',
   'One occurrence': 'Une occurrence',
   'That event isn’t in your calendar any more': 'Cet événement n’est plus dans ton calendrier',
+  'All-day events can’t be ticked off': 'Un événement de toute la journée ne se coche pas',
   'The calendar can’t be reached right now': 'Le calendrier ne répond pas pour l’instant',
   'not in the history any more': 'Plus dans l’historique',
   // Status sheet and What's new
@@ -1821,7 +2013,16 @@ const FR = {
   'Open status page': 'Ouvrir la page de statut',
   'Nothing scheduled': 'Rien de prévu',
   'Notifications are off. Allow them in Settings > Hub.': 'Les notifications sont désactivées. Active-les dans Réglages > Hub.',
-  'Bin night, chores and tomorrow’s drive. The Hub plans them and your iPhone sends them.': 'Soir des bacs, tâches et route de demain. Le Hub les planifie et ton iPhone les envoie.',
+  'The Hub plans these and your iPhone sends them.': 'Le Hub les planifie et ton iPhone les envoie.',
+  'Morning alert': 'Alerte du matin',
+  'Work days': 'Jours de travail',
+  'Monday to Friday': 'Du lundi au vendredi',
+  'Days off': 'Jours de congé',
+  'Weekends and vacation': 'Fins de semaine et vacances',
+  'The brief is ready around 3:00 on weekdays and 6:00 on weekends.': 'Le brief est prêt vers 3 h en semaine et 6 h la fin de semaine.',
+  'Today’s brief isn’t in yet.': 'Le brief d’aujourd’hui n’est pas encore arrivé.',
+  'Stay on screen': 'Rester à l’écran',
+  'Tap it, then set Banner Style to Persistent. Alerts then stay up until you deal with them.': 'Touche-le, puis mets Style de bannière à Persistant. Les alertes restent alors affichées tant que tu ne t’en occupes pas.',
   'Your home PC: files, apps, the 3D printer, power and media.': 'Ton PC à la maison : fichiers, applis, l’imprimante 3D, alimentation et médias.',
   'Your Apple Calendar, the Daily Brief and this Hub.': 'Ton calendrier Apple, le brief quotidien et ce Hub.',
   'Playback, playlists and song picks.': 'Lecture, listes de lecture et suggestions de chansons.',
@@ -2240,9 +2441,9 @@ function shFade(to, done) { shStop(); shSet(0); const a = +(shPanel.style.opacit
 // behind), SHEET_SUB gives the left button a back chevron and slides the content in from the right, SHEET_BACK from the
 // left. openSheet reads them once and resets them.
 let SHEET_TALL = false, SHEET_SUB = false, SHEET_BACK = false;
-function openSheet(title, html, {left = 'Close', right = '', onLeft = null, onRight = null, page = false} = {}) {
+function openSheet(title, html, {left = 'Close', right = '', onLeft = null, onRight = null, page = false, bare = false} = {}) {
   const el = shEl, panel = shPanel, dir = SHEET_SUB ? 1 : SHEET_BACK ? -1 : 0, sub = SHEET_SUB;
-  el.classList.toggle('tall', SHEET_TALL); el.classList.toggle('sub', sub); SHEET_TALL = SHEET_SUB = SHEET_BACK = false;
+  el.classList.toggle('tall', SHEET_TALL); el.classList.toggle('sub', sub); el.classList.toggle('bare', bare); SHEET_TALL = SHEET_SUB = SHEET_BACK = false;
   el._re = SHEET_RE; SHEET_RE = null;   // how to reopen this sheet after a language switch (null: it stays as it is)
   const fresh = el.hidden || shPage() !== page;
   $('#shT').textContent = title; $('#shL').setAttribute('aria-label', L((page || sub) && left === 'Close' ? 'Back' : left)); $('#shR').textContent = L(right);
@@ -2325,7 +2526,7 @@ $('#sheet').addEventListener('click', e => { if (e.target === e.currentTarget) s
 function setHeader() {
   const t = S.tab, d = new Date();
   const n = t === 'news' ? newsCur() : null;
-  const kick = t === 'today' ? cap1(longDate(d)) : t === 'week' ? cvKick() : n ? n.label + (n.count ? ' · ' + n.count : '') : '';
+  const kick = t === 'today' ? cap1(longDate(d)) : n ? n.label + (n.count ? ' · ' + n.count : '') : '';
   $('#kick').hidden = !kick; $('#kick').innerHTML = kick.split(' · ').map((x, i, a) => t === 'news' && i > 1 ? '' : `<span class="nw">${esc(t === 'news' && i === 1 ? a.slice(1).join(' · ') : x)}</span>`).filter(Boolean).join(' · ');
   const name = L({today: 'Today', week: 'Calendar', rem: 'Reminders', brief: 'Brief', news: 'News', notes: 'Notes', hours: 'Hours'}[t] || '');
   $('#title').textContent = name;
@@ -2357,7 +2558,7 @@ function showTab(t) {
   S.tab = t; LS.set('tab', t); document.body.dataset.tab = t;
   for (const b of $$('#tabs button')) { b.classList.toggle('on', b.dataset.tab === t); b.setAttribute('aria-current', b.dataset.tab === t ? 'page' : 'false'); }
   for (const v of ['today','week','rem','brief','news','notes','hours']) $('#v-' + v).hidden = v !== t;
-  setHeader();
+  setHeader(); hzSky();
   $('#act').hidden = !(t === 'notes' || t === 'hours' || t === 'rem' || t === 'week');
   $('#act').setAttribute('aria-label', L(t === 'hours' ? 'Add hours' : t === 'rem' ? 'New reminder' : t === 'week' ? 'New event' : 'Add a note or a file'));
   $('#main').scrollTop = 0; navFade();
@@ -2375,7 +2576,7 @@ $$('#tabs button').forEach(b => b.onclick = () => { if (b.dataset.tab === S.tab)
 $('#act').onclick = () => S.tab === 'notes' ? newMenu() : S.tab === 'rem' ? remEdit(null) : S.tab === 'week' ? cvEdit(null, {day: S.cv === 'list' ? iso(new Date()) : S.cvSel}) : addLine();
 // collapsing title: glass appears as content goes under the bar, titles cross-fade over the last 12pt
 function navFade() { const y = $('#main').scrollTop, st = document.body.style, c = v => Math.min(1, Math.max(0, v));
-  const nm = S.tab === 'brief' && $('#showT'), at = nm ? nm.offsetTop + nm.offsetHeight - $('#bar').offsetHeight : 32;   // the show's name under the bar: the bar's title fades in
+  const nm = S.tab === 'brief' && $('#showT'), at = nm ? nm.offsetTop + nm.offsetHeight - $('#bar').offsetHeight : 10;   // the show's name under the bar: the bar's title fades in
   st.setProperty('--bb', c(y / 12)); st.setProperty('--nt', c((y - at) / 12)); newsSpy(); if (S.tab === 'today') updateMini(); }
 $('#main').addEventListener('scroll', navFade, {passive: true});
 if (window.visualViewport) { const vv = window.visualViewport, kb = () => document.documentElement.style.setProperty('--kb', Math.max(0, Math.round(innerHeight - vv.height - vv.offsetTop)) + 'px'); vv.addEventListener('resize', kb); vv.addEventListener('scroll', kb); kb(); }
@@ -2474,7 +2675,7 @@ const dayWord = (i, d) => i === 0 ? L('today') : i === 1 ? L('tomorrow') : DAY[d
 //   'binOut' = [pickup ISO days]   the bin row's tick: that day's "Tonight" and "this morning" rows and its 7 PM alert go;
 //              one tick covers every bin of that day. Days before today are pruned on every read.
 //   'runDone' = ISO day            the run row's tick: "Run today" is gone for that day (any other day: the row is back).
-// Calendar rows (ev = {uid, start}) get a tick too, but that one is not stored here: it deletes the event on iCloud (one
+// Timed calendar rows (ev = {uid, start}) get a tick too (all-day events never do), but that one is not stored here: it deletes the event on iCloud (one
 // occurrence of a repeating event) through /api/hub/events/done, kept 30 days on the server for Undo / Completed events.
 const FOCUS = {
   max: 4,
@@ -2511,22 +2712,23 @@ const FOCUS = {
   binCalendar: /collecte/i,
   bins: [[/bleu|blue/i, 'blue', [10, 132, 255]], [/brun|brown/i, 'brown', [172, 142, 104]], [/vert|green/i, 'green', [48, 209, 88]], [/noir|black|gris|gr[ae]y/i, 'black', [142, 142, 147]]]
 };
-// notable weather facts for one forecast day (shared with the Week tab). gust is optional per day; today falls back to the current gust.
-function wxFacts(d, nowGust) {
+// notable weather for one forecast day, as facts [{k: snow | rain | gust | low, n}]. gust is optional per day; today falls back to the current gust.
+function wxFactList(d, nowGust) {
   const W = FOCUS.weather, f = [], g = d.gust ?? nowGust;
-  if (d.snow >= W.snow) f.push(L('{n} cm of snow', {n: Math.round(d.snow)}));
-  if (d.rain >= W.rain) f.push(L('{n} mm of rain', {n: Math.round(d.rain)}));
-  if (g >= W.gust) f.push(L('Gusts {n} km/h', {n: Math.round(g)}));
-  if (d.lo <= W.low) f.push(L('Low {t}', {t: deg(d.lo)}));
+  if (d.snow >= W.snow) f.push({k: 'snow', n: d.snow});
+  if (d.rain >= W.rain) f.push({k: 'rain', n: d.rain});
+  if (g >= W.gust) f.push({k: 'gust', n: g});
+  if (d.lo <= W.low) f.push({k: 'low', n: d.lo});
   return f;
 }
+const factText = f => f.k === 'snow' ? L('{n} cm of snow', {n: Math.round(f.n)}) : f.k === 'rain' ? L('{n} mm of rain', {n: Math.round(f.n)})
+  : f.k === 'gust' ? L('Gusts {n} km/h', {n: Math.round(f.n)}) : L('Low {t}', {t: deg(f.n)});
 function focusItems(t, now = new Date()) {
   const P = FOCUS.score, out = [], late = now.getHours() >= FOCUS.evening ? 1 : 0;
   const today = iso(now), tomorrow = iso(addDays(now, 1));
   const rems = (t.reminders && t.reminders.items) || [], evs = ((t.calendar && t.calendar.events) || []).filter(e => !evGone(e));
-  const w = t.weather && !t.weather.error && t.weather.days ? t.weather : null;
   const rKey = r => 'r:' + r.title + '|' + r.due, eKey = e => 'e:' + e.title + '|' + e.start;
-  const ev = e => e.uid ? {uid: e.uid, start: e.start} : null;   // a calendar row with a tick (done = off the calendar)
+  const ev = e => e.uid && !e.all_day ? {uid: e.uid, start: e.start} : null;   // a timed event's row has a tick (done = off the calendar); an all-day one (a vacation) never does
 
   for (const r of rems) {
     const d = r.due ? new Date(r.due) : null, dd = d ? dayDiff(d, now) : null, at = d && hasTime(d) ? hhmm(d) : '';
@@ -2537,46 +2739,47 @@ function focusItems(t, now = new Date()) {
   }
 
   let firstTomorrow = null;
-  const out0 = binOut(now);
+  const out0 = binOut(now), binDays = {};   // two bins the same day share one row
   for (const e of evs) {
     const s = new Date(e.start), en = new Date(e.end || e.start), isBin = FOCUS.binCalendar.test(e.calendar || '');
-    const bin = isBin && (FOCUS.bins.find(b => b[0].test(e.title)) || [0, '', [142, 142, 147]]);
-    if (isBin && e.all_day && evDay(e) === tomorrow) { if (!out0.includes(tomorrow) && setOn('bins'))
-      out.push({score: P.binTonight[late], color: bin[2], icon: 'bin', text: L('Tonight: put the {bin} out', {bin: binName(bin[1])}), why: L('{names} pickup tomorrow', {names: plainTitle(e.title)}), key: eKey(e), bin: tomorrow}); }
-    else if (isBin && e.all_day && evDay(e) === today) { if (now.getHours() < 8 && !out0.includes(today) && setOn('bins'))
-      out.push({score: P.binMorning, color: bin[2], icon: 'bin', text: L('{Bin} goes out this morning', {Bin: cap1(binName(bin[1])), bin: binName(bin[1])}), why: L('{names} pickup today', {names: plainTitle(e.title)}), key: eKey(e), bin: today}); }
-    else if (e.all_day && evOn(e, today)) out.push({score: P.allDayToday, tone: 'blue', icon: 'cal', text: e.title, why: L('All day today'), key: eKey(e), go: 'week', ev: ev(e)});
+    if (isBin && e.all_day) { const day = evDay(e);
+      if ((day === tomorrow || (day === today && now.getHours() < 8)) && !out0.includes(day) && setOn('bins')) {
+        const b = binDays[day] || (binDays[day] = {cols: [], names: [], key: eKey(e)}), bin = FOCUS.bins.find(x => x[0].test(e.title)), nm = plainTitle(e.title);
+        if (bin && !b.cols.includes(bin[1])) b.cols.push(bin[1]);
+        if (nm && !b.names.includes(nm)) b.names.push(nm);
+      } }
+    else if (isSpan(e)) continue;   // a vacation is on the Calendar's own card; here it would sit in the list for weeks
+    else if (e.all_day && evOn(e, today)) out.push({score: P.allDayToday, tone: 'blue', icon: 'cal', text: e.title, why: L('All day today'), key: eKey(e), go: 'week', day: today, ev: ev(e)});
     else if (!e.all_day && iso(s) === today && en > now) {
       const m = (s - now) / 6e4, span = `${hhmm(s)}–${hhmm(en)}`;
-      if (m <= 0) out.push({score: P.eventNow, tone: 'blue', icon: 'cal', text: e.title, why: L('Now · until {time}', {time: hhmm(en)}), key: eKey(e), go: 'week', ev: ev(e)});
-      else out.push({score: P.eventToday - Math.min(30, m / 10), tone: 'blue', icon: 'cal', text: e.title, why: `${inTime(m)} · ${span}`, key: eKey(e), go: 'week', ev: ev(e)});
+      if (m <= 0) out.push({score: P.eventNow, tone: 'blue', icon: 'cal', text: e.title, why: L('Now · until {time}', {time: hhmm(en)}), key: eKey(e), go: 'week', day: today, ev: ev(e)});
+      else out.push({score: P.eventToday - Math.min(30, m / 10), tone: 'blue', icon: 'cal', text: e.title, why: `${inTime(m)} · ${span}`, key: eKey(e), go: 'week', day: today, ev: ev(e)});
     }
     else if (!e.all_day && iso(s) === tomorrow && (!firstTomorrow || s < new Date(firstTomorrow.start))) firstTomorrow = e;
   }
+  for (const [day, b] of Object.entries(binDays)) { const eve = day === tomorrow, names = b.names.join(', ') || L('Collection'), what = binsText(b);
+    out.push({score: eve ? P.binTonight[late] : P.binMorning, icon: 'bin', key: b.key, bin: day,
+      text: eve ? L('Tonight: put the {bin} out', {bin: what}) : b.cols.length > 1 ? L('This morning: put the {bin} out', {bin: what}) : L('{Bin} goes out this morning', {Bin: cap1(what), bin: what}),
+      why: L(eve ? '{names} pickup tomorrow' : '{names} pickup today', {names})}); }
   if (firstTomorrow) { const s = new Date(firstTomorrow.start);
-    out.push({score: P.tomorrowFirst[late], tone: 'blue', icon: 'cal', text: firstTomorrow.title, why: L('Tomorrow {from}–{to}', {from: hhmm(s), to: hhmm(new Date(firstTomorrow.end || firstTomorrow.start))}), key: eKey(firstTomorrow), go: 'week', ev: ev(firstTomorrow)}); }
+    out.push({score: P.tomorrowFirst[late], tone: 'blue', icon: 'cal', text: firstTomorrow.title, why: L('Tomorrow {from}–{to}', {from: hhmm(s), to: hhmm(new Date(firstTomorrow.end || firstTomorrow.start))}), key: eKey(firstTomorrow), go: 'week', day: tomorrow, ev: ev(firstTomorrow)}); }
 
-  if (w) w.days.slice(0, FOCUS.weather.days).forEach(d => {
-    const i = dayDiff(fromIso(d.date), now); if (i < 0) return;
-    const f = wxFacts(d, i === 0 && w.now ? w.now.gust : undefined); if (!f.length) return;
-    out.push({score: i === 0 ? P.weatherToday : i === 1 ? P.weatherTomorrow[late] : P.weatherLater, icon: wx(d.code)[1], text: `${f[0]} ${dayWord(i, fromIso(d.date))}`,
-      why: f.slice(1).concat(L('{label}, high {hi}, low {lo}', {label: wx(d.code)[0], hi: deg(d.hi), lo: deg(d.lo)})).join(' · '), key: 'w:' + d.date, go: 'week'});
-  });
+  // the weather, the official warnings and the drive: one row per subject
+  try { out.push(...skyRows(t, now)); } catch (e) { try { out.push(...warnRows(t, now)); } catch (e2) { /* never breaks Focus */ } }
 
   // connectors and Claude: they only show up here when something's wrong
   const st = S.status;
-  if (st && st.connectors && st.connectors.items) for (const c of st.connectors.items) if (!c.ok)
-    out.push({score: P.connectorDown, tone: 'red', icon: 'plug', text: L('{name} connector is down', {name: c.name}), why: c.detail, key: 'c:' + c.name, go: 'status'});
-  if (st && st.claude && st.claude.indicator && st.claude.indicator !== 'none') {
+  const down = ((st && st.connectors && st.connectors.items) || []).filter(c => !c.ok && !conMuted(c.name));   // several down at once: one row
+  if (down.length) out.push({score: P.connectorDown, tone: 'red', icon: 'plug', key: 'c:' + down.map(c => c.name).join('+'), go: 'status',
+    text: down.length > 1 ? L('{n} connectors are down', {n: down.length}) : L('{name} connector is down', {name: down[0].name}),
+    why: down.length > 1 ? andList(down.map(c => c.name)) : down[0].detail});
+  if (st && st.claude && st.claude.indicator && st.claude.indicator !== 'none' && !conMuted('Claude')) {
     const inc = (st.claude.incidents || [])[0], big = /major|critical/.test(st.claude.indicator);
     out.push({score: big ? P.claudeMajor : P.claudeMinor, tone: big ? 'red' : '', icon: 'bolt', text: L('Claude: {what}', {what: st.claude.description || L('having problems')}),
       why: inc ? inc.name : L('See Status'), key: 'claude', go: 'status'});
   }
 
-  // the drive: a road that isn't bare (or bad weather at the next drive) rises to the top; a good road stays silent
   try { const c = closureFocus(t); if (c) out.push(c); } catch (e) { /* the works never break Focus */ }
-  try { const a = alertFocus(t, now); if (a) out.push(a); } catch (e) { /* the alerts never break Focus */ }
-  try { const r = setOn('drive') && driveFocus(t, now); if (r) out.push(r); } catch (e) { /* the drive never breaks Focus */ }
 
   // the Hub's own reminders (Reminders tab): ranked like Apple Reminders' rows; a chore-level one stays light
   try { out.push(...hremFocus(now)); } catch (e) { /* they never break Focus */ }
@@ -2605,18 +2808,62 @@ function binOut(now = new Date()) {
   if (!Array.isArray(a) || keep.length !== a.length) LS.set('binOut', keep);
   return keep;
 }
-// At most one row for the drive. road = Québec 511 (roads.py), drive = weather at drive time (drive_weather.py).
-function driveFocus(t, now) {
-  const D = FOCUS.drive, P = FOCUS.score.drive, worst = roadWorst(t.road);
-  const next = driveWins(t.drive, now).find(w => winAt(w, w.from) - now <= D.ahead * 36e5 && isWork(fromIso(w.date)));
-  const wx = next && next.notable && next.why ? next : null;
-  if (worst) return {score: isWork(now) && now.getHours() < D.morningUntil ? P.soon : P.later, tone: 'orange', icon: 'tri',
+// THE SKY AND THE ROAD: one row per subject, so the same wind never shows twice (Dec 28 2026, his ask).
+//   1. an official warning leads and takes the numbers on its subject (wind, snow, rain, cold) up to the hour it ends:
+//      "Wind warning · Québec" / "Until Tue 16:00 · Gusts 79 km/h at home tomorrow"
+//   2. the same weather at home and on the drive is one row, led by the bigger number, with the other one under it
+//   3. home weather is at most two rows: today, and the next notable day (the day after goes under it)
+//   4. days he doesn't drive to work (weekend, vacation) have no drive row; a full closure and the warnings always show
+const VAC_DAY = /^\W*(vacan|vacation|cong[ée]|jour f[ée]ri|f[ée]ri[ée]|days? off|time off|holiday\W*$)/i;   // a one-day event counts only when its title starts like this
+const offDay = (t, d) => !!(t.calendar && !t.calendar.error && (t.calendar.events || []).some(e => e && e.all_day && e.start && !evGone(e) && evOn(e, iso(d))
+  && (isSpan(e) ? VAC_RE : VAC_DAY).test(e.title || '')));   // hub.py _off_day() mirrors it for the 19:30 alert
+const drives = (t, d) => isWork(d) && !offDay(t, d);
+// the next drive's weather when it's worth a look: {w, k, n}. k = its one reason, same order as drive_weather._why()
+function driveWx(t, now) {
+  const w = driveWins(t.drive, now).find(w => winAt(w, w.from) - now <= FOCUS.drive.ahead * 36e5 && drives(t, fromIso(w.date)));
+  if (!w || !w.notable || !w.why) return null;
+  const ps = (Array.isArray(w.places) ? w.places : []).filter(Boolean), vals = f => ps.map(p => p[f]).filter(isNum), max = f => Math.max(...vals(f), -Infinity), min = f => Math.min(...vals(f), Infinity);
+  const [k, n] = ps.some(p => p.freezing_rain === true) ? ['frz', 0] : max('snow_cm') >= 2 ? ['snow', max('snow_cm')] : min('vis_min_m') < 1000 ? ['vis', 0]
+    : max('gust_max') >= 60 ? ['gust', max('gust_max')] : min('feels_min') <= -25 ? ['low', min('feels_min')] : ['', 0];
+  return {w, k, n};
+}
+const driveWhat = x => x.k === 'gust' ? factText(x) : x.k === 'low' ? L('Feels {t}', {t: deg(x.n)}) : x.k === 'snow' ? L('{n} cm of snow', {n: LANG === 'fr' ? String(x.n).replace('.', ',') : x.n}) : x.k === 'frz' ? L('Freezing rain') : L('Low visibility');
+// road = Québec 511 (roads.py), dx = driveWx(), home = the same weather at home, already taken off the weather rows
+function driveFocus(t, now, dx, home) {
+  const D = FOCUS.drive, P = FOCUS.score.drive, h = now.getHours();
+  const soon = (drives(t, now) && h < 18) || (drives(t, addDays(now, 1)) && h >= 28 - D.ahead);   // before today's drives are over, or from the afternoon before one (they start at 4:00)
+  const worst = soon && !worksClosure(t.works) ? roadWorst(t.road) : null, wx = dx && dx.w;
+  if (worst) return {score: drives(t, now) && h < D.morningUntil ? P.soon : P.later, tone: 'orange', icon: 'tri',
     text: L('A-73: {road}', {road: roadHead(worst)}), key: 'drive', go: 'drive',
     why: [worst.from && worst.to ? L('{from} to {to}', {from: place(worst.from), to: place(worst.to)}) : '', wx || visHead(worst) ? '' : visWord(worst),   // at most 2 lines
           wx ? wx.why : worst.since && reported(worst.since, now) ? L('since {time}', {time: reported(worst.since, now)}) : ''].filter(Boolean).join(' · ')};   // bad weather ahead replaces 'since'
-  if (wx) return {score: P.weather[winAt(wx, wx.from) - now <= D.near * 36e5 ? 1 : 0], tone: 'orange', icon: 'tri',
-    text: String(wx.why), why: L('Drive {when} {from}–{to}', {when: winWord(wx, now), from: wx.from, to: wx.to}), key: 'drive', go: 'drive'};
+  if (wx) return {score: P.weather[winAt(wx, wx.from) - now <= D.near * 36e5 ? 1 : 0], tone: 'orange', icon: 'tri', key: 'drive', go: 'drive',
+    text: String(wx.why), why: L('Drive {when} {from}–{to}', {when: winWord(wx, now), from: wx.from, to: wx.to}) + (home ? ' · ' + L('{what} at home', {what: factText(home)}) : '')};
   return null;
+}
+function skyRows(t, now) {
+  const P = FOCUS.score, late = now.getHours() >= FOCUS.evening ? 1 : 0, w = t.weather && !t.weather.error && Array.isArray(t.weather.days) ? t.weather : null;
+  const days = w ? w.days.slice(0, FOCUS.weather.days).map(d => ({d, i: dayDiff(fromIso(d.date), now)})).filter(x => x.i >= 0)
+    .map(x => ({...x, f: wxFactList(x.d, x.i === 0 && w.now ? w.now.gust : undefined)})) : [];
+  let dx = setOn('drive') ? driveWx(t, now) : null, home = null;
+  const out = warnRows(t, now, days, dx); if (out.tookDrive) dx = null;
+  if (dx) {   // the same weather at home that day: the bigger number leads (cold: the drive's, it's a feels-like)
+    const x = days.find(x => x.d.date === dx.w.date), f = x && x.f.find(f => f.k === dx.k);
+    if (f && (f.k === 'low' || dx.n >= f.n)) { home = f; x.f = x.f.filter(y => y !== f); }
+    else if (f) { x.f = [f, ...x.f.filter(y => y !== f)]; x.dx = dx; dx = null; }
+  }
+  const r = setOn('drive') && driveFocus(t, now, dx, home); if (r) out.push(r);
+  const day = x => dayWord(x.i, fromIso(x.d.date)), ahead = days.filter(x => x.i > 0 && x.f.length);
+  for (const x of [days.find(x => x.i === 0 && x.f.length), ahead[0]].filter(Boolean)) {
+    const why = x.f.slice(1).map(factText), then = x === ahead[0] && ahead[1];
+    if (x.dx) why.push(L('{what} on the drive {from}–{to}', {what: driveWhat(x.dx), from: x.dx.w.from, to: x.dx.w.to}));
+    if (then) why.push(`${factText(then.f[0])} ${day(then)}`);
+    if (why.length < 2) why.push(L('{label}, high {hi}, low {lo}', {label: wx(x.d.code)[0], hi: deg(x.d.hi), lo: deg(x.d.lo)}));   // two lines at most
+    const sc = x.i === 0 ? P.weatherToday : x.i === 1 ? P.weatherTomorrow[late] : P.weatherLater;
+    out.push({score: x.dx ? Math.max(sc, P.drive.weather[winAt(x.dx.w, x.dx.w.from) - now <= FOCUS.drive.near * 36e5 ? 1 : 0]) : sc, tone: 'orange', icon: wx(x.d.code)[1],
+      text: `${factText(x.f[0])} ${day(x)}`, why: why.join(' · '), key: 'w:' + x.d.date, go: 'wx', day: x.d.date});
+  }
+  return out;
 }
 // works: {items: [{kind, text (French), where, direction, since, until, closure}], closure, source} south to north; anything else: nothing
 const worksItems = w => w && typeof w === 'object' && !w.error && Array.isArray(w.items) ? w.items.filter(i => i && typeof i === 'object' && i.text) : [];
@@ -2634,13 +2881,30 @@ const alertTitle = i => String(i.title || L('Weather alert'));
 const alertEnd = i => { const d = i.expires ? new Date(i.expires) : null; return d && !isNaN(d) ? d : null; };
 const alertUntil = (d, now) => d ? L('until {time}', {time: (iso(d) === iso(now) ? '' : DOW[d.getDay()] + ' ') + hhmm(d)}) : '';
 const andList = a => a.length < 2 ? a.join('') : L('{a} and {b}', {a: a.slice(0, -1).join(', '), b: a[a.length - 1]});
-function alertFocus(t, now = new Date()) {   // one red row, only for a warning (not a watch or a statement); no tick, never hidden
-  const warn = alertItems(t.alerts).filter(i => i.kind === 'warning'); if (!warn.length) return null;
-  const titles = [...new Set(warn.map(alertTitle))], same = warn.filter(i => alertTitle(i) === titles[0]);
-  const places = [...new Set(same.map(i => String(i.place || '').trim()).filter(Boolean))];
-  const end = same.map(alertEnd).filter(Boolean).sort((a, b) => b - a)[0];
-  return {score: FOCUS.score.alert, tone: 'red', icon: 'tri', text: titles[0] + (places.length ? ' · ' + andList(places) : ''),
-    why: (end ? cap1(alertUntil(end, now)) : L('Environment Canada')) + (titles.length > 1 ? L(' · +{n} more', {n: titles.length - 1}) : ''), key: 'alert', go: 'alert', pin: true};
+// what a warning's title is about, in the facts' own kinds
+const WARN_KINDS = [['gust', /\bwind|blizzard|tropical|hurricane|\bvents?\b|ouragan/i], ['snow', /snow|blizzard|winter storm|neige|temp[êe]te hivernale/i], ['rain', /rain|pluie/i],
+  ['frz', /freezing|vergla/i], ['low', /cold|froid/i], ['vis', /fog|blowing|blizzard|brouillard|poudrerie/i]];
+// one red row per kind of warning (not a watch or a statement), two at most; no tick, never hidden. It takes the numbers on its
+// subject out of `days` ([{d, i, f}]) and says so (tookDrive) when it took the drive's too.
+function warnRows(t, now, days = [], dx = null) {
+  const out = [], warn = alertItems(t.alerts).filter(i => i.kind === 'warning'), titles = [...new Set(warn.map(alertTitle))];
+  titles.slice(0, 2).forEach((title, n) => {
+    const same = warn.filter(i => alertTitle(i) === title), places = [...new Set(same.map(i => String(i.place || '').trim()).filter(Boolean))];
+    const end = same.map(alertEnd).filter(Boolean).sort((a, b) => b - a)[0], last = iso(end && end > now ? end : now);
+    const why = [end ? cap1(alertUntil(end, now)) : L('Environment Canada')];
+    const kinds = WARN_KINDS.filter(k => k[1].test(title)).map(k => k[0]);
+    if (dx && !out.tookDrive && kinds.includes(dx.k) && dx.w.date <= last) { out.tookDrive = true;
+      why.push(L(dx.w.date === iso(now) ? '{what} on today’s drive' : '{what} on tomorrow’s drive', {what: driveWhat(dx)})); }
+    for (const k of kinds) {
+      const on = days.filter(x => x.d.date <= last && x.f.some(f => f.k === k)).map(x => ({x, f: x.f.find(f => f.k === k)}));
+      const say = k === 'snow' || k === 'rain' ? on : on.sort((a, b) => k === 'low' ? a.f.n - b.f.n : b.f.n - a.f.n).slice(0, 1);   // amounts add up, so each day; wind and cold: the worst
+      for (const {x, f} of say) why.push(L('{what} at home {when}', {what: factText(f), when: dayWord(x.i, fromIso(x.d.date))}));
+      for (const {x, f} of on) x.f = x.f.filter(y => y !== f);
+    }
+    out.push({score: FOCUS.score.alert - n / 10, tone: 'red', icon: 'tri', text: title + (places.length ? ' · ' + andList(places) : ''),
+      why: why.join(' · ') + (n === 1 && titles.length > 2 ? L(' · +{n} more', {n: titles.length - 2}) : ''), key: n ? 'alert2' : 'alert', go: 'alert', pin: true});
+  });
+  return out;
 }
 function alertSheet() {
   const now = new Date(), rank = i => { const k = AL_KINDS.indexOf(i.kind); return k < 0 ? AL_KINDS.length : k; };
@@ -2653,11 +2917,42 @@ function alertSheet() {
   SHEET_RE = alertSheet;
   openSheet(L('Weather alerts'), `<div class="group">${body}</div><p class="foot">${L('Source: Environment and Climate Change Canada')}</p>`);
 }
+// One day's weather at home (a weather row in Focus, or the big temperature), the days after it, then the alerts and the drive report.
+function wxSheet(ds) {
+  const body = () => {
+    const t = S.today || {}, w = t.weather && !t.weather.error && Array.isArray(t.weather.days) ? t.weather : null, now = new Date(), W = FOCUS.weather;
+    if (!w || !w.days.length) return `<div class="group">${errLine(L('Can’t load the weather.'), 'today')}</div>`;
+    const days = w.days.filter(d => dayDiff(fromIso(d.date), now) >= 0), d = days.find(x => x.date === ds) || days[0]; if (!d) return '';
+    const name = x => { const at = fromIso(x.date), i = dayDiff(at, now); return i === 0 ? L('Today') : i === 1 ? L('Tomorrow') : dayName(at); };
+    const row = (label, val, hot) => `<div class="cell"><div class="main"><div class="t">${label}</div></div><span class="x num${hot ? ' wxhot' : ''}">${val}</span></div>`;
+    const clock = s => typeof s === 'string' && /T\d{2}:\d{2}/.test(s) ? s.slice(11, 16) : '', up = clock(d.sunrise), dn = clock(d.sunset);
+    let h = `<div class="sec-h"><h2>${esc(name(d))} · ${esc(mdDay(fromIso(d.date)))}</h2></div><div class="group"><div class="cell"><span class="wxi">${IC[wx(d.code)[1]]}</span><div class="main"><div class="t">${wx(d.code)[0]}</div></div><span class="x num">${deg(d.hi)} / ${deg(d.lo)}</span></div>`
+      + (d.snow >= 0.5 ? row(L('Snow'), L('{n} cm', {n: Math.round(d.snow) || '<1'}), d.snow >= W.snow) : '') + (d.rain >= 0.5 ? row(L('Rain'), L('{n} mm', {n: Math.round(d.rain) || '<1'}), d.rain >= W.rain) : '')
+      + (isNum(d.gust) ? row(L('Strongest gusts'), L('{n} km/h', {n: Math.round(d.gust)}), d.gust >= W.gust) : '') + (isNum(d.pop) ? row(L('Chance of precipitation'), d.pop + (LANG === 'fr' ? '\u00a0%' : '%')) : '')
+      + (up && dn ? row(L('Daylight'), `${up}–${dn}`) : '') + '</div>';
+    const rest = days.filter(x => x !== d).slice(0, 6);
+    if (rest.length) h += `<div class="sec-h"><h2>${L('Other days')}</h2></div><div class="group">` + rest.map(x => { const f = wxFactList(x).map(factText).join(' · ');
+      return `<button class="cell" data-wxday="${esc(x.date)}"><span class="wxi">${IC[wx(x.code)[1]]}</span><div class="main"><div class="t">${esc(name(x))}</div>${f ? `<div class="m wxhot">${esc(f)}</div>` : ''}</div><span class="x num">${deg(x.hi)} / ${deg(x.lo)}</span></button>`; }).join('') + '</div>';
+    const al = alertItems(t.alerts).length;
+    h += `<div class="group">${al ? `<button class="cell" data-wxgo="alert"><div class="main"><div class="t">${L('Weather alerts')}</div></div><span class="x num">${al}</span>${IC.chev}</button>` : ''}`
+      + `<button class="cell" data-wxgo="drive"><div class="main"><div class="t">${L('Drive report')}</div></div>${IC.chev}</button></div>`;
+    return h + `<p class="foot">Saint-Georges · ${L('Weather: {s}', {s: 'Open-Meteo'})}</p>`;
+  };
+  SHEET_RE = () => wxSheet(ds);
+  const b = openSheet(L('Weather'), body());
+  window._wxBody = () => { if ($('#sheet').hidden || $('#shT').textContent !== L('Weather')) { window._wxBody = null; return; } b.innerHTML = body(); };
+  b.onclick = e => { const x = e.target.closest('[data-wxday],[data-wxgo]'); if (!x || !window._wxBody) return;
+    hap('selection'); if (x.dataset.wxday) { ds = x.dataset.wxday; window._wxBody(); b.scrollTop = 0; } else { window._wxBody = null; (x.dataset.wxgo === 'alert' ? alertSheet : driveSheet)(); } };
+}
 // Chores (rule order, at most FOCUS.chores.max) and money checks (kind 'money': at most FOCUS.chores.money, the monthly one first,
 // one point above a chore) are capped apart, after the hidden ones are taken out. Same tick and store for both.
 function choreFocus(now) {
   const P = FOCUS.score.chore, sc = now.getHours() >= FOCUS.evening ? P.evening : P.morning, today = iso(now);
-  const hid = hideMap(now), due = choresOn(today).filter(r => hid['ch:' + r.id] !== today);
+  const hid = hideMap(now);
+  const evs = ((S.today && S.today.calendar && S.today.calendar.events) || []).filter(e => e && !e.all_day && !evGone(e) && iso(new Date(e.start)) === today && new Date(e.end || e.start) > now);
+  // laundry on the calendar at 13:50 and the laundry chore are one thing: the event's row does it, the chore is back once it's over
+  const planned = r => [r.id, r.title].map(s => String(s || '').toLowerCase().slice(0, 5)).some(s => s.length > 3 && evs.some(e => String(e.title || '').toLowerCase().includes(s)));
+  const due = choresOn(today).filter(r => hid['ch:' + r.id] !== today && !planned(r));
   const row = (r, score) => ({score, icon: 'ring', text: r.title, why: choreWhy(r), key: 'ch:' + r.id, chore: r.id});
   const money = due.filter(r => r.kind === 'money').sort((a, b) => Number.isInteger(b.monthday) - Number.isInteger(a.monthday));
   return [...due.filter(r => r.kind !== 'money').slice(0, FOCUS.chores.max).map((r, i) => row(r, sc - i / 10)),
@@ -2668,11 +2963,12 @@ function choreFocus(now) {
 // While that run is still ahead or under way its own event row does the job; once it has ended, "Run today" asks for the tick.
 // Silent once ticked today ('runDone'), on days with no run, and from FOCUS.run.until.
 const RUN_EV = /\b(run|running|jog\w*|course \u00e0 pied|course a pied)\b/i;  // not plain 'courses' (groceries in French)
+const NOT_RUN = /grocer|errand|\u00e9picerie|shopping/i;   // a "Grocery run" isn't one
 function runFocus(t, now = new Date()) {
   const R = FOCUS.run, h = now.getHours(), today = iso(now);
   if (h >= R.until || LS.get('runDone', null) === today) return null;
   const evs = (t && t.calendar && t.calendar.events) || [];
-  const runs = evs.filter(e => e && !e.all_day && e.start && iso(new Date(e.start)) === today && (R.calendar.test(e.calendar || '') || RUN_EV.test(e.title || '')));
+  const runs = evs.filter(e => e && !e.all_day && e.start && iso(new Date(e.start)) === today && (R.calendar.test(e.calendar || '') || (RUN_EV.test(e.title || '') && !NOT_RUN.test(e.title || ''))));
   if (!runs.length || runs.some(e => new Date(e.end || e.start) > now)) return null;
   const w = t && t.weather && !t.weather.error ? t.weather : null, n = (w && w.now) || {}, why = [];
   const num = x => typeof x === 'number' && isFinite(x);
@@ -2705,7 +3001,7 @@ function focusCard(t, items) {
   let body;
   if (items.length) body = items.map(x => { const tag = x.go && !x.ev ? 'button' : 'div';
     const lead = x.bin ? binBtn(x.bin) : x.chore ? choreBtn(x.chore, x.text) : x.hrem ? `<button class="ck" data-hrem="${esc(x.hrem)}" aria-label="${esc(L('{title}: mark as done', {title: x.text}))}">${ckSvg}</button>` : x.run ? runBtn() : x.ev ? evBtn(x.ev, x.text) : x.rid && NATIVE ? ckBtn(x.rid) : `<span class="ic">${IC[x.icon] || IC.ring}</span>`;
-    return `<${tag}${x.ev && x.go ? ' role="button" tabindex="0"' : ''} class="fo${x.tone ? ' ' + x.tone : ''}${x.tone === 'red' && (x.rid || x.hrem) ? ' late' : ''}" data-key="${esc(x.key)}"${x.pin ? ' data-pin="1"' : ''}${x.go ? ` data-go="${x.go}"` : ''}>${lead}<span class="main"><span class="t">${esc(x.text)}</span><span class="m num">${esc(x.why)}</span></span></${tag}>`; }).join('');
+    return `<${tag}${x.ev && x.go ? ' role="button" tabindex="0"' : ''} class="fo${x.tone ? ' ' + x.tone : ''}${x.tone === 'red' && (x.rid || x.hrem) ? ' late' : ''}" data-key="${esc(x.key)}"${x.pin ? ' data-pin="1"' : ''}${x.go ? ` data-go="${x.go}"` : ''}${x.day ? ` data-day="${x.day}"` : ''}>${lead}<span class="main"><span class="t">${esc(x.text)}</span><span class="m num">${esc(x.why)}</span></span></${tag}>`; }).join('');
   const off = [t.calendar && t.calendar.error && L('Calendar'), t.reminders && t.reminders.error && L('Reminders')].filter(Boolean);
   if (S.today && !items.length && off.length > 1) return section(L('Focus'), '', `<div class="card">${errLine(L('Can’t load Calendar and Reminders.'), 'today')}</div>`, '', ' first key');
   const inner = items.length ? `<div class="card glist">${body}</div>` : ilEmpty('today', L('Nothing urgent'), L('No deadlines, events or alerts.'), 'il-empty-in');   // nothing to do: a picture, no card
@@ -2758,7 +3054,7 @@ function driveLine(t, now) {
   try {
     const D = FOCUS.drive, h = now.getHours(), segs = roadSegs(t.road);
     const closed = worksClosure(t.works);
-    if (!(segs.length || closed) || !((isWork(now) && h < D.morningUntil) || (h >= D.eveningFrom && isWork(addDays(now, 1))))) return '';
+    if (!(segs.length || closed) || !((drives(t, now) && h < D.morningUntil) || (h >= D.eveningFrom && drives(t, addDays(now, 1))))) return '';
     const worst = roadWorst(t.road), newest = segs.map(s => new Date(s.since)).filter(d => !isNaN(d)).sort((a, b) => b - a)[0];
     const txt = closed ? `<span class="warn stop">${IC.triS}${esc(L('Drive · {what}', {what: closedText(closed)}))}</span>`
       : worst ? `<span class="warn">${IC.triS}${esc(L('Drive · A-73: {road}', {road: roadHead(worst)}))}</span>`
@@ -2813,15 +3109,6 @@ function choreWhy(r) {
   const every = r.every_days ? L('Every {n} days', {n: r.every_days}) : L('Chore');
   return last && !isNaN(last) ? every + L(' · last done {date}', {date: mdDay(last)}) : every;
 }
-// Week: one quiet line per day. An every-N-days chore is listed on the day it comes due, not every day after.
-function choreLine(ds) {
-  let names;
-  try {
-    const prev = new Set(choresOn(iso(addDays(fromIso(ds), -1))).map(r => r.id)), first = ds === iso(new Date());
-    names = choresOn(ds).filter(r => !r.every_days || first || !prev.has(r.id)).map(r => r.title);
-  } catch (e) { return ''; }
-  return names.length ? `<p class="chl"><i></i><span>${esc(L('Chores · {names}', {names: names.join(', ')}))}</span></p>` : '';
-}
 const choreBtn = (id, title) => `<button class="ck" data-chore="${esc(id)}" aria-label="${esc(L('{title}: mark as done', {title}))}">${ckSvg}</button>`;
 const binBtn = day => `<button class="ck" data-bin="${esc(day)}" aria-label="${L('Bin is out: mark as done')}">${ckSvg}</button>`;
 const runBtn = () => `<button class="ck" data-run="1" aria-label="${L('Run: mark as done')}">${ckSvg}</button>`;
@@ -2844,6 +3131,7 @@ async function tickBin(b) {
 // ---------------------------------------------------------------------  DONE EVENTS (tick on a calendar row in Priorities)
 // POST /api/hub/events/done {uid, start} deletes the event on iCloud (a repeating one: only that occurrence) and keeps it
 // on the server 30 days; POST /api/hub/events/restore {id} puts it back. Today carries the history as done_events.
+// The server refuses to tick an all-day event; only the vacation sheet's Remove button takes one off, with remove: true.
 S.evGone = {};   // 'uid|start' -> true: ticked here, gone from Today and Week at once (the server's next answer agrees)
 const evGone = e => !!(e && e.uid && S.evGone[e.uid + '|' + e.start]);
 const evBtn = (e, title) => `<button class="ck" data-uid="${esc(e.uid)}" data-start="${esc(e.start)}" aria-label="${esc(L('{title}: done', {title}))}">${ckSvg}</button>`;
@@ -2980,21 +3268,20 @@ function remWhen(x, now) {
 }
 const BELL = SV('<path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 1.5H5z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>');
 const NEXT = SV('<path d="M5 12h12M13 7l5 5-5 5"/>');
+const remCk = x => `<button class="ck" data-hrem="${esc(x.id)}" aria-label="${esc(L('{title}: mark as done', {title: x.title}))}">${ckSvg}</button>`;
+// a reminder: its tick (its icon under Coming up, o.ahead), the title, one line, and its time big and thin on its day, else the day
 function hremRow(x, now, o = {}) {
-  const late = remLate(x, now), ch = x.level === 'chore', li = remList(x.list);
-  const meta = [remWhen(x, now), repeatText(x.repeat), x.then && x.then.title ? L('then {title}', {title: x.then.title}) : '', !o.noList && li ? L(li[1]) : ''].filter(Boolean).join(' · ');
-  return `<div class="rem hrm${late ? ' late' : ''}${ch ? ' cho' : ''}${o.sub ? ' sub' : ''}" data-hr="${esc(x.id)}" role="button" tabindex="0"><button class="ck" data-hrem="${esc(x.id)}" aria-label="${esc(L('{title}: mark as done', {title: x.title}))}">${ckSvg}</button>`
-    + `<div class="t"><span class="nm">${x.level === 'important' ? '<b class="bang">!!</b> ' : ''}${esc(x.title)}</span>${meta ? `<div class="m num">${esc(meta)}</div>` : ''}</div>`
-    + `${x.nudge ? `<span class="nd" aria-label="${L('Keeps nudging')}">${BELL}</span>` : ''}</div>`;
+  const td = iso(now), late = remLate(x, now), ch = x.level === 'chore', li = remList(x.list), here = !!x.due && x.due <= td, d = x.due ? fromIso(x.due) : null;
+  const since = late ? (x.due === td ? L('Overdue') : dayDiff(d, now) === -1 ? L('Overdue · yesterday') : L('Overdue · {date}', {date: mdDay(d)})) : '';
+  const meta = [since, !here && x.time ? x.time : '', repeatText(x.repeat), x.then && x.then.title ? L('then {title}', {title: x.then.title}) : '', x.nudge ? L('Keeps nudging') : '', !o.noList && li ? L(li[1]) : ''].filter(Boolean).slice(0, 3).join(' · ');
+  const at = here && x.time ? `<span class="at">${esc(x.time)}</span>` : d && !here ? `<span class="at s">${esc(remDayShort(d, now))}</span>` : '';
+  return `<div class="rem hrm hz-r${late ? ' late' : ''}${ch ? ' cho' : ''}" data-hr="${esc(x.id)}" role="button" tabindex="0">${o.ahead ? hzI((hzWords(x.title) || {i: 'cal'}).i) : remCk(x)}`
+    + `<div class="t"><span class="nm">${x.level === 'important' ? '<b class="bang">!!</b> ' : ''}${esc(x.title)}</span>${meta ? `<div class="m num">${esc(meta)}</div>` : ''}</div>${at}</div>`;
 }
 function choreRuleText(r) {
   if (Number.isInteger(r.weekday)) return L('Every {day}', {day: dayName(addDays(monday(new Date()), r.weekday))});
   if (Number.isInteger(r.monthday)) return L('Monthly, on the {n}', {n: r.monthday});
   return r.every_days === 1 ? L('Every day') : L('Every {n} days', {n: r.every_days});
-}
-function rtRow(r) {
-  const meta = [choreWhy(r), r.then && r.then.title ? L('then {title}', {title: r.then.title}) : ''].filter(Boolean).join(' · ');
-  return `<div class="rem hrm cho" data-rt="${esc(r.id)}" role="button" tabindex="0">${choreBtn(r.id, r.title)}<div class="t"><span class="nm">${esc(r.title)}</span><div class="m num">${esc(meta)}</div></div></div>`;
 }
 // Bin nights from the collection calendar: {pickup day: {cols, names}}
 function remBins(now = new Date()) {
@@ -3008,14 +3295,7 @@ function remBins(now = new Date()) {
   }
   return out;
 }
-const binsText = b => andList((b.cols.length ? b.cols : ['']).map(binName));
-function binRow(pickup, b, tonight) {
-  const names = b.names.join(', ') || L('Collection');
-  if (tonight) return `<div class="rem hrm cho">${binBtn(pickup)}<div class="t"><span class="nm">${esc(L('Tonight: put the {bin} out', {bin: binsText(b)}))}</span><div class="m num">${esc(L('{names} pickup tomorrow', {names}))}</div></div></div>`;
-  return `<div class="rem hrm sch"><span class="o"${b.rgb ? ` style="border-color:rgb(${b.rgb.join(',')})"` : ''}></span><div class="t"><span class="nm">${esc(L('Put the {bin} out', {bin: binsText(b)}))}</span>`
-    + `<div class="m num">${esc(L('{time} · {names} pickup the next day', {time: FOCUS.notify.bin, names}))}</div></div></div>`;
-}
-const schRtRow = r => `<div class="rem hrm cho sch" data-rt="${esc(r.id)}" role="button" tabindex="0"><span class="o"></span><div class="t"><span class="nm">${esc(r.title)}</span><div class="m num">${esc(choreRuleText(r))}</div></div></div>`;
+const binsText = b => LANG !== 'fr' && b.cols.length > 1 ? andList(b.cols) + ' bins' : andList((b.cols.length ? b.cols : ['']).map(binName));   // "black and blue bins"
 function rtDue(ds) {   // the chores due on a later day (routines ?days=15)
   const R = S.routines; if (!rtOk(R)) return [];
   const day = R.days.find(x => x && x.date === ds);
@@ -3040,58 +3320,76 @@ function remModel(now = new Date()) {
       return {d, ds, i, rems: later.filter(x => x.due === ds), rts, bin: bins[nx] || null, binDay: nx}; }),
     far: later.filter(x => x.due > iso(addDays(now, 7)))};
 }
+// a chore's next day and how long its round is: the server's list for two weeks, then its own rule
+function ruleNext(r, now) {
+  const td = iso(now), R = S.routines, per = r.every_days || (Number.isInteger(r.monthday) ? 30 : 7);
+  const hit = R.days.filter(x => x && x.date > td && Array.isArray(x.due) && x.due.includes(r.id)).map(x => x.date).sort()[0];
+  let n = hit ? dayDiff(fromIso(hit), now) : null;
+  if (n === null && Number.isInteger(r.monthday)) { const d = new Date(now.getFullYear(), now.getMonth(), r.monthday); if (iso(d) <= td) d.setMonth(d.getMonth() + 1); n = dayDiff(d, now); }
+  else if (n === null && Number.isInteger(r.weekday)) n = ((r.weekday + 1 - now.getDay() + 7) % 7) || 7;
+  else if (n === null && r.every_days) { const l = R.done && typeof R.done[r.id] === 'string' ? fromIso(R.done[r.id]) : now; n = Math.max(1, dayDiff(addDays(l, r.every_days), now)); }
+  return {n, per: Math.max(per, n || 0)};
+}
+const remDayShort = (d, now) => { const n = dayDiff(d, now); return n === 0 ? (LANG === 'fr' ? 'Auj.' : 'Today') : n === 1 ? L('Tomorrow') : n > 1 && n < 7 ? dayShort(d) : mdDay(d); };
+// one line of the Chores panel. n = days until it's due (0 = now: lead is its tick), per = the length of its round
+function choreRow(attrs, lead, name, n, per, now, label = '') {
+  const due = n === 0, fill = due ? 100 : Math.max(6, Math.round((1 - n / per) * 100));
+  return `<div class="rem hrm hz-r hz-cr${due ? ' due cho' : ''}"${attrs}${label ? ` aria-label="${esc(label)}"` : ''}>${lead}<span class="nm">${esc(name)}</span><span class="hz-trk" aria-hidden="true"><i style="width:${fill}%"></i></span><em>${esc(n === null ? '' : remDayShort(addDays(now, n), now))}</em></div>`;
+}
+const choreIcon = s => hzI((hzWords(s) || {i: 'spark'}).i);
+function remChores(m, now) {   // what's due first (ticks), then every other chore by its next day
+  const td = iso(now), tap = a => ` ${a} role="button" tabindex="0"`, due = [], next = [];
+  if (m.tonight) due.push(choreRow('', binBtn(iso(addDays(now, 1))), cap1(binsText(m.tonight)), 0, 14, now));
+  for (const x of m.chores) due.push(choreRow(tap(`data-hr="${esc(x.id)}"`), remCk(x), x.title, 0, 1, now));
+  for (const r of m.rts) due.push(choreRow(tap(`data-rt="${esc(r.id)}"`), choreBtn(r.id, r.title), r.title, 0, 1, now));
+  const on = new Set(m.rts.map(r => r.id));
+  if (rtOk(S.routines)) for (const r of S.routines.rules) { if (!r || !r.title || on.has(r.id)) continue; const {n, per} = ruleNext(r, now);
+    next.push([n ?? 99, choreRow(tap(`data-rt="${esc(r.id)}"`), choreIcon(r.title), r.title, n, per, now, `${r.title}, ${choreRuleText(r)}`)]); }
+  const picks = Object.keys(m.bins).sort().filter(p => !(m.tonight && dayDiff(fromIso(p), now) === 1) && dayDiff(fromIso(p), now) > 1);
+  picks.filter((p, i) => !i || dayDiff(fromIso(p), now) <= 7).forEach(p => { const n = dayDiff(fromIso(p), now) - 1; next.push([n - .5, choreRow('', hzI('bin'), cap1(binsText(m.bins[p])), n, 14, now)]); });
+  return {due, next: next.sort((a, b) => a[0] - b[0]).map(x => x[1])};
+}
+const remLeft = m => m.today.length + m.chores.length + m.rts.length + (m.tonight ? 1 : 0);
+S.rAll = false;   // every chore is shown, not only the first five
 function renderRem() {
   syncBadge();   // the tab's bubble and the app icon follow every change to the reminders
   const box = $('#remBody'); if (!box) return;
   if (S.tab !== 'rem') { box.dataset.stale = '1'; return; }
   delete box.dataset.stale;
-  const now = new Date();
-  if (!remOk(S.rem)) { box.innerHTML = S.remErr ? `<div class="card">${errLine(L('Can’t load your reminders.'), 'rem')}</div>` : '<div class="empty">…</div>'; return; }
-  const m = remModel(now), group = rows => `<div class="card glist">${rows}</div>`;
-  const tile = (k, c, icon, n, label) => `<button class="tile${n ? '' : ' zero'}" data-rtile="${k}" aria-label="${esc(label + ', ' + n)}"><span class="ti" style="--c:${c}">${icon}</span><b>${n}</b><span class="l">${label}</span></button>`;
-  let h = `<div class="tiles rtiles">${tile('today', 'var(--accent)', IC.cal, m.today.length, L('Today'))}${tile('late', 'var(--red)', IC.bang, m.late, L('Overdue'))}`
-    + `${tile('chores', 'var(--orange)', IC.ring, m.chores.length + m.rts.length + (m.tonight ? 1 : 0), L('Chores'))}${tile('done', 'var(--green)', IC.check, m.doneToday, L('Done today'))}</div>`;
-  const nx = m.next || m.nextRt;
-  if (nx) {
-    const isRt = !m.next, late = !isRt && remLate(nx, now);
-    const why = isRt ? choreWhy(nx) : [nx.level === 'important' ? L('Important') : nx.level === 'chore' ? L('Chore') : '', remWhen(nx, now) || L('No date')].filter(Boolean).join(' · ');
-    h += section(L('Next up'), '', `<div class="card rnx${late ? ' late' : ''}${isRt || nx.level === 'chore' ? ' cho' : ''}" ${isRt ? `data-rt="${esc(nx.id)}"` : `data-hr="${esc(nx.id)}"`}>`
-      + `<div class="nt">${!isRt && nx.level === 'important' ? '<b class="bang">!!</b> ' : ''}${esc(nx.title)}</div><div class="nm2 num">${esc(why)}</div>`
-      + (!isRt && nx.then && nx.then.title ? `<div class="nthen">${NEXT}<span>${esc(L('Then {title}, {after}', {title: nx.then.title, after: afterText(nx.then.after_min)}))}</span></div>` : '')
-      + `<div class="nbtn">${isRt ? '' : `<button class="btn" id="rSnooze">${L('Snooze 1 h')}</button>`}<button class="btn pri" id="rNextDone">${L('Done')}</button></div></div>`, '', ' first');
-  }
-  const rest = m.today.filter(x => x !== m.next);
-  if (rest.length || !nx) h += section(L('Today'), rest.length ? L('{n} left', {n: rest.length}) : '',
-    rest.length ? group(rest.map(x => hremRow(x, now)).join('')) : `<div class="card"><div class="empty sm">${L(m.late ? 'Only overdue ones left' : 'Nothing else today')}</div></div>`, '', nx ? '' : ' first');
-  const ch = m.chores.filter(x => x !== m.next), rts = m.rts.filter(r => r !== m.nextRt);
-  h += `<div id="rChores"></div>` + section(L('Chores'), L('Stay here until done'), (ch.length || rts.length || m.tonight ? group((m.tonight ? binRow(iso(addDays(now, 1)), m.tonight, true) : '') + ch.map(x => hremRow(x, now)).join('') + rts.map(rtRow).join(''))
-    : `<div class="card"><div class="empty sm">${L('No chores left today')}</div></div>`), `<p class="foot"><button class="t acc" id="rAllChores">${L('All chores')}</button> · <button class="t acc" id="rAddChore">${L('New chore')}</button></p>`);
-  const up = m.days.map(x => [x.i === 1 ? L('Tomorrow') : dayLabel(x.d), x.rems.map(r => hremRow(r, now)).join('') + (x.bin && x.i > 1 ? binRow(x.binDay, x.bin) : '') + x.rts.map(schRtRow).join('')])
-    .concat([[L('Later'), m.far.map(x => hremRow(x, now)).join('')]]).filter(x => x[1]);
-  h += section(L('Coming up'), L('Next 7 days'), up.length ? up.map(([t, rows]) => `<div class="glabel rg">${t}</div>${group(rows)}`).join('')
-    : `<div class="card"><div class="empty sm">${L('Nothing planned this week')}</div></div>`);
-  if (m.nodate.length) h += section(L('No date'), '', group(m.nodate.map(x => hremRow(x, now)).join('')));
+  const now = new Date(); hzSky();
+  if (!remOk(S.rem)) { box.innerHTML = S.remErr ? `<div class="card" style="margin-top:16px">${errLine(L('Can’t load your reminders.'), 'rem')}</div>` : ilSkel.rem(); return; }
+  const m = remModel(now), td = iso(now), n = remLeft(m), group = rows => `<div class="hz-gl">${rows}</div>`, head = (t, more = '') => `<div class="hz-gh"><span>${t}</span>${more}</div>`;
+  const doneBtn = `<button id="rDoneList">${L('{n} done', {n: m.doneToday})}</button>`;
+  let h = n ? `<div class="hz-hero"><div class="hz-big num">${n}</div><div class="hz-side"><b>${L('left today')}</b>${doneBtn}</div></div>`
+    : `<div class="hz-hero"><div class="hz-big w">${L('All clear')}</div><div class="hz-side"><b>${L('Today')}</b>${doneBtn}</div></div>`;
+  // the arc: the day, a dot per reminder with a time, and what comes next
+  const timed = m.today.filter(x => x.due === td && x.time).sort((a, b) => a.time.localeCompare(b.time)), late = m.today.find(x => remLate(x, now)), nx = late || timed.find(x => remAt(x) >= now) || m.today[0];
+  const mid = nx ? `<button class="hz-in" data-hr="${esc(nx.id)}"><span class="n">${esc(nx.title)}</span><small>${late ? (nx.due === td ? L('Overdue since {time}', {time: nx.time}) : remWhen(nx, now)) : nx.time ? L('Next, at {time}', {time: nx.time}) : L('Any time today')}</small></button>`
+    : `<div class="hz-in"><span class="n">${L('Your day')}</span><small>${n ? L('Only chores left') : L('Nothing left to do')}</small></div>`;
+  h += hzDayArc(now, timed.map(x => [hzT(remAt(x)), remLate(x, now) ? 'var(--red)' : x.level === 'important' ? 'var(--late)' : 'var(--arc-day)']), n ? 'var(--arc-rem)' : 'var(--arc-ok)', mid) + '<div style="height:16px"></div>';
+  if (m.today.length) h += group(m.today.map(x => hremRow(x, now)).join(''));
+  const c = remChores(m, now), all = c.due.concat(c.next), cut = Math.max(5, c.due.length), more = all.length - cut;
+  h += group(head(L('Chores'), `<button class="hz-ib" id="rAddChore" aria-label="${L('New chore')}">${IC.plus}</button>`) + (S.rAll ? all : all.slice(0, cut)).join('')
+    + (all.length ? '' : `<p class="hz-hint" style="margin:4px 16px 16px">${L('No chores left today')}</p>`)
+    + (more > 0 ? `<button class="hz-more" id="rMore" aria-expanded="${S.rAll}">${S.rAll ? L('Show less') : L('{n} more', {n: more})}${IC.chev}</button>` : ''));
+  const up = m.days.flatMap(x => x.rems).concat(m.far);
+  if (up.length) h += group(head(L('Coming up')) + up.map(x => hremRow(x, now, {ahead: true})).join(''));
+  if (m.nodate.length) h += group(head(L('Any time')) + m.nodate.map(x => hremRow(x, now)).join(''));
   const open = remOpen();
-  h += section(L('Lists'), '', `<div class="group">${REM_LISTS.map(([k, n, p]) => { const c = open.filter(x => x.list === k).length;
-    return `<button class="cell" data-rlist="${k}">${sIco('var(--gray)', SV(`<path d="${p}"/>`))}<div class="main"><div class="t">${L(n)}</div></div><span class="x">${c || ''}</span>${IC.chev}</button>`; }).join('')}</div>`);
-  if (!remItems().length && !m.rts.length) h += `<p class="foot">${L('Tap + to add your first reminder. Pick Important for what can’t slip, Chore for the small things that need to stay in sight.')}</p>`;
-  box.innerHTML = h;
+  h += `<div class="hz-lists">${REM_LISTS.map(([k, name, p]) => { const q = open.filter(x => x.list === k).length;
+    return `<button data-rlist="${k}" aria-label="${esc(L(name) + ', ' + q)}">${SV(`<path d="${p}"/>`)}${L(name)}${q ? `<i>${q}</i>` : ''}</button>`; }).join('')}</div>`;
+  if (!remItems().length && !m.rts.length) h += `<p class="hz-hint">${L('Tap + to add your first reminder. Pick Important for what can’t slip, Chore for the small things that need to stay in sight.')}</p>`;
+  ilReveal(box, h);
   remWire(box);
 }
 function remWire(box) {
   box.querySelectorAll('[data-hr]').forEach(r => r.onclick = e => { if (e.target.closest('.ck,.btn')) return; const x = remItems().find(y => y.id === r.dataset.hr); if (x) remEdit(x); });
   box.querySelectorAll('[data-rt]').forEach(r => r.onclick = e => { if (e.target.closest('.ck,.btn')) return; const x = rtOk(S.routines) && S.routines.rules.find(y => y.id === r.dataset.rt); if (x) ruleEdit(x); });
   box.querySelectorAll('[data-rlist]').forEach(b => b.onclick = () => remListSheet(b.dataset.rlist));
-  box.querySelectorAll('[data-rtile]').forEach(b => b.onclick = () => { const k = b.dataset.rtile;
-    if (k === 'done') return remDoneSheet();
-    const el = k === 'chores' ? $('#rChores') : box.querySelector(k === 'late' ? '.rem.late,.rnx.late' : '.rnx,.sec-h');
-    if (el) el.scrollIntoView({behavior: RM.matches ? 'auto' : 'smooth', block: 'center'}); });
-  const sn = box.querySelector('#rSnooze'); if (sn) sn.onclick = () => remSnooze(box.querySelector('.rnx').dataset.hr);
-  const nd = box.querySelector('#rNextDone'); if (nd) nd.onclick = () => { const c = box.querySelector('.rnx'); nd.disabled = true;
-    if (c.dataset.rt) { const b = document.createElement('button'); b.className = 'ck'; b.dataset.chore = c.dataset.rt; c.classList.add('fo'); c.prepend(b); b.hidden = true; tickChore(b); }
-    else { const b = document.createElement('button'); b.className = 'ck'; b.dataset.hrem = c.dataset.hr; c.classList.add('fo'); c.prepend(b); b.hidden = true; tickHrem(b); } };
-  const ac = box.querySelector('#rAllChores'); if (ac) ac.onclick = () => choresSheet();
-  const nc = box.querySelector('#rAddChore'); if (nc) nc.onclick = () => remEdit(null, {level: 'chore'});
+  const on = (id, fn) => { const b = box.querySelector(id); if (b) b.onclick = fn; };
+  on('#rDoneList', () => remDoneSheet());
+  on('#rAddChore', () => ruleEdit(null));
+  on('#rMore', () => { S.rAll = !S.rAll; hap('selection'); tickRender(); });
 }
 async function tickHrem(b) {
   if (b.classList.contains('done')) return;
@@ -3156,7 +3454,7 @@ function remEdit(x, preset = {}) {
       <div class="cell">${sIco('var(--gray)', NEXT)}<div class="main"><input id="rTh" class="rf-in" type="text" placeholder="${L('Then, like Fold clothes')}" value="${esc((r.then && r.then.title) || '')}" maxlength="200" autocomplete="off"></div></div>
       <div class="cell rf-selrow" id="rThRow"${r.then && r.then.title ? '' : ' hidden'}><span class="sico rf-sp"></span><div class="main"><div class="t">${L('Shows up')}</div></div><span class="rf-val"></span>${IC.chev}<select id="rThA" class="rf-over">${afterOpts((r.then && r.then.after_min) || 60)}</select></div>
       <label class="cell">${sIco('var(--orange)', BELL)}<div class="main"><div class="t">${L('Keep nudging')}</div><div class="m wrap">${L('Every 2 h until you tick it, up to 21:00')}</div></div><input type="checkbox" class="sw" id="rNg"${r.nudge ? ' checked' : ''} aria-label="${L('Keep nudging')}"></label></div>
-    ${isNew ? '' : `<div class="btns"><button class="btn bad" id="rDel">${L('Delete reminder')}</button></div>`}`,
+    ${isNew ? '' : `<div class="btns two">${r.done ? '' : `<button class="btn" id="rDn">${L('Done')}</button><button class="btn" id="rSnz">${L('Snooze 1 h')}</button>`}</div><div class="btns"><button class="btn bad" id="rDel">${L('Delete reminder')}</button></div>`}`,
     {left: 'Cancel', right: 'Save', onRight: async () => {
       const title = $('#rT').value.trim(); if (!title) { $('#rT').focus(); return toast(L('Give it a title')); }
       const hasD = $('#rHasD').checked, hasT = $('#rHasT').checked, rv = $('#rRep').value, th = $('#rTh').value.trim();
@@ -3181,7 +3479,10 @@ function remEdit(x, preset = {}) {
   const nt = $('#rN'), grow = () => { nt.style.height = 'auto'; nt.style.height = nt.scrollHeight + 'px'; }; nt.oninput = grow; setTimeout(grow, 0);
   paintSub();
   const del = b.querySelector('#rDel'); if (del) del.onclick = () => remDelete(r);
-  if (isNew) setTimeout(() => $('#rT').focus(), 350);
+  const dn = b.querySelector('#rDn'), sz = b.querySelector('#rSnz');
+  if (dn) dn.onclick = () => { closeSheet(); const k = $(`#main .ck[data-hrem="${CSS.escape(r.id)}"]`) || Object.assign(document.createElement('button'), {className: 'ck'}); k.dataset.hrem = r.id; tickHrem(k); };
+  if (sz) sz.onclick = () => { closeSheet(); remSnooze(r.id); };
+  if (isNew) setTimeout(() => $('#rT')?.focus(), 350);
 }
 function remListSheet(k) {
   const li = remList(k);
@@ -3206,25 +3507,15 @@ function remDoneSheet() {
 }
 // ---------- chores (routine rules) from the Reminders tab: POST/PUT/DELETE routines/rules[/<id>]
 function setRoutines(d) { if (!rtOk(d)) return; ++S.rtSeq; S.routines = d; LS.set('c:routines', {at: Date.now(), d}); }
-function choresSheet() {
-  const body = () => { const rs = rtOk(S.routines) ? S.routines.rules : [];
-    return `<div class="group">${rs.map(r => `<button class="cell" data-rule="${esc(r.id)}"><div class="main"><div class="t">${esc(r.title)}</div><div class="m">${esc([choreRuleText(r), r.then && r.then.title ? L('then {title}', {title: r.then.title}) : ''].filter(Boolean).join(' · '))}</div></div>${IC.chev}</button>`).join('')}</div>
-      <div class="btns"><button class="btn" id="rNewRule">${L('New repeating chore')}</button></div><p class="foot">${L('These come back on their own schedule. A one-off chore is a reminder set to Chore.')}</p>`; };
-  const paint = () => { const b = $('#shB'); if (!b || $('#shT').textContent !== L('All chores')) return (window._remSheet = null);
-    b.innerHTML = body(); b.querySelectorAll('[data-rule]').forEach(x => x.onclick = () => ruleEdit(S.routines.rules.find(r => r.id === x.dataset.rule)));
-    b.querySelector('#rNewRule').onclick = () => ruleEdit(null); };
-  SHEET_RE = () => choresSheet();
-  openSheet(L('All chores'), body()); window._remSheet = paint; paint();
-}
 function ruleEdit(r) {
   if (r === undefined) return;
   const isNew = !r, x = r || {title: '', weekday: (new Date().getDay() + 6) % 7};
-  const how = Number.isInteger(x.weekday) ? 'week' : Number.isInteger(x.monthday) ? 'month' : 'every';
+  const how = isNew ? 'week' : Number.isInteger(x.weekday) ? 'week' : Number.isInteger(x.monthday) ? 'month' : 'every';
   const days = [0, 1, 2, 3, 4, 5, 6].map(i => `<option value="${i}"${i === x.weekday ? ' selected' : ''}>${esc(dayName(addDays(monday(new Date()), i)))}</option>`).join('');
   const nums = (lo, hi, v) => Array.from({length: hi - lo + 1}, (_, i) => i + lo).map(n => `<option value="${n}"${n === v ? ' selected' : ''}>${n}</option>`).join('');
-  const b = openSheet(L(isNew ? 'New chore' : 'Chore'), `<div class="group"><div class="field"><input id="cT" type="text" placeholder="${L('Title')}" value="${esc(x.title)}" maxlength="80" autocomplete="off" style="text-align:left"></div></div>
-    <div class="glabel">${L('How often')}</div>${remSeg('cHow', [['week', L('Weekly')], ['every', L('Every few days')], ['month', L('Monthly')]], how)}
-    <div class="group"><div class="field" data-h="week"><span class="lb">${L('On')}</span><select id="cWd">${days}</select></div>
+  const b = openSheet(L(isNew ? 'New chore' : 'Chore'), `<div class="group rf-top"><input id="cT" class="rf-title" type="text" placeholder="${L('Title')}" value="${esc(x.title)}" maxlength="80" autocomplete="off"></div>
+    <div class="glabel">${L('How often')}</div>${remSeg('cHow', [...(isNew ? [['once', L('Once')]] : []), ['week', L('Weekly')], ['every', L('Every few days')], ['month', L('Monthly')]], how)}
+    <div class="group"><div class="field" data-h="once"><span class="lb">${L('Date')}</span><input type="date" id="cOn" value="${iso(new Date())}"></div><div class="field" data-h="week"><span class="lb">${L('On')}</span><select id="cWd">${days}</select></div>
       <div class="field" data-h="every"><span class="lb">${L('Days after the last tick')}</span><select id="cEv">${nums(1, 60, x.every_days || 3)}</select></div>
       <div class="field" data-h="month"><span class="lb">${L('Day of the month')}</span><select id="cMd">${nums(1, 28, x.monthday || 1)}</select></div></div>
     <div class="glabel">${L('Then')}</div><div class="group"><div class="field"><input id="cTh" type="text" placeholder="${L('Next step, like Fold clothes')}" value="${esc((x.then && x.then.title) || '')}" maxlength="200" autocomplete="off" style="text-align:left"></div>
@@ -3237,17 +3528,18 @@ function ruleEdit(r) {
       const json = {title, weekday: h === 'week' ? +$('#cWd').value : null, every_days: h === 'every' ? +$('#cEv').value : null, monthday: h === 'month' ? +$('#cMd').value : null,
         then: th ? {title: th, after_min: +$('#cThA').value} : null};
       $('#shR').disabled = true;
+      if (h === 'once') { try { await remSave(null, {title, level: 'chore', due: $('#cOn').value || iso(new Date()), then: json.then}); hap('success'); closeSheet(); } catch (e) { fail(e); } finally { $('#shR').disabled = false; } return; }
       try { const d = await api(isNew ? 'routines/rules' : `routines/rules/${encodeURIComponent(x.id)}`, {method: isNew ? 'POST' : 'PUT', json});
-        setRoutines(d); hap('success'); tickRender(); syncNotifySoon(); choresSheet(); }
+        setRoutines(d); hap('success'); tickRender(); syncNotifySoon(); closeSheet(); }
       catch (e) { fail(e); } finally { $('#shR').disabled = false; }
-    }, onLeft: () => choresSheet()});
+    }});
   const show = v => b.querySelectorAll('[data-h]').forEach(f => f.hidden = f.dataset.h !== v);
   segWire(b.querySelector('#cHow'), show); show(how);
   const del = b.querySelector('#cDel'); if (del) del.onclick = async () => {
-    try { const d = await api(`routines/rules/${encodeURIComponent(x.id)}`, {method: 'DELETE'}); setRoutines(d); tickRender(); syncNotifySoon(); choresSheet();
+    try { const d = await api(`routines/rules/${encodeURIComponent(x.id)}`, {method: 'DELETE'}); setRoutines(d); tickRender(); syncNotifySoon(); closeSheet();
       toastAct(L('Deleted'), L('Undo'), async () => { try { setRoutines(await api('routines/rules', {method: 'POST', json: d.removed})); tickRender(); syncNotifySoon(); if (window._remSheet) window._remSheet(); } catch (e) { fail(e); } }); }
     catch (e) { fail(e); } };
-  if (isNew) setTimeout(() => $('#cT').focus(), 350);
+  if (isNew) setTimeout(() => $('#cT')?.focus(), 350);
 }
 // alerts for the Hub's reminders: same rule as hub._plan_reminders (tests/test_reminders.py)
 function remPlan(now = new Date()) {
@@ -3592,7 +3884,8 @@ function readPlan(now = new Date()) {
 // skip: ['bin:<day>' ticked out on this phone]} -> {status, scheduled} replaces the pending bin and chore ones. An older app
 // build answers "unknown op": then nothing shows, anywhere. After a set that leaves alerts on, notify.refresh (not awaited;
 // an older app's "unknown op" is swallowed) has the app fetch /api/hub/notify-plan, which adds tomorrow's drive alert.
-// The page's plan only covers bin night and chores (FOCUS.notify; hub.notify_plan() mirrors it and tests/shoot.py compares
+// The brief's morning alert is the server's alone too (brAlPop sets its times). notify.acts, notify.style and notify.settings:
+// see pullActs and loadNtStyle. The page's plan only covers bin night and chores (FOCUS.notify; hub.notify_plan() mirrors it and tests/shoot.py compares
 // the two); iOS asks for permission only after a tap on the Focus row.
 let NOTIFY = null, NOTIFY_N = null, ntLast = '', ntT = 0, bdLast = null;   // status from the app (null: not in the app, or an older build); last count; badge last sent
 const ntOk = s => s === 'authorized' || s === 'provisional';
@@ -3641,6 +3934,58 @@ function notifyPlan(t, now = new Date()) {
   try { out.push(...readPlan(now)); } catch (e) { /* nor does the reading list */ }
   return out.filter(x => new Date(x.at) > now).sort((a, b) => new Date(a.at) - new Date(b.at)).slice(0, N.max);
 }
+// what is still to do today: when it changes, the app refetches the server's plan, whose `open` list takes the alerts of
+// ticked things off the lock screen (they stay there until then, like Apple Reminders)
+function openSig(now = new Date()) {
+  const td = iso(now);
+  return [remOpen().filter(x => x.due && x.due <= td).map(x => x.id), choresOn(td).map(r => r.id), binOut(now)];
+}
+// Done pressed on a bin alert: the tick lives on this phone ('binOut'), so the app hands it over here. An older app: unknown op
+async function pullActs() {
+  try {
+    const a = await native('notify.acts'), days = (a && Array.isArray(a.bins) ? a.bins : []).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d));
+    if (!days.length) return;
+    LS.set('binOut', [...new Set([...binOut(), ...days])]); renderToday(); if (S.tab === 'rem') renderRem();
+  } catch (e) { /* nothing to take over */ }
+}
+window.hubAlertsDone = () => { loadRem(); loadRoutines(); };   // the app calls this once a Done from an alert has reached the server
+// how the iPhone shows the Hub's alerts: {style: 'persistent' | 'temporary' | 'none'} (Banner Style, his to set in iPhone Settings)
+S.ntStyle = null;
+async function loadNtStyle() {
+  if (!NATIVE) return;
+  try { const r = await native('notify.style'); S.ntStyle = r && typeof r.style === 'string' ? r.style : null; } catch (e) { S.ntStyle = null; }
+  if (window._setBody) window._setBody();
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && window._setBody) loadNtStyle(); });
+// the Daily Brief's morning alert (saved on the server, which plans it: hub._plan_brief; no copy of that plan here)
+S.brAl = null;
+const brAlOk = d => !!d && typeof d.on === 'boolean' && typeof d.workday === 'string' && typeof d.dayoff === 'string';
+async function loadBrAl() {
+  if (!NATIVE) return;
+  try { const d = await api('brief-alert'); if (brAlOk(d)) S.brAl = d; } catch (e) { /* the row stays without its time */ }
+  if (window._setBody) window._setBody();
+}
+function brAlPop() {
+  if (!brAlOk(S.brAl)) return;
+  const body = () => { const a = S.brAl;
+    const row = (k, t, d) => `<div class="field rd-rem"><div class="lb"><div>${L(t)}</div><div class="rd-s">${L(d)}</div></div><input type="time" data-bra="${k}" value="${esc(a[k])}"${a.on ? '' : ' disabled'} aria-label="${esc(L(t))}"></div>`;
+    return `<div class="group"><label class="field rd-rem"><div class="lb"><div>${L('Morning alert')}</div></div><input type="checkbox" class="sw" id="brAlOn"${a.on ? ' checked' : ''} aria-label="${esc(L('Morning alert'))}"></label>
+      ${row('workday', 'Work days', 'Monday to Friday')}${row('dayoff', 'Days off', 'Weekends and vacation')}</div>
+      <p class="foot rd-foot">${L('The brief is ready around 3:00 on weekdays and 6:00 on weekends.')}</p>`; };
+  const p = openPop(L('Morning alert'), body());
+  const put = async j => {
+    try { const d = await api('brief-alert', {method: 'PUT', json: j}); if (!brAlOk(d)) throw new Error('bad answer'); S.brAl = d; hap('selection');
+      try { Promise.resolve(native('notify.refresh')).catch(() => {}); } catch (e) { /* the next refresh takes it */ } }
+    catch (e) { fail(e); }
+    if (popTitle() === L('Morning alert')) { p.innerHTML = body(); wire(); }
+    if (window._setBody) window._setBody();
+  };
+  const wire = () => {
+    p.querySelector('#brAlOn').onchange = e => put({on: e.target.checked});
+    p.querySelectorAll('[data-bra]').forEach(x => x.onchange = () => { if (/^\d\d:\d\d$/.test(x.value)) put({[x.dataset.bra]: x.value}); });
+  };
+  wire();
+}
 function syncNotifySoon() { if (!NATIVE) return; clearTimeout(ntT); ntT = setTimeout(() => syncNotify(false), 1000); }
 async function syncNotify(ask = false) {
   if (!NATIVE) return;
@@ -3648,9 +3993,10 @@ async function syncNotify(ask = false) {
   try {
     const st = await native('notify.status'); if (typeof st !== 'string') return;
     NOTIFY = st;
+    await pullActs();
     const t = S.today;   // a plan without the calendar or the chores would wipe good alerts: wait for both (a tap sends what's there)
     if (!ask && (!ntOk(st) || !t || !t.calendar || t.calendar.error || !rtOk(S.routines) || !remOk(S.rem) || (!S.readAt && !S.readErr))) return;
-    const items = notifyPlan(t || {}, new Date()), key = JSON.stringify(items);
+    const items = notifyPlan(t || {}, new Date()), key = JSON.stringify([items, openSig()]);
     if (!ask && key === ntLast) return;
     const r = await native('notify.set', {items, ask: !!ask, skip: binOut().map(d => 'bin:' + d)});
     if (r && typeof r === 'object') { if (typeof r.status === 'string') NOTIFY = r.status; if (Number.isInteger(r.scheduled)) NOTIFY_N = r.scheduled; }
@@ -3712,7 +4058,7 @@ function weatherLine(w) {   // the big temperature at the top of Today (Settings
   const n = w.now, t0 = w.days[0], [label, icon] = wx(n.code, n.day);
   const W = FOCUS.weather, warn = (on, txt) => on ? `<span class="warn">${IC.triS}${txt}</span>` : txt;
   const precip = t0.snow >= 0.5 ? warn(t0.snow >= W.snow, L('{n} cm snow', {n: Math.round(t0.snow) || '<1'})) : t0.rain >= 0.5 ? warn(t0.rain >= W.rain, L('{n} mm rain', {n: Math.round(t0.rain) || '<1'})) : L('{n}% precip', {n: t0.pop ?? 0});
-  return `<button class="hero" id="tWx" aria-label="${L('Weather, open the week')}"><span class="temp num">${deg(n.temp).replace('−', '<span class="mn">−</span>')}</span>
+  return `<button class="hero" id="tWx" aria-label="${L('Weather, open the forecast')}"><span class="temp num">${deg(n.temp).replace('−', '<span class="mn">−</span>')}</span>
     <span class="hc"><span class="cond">${IC[icon]}${label}</span><span class="hl num">${[L('Feels {t}', {t: deg(n.feels)}), L('H {t}', {t: deg(t0.hi)}), L('L {t}', {t: deg(t0.lo)})].map(x => `<span class="nw">${x}</span>`).join(' · ')}</span>
     <span class="sub num">${[precip, warn(n.gust >= W.gust, L('Gusts {n} km/h', {n: Math.round(n.gust)}))].map(x => `<span class="nw">${x}</span>`).join(' · ')}</span></span></button>`;
 }
@@ -3878,13 +4224,13 @@ function freshLine(now = Date.now()) {
 function renderToday() {
   if (S.tab !== 'today') return;
   if (!S.today) { $('#today').innerHTML = ilSkel.today(); updateMini(); return; }   // first load only: the real rows resolve over it
-  const t = S.today, now = new Date(), items = focusItems(t, now);
-  ilReveal($('#today'), weatherLine(t.weather) + tilesHtml(t, items, now) + focusCard(t, items) + (setOn('brief') && !briefHidden() ? briefCard() : '') + readCard() + wxCard(t, now) + restToday(t, new Set(items.map(x => x.key)), now) + sysRow() + freshLine(+now));
+  const t = S.today, now = new Date(), items = focusItems(t, now); hzSky();
+  ilReveal($('#today'), weatherLine(t.weather) + tilesHtml(t, items, now) + focusCard(t, items) + (setOn('brief') && !briefHidden() ? briefCard() : '') + readCard() + wxCard(t, now) + restToday(t, new Set(items.map(x => x.key)), now) + (items.some(x => x.go === 'status') ? '' : sysRow()) + freshLine(+now));
   rollIfChanged('focusN', $('#today .sec-h.key .more')); rollIfChanged('temp', $('#tWx .temp'));   // a changed count or temperature rolls in
   const tp = $('#tPlay'); if (tp) tp.onclick = e => { e.stopPropagation(); if ($('#tBrief').dataset.swiped) return; tapPlay(() => togglePlay(cardEp())); };   // a remote for the one player
   const tb = $('#tBrief'); if (tb) { tb.onclick = () => { if (!tb.dataset.swiped) openFromShow(cardEp()); }; briefSwipe(tb); }
-  const tw = $('#tWx'); if (tw) tw.onclick = () => showTab('week');
-  $$('#today [data-go]').forEach(b => b.onclick = () => b.dataset.go === 'status' ? statusSheet() : b.dataset.go === 'drive' ? driveSheet() : b.dataset.go === 'alert' ? alertSheet() : b.dataset.go === 'notify' ? askNotify() : showTab(b.dataset.go));
+  const tw = $('#tWx'); if (tw) tw.onclick = () => wxSheet();
+  $$('#today [data-go]').forEach(b => b.onclick = () => b.dataset.go === 'status' ? statusSheet() : b.dataset.go === 'drive' ? driveSheet() : b.dataset.go === 'alert' ? alertSheet() : b.dataset.go === 'wx' ? wxSheet(b.dataset.day) : b.dataset.go === 'notify' ? askNotify() : (b.dataset.day && (S.cvSel = b.dataset.day), showTab(b.dataset.go)));
   const td = $('#tDrive'); if (td) td.onclick = () => driveSheet();
   const ts = $('#tSys'); if (ts) ts.onclick = () => statusSheet();
   const tdn = $('#tDone'); if (tdn) tdn.onclick = () => doneSheet();
@@ -3983,7 +4329,7 @@ async function loadToday(fresh) {
   catch (e) { S.todayErr = true; if (!S.today) S.today = {weather: {error: e.message}, calendar: {error: e.message}, reminders: {error: e.message}}; }
   S.todayTry = 0;
   if (NATIVE) await liveReminders(false);
-  renderToday(); renderWk(); if (window._drBody) window._drBody();
+  renderToday(); renderWk(); if (window._drBody) window._drBody(); if (window._wxBody) window._wxBody();
   syncNotifySoon(); syncBadge();
 }
 
@@ -4001,7 +4347,7 @@ window.hubNativeChanged = () => liveReminders(true);   // the app calls this whe
 // glides from where it was (FLIP on transform). Reduced motion: no fold and no glide.
 function tickRow(b) {
   b.classList.add('done'); hap('success');
-  const row = b.closest('.rem,.fo,.rnx'); if (row) row.classList.add('ticked');
+  const row = b.closest('.rem,.fo'); if (row) row.classList.add('ticked');
   const gone = new Promise(res => setTimeout(() => {
     if (row) row.classList.add('gone');
     setTimeout(() => {
@@ -4018,7 +4364,7 @@ function tickRow(b) {
 const untick = (b, row) => { b.classList.remove('done'); if (row) { row.classList.remove('ticked', 'gone'); row.style.overflow = ''; row.getAnimations().forEach(x => x.cancel()); } };
 function tickRender() {
   const box = S.tab === 'week' ? $('#wkBody') : S.tab === 'today' ? $('#today') : S.tab === 'rem' ? $('#remBody') : null;
-  const LEAF = '.vac,.wadd,.wstrip,.nxt,.wmore,.wpast,.fo,.rem,.ev,.sec-h,.wxc,.drv,.brief,.foot,.wd-h,.chl,.wwarn,.errl,.wk-sep,.now,.rnx,.glabel,.tiles';
+  const LEAF = '.hz-hero,.hz-arc,.hz-gh,.hz-fr,.hz-cd,.hz-cap,.hz-more,.hz-lists,.fo,.rem,.ev,.sec-h,.wxc,.drv,.brief,.foot,.wd-h,.chl,.wwarn,.errl,.wk-sep,.now,.glabel,.tiles';
   const keyed = () => { const seen = {}, m = new Map(); if (box) for (const el of box.querySelectorAll(LEAF)) {
     const k = el.className.split(' ')[0] + '|' + el.textContent.replace(/\s+/g, ' ').trim().slice(0, 90); const n = seen[k] = (seen[k] || 0) + 1; m.set(k + '#' + n, el); } return m; };
   const before = new Map(); if (box && !RM.matches) for (const [k, el] of keyed()) before.set(k, el.getBoundingClientRect().top);
@@ -4080,220 +4426,224 @@ function notToday(key) {
   document.addEventListener('click', e => { if (!fired) return; fired = false; e.preventDefault(); e.stopPropagation(); }, true);   // the tap that ends a hold doesn't open the row
 }
 
-// =====================================================================  WEEK
-// Rebuilt Dec 13 for a quick glance (Xavier: "hard to read, build it for an ADHD brain"):
-// a 7-day strip with a dot per thing, one "Up next" card, then the next 7 days as short grouped lists. What's over
-// today folds into one row, quiet free days fold into one line, and the week after sits behind one row.
+// =====================================================================  HORIZON (Dec 28 2026: his pick of three looks)
+// Shared by every page: what an event or a chore is (icon and colour, from its words), the arc, and the sky behind the page.
+Object.assign(FR, {
+  'Free until {day}': 'Libre jusqu’à {day}', 'Nothing until {day}': 'Rien jusqu’à {day}', 'Nothing left today': 'Plus rien aujourd’hui', 'Nothing else today': 'Rien d’autre aujourd’hui',
+  '{n} events today': '{n} événements aujourd’hui', '{n} event today': '{n} événement aujourd’hui', '{n} days left': 'encore {n} jours', '{n} day left': 'encore {n} jour', 'last day': 'dernier jour',
+  'Back {d}': 'Retour {d}', 'until {time}': 'jusqu’à {time}', 'Next {n} days': '{n} prochains jours', '{name} to {d}': '{name} jusqu’au {d}', '+{n} more': '+{n} autres', '{n} more days': '{n} jours de plus', 'Show less': 'Afficher moins',
+  '{n} day off': '{n} jour de congé', 'Countdown': 'Compte à rebours', 'days': 'jours', '{a} to {b}': '{a} au {b}', 'left today': 'à faire', '{n} done': '{n} fait', 'All clear': 'Terminé', 'Next, at {time}': 'Prochain, à {time}',
+  'Overdue since {time}': 'En retard depuis {time}', 'Your day': 'Ta journée', 'Only chores left': 'Il reste des tâches', 'Nothing left to do': 'Plus rien à faire', 'Any time today': 'N’importe quand aujourd’hui',
+  '{n} more': '{n} de plus', 'Any time': 'Sans date', '{n} days ago': 'il y a {n} jours', 'Delete': 'Supprimer', 'Edit': 'Modifier', 'Once': 'Une fois', 'Plan a vacation': 'Prévoir des vacances', '{n} cm snow': '{n} cm de neige', 'since yesterday': 'depuis hier',
+  'Shows as one band on your calendar, not on every day.': 'S’affiche comme une bande dans ton calendrier, pas chaque jour.', 'It stays on your list until you tick it.': 'Elle reste sur ta liste jusqu’à ce que tu la coches.',
+});
+const HZ_P = {
+  wash: '<rect x="5" y="3.500" width="14" height="17" rx="3"/><circle cx="12" cy="13.200" r="4"/><path d="M8.300 6.800h.01M11 6.800h.01"/>',
+  bag: '<path d="M5.500 8h13l-1.100 11a1.700 1.700 0 0 1-1.700 1.500H8.300A1.700 1.700 0 0 1 6.600 19z"/><path d="M9 10.500V7a3 3 0 0 1 6 0v3.500"/>',
+  car: '<path d="M4 16v-3.200l1.800-4.900a2 2 0 0 1 1.900-1.400h8.600a2 2 0 0 1 1.900 1.400L20 12.800V16a1.500 1.500 0 0 1-1.500 1.500h-13A1.500 1.500 0 0 1 4 16zM5 12h14M7.500 14.800h.01M16.500 14.800h.01M6.500 17.500V19M17.500 17.500V19"/>',
+  tv: '<rect x="3.500" y="5" width="17" height="12" rx="2.500"/><path d="M9 20h6"/>',
+  run: '<circle cx="12" cy="13.500" r="7"/><path d="M12 9.800v3.700l2.400 1.600M10 3.500h4M17.500 7l1.300-1.300"/>',
+  peak: '<path d="M3 19l6.200-11.500 4 7.200 2.300-3.700L21 19z"/><path d="M7.300 11l1.900 1.600 1.700-1.700"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M5.600 5.600L7 7M17 17l1.400 1.400M3 12h2M19 12h2M5.600 18.400L7 17M17 7l1.400-1.400"/>',
+  drop: '<path d="M12 3.500c3.400 4 5.800 7 5.800 10.200a5.800 5.800 0 0 1-11.600 0c0-3.200 2.400-6.200 5.800-10.200z"/>',
+  paw: '<circle cx="6.500" cy="11" r="1.600"/><circle cx="10" cy="7" r="1.700"/><circle cx="14" cy="7" r="1.700"/><circle cx="17.500" cy="11" r="1.600"/><path d="M12 11.800c2.300 0 4.400 2.800 4.400 4.800a2.100 2.100 0 0 1-2.900 2 4.200 4.200 0 0 0-3 0 2.100 2.100 0 0 1-2.900-2c0-2 2.100-4.800 4.400-4.800z"/>',
+  coin: '<circle cx="12" cy="12" r="8.500"/><path d="M14.600 9.500c-.5-.9-1.500-1.300-2.600-1.300-1.400 0-2.500.7-2.500 1.800 0 2.600 5.200 1.300 5.200 4 0 1.200-1.200 1.900-2.700 1.900-1.200 0-2.300-.5-2.800-1.400M12 6.700v1.500M12 15.900v1.500"/>',
+  chart: '<path d="M4 19.500h16M7 15.500v-3M12 15.500V8M17 15.500V5"/>',
+  pot: '<path d="M5 10.500h14v5.500a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3zM3 10.500h18M9.500 7.500c0-1.500 1-1.500 1-3M14 7.500c0-1.500 1-1.500 1-3"/>',
+  book: '<path d="M12 6.500C10 5 7 4.800 4 5.200v13c3-.4 6-.2 8 1.300 2-1.500 5-1.700 8-1.300v-13c-3-.4-6-.2-8 1.300zM12 6.500v13"/>',
+  pen: '<path d="M4 20l1-4.500L16.300 4.200a1.800 1.800 0 0 1 2.500 0l1 1a1.800 1.800 0 0 1 0 2.500L8.500 19z"/>',
+  home: '<path d="M4 11.500L12 5l8 6.500M6.500 9.800V19h11V9.800"/>',
+  work: '<path d="M4 8h16v11H4zM9 8V5.500h6V8"/>',
+  bin: '<path d="M4.500 7.500h15M10 4.500h4M6.500 7.500l.9 10.700a2 2 0 0 0 2 1.800h5.200a2 2 0 0 0 2-1.800l.9-10.700"/>',
+  heart: '<path d="M12 19.5C7.5 16 4 13 4 9.300A4.300 4.300 0 0 1 12 7a4.300 4.300 0 0 1 8 2.300c0 3.700-3.500 6.700-8 10.200z"/>',
+  gift: '<rect x="4.500" y="10.500" width="15" height="9.500" rx="2"/><path d="M3.500 7.500h17v3h-17zM12 7.500V20M12 7.500C9 7.500 7.500 6.500 7.500 5.200 7.500 3.300 11 3 12 7.500zM12 7.500c3 0 4.500-1 4.500-2.300C16.500 3.300 13 3 12 7.500z"/>',
+  star: '<path d="M12 4l2.400 5 5.500.7-4 3.800 1 5.500-4.900-2.700L7.100 19l1-5.500-4-3.800 5.500-.7z"/>',
+  cal: '<rect x="4" y="5.500" width="16" height="14.500" rx="3"/><path d="M4 10.500h16M8.500 3.500v3.500M15.500 3.500v3.500"/>',
+  spark: '<path d="M12 4v4M12 16v4M4 12h4M16 12h4M6.800 6.800l2 2M15.200 15.200l2 2M17.200 6.800l-2 2M8.800 15.200l-2 2"/>',
+};
+const hzI = k => SV(HZ_P[k] || HZ_P.star);
+// [words (English and French), icon, colour]; the first match wins
+const HZ_K = [
+  [/laundry|lessive|lavage|buanderie|fold clothes/i, 'wash', 'var(--orange)'],
+  [/grocer|[ée]picerie|shopping|\bmall\b|magasin|\bpants\b|\bclothes\b|\bachet|\bbuy\b/i, 'bag', 'var(--orange)'],
+  [/snowboard|\bski|chalet|climb|escalade|\bhik|rando|camping|voyage|\btrip\b|flight|\bvol\b/i, 'peak', 'var(--cyan)'],
+  [/garage|santa fe|\bcar\b|voiture|pneu|\btires?\b|mechanic|m[ée]canic|\boil change/i, 'car', 'var(--accent-tx)'],
+  [/movie|\bfilm|[ée]pisode|crave|netflix|cin[ée]ma|hockey|\btv\b/i, 'tv', 'var(--indigo-tx)'],
+  [/birthday|anniversaire|\bf[êe]te|\bgift|cadeau/i, 'gift', 'var(--pink)'],
+  [/dentist|doctor|m[ée]decin|clinic|clinique|physio|pharma|\bvet\b/i, 'heart', 'var(--red)'],
+  [/meal ?prep|cook|souper|supper|dinner|d[îi]ner|lunch|brunch|restau?rant|\bresto|\bbbq\b/i, 'pot', 'var(--orange)'],
+  [/\bread\b|lecture|\bbook|study|[ée]tude|\bexam|\bccq\b/i, 'book', 'var(--indigo-tx)'],
+  [/litter|liti[èe]re|\bcat\b|\bdog\b|\bchat\b|\bchien/i, 'paw', 'var(--orange)'],
+  [/\bhair|cheveux|douche|shower/i, 'drop', 'var(--cyan)'],
+  [/savings?|[ée]pargne/i, 'chart', 'var(--green)'],
+  [/net worth|valeur nette|budget|money|argent|invoice|facture|\bbank|\bpay\b/i, 'coin', 'var(--green)'],
+  [/\bbins?\b|\bbac\b|garbage|trash|poubelle|recycl/i, 'bin', 'var(--green)'],
+  [/clean|m[ée]nage|vacuum|dust|\bwash/i, 'spark', 'var(--cyan)'],
+  [/\bsign\b|\bform\b|waiver|email|\bcall\b|appel/i, 'pen', 'var(--accent-tx)'],
+  [/\bwork\b|travail|chantier/i, 'work', 'var(--accent-tx)'],
+];
+const hzWords = s => { const x = HZ_K.find(k => k[0].test(s || '')); return x ? {i: x[1], c: x[2]} : null; };
+function hzKind(e) {   // an event: bins and runs by their calendar, a vacation by its name, then by its words, else its calendar's colour
+  const c = String(e.calendar || ''), t = String(e.title || '');
+  if (FOCUS.binCalendar.test(c)) return {i: 'bin', c: 'var(--green)'};
+  if (FOCUS.run.calendar.test(c) || (RUN_EV.test(t) && !NOT_RUN.test(t))) return {i: 'run', c: 'var(--pink)'};
+  if (e.all_day && VAC_RE.test(t)) return {i: 'sun', c: 'var(--mint)'};
+  return hzWords(t) || {i: isSpan(e) ? 'peak' : 'cal', c: isSpan(e) ? 'var(--cyan)' : rgb(fcol(c))};
+}
+// the arc, on a 350 x 92 grid: t (0 to 1) is where the white knob stands, dots are [t, colour, over]
+const hzBz = t => { const a = [6, 88], b = [175, -58], c = [344, 88], u = 1 - t; return [0, 1].map(i => +(u * u * a[i] + 2 * u * t * b[i] + t * t * c[i]).toFixed(1)); };
+function hzArc(t, dots, col, a, b, mid) {
+  t = Math.min(1, Math.max(0, t));
+  const p = hzBz(t), q = [(6 + 169 * t).toFixed(1), (88 - 146 * t).toFixed(1)];
+  return `<div class="hz-arc"><svg class="p" viewBox="0 0 350 92" aria-hidden="true"><path d="M6 88Q175 -58 344 88" fill="none" style="stroke:var(--arc)" stroke-width="3" stroke-linecap="round"/>`
+    + `<path d="M6 88Q${q[0]} ${q[1]} ${p[0]} ${p[1]}" fill="none" style="stroke:${col}" stroke-width="3.5" stroke-linecap="round"/>`
+    + dots.map(d => { const x = hzBz(Math.min(1, Math.max(0, d[0]))); return `<circle cx="${x[0]}" cy="${x[1]}" r="6" style="fill:${d[1]};stroke:var(--arc-rim)" stroke-width="3"${d[2] ? ' opacity=".55"' : ''}/>`; }).join('')
+    + `<circle class="kh" cx="${p[0]}" cy="${p[1]}" r="17"/><circle class="kn" cx="${p[0]}" cy="${p[1]}" r="8.5"/></svg>${mid}<div class="hz-ends"><span>${a}</span><span>${b}</span></div></div>`;
+}
+const HZ_DAY = [5, 22];   // the day on the arc, in hours
+const hzT = d => (d.getHours() + d.getMinutes() / 60 - HZ_DAY[0]) / (HZ_DAY[1] - HZ_DAY[0]);
+const hzDayArc = (now, dots, col, mid) => hzArc(hzT(now), dots, col, HZ_DAY[0] + ':00', HZ_DAY[1] + ':00', mid);
+// the sky: teal on a vacation, icy blue on a trip, blue on any other day; Reminders says if something is left; the Brief is purple
+const hzEvents = () => { const c = S.today && S.today.calendar; return c && !c.error && Array.isArray(c.events) ? c.events.filter(e => !evGone(e)) : []; };
+const hzSpan = ds => hzEvents().filter(isSpan).find(e => iso(evStart(e)) <= ds && ds < iso(evEnd(e)));
+function hzSky() {
+  const el = $('#sky'); if (!el) return;
+  const t = S.tab; let k = 'work';
+  if (t === 'today' || t === 'week') { const v = hzSpan(iso(new Date())); if (v) k = hzKind(v).i === 'sun' ? 'off' : 'trip'; }
+  else if (t === 'rem') k = remOk(S.rem) && remLeft(remModel()) ? 'busy' : 'clear';
+  else if (t === 'brief') k = 'brief'; else if (t === 'news') k = 'news';
+  if (el.dataset.k === k) return; el.dataset.k = k;
+  for (const i of el.children) { const on = i.classList.contains('sk-' + k); i.classList.toggle('on', on); document.body.classList.toggle(i.classList[0], on); }
+}
+
+// =====================================================================  UPCOMING (Calendar's list)
+// Dec 28 2026 (Horizon): today's arc on top, then one row a day like a forecast, then countdowns. A tap on a day opens it.
 const weekRange = () => { const a = new Date(), z = addDays(a, 13), same = z.getMonth() === a.getMonth();
   return LANG === 'fr' ? `${same ? a.getDate() : mdDay(a)} – ${mdDay(z)}` : `${MON[a.getMonth()]} ${a.getDate()} – ${same ? '' : MON[z.getMonth()] + ' '}${z.getDate()}`; };   // Dec 10 – 23 / 10 – 23 déc.
-const wkSpan = (a, z) => a.getMonth() !== z.getMonth() ? `${mdDay(a)} – ${mdDay(z)}` : LANG === 'fr' ? `${a.getDate()} – ${mdDay(z)}` : `${mdDay(a)} – ${z.getDate()}`;   // Dec 20 – 26 / 20 – 26 déc.
-S.wkPast = false;   // today's finished events are shown (tap "N earlier today")
-S.wkMore = false;   // the week after is open
-let wkKnown = true;   // the calendar answered (else no day says Free and nothing folds)
-const WK_RAIN = 10;   // mm of rain before a day says so in Week (snow: 2 cm; gusts: FOCUS.weather.gust)
+S.wkMore = false;   // all 14 days are shown, not only ten
+let wkKnown = true;   // the calendar answered (else no day says Free)
 const evEnd = e => e.all_day ? fromIso((e.end || e.start).slice(0, 10) > e.start.slice(0, 10) ? (e.end || e.start).slice(0, 10) : iso(addDays(fromIso(e.start.slice(0, 10)), 1))) : new Date(e.end || e.start);
 const evStart = e => e.all_day ? fromIso(e.start.slice(0, 10)) : new Date(e.start);
 const evLen = e => { const m = Math.round((evEnd(e) - evStart(e)) / 6e4); if (e.all_day || !(m > 0)) return '';
   return m < 60 ? L('{m} min', {m}) : m % 60 ? L('{h} h {m}', {h: Math.floor(m / 60), m: pad(m % 60)}) : L('{h} h', {h: m / 60}); };
-const wkDayName = (d, i) => i === 0 ? L('Today') : i === 1 ? L('Tomorrow') : dayName(d);
-// Long all-day events (3 days or more, like a vacation) never fill every day: a band on the strip, one card on top,
-// a small tag on their first day. S.today's events are cut into wkSpans (these) and the rest in renderWk.
-let wkSpans = [];
+// Long all-day events (3 days or more, like a vacation) never fill every day: they tint the days' tracks and are named once.
 const spanLen = e => Math.round((evEnd(e) - evStart(e)) / 864e5);
 const isSpan = e => e.all_day && spanLen(e) >= 3;
 const VAC_RE = /vacan|vacation|cong[ée]|holiday|time off|day off|days off/i;
-const spanOn = ds => wkSpans.find(e => iso(evStart(e)) <= ds && ds < iso(evEnd(e)));   // the long event over that day
-const spanTag = e => VAC_RE.test(e.title) ? L('Vacation') : String(e.title).length > 24 ? String(e.title).slice(0, 23) + '…' : e.title;
-function wkSpanCard(now) {
-  const t0 = fromIso(iso(now)), soon = addDays(t0, 7);
-  const e = wkSpans.filter(e => evEnd(e) > t0 && evStart(e) <= soon).sort((a, b) => evStart(a) - evStart(b))[0];
-  if (!e) return '';
-  const s = evStart(e), en = evEnd(e), n = spanLen(e), vac = VAC_RE.test(e.title), on = s <= t0;
-  const back = vac ? L('back {d}', {d: dayLabel(en)}) : L('until {d}', {d: dayLabel(addDays(en, -1))});
-  const k = Math.round((t0 - s) / 864e5) + 1;
-  const lead = on ? L('Day {k} of {n}', {k, n}) : dayDiff(s, now) === 1 ? L('Starts tomorrow') : L('Starts {day}', {day: LANG === 'fr' ? DAY[s.getDay()] : dayName(s)});
-  const rest = on ? [back] : [vac ? L('{n} days off', {n}) : L('{n} days', {n}), back];
-  return `<button class="card vac" data-wkspan="${esc(e.uid || '')}" data-start="${esc(e.start)}"><span class="ic">${IC.sun}</span>` +
-    `<span class="main"><span class="t">${esc(e.title)}</span><span class="m num"><b>${esc(lead)}</b> · ${esc(rest.join(' · '))}</span>` +
-    (on ? `<span class="prog"><i style="width:${Math.min(100, Math.round(k / n * 100))}%"></i></span>` : '') + '</span></button>';
-}
-// the band behind the strip's days that a long event covers; open at an edge when it runs past the strip
-function wkBands(days) {
-  const a0 = days[0].d, z1 = addDays(days[days.length - 1].d, 1);
-  return wkSpans.filter(e => evStart(e) < z1 && evEnd(e) > a0).map(e => {
-    const a = Math.max(0, days.findIndex(x => iso(x.d) >= iso(evStart(e)))), zi = days.findIndex(x => x.d >= evEnd(e)), z = zi < 0 ? days.length - 1 : zi - 1;
-    return z < a ? '' : `<i class="wband${evStart(e) < a0 ? ' ol' : ''}${evEnd(e) > z1 ? ' or' : ''}" style="grid-column:${a + 1} / ${z + 2}" aria-hidden="true"></i>`;
-  }).join('');
-}
+const spanTag = e => VAC_RE.test(e.title) ? L('Vacation') : e.title;
+const spanDay = (e, ds) => Math.round((fromIso(ds) - evStart(e)) / 864e5) + 1;   // day k of the long event
+const dayShort = d => cap1(DOW[d.getDay()].replace('.', ''));   // Mon / Lun
 function wkSpanEdit() {
   const d0 = iso(new Date()), d1 = iso(addDays(new Date(), 6));
-  const b = openSheet(L('New vacation'), `<div class="group"><div class="field"><input id="vT" type="text" placeholder="${L('Vacation')}" maxlength="200" autocomplete="off" style="text-align:left"></div></div>
+  const b = openSheet(L('New vacation'), `<div class="group rf-top"><input id="vT" class="rf-title" type="text" placeholder="${L('Vacation')}" maxlength="200" autocomplete="off"></div>
     <div class="group"><div class="field"><label for="vA">${L('First day')}</label><input type="date" id="vA" value="${d0}"></div>
       <div class="field"><label for="vZ">${L('Last day')}</label><input type="date" id="vZ" value="${d1}"></div></div>
-    <p class="foot" id="vInfo"></p><p class="foot">${L('Shows as one band on the Week strip, not on every day.')}</p>`,
+    <p class="foot" id="vInfo"></p><p class="foot">${L('Shows as one band on your calendar, not on every day.')}</p>`,
     {left: 'Cancel', right: 'Save', onRight: async () => {
       const title = $('#vT').value.trim() || L('Vacation'), start = $('#vA').value, end = $('#vZ').value;
       if (!start || !end || end < start) return toast(L('The last day is before the first day'));
       $('#shR').disabled = true;
-      try { await api('events/span', {method: 'POST', json: {title, start, end}}); hap('success'); closeSheet(); toast(L('Added to your calendar')); loadToday(true); }
+      try { await api('events/span', {method: 'POST', json: {title, start, end}}); hap('success'); closeSheet(); toast(L('Added to your calendar')); cvChanged(); }
       catch (e) { evFail(e); } finally { $('#shR').disabled = false; }
     }});
   const info = () => { const a = $('#vA').value, z = $('#vZ').value; if (!a || !z || z < a) { $('#vInfo').textContent = a && z ? L('The last day is before the first day') : ''; return; }
     const n = Math.round((fromIso(z) - fromIso(a)) / 864e5) + 1, back = addDays(fromIso(z), 1);
-    $('#vInfo').textContent = `${L('{n} days off', {n})} · ${L('back {d}', {d: dayLabel(back)})}`; };
+    $('#vInfo').textContent = `${L(n > 1 ? '{n} days off' : '{n} day off', {n})} · ${L('back {d}', {d: dayLabel(back)})}`; };
   $('#vA').onchange = () => { if ($('#vZ').value < $('#vA').value) $('#vZ').value = $('#vA').value; info(); };
   $('#vZ').onchange = info; info();
 }
-function wkSpanSheet(e) {
-  const s = evStart(e), last = addDays(evEnd(e), -1), n = spanLen(e);
-  openSheet(e.title, `<div class="group"><div class="field"><span class="lb">${L('First day')}</span><span class="num">${esc(dayLabel(s))}</span></div>
-    <div class="field"><span class="lb">${L('Last day')}</span><span class="num">${esc(dayLabel(last))}</span></div>
-    <div class="field"><span class="lb">${esc(L('{n} days', {n}))}</span><span>${esc(e.calendar || '')}</span></div></div>
-    <div class="btns"><button class="btn bad" id="vDel">${L('Remove from calendar')}</button></div>`);
-  $('#vDel').onclick = async () => {
-    $('#vDel').disabled = true;
-    try {
-      const d = await api('events/done', {method: 'POST', json: {uid: e.uid, start: e.start}});
-      const c = S.today && S.today.calendar;
-      if (c && Array.isArray(c.events)) c.events = c.events.filter(x => !(x.uid === e.uid && x.start === e.start));
-      setDone(d.history); closeSheet(); renderToday(); renderWk();
-      toastAct(L('Removed from your calendar'), L('Undo'), () => restoreEvent(d.done.id));
-    } catch (err) { evFail(err); const x = $('#vDel'); if (x) x.disabled = false; }
-  };
-}
+// a forecast day worth a line of its own in Upcoming: a real snowfall, rain or wind (FOCUS.weather)
 function wkWarn(wd) {
   if (!wd) return '';
-  const amt = wd.snow >= 2 ? L('{n} cm snow', {n: Math.round(wd.snow)}) : wd.rain >= WK_RAIN ? L('{n} mm rain', {n: Math.round(wd.rain)}) : '';
-  const g = wd.gust >= FOCUS.weather.gust ? L('gusts {n}', {n: Math.round(wd.gust)}) : '';
+  const W = FOCUS.weather, amt = wd.snow >= W.snow ? L('{n} cm snow', {n: Math.round(wd.snow)}) : wd.rain >= W.rain ? L('{n} mm rain', {n: Math.round(wd.rain)}) : '';
+  const g = wd.gust >= W.gust ? L('gusts {n}', {n: Math.round(wd.gust)}) : '';
   return [amt, g].filter(Boolean).join(', ');
 }
-const wkWx = wd => wd ? `<div class="w wkw num" aria-label="${esc(wx(wd.code)[0] + ', ' + deg(wd.hi) + ' / ' + deg(wd.lo))}">${IC[wx(wd.code)[1]]}<span class="hi">${deg(wd.hi)}</span></div>` : '';
-// one event row: time column (or "Now"), the calendar's colour bar, the title, then where it is or how long it lasts
-function wkEvRow(e, now) {
-  const s = evStart(e), en = evEnd(e), on = !e.all_day && s <= now && now < en;
-  const tm = e.all_day ? `<div class="tm ad">${L('All day')}</div>`
-    : on ? `<div class="tm on">${L('Now')}<small>${hhmm(en)}</small></div>` : `<div class="tm">${hhmm(s)}<small>${hhmm(en)}</small></div>`;
-  const m = e.location || evLen(e);
-  return `<div class="ev${on ? ' on' : ''}"${e.uid ? ` data-cvev="${esc(cvKey(e))}"` : ''}>${tm}<i class="bar" style="background:${rgb(fcol(e.calendar))}"></i>
-    <div class="main"><div class="t">${esc(e.title)}</div>${m ? `<div class="m">${esc(m)}</div>` : ''}</div></div>`;
+// a day's track from 7:00 to 22:00, one coloured piece per event; an all-day event fills it, a long one tints it
+const HZ_TRK = [7, 22];
+function hzPieces(es, ds) {
+  const [a, z] = HZ_TRK, at = d => iso(d) < ds ? 0 : iso(d) > ds ? 100 : Math.min(100, Math.max(0, (d.getHours() + d.getMinutes() / 60 - a) / (z - a) * 100));
+  return es.map(e => { const c = hzKind(e).c; if (e.all_day) return `<i style="left:0;width:100%;background:${c}"></i>`;
+    const l = Math.min(94, at(evStart(e))); return `<i style="left:${l.toFixed(1)}%;width:${Math.max(3, at(evEnd(e)) - l).toFixed(1)}%;background:${c}"></i>`; }).join('');
 }
-// a day's rows: all-day first, then timed events and timed reminders in time order, then reminders with no time.
-// On today, what's already over folds into one row at the top.
-function wkRows(es, rs, now, isToday) {
-  const timed = x => hasTime(new Date(x.due));
-  let items = es.map(e => ({at: e.all_day ? -Infinity : +evStart(e), past: isToday && !e.all_day && evEnd(e) <= now, h: wkEvRow(e, now)}))
-    .concat(rs.filter(timed).map(x => ({at: +new Date(x.due), past: false, h: remRow(x, now, true)})))
-    .sort((a, b) => a.at - b.at);
-  const past = items.filter(x => x.past).length;
-  let h = '';
-  if (past) {
-    h += `<button class="wpast" data-wkpast aria-expanded="${S.wkPast}"><span>${S.wkPast ? L('Hide earlier') : L('{n} earlier today', {n: past})}</span>${IC.chev || ''}</button>`;
-    if (!S.wkPast) items = items.filter(x => !x.past);
+// the hero over the views: today in Upcoming (with the arc), the picked day in Month and Day
+function hzCalTop() {
+  const now = new Date(), td = iso(now), list = S.cv === 'list', ds = list ? td : S.cvSel, d = fromIso(ds);
+  const hero = (...ls) => `<div class="hz-hero"><div class="hz-big num">${d.getDate()}</div><div class="hz-side"><b>${esc(dayName(d))}</b>${ls.filter(Boolean).map(x => `<span>${x}</span>`).join('')}</div></div>`;
+  if (!list) {
+    const {events, ok} = cvEvents(ds), n = events.filter(e => !isSpan(e) && evOn(e, ds)).length, dd = dayDiff(d, now);
+    const rel = dd === 0 ? L('Today') : dd === 1 ? L('Tomorrow') : dd === -1 ? L('Yesterday') : cap1(dd > 0 ? L('in {n} days', {n: dd}) : L('{n} days ago', {n: -dd}));
+    return hero(n ? L(n > 1 ? '{n} events' : '{n} event', {n}) : ok ? L('Free') : '', rel);
   }
-  return h + items.map(x => x.past ? x.h.replace('class="ev', 'class="ev past') : x.h).join('') + rs.filter(x => !timed(x)).map(x => remRow(x, now, true)).join('');
+  const c = S.today ? S.today.calendar || {} : {};
+  if (!S.today || c.error) return hero(S.today ? '' : ilB('6em')) + hzDayArc(now, [], 'var(--arc-day)', '');
+  const evs = hzEvents(), plain = evs.filter(e => !isSpan(e)), v = hzSpan(td), mine = plain.filter(e => evOn(e, td));
+  const left = mine.filter(e => e.all_day || evEnd(e) > now), off = v && VAC_RE.test(v.title);
+  let line;
+  if (left.length) line = L(left.length > 1 ? '{n} events today' : '{n} event today', {n: left.length});
+  else if (mine.length) line = L('Nothing left today');
+  else if (v && !off) line = L('Nothing else today');
+  else { let k = 1; while (k < 14 && !plain.some(e => evOn(e, iso(addDays(fromIso(td), k))))) k++;
+    const x = addDays(fromIso(td), k), day = k === 1 ? (LANG === 'fr' ? 'demain' : 'tomorrow') : k < 7 ? DAY[x.getDay()] : dayLabel(x);
+    line = k > 13 ? L('Nothing planned') : L(off || d.getDay() % 6 === 0 ? 'Free until {day}' : 'Nothing until {day}', {day}); }
+  if (v) {   // a long event: the arc is all of it, today is the knob
+    const n = spanLen(v), k = spanDay(v, td), l = n - k, K = hzKind(v), en = evEnd(v);
+    return hero(line) + hzArc((k - .5) / n, [], K.c, mdDay(evStart(v)), VAC_RE.test(v.title) ? L('Back {d}', {d: mdDay(en)}) : mdDay(addDays(en, -1)),
+      `<button class="hz-in" data-cvev="${esc(cvKey(v))}" style="--kc:${K.c}"><span class="n">${hzI(K.i)}${esc(spanTag(v))}</span><small>${esc(L('Day {k} of {n}', {k, n}))}, ${l ? L(l > 1 ? '{n} days left' : '{n} day left', {n: l}) : L('last day')}</small></button>`);
+  }
+  const timed = mine.filter(e => !e.all_day).sort((a, b) => evStart(a) - evStart(b)), on = timed.filter(e => evStart(e) <= now && now < evEnd(e)).pop();
+  const nx = on || timed.find(e => evStart(e) > now) || mine.find(e => e.all_day);
+  const mid = nx ? `<button class="hz-in" data-cvev="${esc(cvKey(nx))}"><span class="n">${hzI(hzKind(nx).i)}${esc(nx.title)}</span><small>${nx.all_day ? L('All day') : on ? L('until {time}', {time: hhmm(evEnd(nx))}) : `${hhmm(evStart(nx))}, ${inTime((evStart(nx) - now) / 6e4)}`}</small></button>`
+    : `<div class="hz-in"><span class="n">${mine.length ? L('Nothing left today') : L('Your day')}</span>${mine.length ? '' : `<small>${L('No events')}</small>`}</div>`;
+  return hero(line) + hzDayArc(now, timed.map(e => [hzT(evStart(e) < fromIso(td) ? fromIso(td) : evStart(e)), hzKind(e).c, evEnd(e) <= now]), 'var(--arc-day)', mid);
 }
-// the next thing on the calendar: what's on now, else the first thing still ahead (all-day events count from their day)
-function wkNext(evs, now) {
-  const live = evs.filter(e => evEnd(e) > now && !evGone(e));
-  const on = live.filter(e => !e.all_day && evStart(e) <= now).sort((a, b) => evStart(a) - evStart(b))[0];
-  if (on) return on;
-  const at = e => e.all_day && iso(evStart(e)) === iso(now) ? +now : +evStart(e);   // today's all-day event counts as now
-  return live.filter(e => e.all_day ? iso(evStart(e)) >= iso(now) : evStart(e) > now).sort((a, b) => at(a) - at(b))[0] || null;
+// what's ahead past the two weeks Today carries: the next 60 days, for the countdowns
+function cvAhead() {
+  const a = iso(new Date()), z = iso(addDays(new Date(), 60)), hit = CAL.r.get(a + '|' + z);
+  if (!hit || Date.now() - hit.at > 900000) cvFetch(a, z, false);
+  return hit && hit.events ? hit.events.filter(e => !evGone(e)) : hzEvents();
 }
-function wkNextCard(e, now) {
-  if (!e) return '';
-  const s = evStart(e), en = evEnd(e), on = !e.all_day && s <= now, dd = dayDiff(s, now);
-  const day = dd <= 0 ? L('Today') : dd === 1 ? L('Tomorrow') : dayName(s);
-  const when = e.all_day ? `${day} · ${L('All day')}` : `${day} · ${hhmm(s)}–${hhmm(en)}`;
-  const m = on ? Math.round((en - now) / 6e4) : Math.round((s - now) / 6e4);
-  const pill = on ? L('Happening now') : e.all_day || dd > 0 ? (dd <= 0 ? L('Today') : dd === 1 ? L('Tomorrow') : L('in {n} days', {n: dd})) : inTime(m);
-  const soon = on || (!e.all_day && dd <= 0 && m <= 90);
-  return `<div class="sec-h wk-h"><h2>${L('Up next')}</h2></div>
-    <button class="card nxt" data-wkgo="${iso(s < fromIso(iso(now)) ? now : s)}"><i class="bar" style="background:${rgb(fcol(e.calendar))}"></i>
-    <span class="main"><span class="t">${esc(e.title)}</span><span class="m num">${esc(when)} · <span class="rel${soon ? ' soon' : ''}">${esc(pill)}</span></span>${e.location ? `<span class="m loc">${esc(e.location)}</span>` : ''}</span></button>`;
-}
-// the strip: the next 7 days, today in blue, one dot per thing that day (calendar colours, grey for reminders), 3 at most
-function wkStrip(days) {
-  return `<div class="card wstrip" role="list">${wkBands(days)}${days.map((x, i) => {
-    const dots = x.es.map(e => rgb(fcol(e.calendar))).slice(0, 3);
-    const n = x.es.length + x.rs.length;
-    return `<button class="wsd${i === 0 ? ' today' : ''}" style="grid-column:${i + 1}" role="listitem" data-wkgo="${x.ds}" aria-label="${esc([cap1(longDate(x.d)), n ? L(n > 1 ? '{n} things' : '{n} thing', {n}) : wkKnown ? L('Free') : ''].filter(Boolean).join(' · '))}">
-      <span class="wl">${esc(DOW[x.d.getDay()].replace('.', ''))}</span><span class="wsn num">${x.d.getDate()}</span>
-      <span class="wdots">${dots.map(c => `<i style="background:${c}"></i>`).join('')}</span></button>`; }).join('')}</div>`;
-}
-// one day block. A quiet free day (no events, reminders, chores or weather warning) can fold into its neighbours.
-function wkDay(x, now, w) {
-  const {d, ds, i, es, rs} = x, wd = w && w.days.find(y => y.date === ds);
-  const done = i === 0 && es.length && es.every(e => !e.all_day && evEnd(e) <= now) && !S.wkPast;
-  const none = !es.length && !rs.length, sub = mdDay(d);
-  const tag = none && wkKnown ? `<small>${L('Free')}</small>` : done ? `<small><button class="wdone" data-wkpast>${L('Nothing left')}</button></small>` : '';
-  const sp = spanOn(ds), vt = sp ? `<span class="vtag"><i></i>${esc(spanTag(sp))}</span>` : '';
-  const head = `<div class="wd-h"><div class="l"><b>${wkDayName(d, i)}</b><span>${sub}</span>${tag}${vt}</div>${wkWx(wd)}</div>`;
-  return `<div class="wd${none || done ? ' none' : ''}" data-ds="${ds}">${head}` +
-    (none || done ? '' : `<div class="card glist">${wkRows(es, rs, now, i === 0)}</div>`) + '</div>';
-}
-const wkQuiet = x => wkKnown && !x.es.length && !x.rs.length;
-function wkDays(list, now, w) {
-  let h = '', run = [];
-  const flush = () => {
-    if (run.length === 1) h += wkDay(run[0], now, w);
-    else if (run.length) { const a = run[0], z = run[run.length - 1];
-      const sp = run.every(r => spanOn(r.ds) === spanOn(a.ds)) && spanOn(a.ds), vt = sp ? `<span class="vtag"><i></i>${esc(spanTag(sp))}</span>` : '';
-      h += `<div class="wd none wfree" data-ds="${run.map(r => r.ds).join(' ')}"><div class="wd-h"><div class="l"><b>${esc(wkDayName(a.d, a.i))} – ${esc(wkDayName(z.d, z.i))}</b><small>${L('Free')}</small>${vt}</div></div></div>`; }
-    run = [];
-  };
-  for (const x of list) { if (x.i > 0 && wkQuiet(x, w)) run.push(x); else { flush(); h += wkDay(x, now, w); } }
-  flush();
-  return h;
+function hzCountdowns(now) {   // a trip or a long event that starts in 2 to 60 days, two at most
+  const seen = new Set();
+  const xs = cvAhead().filter(e => !e.repeats && dayDiff(evStart(e), now) >= 2 && (isSpan(e) || hzKind(e).i === 'peak') && !seen.has(e.title) && seen.add(e.title)).sort((a, b) => evStart(a) - evStart(b)).slice(0, 2);
+  return xs.length ? `<div class="hz-two">${xs.map(e => { const K = hzKind(e), s = evStart(e), last = addDays(evEnd(e), e.all_day ? -1 : 0);
+    return `<button class="hz-cd" data-cvev="${esc(cvKey(e))}" style="--kc:${K.c}"><span class="k">${hzI(K.i)}${L('Countdown')}</span><span class="b">${dayDiff(s, now)}<small>${L('days')}</small></span><span class="t">${esc(e.title)}</span><span class="m">${esc(e.all_day && iso(last) !== iso(s) ? L('{a} to {b}', {a: mdDay(s), b: mdDay(last)}) : dayLabel(s))}</span></button>`; }).join('')}</div>` : '';
 }
 function wkUpcoming() {
   if (S.tab !== 'week') return;
   const box = $('#wkBody'), t = S.today;
-  if (!t) {   // first load: the next three day headers are real (they come from the clock), their rows are bars
-    const d0 = fromIso(iso(new Date()));
-    box.innerHTML = ilSkel.week([4, 3, 2].map((rows, i) => { const d = addDays(d0, i); return {name: i === 0 ? L('Today') : i === 1 ? L('Tomorrow') : dayName(d), date: i < 2 ? dayLabel(d) : mdDay(d), rows}; }));
-    return;
-  }
+  if (!t) { if (!box.querySelector('.il-skel')) box.innerHTML = ilSkel.week(); return; }   // first load: the real days, with bars for what's not known yet
   const now = new Date(), c = t.calendar || {}, w = t.weather && !t.weather.error && t.weather.days ? t.weather : null;
   wkKnown = !c.error;
-  const all = (c.error ? [] : (c.events || [])).filter(e => !evGone(e));
-  wkSpans = all.filter(isSpan); const evs = all.filter(e => !isSpan(e));
-  const days = [];
-  for (let i = 0; i < 14; i++) {   // two weeks
-    const d = addDays(fromIso(iso(now)), i), ds = iso(d);
-    days.push({d, ds, i,
-      es: evs.filter(e => evOn(e, ds)).sort((a, b) => (b.all_day ? 1 : 0) - (a.all_day ? 1 : 0) || String(a.start).localeCompare(String(b.start))),
-      rs: []});   // reminders and chores live on Today and Reminders; Week is the calendar only
+  const all = hzEvents(), evs = all.filter(e => !isSpan(e)), t0 = fromIso(iso(now)), N = S.wkMore ? 14 : 10;
+  let rows = '';
+  for (let i = 0; i < N; i++) {   // one row a day; two weeks behind "more"
+    const d = addDays(t0, i), ds = iso(d), es = evs.filter(e => evOn(e, ds)).sort(cvSort), v = hzSpan(ds), wd = w && w.days.find(y => y.date === ds), warn = wkWarn(wd);
+    const name = v && (!i || iso(evStart(v)) === ds) ? `<span class="sp" style="--kc:${hzKind(v).c}">${esc(L('{name} to {d}', {name: spanTag(v), d: mdDay(addDays(evEnd(v), -1))}))}</span>` : '';
+    const lines = es.slice(0, 4).map(e => `<span class="e${!i && !e.all_day && evEnd(e) <= now ? ' past' : ''}"><b>${esc(e.title)}</b>${e.all_day ? '' : `<em>${iso(evStart(e)) === ds ? hhmm(evStart(e)) : ''}</em>`}</span>`).join('') + (es.length > 4 ? `<span class="e"><em>${L('+{n} more', {n: es.length - 4})}</em></span>` : '');
+    rows += `<button class="hz-fr" data-hzday="${ds}" aria-label="${esc([cap1(longDate(d)), v ? spanTag(v) : '', ...es.map(e => e.title + (e.all_day ? '' : ' ' + hhmm(evStart(e))))].filter(Boolean).join(', '))}"><span class="d">${i ? dayShort(d) : LANG === 'fr' ? 'Auj.' : 'Today'}<small>${mdDay(d)}</small></span>`
+      + `<span>${name}${lines}${warn ? `<span class="hz-wn">${esc(warn)}</span>` : ''}<span class="hz-trk">${v ? `<i class="v" style="background:${hzKind(v).c}"></i>` : ''}${hzPieces(es, ds)}</span></span>`
+      + `<span class="w">${wd ? IC[wx(wd.code)[1]] + deg(wd.hi) : ''}</span></button>`;
   }
-  let h = wkStrip(days.slice(0, 7));
-  if (!c.error) h += wkSpanCard(now) + wkNextCard(wkNext(evs, now), now);
-  h += `<div class="sec-h wk-h"><h2>${L('Next 7 days')}</h2></div>` + wkDays(days.slice(0, 7), now, w);
-  const later = days.slice(7), seen = new Set(), n = later.reduce((a, x) => a + x.es.filter(e => { const k = e.uid || e.title + '|' + e.start; return !seen.has(k) && seen.add(k); }).length, 0);
-  const a = later[0].d, z = later[6].d;
-  h += `<button class="card wmore${S.wkMore ? ' open' : ''}" data-wkmore aria-expanded="${S.wkMore}"><span class="main"><span class="t">${L('The week after')}</span>` +
-    `<span class="m num">${esc([wkSpan(a, z), n ? L(n > 1 ? '{n} events' : '{n} event', {n}) : wkKnown ? L('Nothing planned') : ''].filter(Boolean).join(' · '))}</span></span>${IC.chev || '›'}</button>`;
-  if (S.wkMore) h += `<div class="wk-later">${wkDays(later, now, w)}</div>`;
-  if (!c.error) h += `<button class="wadd" data-wkadd>${IC.plus}<span>${L('Add a vacation')}</span></button>`;
+  let h = `<div class="hz-gl"><div class="hz-gh"><span>${L('Next {n} days', {n: N})}</span><small class="num">7:00 – 22:00</small></div>${rows}`
+    + `<button class="hz-more" data-wkmore aria-expanded="${S.wkMore}">${S.wkMore ? L('Show less') : L('{n} more days', {n: 4})}${IC.chev}</button></div>`;
+  if (!c.error) h += hzCountdowns(now) + `<button class="hz-cap" data-wkadd>${hzI('sun')}<span>${L('Plan a vacation')}</span></button>`;
   const off = [c.error && L('Calendar'), t.weather && t.weather.error && L('the weather')].filter(Boolean);
   if (off.length) h = errLine(L('Can’t load {what}.', {what: andList(off)}), 'today', ' foot') + h;
   ilReveal(box, h);
 }
 function wkTap(e) {
-  if (S.cv !== 'list') return cvTap(e);
   const row = e.target.closest('[data-cvev]'); if (row) { const x = cvFind(row.dataset.cvev); if (x) cvEvSheet(x); return; }
-  const go = e.target.closest('[data-wkgo]'), past = e.target.closest('[data-wkpast]'), more = e.target.closest('[data-wkmore]');
+  if (S.cv !== 'list') return cvTap(e);
   if (e.target.closest('[data-wkadd]')) return wkSpanEdit();
-  const sp = e.target.closest('[data-wkspan]');
-  if (sp) { const x = wkSpans.find(y => (y.uid || '') === sp.dataset.wkspan && y.start === sp.dataset.start); if (x) wkSpanSheet(x); return; }
-  if (past) { S.wkPast = !S.wkPast; tickRender(); return; }
-  if (more) { S.wkMore = !S.wkMore; tickRender(); return; }
-  if (go) { const el = $(`#wkBody [data-ds~="${go.dataset.wkgo}"]`); if (el) el.scrollIntoView({behavior: RM.matches ? 'auto' : 'smooth', block: 'start'}); }
+  if (e.target.closest('[data-wkmore]')) { S.wkMore = !S.wkMore; hap('selection'); tickRender(); return; }
+  const day = e.target.closest('[data-hzday]'); if (day) { S.cvSel = day.dataset.hzday; cvView('day'); }
 }
 
 // =====================================================================  CALENDAR
 // Dec 13 (Xavier: "make the week tab a calendar tab … add events on the hub side and it also adds it to the iPhone's
 // calendar"). The Week tab is now Calendar, with three views on a segmented control (remembered): Month (grid + the
-// picked day's events), Day (week strip + hour timeline) and Upcoming (the Week list as it was). Every add, change and
+// picked day's events), Day (week strip + hour timeline) and Upcoming (a row a day). Every add, change and
 // delete goes to iCloud through calendar-mcp (/api/hub/cal*), so it is on the iPhone's Calendar too. A repeating event
 // asks: this event only, or all events. Deletes come with Undo (the server keeps the event 7 days).
 Object.assign(FR, {
@@ -4317,7 +4667,7 @@ Object.assign(FR, {
 S.cv = ['month', 'day', 'list'].includes(LS.get('calView', 'month')) ? LS.get('calView', 'month') : 'month';
 S.cvSel = iso(new Date());   // the picked day (Month and Day)
 const CAL = {r: new Map(), cals: LS.get('c:cals', []), busy: new Set()};
-const CV_HOUR = 52;   // px per hour in the Day view
+const CV_HOUR = 60;   // px per hour in the Day view
 const cvKey = e => (e.uid || e.title) + '|' + e.start;
 // the weeks the month grid shows (Sunday first, as in Canada): 6 weeks are fetched, the rows the month needs are drawn
 const cvGrid = ds => { const d = fromIso(ds), f = new Date(d.getFullYear(), d.getMonth(), 1); return addDays(f, -f.getDay()); };
@@ -4337,7 +4687,7 @@ async function cvFetch(a, z, fresh) {
     CAL.r.delete(k); CAL.r.set(k, {at: Date.now(), events: Array.isArray(d.events) ? d.events : []});
     if (Array.isArray(d.calendars) && d.calendars.length) { CAL.cals = d.calendars; LS.set('c:cals', d.calendars); }
   } catch (e) { const o = CAL.r.get(k); CAL.r.set(k, {at: Date.now() - 285000, events: o && o.events, err: e.message}); }   // tried again in 15 s
-  finally { CAL.busy.delete(k); while (CAL.r.size > 6) CAL.r.delete(CAL.r.keys().next().value); if (S.tab === 'week' && S.cv !== 'list') renderWk(); }
+  finally { CAL.busy.delete(k); while (CAL.r.size > 6) CAL.r.delete(CAL.r.keys().next().value); if (S.tab === 'week') renderWk(); }
 }
 // after a write: everything is read again (the server dropped its own copies), Today and Upcoming too
 function cvChanged() { CAL.r.clear(); const [a, z] = cvRange(S.cvSel); cvFetch(a, z, true); loadToday(true); }
@@ -4348,22 +4698,24 @@ const cvCalCol = name => rgb(fcol(name || ''));
 // the segmented control above the views, and the header's line under the title
 function cvSegPaint() {
   const el = $('#cvSeg'); if (!el) return;
-  el.innerHTML = [['month', L('Month')], ['day', L('Day')], ['list', L('Upcoming')]].map(([v, t]) => `<button type="button" data-v="${v}" class="${v === S.cv ? 'on' : ''}">${t}</button>`).join('');
-  if (!el.dataset.w) { el.dataset.w = 1; el.addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.dataset.v === S.cv) return;
-    hap('selection'); S.cv = b.dataset.v; LS.set('calView', S.cv); $('#main').scrollTop = 0; renderWk(); setHeader(); if (S.cv === 'day') cvDayScroll(); }); }
+  const V = [['month', L('Month')], ['day', L('Day')], ['list', L('Upcoming')]];
+  el.style.setProperty('--s', V.findIndex(v => v[0] === S.cv));
+  el.innerHTML = V.map(([v, t]) => `<button type="button" data-v="${v}" class="${v === S.cv ? 'on' : ''}" aria-pressed="${v === S.cv}">${t}</button>`).join('');
+  if (!el.dataset.w) { el.dataset.w = 1; el.addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.dataset.v === S.cv) return; LS.set('calView', b.dataset.v); cvView(b.dataset.v); }); }
+}
+function cvView(v) {   // to another view (the control, or a tap on a day in Upcoming, which isn't remembered)
+  hap('selection'); S.cv = v; $('#main').scrollTop = 0; renderWk(); setHeader(); navFade();
+  if (!RM.matches && $('#wkBody').animate) $('#wkBody').animate([{opacity: 0, transform: 'translateY(8px)'}, {opacity: 1, transform: 'none'}], {duration: 280, easing: EASE});
+  if (v === 'day') cvDayScroll();
 }
 const cvKick = () => S.cv === 'list' ? weekRange() : S.cv === 'day' ? cap1(longDate(fromIso(S.cvSel))) : monthName(fromIso(S.cvSel));
-// one event row in Month's day list (all-day first, then by time); taps open the event
-function cvRow(e, now) {
-  const s = evStart(e), en = evEnd(e), on = !e.all_day && s <= now && now < en, ds = S.cvSel;
-  const multi = !e.all_day && (iso(s) !== ds || iso(new Date(+en - 1)) !== ds);
-  const tm = e.all_day ? `<div class="tm ad">${L('All day')}</div>`
-    : `<div class="tm">${iso(s) === ds ? hhmm(s) : '00:00'}<small>${iso(en) === ds ? hhmm(en) : '24:00'}</small></div>`;
-  const m = [e.location, !e.all_day && !multi ? evLen(e) : ''].filter(Boolean).join(' · ');
-  return `<button class="ev cv-ev${on ? ' on' : ''}" data-cvev="${esc(cvKey(e))}">${tm}<i class="bar" style="background:${cvCalCol(e.calendar)}"></i>
-    <div class="main"><div class="t">${esc(e.title)}</div>${m ? `<div class="m">${esc(m)}</div>` : ''}</div></button>`;
+// one event in a day's list: its icon, its name, its place, its time; a tap opens it
+function hzEvRow(e, ds) {
+  const K = hzKind(e), s = evStart(e), en = evEnd(e), sp = isSpan(e);
+  const w = sp ? L('Day {k} of {n}', {k: spanDay(e, ds), n: spanLen(e)}) : e.all_day ? L('All day') : `${iso(s) === ds ? hhmm(s) : '00:00'}<small>${iso(en) === ds ? hhmm(en) : '24:00'}</small>`;
+  return `<button class="hz-er" data-cvev="${esc(cvKey(e))}" style="--kc:${K.c}">${hzI(K.i)}<span class="n"><b>${esc(sp ? spanTag(e) : e.title)}</b>${e.location ? `<small>${esc(e.location)}</small>` : ''}</span><span class="w">${w}</span></button>`;
 }
-const cvSort = (a, b) => (b.all_day ? 1 : 0) - (a.all_day ? 1 : 0) || evStart(a) - evStart(b);
+const cvSort = (a, b) => isSpan(b) - isSpan(a) || (b.all_day ? 1 : 0) - (a.all_day ? 1 : 0) || evStart(a) - evStart(b);
 function cvMonth() {
   const sel = S.cvSel, d = fromIso(sel), now = new Date(), td = iso(now), {events, ok, err} = cvEvents(sel);
   const a = cvGrid(sel), m = d.getMonth(), rows = Math.ceil((new Date(d.getFullYear(), m, 1).getDay() + new Date(d.getFullYear(), m + 1, 0).getDate()) / 7);
@@ -4372,23 +4724,20 @@ function cvMonth() {
   for (let i = 0; i < rows * 7; i++) {
     const x = addDays(a, i), ds = iso(x), es = plain.filter(e => evOn(e, ds));
     const sp = spans.find(e => iso(evStart(e)) <= ds && ds < iso(evEnd(e)));
-    const vb = sp ? ' vb' + (iso(evStart(sp)) === ds || x.getDay() === 0 ? ' va' : '') + (iso(addDays(evEnd(sp), -1)) === ds || x.getDay() === 6 ? ' vz' : '') : '';
+    const band = sp ? `<i class="v${iso(evStart(sp)) === ds ? ' a' : ''}${iso(addDays(evEnd(sp), -1)) === ds ? ' z' : ''}" style="background:${hzKind(sp).c}"></i>` : '';
     const n = es.length + (sp ? 1 : 0);
-    cells += `<button class="cv-d${x.getMonth() !== m ? ' out' : ''}${ds === td ? ' today' : ''}${ds === sel ? ' sel' : ''}${vb}" data-cvday="${ds}"
+    cells += `<button class="cv-d${x.getMonth() !== m ? ' out' : ''}${ds === td ? ' today' : ''}${ds === sel ? ' sel' : ''}" data-cvday="${ds}"
       aria-label="${esc(cap1(longDate(x)) + (n ? ' · ' + L(n > 1 ? '{n} events' : '{n} event', {n}) : ''))}"${ds === sel ? ' aria-current="date"' : ''}>
-      <span class="n num">${x.getDate()}</span><span class="wdots">${es.slice(0, 3).map(e => `<i style="background:${cvCalCol(e.calendar)}"></i>`).join('')}</span></button>`;
+      <span class="n num">${x.getDate()}</span><span class="hz-ct">${band}<span class="s">${hzPieces(es, ds)}</span></span></button>`;
   }
   const dows = [0, 1, 2, 3, 4, 5, 6].map(i => `<span>${esc(DOW[i].replace('.', '').slice(0, 1).toUpperCase())}</span>`).join('');
   const thisMonth = iso(cvGrid(td)) === iso(a);
-  let h = (err && !ok ? errLine(L('Can’t load {what}.', {what: L('Calendar')}), 'cal', ' foot') : '') +
-    `<div class="cv-mh"><b>${esc(monthName(d))}</b><span class="cv-nav">${thisMonth && sel === td ? '' : `<button class="cv-tdy" data-cvtoday>${L('Today')}</button>`}` +
+  const h = (err && !ok ? errLine(L('Can’t load {what}.', {what: L('Calendar')}), 'cal', ' foot') : '') +
+    `<div class="hz-gl"><div class="cv-mh"><b>${esc(monthName(d))}</b><span class="cv-nav">${thisMonth && sel === td ? '' : `<button class="cv-tdy" data-cvtoday>${L('Today')}</button>`}` +
     `<button data-cvmon="-1" aria-label="${L('Previous month')}">${IC.chev}</button><button data-cvmon="1" aria-label="${L('Next month')}">${IC.chev}</button></span></div>` +
-    `<div class="card cv-cal"><div class="cv-dow" aria-hidden="true">${dows}</div><div class="cv-grid" data-cvswipe="month">${cells}</div></div>`;
-  const day = events.filter(e => evOn(e, sel)).sort(cvSort), dd = dayDiff(d, now);
-  const title = (dd === 0 ? L('Today') + ' · ' : dd === 1 ? L('Tomorrow') + ' · ' : '') + cap1(longDate(d));
-  h += `<div class="sec-h wk-h cv-h"><h2>${esc(title)}</h2></div>` + (day.length ? `<div class="card glist">${day.map(e => cvRow(e, now)).join('')}</div>`
-    : `<div class="card cv-none"><span>${ok || !err ? L('No events') : ''}</span><button data-cvadd>${IC.plus}<span>${L('Add event')}</span></button></div>`);
-  return h;
+    `<div class="cv-dow" aria-hidden="true">${dows}</div><div class="cv-grid" data-cvswipe="month">${cells}</div></div>`;
+  const day = events.filter(e => evOn(e, sel)).sort(cvSort);
+  return h + `<div class="hz-gl">${day.map(e => hzEvRow(e, sel)).join('')}${day.some(e => !isSpan(e)) ? '' : `<div class="hz-none"><span>${ok || !err ? L(day.length ? 'Nothing planned' : 'No events') : ''}</span><button data-cvadd>${IC.plus}<span>${L('Add event')}</span></button></div>`}</div>`;
 }
 // the Day view: a week strip (swipe for the next week), all-day events, then 24 hours (swipe for the next day; a tap on
 // an empty hour starts a new event there)
@@ -4401,37 +4750,42 @@ function cvLayout(items) {   // overlapping events side by side: each gets col a
   if (group.length) flush();
   return items;
 }
+// the sky over the hours of a day: night, dawn at that day's sunrise, blue, dusk at its sunset, night
+function hzHours(ds) {
+  const w = S.today && S.today.weather && !S.today.weather.error && Array.isArray(S.today.weather.days) ? S.today.weather.days : [], d = w.find(x => x.date === ds) || w[0] || {};
+  const hr = (s, or) => typeof s === 'string' && /T\d{2}:\d{2}/.test(s) ? toMin(s.slice(11, 16)) / 60 : or, up = hr(d.sunrise, 7.4), dn = hr(d.sunset, 16.2), p = h => (Math.min(24, Math.max(0, h)) / 24 * 100).toFixed(1) + '%';
+  return `linear-gradient(180deg,#0B0E28 0%,#101840 ${p(up - 2.5)},#27356E ${p(up - 1)},#5B6FA8 ${p(up + .3)},#3F87B5 ${p(up + 2.5)},#3C86B4 ${p(dn - 2)},#5B5F9E ${p(dn + .3)},#2A2C62 ${p(dn + 1.8)},#0B0E28 ${p(dn + 4.5)})`;
+}
 function cvDay() {
   const sel = S.cvSel, d = fromIso(sel), now = new Date(), td = iso(now), {events, ok, err} = cvEvents(sel);
   const w0 = addDays(d, -d.getDay());
-  const strip = [0, 1, 2, 3, 4, 5, 6].map(i => { const x = addDays(w0, i), ds = iso(x), es = events.filter(e => evOn(e, ds));
-    return `<button class="wsd cvs${ds === td ? ' today' : ''}${ds === sel ? ' sel' : ''}" style="grid-column:${i + 1}" data-cvday="${ds}" aria-label="${esc(cap1(longDate(x)))}">
-      <span class="wl">${esc(DOW[x.getDay()].replace('.', ''))}</span><span class="wsn num">${x.getDate()}</span>
-      <span class="wdots">${es.slice(0, 3).map(e => `<i style="background:${cvCalCol(e.calendar)}"></i>`).join('')}</span></button>`; }).join('');
+  const strip = [0, 1, 2, 3, 4, 5, 6].map(i => { const x = addDays(w0, i), ds = iso(x), es = events.filter(e => evOn(e, ds) && !isSpan(e));
+    return `<button class="${ds === td ? 'today' : ''}${ds === sel ? ' sel' : ''}" data-cvday="${ds}" aria-label="${esc(cap1(longDate(x)))}"${ds === sel ? ' aria-current="date"' : ''}>${esc(DOW[x.getDay()].replace('.', '').slice(0, 1).toUpperCase())}<b>${x.getDate()}</b>
+      <span class="wdots">${es.slice(0, 3).map(e => `<i style="background:${hzKind(e).c}"></i>`).join('')}</span></button>`; }).join('');
   const day = events.filter(e => evOn(e, sel)), ad = day.filter(e => e.all_day), d0 = +d, d1 = +addDays(d, 1);
   const items = cvLayout(day.filter(e => !e.all_day).map(e => { const s = Math.max(+evStart(e), d0), en = Math.min(+evEnd(e), d1);
     const sm = (s - d0) / 6e4, em = Math.max((en - d0) / 6e4, sm + 15); return {s: sm, e2: em, e: Math.max(em, sm + 25), ev: e}; }));
-  const blocks = items.map(it => { const x = it.ev, top = it.s / 60 * CV_HOUR, ht = Math.max((it.e2 - it.s) / 60 * CV_HOUR - 2, 20), c = fcol(x.calendar || '');
-    const short = ht < 38;
-    return `<button class="cv-b${short ? ' sh' : ''}" data-cvev="${esc(cvKey(x))}" style="top:${top}px;height:${ht}px;left:calc(${it.col / it.cols * 100}% + 1px);width:calc(${100 / it.cols}% - 3px);--bc:${rgb(c)};--bw:${rgb(c, .24)}">
-      <b>${esc(x.title)}</b>${short ? '' : `<span class="num">${hhmm(evStart(x))}${x.location ? ' · ' + esc(x.location) : ''}</span>`}</button>`; }).join('');
+  const blocks = items.map(it => { const x = it.ev, top = it.s / 60 * CV_HOUR, ht = Math.max((it.e2 - it.s) / 60 * CV_HOUR - 2, 23), K = hzKind(x);
+    const short = ht < 44, nar = it.cols > 1, tm = `<span class="num">${hhmm(evStart(x))}</span>`;
+    return `<button class="cv-b${short ? ' sh' : ''}${nar ? ' nar' : ''}" data-cvev="${esc(cvKey(x))}" style="top:${top + 1}px;height:${ht}px;left:calc(${it.col / it.cols * 100}% + 1px);width:calc(${100 / it.cols}% - 3px);--kc:${K.c}">
+      ${hzI(K.i)}<span class="x2"><b>${esc(x.title)}</b>${short ? '' : nar ? tm : x.location ? `<span>${esc(x.location)}</span>` : ''}</span>${nar ? '' : tm}</button>`; }).join('');
   const hours = Array.from({length: 24}, (_, h) => `<div class="cv-hr" style="top:${h * CV_HOUR}px"><span class="num">${pad(h)}:00</span></div>`).join('');
   const nowLine = sel === td ? `<div class="cv-now" style="top:${(now - d0) / 36e5 * CV_HOUR}px" aria-hidden="true"><span class="num">${hhmm(now)}</span></div>` : '';
   return (err && !ok ? errLine(L('Can’t load {what}.', {what: L('Calendar')}), 'cal', ' foot') : '') +
-    `<div class="card wstrip cv-strip" data-cvswipe="week">${strip}</div>` +
-    (ad.length ? `<div class="cv-ad">${ad.sort(cvSort).map(e => `<button class="cv-chip" data-cvev="${esc(cvKey(e))}" style="--bc:${cvCalCol(e.calendar)}"><i></i><span>${esc(e.title)}</span></button>`).join('')}</div>` : '') +
-    `<div class="card cv-tlc"><div class="cv-tl" data-cvswipe="day" style="height:${24 * CV_HOUR}px">${hours}<div class="cv-evs" data-cvslot>${blocks}</div>${nowLine}</div></div>`;
+    `<div class="hz-strip" data-cvswipe="week">${strip}</div>` +
+    (ad.length ? `<div class="hz-gl">${ad.sort(cvSort).map(e => hzEvRow(e, sel)).join('')}</div>` : '') +
+    `<div class="cv-tlc" style="background:${hzHours(sel)}"><div class="cv-tl" data-cvswipe="day" style="height:${24 * CV_HOUR}px">${hours}<div class="cv-evs" data-cvslot>${blocks}</div>${nowLine}</div></div>`;
 }
 // Day view: open on the current hour (today) or the first event, a little above it
 function cvDayScroll() {
   requestAnimationFrame(() => { const tl = $('#wkBody .cv-tl'); if (!tl) return;
-    const now = new Date(), b = $('#wkBody .cv-b'), y = S.cvSel === iso(now) ? (now.getHours() - 1) * CV_HOUR : b ? b.offsetTop - CV_HOUR / 2 : 8 * CV_HOUR;
+    const now = new Date(), b = $('#wkBody .cv-b'), y = S.cvSel === iso(now) ? (now.getHours() - 1) * CV_HOUR : b ? b.offsetTop - CV_HOUR / 2 : 7 * CV_HOUR;
     const m = $('#main'); m.scrollTop = Math.max(0, tl.getBoundingClientRect().top - m.getBoundingClientRect().top + m.scrollTop + y - 120); });
 }
 function cvGo(ds, dir) {   // pick a day (from a tap or a swipe); a new month or week slides in from the side
   const old = S.cvSel; if (!ds || ds === old) return; S.cvSel = ds; hap('selection');
   renderWk(); setHeader();
-  if (dir && !RM.matches) { const el = $(S.cv === 'day' && dir.w ? '#wkBody .cv-strip' : S.cv === 'day' ? '#wkBody .cv-tlc' : '#wkBody .cv-grid');
+  if (dir && !RM.matches) { const el = $(S.cv === 'day' && dir.w ? '#wkBody .hz-strip' : S.cv === 'day' ? '#wkBody .cv-tlc' : '#wkBody .cv-grid');
     if (el && el.animate) el.animate([{opacity: 0, transform: `translateX(${dir.x * 28}px)`}, {opacity: 1, transform: 'none'}], {duration: 260, easing: EASE}); }
 }
 const cvMonthStep = n => { const d = fromIso(S.cvSel), x = new Date(d.getFullYear(), d.getMonth() + n, 1), td = new Date();
@@ -4488,16 +4842,21 @@ function cvWhen(e) {
 }
 function cvEvSheet(e) {
   let d = {...e}, loaded = !e.uid;
-  const body = () => { const [w1, w2] = cvWhen(d), rep = d.repeats ? (d.repeat ? cvRepText(d.repeat) : '…') : '';
-    return `<div class="cv-top"><div class="cv-tt">${esc(d.title)}</div>${d.location ? `<div class="cv-loc">${esc(d.location)}</div>` : ''}
-      <div class="cv-when num">${esc(w1)}<br>${esc(w2)}</div>${rep ? `<div class="cv-rep">${esc(rep)}${d.moved ? ' · ' + L('Moved from the series') : ''}</div>` : ''}</div>
-      <div class="group"><div class="field"><span class="lb">${L('Calendar')}</span><span class="cv-cn"><i style="background:${cvCalCol(d.calendar)}"></i>${esc(d.calendar || '')}</span></div>
+  const rel = K => { const now = new Date(), s = evStart(d), en = evEnd(d), dd = dayDiff(s, now);
+    if (isSpan(d) && s <= now && now < en) return L('Day {k} of {n}', {k: spanDay(d, iso(now)), n: spanLen(d)});
+    if (!d.all_day && s <= now && now < en) return L('Happening now');
+    return dd === 0 ? (d.all_day || en <= now ? L('Today') : cap1(inTime((s - now) / 6e4))) : dd === 1 ? L('Tomorrow') : dd === -1 ? L('Yesterday') : cap1(dd > 0 ? L('in {n} days', {n: dd}) : L('{n} days ago', {n: -dd})); };
+  const body = () => { const [w1, w2] = cvWhen(d), rep = d.repeats ? (d.repeat ? cvRepText(d.repeat) : '…') : '', K = hzKind(d);
+    return `<div class="hz-eh" style="--kc:${K.c}"><div class="k">${hzI(K.i)}${esc(rel())}</div><h2>${esc(d.title)}</h2>
+      <p>${esc(w1)}<br>${esc(w2)}</p>${d.location ? `<p class="l">${esc(d.location)}</p>` : ''}</div>
+      <div class="group">${rep ? `<div class="field"><span class="lb">${L('Repeat')}</span><span class="cv-v">${esc(rep)}${d.moved ? ' · ' + L('Moved from the series') : ''}</span></div>` : ''}
+      <div class="field"><span class="lb">${L('Calendar')}</span><span class="cv-cn"><i style="background:${cvCalCol(d.calendar)}"></i>${esc(d.calendar || '')}</span></div>
       <div class="field"><span class="lb">${L('Alert')}</span><span class="cv-v">${loaded ? esc(cvAlText(d.alerts, d.all_day)) : '…'}</span></div></div>
-      ${d.notes ? `<div class="glabel">${L('Notes')}</div><div class="group"><p class="cv-notes">${esc(d.notes)}</p></div>` : ''}
-      ${d.uid ? `<div class="btns"><button class="btn bad" id="cvDel">${L('Delete event')}</button></div>` : ''}`; };
-  const wire = () => { const b = $('#cvDel'); if (b) b.onclick = () => cvDelete(d); };
+      ${d.notes ? `<div class="group"><p class="cv-notes">${esc(d.notes)}</p></div>` : ''}
+      ${d.uid ? `<div class="btns two"><button class="btn" id="cvEd">${L('Edit')}</button><button class="btn bad" id="cvDel">${L('Delete')}</button></div>` : ''}`; };
+  const wire = () => { const b = $('#cvDel'), x = $('#cvEd'); if (b) b.onclick = () => cvDelete(d); if (x) x.onclick = () => loaded && cvEdit(d); };
   SHEET_RE = () => cvEvSheet(d);
-  openSheet(L('Event'), body(), {right: d.uid ? 'Edit' : '', onRight: () => loaded && cvEdit(d)}); wire();
+  openSheet(L('Event'), body(), {bare: true}); wire();
   const mine = () => $('#shT').textContent === L('Event') && !shEl.hidden;
   if (d.uid) api(`cal/event?uid=${encodeURIComponent(d.uid)}&start=${encodeURIComponent(d.start)}`).then(x => {
     d = {...d, ...x, start: x.start || d.start}; loaded = true; if (mine()) { $('#shB').innerHTML = body(); wire(); } })
@@ -4586,7 +4945,7 @@ function cvEdit(d, preset = {}) {
   const nt = $('#cvN'), grow = () => { nt.style.height = 'auto'; nt.style.height = nt.scrollHeight + 'px'; }; nt.oninput = grow; setTimeout(grow, 0);
   alOpts(); paint();
   const del = b.querySelector('#cvDel2'); if (del) del.onclick = () => cvDelete(d);
-  if (isNew) setTimeout(() => $('#cvT').focus(), 350);
+  if (isNew) setTimeout(() => $('#cvT')?.focus(), 350);
   async function save() {
     const title = v('cvT').trim(); if (!title) { $('#cvT').focus(); return toast(L('Give it a title')); }
     const all = $('#cvAD').checked, s1 = v('cvSD'), e1 = v('cvED') || s1;
@@ -4635,8 +4994,9 @@ function cvEdit(d, preset = {}) {
 function renderWk() {
   if (S.tab !== 'week') return;
   cvSegPaint();
-  const box = $('#wkBody');
-  if (!box.dataset.wk) { box.dataset.wk = 1; box.addEventListener('click', wkTap); }
+  const box = $('#wkBody'), top = $('#cvTop');
+  if (!box.dataset.wk) { box.dataset.wk = 1; box.addEventListener('click', wkTap); top.addEventListener('click', wkTap); }
+  hzSky(); top.innerHTML = hzCalTop();
   if (S.cv === 'list') return wkUpcoming();
   box.innerHTML = S.cv === 'day' ? cvDay() : cvMonth();
 }
@@ -5647,6 +6007,7 @@ document.addEventListener('visibilitychange', () => {
   let y0 = null, d = 0, busy = false, armed = false, pts = [], sp = null;
   const set = px => {
     d = px; m.style.transform = px > .5 ? `translateY(${px}px)` : '';
+    document.body.style.setProperty('--gap', Math.max(0, px) + 'px');   // the sky above the page
     ptr.style.opacity = busy ? 1 : Math.min(1, px / GO);
     if (!busy) ptr.firstElementChild.style.transform = `rotate(${px * 4}deg)`;
   };
@@ -5717,7 +6078,7 @@ function setLang(l) {
   if (NATIVE) tellNativeLang();
   // Today again, in the new language: what's on screen was the server's wording in the old one
   S.today = null; S.todayAt = 0; LS.del('c:today');
-  buildNews(); setHeader(); renderToday(); renderWk(); renderNews(); renderShow(); renderNewsDot(); renderNewPill();
+  buildNews(); setHeader(); renderToday(); renderWk(); renderRem(); renderNews(); renderShow(); renderNewsDot(); renderNewPill();
   if (cur) {   // the Brief: its title, sub-line, chapters and captions headings
     $('#epTitle').textContent = epTitle(cur); $('#epSub').textContent = mins(cur.seconds) + (cur.ready ? L(cur.sub || '') : '');
     if (cues.length) { const marked = cueIdx >= 0; renderCaps(); if (marked) updateCue(true); }
@@ -6060,13 +6421,13 @@ function notifSheet() {
     const items = ((d && d.items) || notifyPlan(S.today || {}, now)).filter(x => x && x.at && !skip.has(x.id) && new Date(x.at) > now)
       .sort((a, b) => new Date(a.at) - new Date(b.at));
     if (!items.length) return `<div class="empty">${L('Nothing scheduled')}</div>`;
-    const kind = id => String(id).startsWith('bin:') ? ['var(--green)', IC.bin] : String(id).startsWith('ch:') ? ['var(--accent)', IC.check] : String(id).startsWith('rm:') ? ['var(--accent)', IC.ring] : ['var(--orange)', IC.car];
+    const kind = id => String(id).startsWith('bin:') ? ['var(--green)', IC.bin] : String(id).startsWith('ch:') ? ['var(--accent)', IC.check] : String(id).startsWith('rm:') ? ['var(--accent)', IC.ring] : String(id).startsWith('brief:') ? ['var(--purple)', IC.phones] : String(id).startsWith('rd:') ? ['var(--indigo)', IC.book] : ['var(--orange)', IC.car];
     const days = {}; for (const x of items) { const at = new Date(x.at), k = iso(at); (days[k] || (days[k] = [])).push(x); }
     return '<div class="st">' + Object.entries(days).map(([k, xs]) => {
       const day = fromIso(k), lbl = k === iso(now) ? L('Today') : k === iso(addDays(now, 1)) ? L('Tomorrow') : dayLabel(day);
       return shSec(lbl) + '<div class="group">' + xs.map(x => { const [c, ic] = kind(x.id);
         return `<div class="cell">${sIco(c, ic)}<div class="main"><div class="t">${esc(x.title || '')}</div>${x.body ? `<div class="m">${esc(x.body)}</div>` : ''}</div><span class="nt-t">${hhmm(new Date(x.at))}</span></div>`; }).join('') + '</div>';
-    }).join('') + `<p class="foot">${L('Bin night, chores and tomorrow’s drive. The Hub plans them and your iPhone sends them.')}</p></div>`;
+    }).join('') + `<p class="foot">${L('The Hub plans these and your iPhone sends them.')}</p></div>`;
   };
   SHEET_RE = notifSheet;
   const b = openSheet(title, body());
@@ -6098,11 +6459,14 @@ function settingsSheet() {
     const brief = shSec(L('Daily Brief')) + `<div class="group"><div class="cell">${sIco('var(--purple)', IC.speed)}<div class="main"><div class="t">${L('Playback speed')}</div></div></div>`
       + sSeg('stSpeed', speed(), sp.map(v => [v, dec(v) + '×']))
       + `<div class="cell">${sIco('var(--purple)', IC.vol)}<div class="main"><div class="t">${L('Volume boost')}</div></div></div>`
-      + sSeg('stBoost', boostLv(), [[0, L('Off')], [1, L('Loud')], [2, L('Max')]]) + '</div>'
+      + sSeg('stBoost', boostLv(), [[0, L('Off')], [1, L('Loud')], [2, L('Max')]])
+      + (NATIVE && NOTIFY && brAlOk(S.brAl) ? sLink('stBrAl', 'var(--purple)', IC.bell, L('Morning alert'), S.brAl.on ? esc(S.brAl.workday) : L('Off')) : '') + '</div>'
       + `<p class="foot">${L('Max is for weak speakers and can crackle.')}</p>`;
     const notif = NATIVE && NOTIFY ? shSec(L('Notifications')) + '<div class="group">' + (NOTIFY === 'notDetermined'
       ? `<button class="cell" id="stNotify">${sIco('var(--red)', IC.bell)}<div class="main"><div class="t">${L('Notifications')}</div></div><span class="x">${L('Tap to allow')}</span>${IC.chev}</button>`
-      : sLink('stNotif', 'var(--red)', IC.bell, L('Notifications'), esc(ntOk(NOTIFY) ? L('On') + (NOTIFY_N !== null ? L(' · {n} scheduled', {n: NOTIFY_N}) : '') : L('Off')))) + '</div>' : '';
+      : sLink('stNotif', 'var(--red)', IC.bell, L('Notifications'), esc(ntOk(NOTIFY) ? L('On') + (NOTIFY_N !== null ? L(' · {n} scheduled', {n: NOTIFY_N}) : '') : L('Off'))))
+      + (ntOk(NOTIFY) && S.ntStyle ? sLink('stStay', 'var(--red)', IC.bell, L('Stay on screen'), S.ntStyle === 'persistent' ? (LANG === 'fr' ? 'Oui' : 'On') : L('Off')) : '') + '</div>'
+      + (ntOk(NOTIFY) && S.ntStyle && S.ntStyle !== 'persistent' ? `<p class="foot">${L('Tap it, then set Banner Style to Persistent. Alerts then stay up until you deal with them.')}</p>` : '') : '';
     const items = (st && st.connectors && !st.connectors.error && st.connectors.items) || [], clI = st && st.claude && st.claude.indicator;
     const conRows = !st ? `<div class="cell">${sIco('var(--gray)', IC.plug)}<div class="main"><div class="t">${L('Checking…')}</div></div></div>`
       : items.map(c => `<button class="cell" data-con="${esc(c.name)}">${sIco('var(--gray)', IC.plug)}<div class="main"><div class="t">${esc(c.name)}</div></div><span class="x"><i class="sdot${c.ok ? '' : ' bad'}"></i> ${esc(c.ok ? L('Connected') : c.detail || L('Down'))}</span>${IC.chev}</button>`).join('')
@@ -6132,13 +6496,15 @@ function settingsSheet() {
     go('#stLang', languageSheet); go('#stDone', doneSheet); go('#stNew', whatsNewSheet); go('#stNotif', notifSheet);
     b.querySelectorAll('[data-con]').forEach(x => x.onclick = () => { hap('light'); const n = x.dataset.con; n === 'Claude' ? claudeSheet() : connectorSheet(n); });
     const k = b.querySelector('#stNotify'); if (k) k.onclick = () => askNotify();
+    const ba = b.querySelector('#stBrAl'); if (ba) ba.onclick = () => { hap('light'); brAlPop(); };
+    const sy = b.querySelector('#stStay'); if (sy) sy.onclick = () => { hap('light'); try { native('notify.settings').catch(() => {}); } catch (e) {} };
     const r = b.querySelector('#stRemote'); if (r) r.onclick = () => { try { native('remote.open').catch(() => {}); } catch (e) {} };
   };
   SHEET_RE = settingsSheet; SHEET_TALL = true;
   const backed = SHEET_BACK, b = openSheet(L('Settings'), body());
   if (backed) b.scrollTop = ST_Y;
   window._setBody = () => { if ($('#sheet').hidden || $('#shT').textContent !== L('Settings')) { window._setBody = null; return; } const y = b.scrollTop; b.innerHTML = body(); b.scrollTop = y; wire(b); };
-  wire(b);
+  wire(b); loadBrAl(); loadNtStyle();
   if (!S.status) loadStatus(false);
 }
 $('#me').onclick = () => { hap('light'); settingsSheet(); };
@@ -6201,7 +6567,7 @@ function languageSheet() {
 }
 
 // relative times ("in 2 h 10 min") and the ranking move with the clock
-setInterval(() => { if (document.visibilityState !== 'visible') return; setHeader(); renderToday(); renderWk(); syncBadge(); renderNewsDot(); }, 60000);
+setInterval(() => { if (document.visibilityState !== 'visible') return; setHeader(); renderToday(); renderWk(); if (S.tab === 'rem' && !document.querySelector('#remBody .ticked')) renderRem(); syncBadge(); renderNewsDot(); }, 60000);
 $('#caps').innerHTML = ilSkel.caps();   // the Brief's first-load skeleton (the real captions resolve over it)
 applyStatic(); if (NATIVE) tellNativeLang();
 showSpeed(); showBoost(); showTab(S.tab); paintCached(); loadState(true); loadToday(false); loadStatus(false);

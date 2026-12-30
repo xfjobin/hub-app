@@ -62,12 +62,21 @@ struct HubShortcuts: AppShortcutsProvider {
 
 enum HubAction: Equatable {
     case playBrief, openToday
+    case openBrief, openReminders   // a tap on an alert (Alerts.swift)
+
+    private var act: String {
+        switch self {
+        case .playBrief: return "play"
+        case .openToday: return "today"
+        case .openBrief: return "brief"
+        case .openReminders: return "rem"
+        }
+    }
 
     /// Page script for the action. It waits (every 300 ms, up to 15 s) until the page's globals
     /// and episode list are there, then acts once; a newer intent cancels an older one still waiting.
     /// Page globals used: showTab, togglePlay, playEpisode, S.episodes, audio, loadState, hubLog (optional).
     var script: String {
-        let act = self == .playBrief ? "play" : "today"
         return """
         (() => {
           const act = '\(act)', seq = window.hubIntentSeq = (window.hubIntentSeq || 0) + 1, t0 = Date.now();
@@ -77,7 +86,7 @@ enum HubAction: Equatable {
             let ok = false;
             try {
               ok = typeof showTab === 'function' && typeof togglePlay === 'function';
-              if (ok && act === 'play') {
+              if (ok && (act === 'play' || act === 'brief')) {
                 const eps = S.episodes || [], d = new Date();
                 const today = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
                 const isToday = eps.length > 0 && eps[0].id === today;
@@ -93,9 +102,14 @@ enum HubAction: Equatable {
             if (!ok && Date.now() - t0 < 15000) { setTimeout(tick, 300); return; }
             try {
               if (window.hubLog) window.hubLog('intent ' + act);
-              if (act === 'today') { showTab('today'); return; }
+              if (act === 'today' || act === 'rem') { showTab(act); return; }
               showTab('brief');
-              const ep = S.episodes && S.episodes[0];
+              const ep = S.episodes && S.episodes[0], n = new Date();
+              if (act === 'brief') {   // the alert is set ahead of time: say so when this morning's brief isn't there
+                const td = n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0') + '-' + String(n.getDate()).padStart(2, '0');
+                if (!ep || ep.id < td) toast(L('Today\u{2019}s brief isn\u{2019}t in yet.'));
+                return;
+              }
               if (ep && typeof playEpisode === 'function') playEpisode(ep);
               else if (audio.paused) togglePlay();
             } catch (e) { console.log('hub intent', e); }
@@ -113,10 +127,12 @@ final class IntentRouter: ObservableObject {
     @Published var pending: HubAction?
 
     private init() {
-        // Simulator tests: -hubIntent play | today acts as if the intent had just run.
+        // Simulator tests: -hubIntent play | today | brief | rem acts as if the intent had just run.
         switch UserDefaults.standard.string(forKey: "hubIntent") {
         case "play": pending = .playBrief
         case "today": pending = .openToday
+        case "brief": pending = .openBrief
+        case "rem": pending = .openReminders
         default: break
         }
     }

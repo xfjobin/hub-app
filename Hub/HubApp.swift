@@ -1,5 +1,6 @@
 import AVFoundation
 import SwiftUI
+import UserNotifications
 
 @main
 struct HubApp: App {
@@ -26,6 +27,7 @@ struct HubApp: App {
         }
         .onChange(of: scenePhase) { _, phase in
             if phase == .background { Refresher.schedule() }
+            if phase == .active { Task { await Alerts.flush() } }
         }
     }
 }
@@ -35,6 +37,13 @@ struct HubApp: App {
 final class AppDelegate: NSObject, UIApplicationDelegate {
     static var orientations: UIInterfaceOrientationMask = .portrait
     static let remoteAction = "com.xfjobin.hub.remote"
+
+    func application(_ application: UIApplication,
+                     didFinishLaunchingWithOptions options: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
+        UNUserNotificationCenter.current().delegate = AlertDelegate.shared   // before launch ends: a tap may be what started the app
+        MainActor.assumeIsolated { Alerts.register() }
+        return true
+    }
 
     func application(_ application: UIApplication, configurationForConnecting session: UISceneSession,
                      options: UIScene.ConnectionOptions) -> UISceneConfiguration {

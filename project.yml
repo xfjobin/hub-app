@@ -43,6 +43,10 @@ targets:
           NSAllowsLocalNetworking: true
         NSRemindersFullAccessUsageDescription: Hub shows your open reminders live and lets you check them off.
         NSRemindersUsageDescription: Hub shows your open reminders live and lets you check them off.
+    entitlements:
+      path: Hub/Hub.entitlements
+      properties:
+        com.apple.developer.usernotifications.time-sensitive: true   # reminder alerts stay on the lock screen (Alerts.swift)
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.xfjobin.hub

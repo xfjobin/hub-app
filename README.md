@@ -15,7 +15,7 @@ https://xavier-calendar-mcp.fly.dev/hub/<token>/.
   - `notify.status` → `"authorized" | "provisional" | "denied" | "notDetermined"`.
   - `notify.set {items: [{id, at, title, body}], ask, skip}` → `{status, scheduled}`: replaces the pending
     notifications with the items still ahead (`at` is ISO 8601 with offset; earliest first, at most 60 in all),
-    keeping the `drive:` ones only the background refresh makes. Permission is asked only when `ask: true`;
+    keeping the `drive:` and `brief:` ones only the background refresh makes and the `snz:` ones (In 1 hour). Permission is asked only when `ask: true`;
     before that, nothing is scheduled. Never asked at launch. `skip` (optional, ids) is stored: the background
     refresh won't schedule those ids (e.g. a bin night the page already knows is done).
   - `notify.pending` → `[{id, at, title, body}]`, soonest first.
@@ -29,6 +29,13 @@ https://xavier-calendar-mcp.fly.dev/hub/<token>/.
   the app icon badge to it (same rule as `badge.set`). Never asks for permission; nothing
   changes when notifications aren't allowed, there's no link, or the server answers an error (an older
   server answers 404).
+- Alerts that wait (`Hub/Alerts.swift`): reminders (`rm:`), chores (`ch:`) and bins (`bin:`) are Time Sensitive and carry
+  **Done** and **In 1 hour**; they leave the lock screen once the thing is ticked, on the alert or in the Hub (`open` in the
+  plan). Done posts to `/api/hub/alerts/done`, and waits for network when there is none. The Daily Brief's alert (`brief:`,
+  planned by the server, times in the Hub's Settings) has **Play**. A tap opens the tab the alert is about.
+  - `notify.style` → `{style: "persistent" | "temporary" | "none", timeSensitive}`: the Banner Style set in iPhone Settings
+    (no app can change it); `notify.settings` opens that page; `notify.acts` → `{bins}` ticked from an alert, once.
+  - Time Sensitive needs the entitlement in `project.yml`; the archive gets it through an ad-hoc signature before the export.
 - Haptics and the app icon badge, same bridge:
   - `haptic {style}` → `true`; style `"light"` (default), `"medium"` or `"success"`.
   - `badge.set {count}` → `{status, count}`: sets the badge only when notifications are authorized or

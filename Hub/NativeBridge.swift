@@ -2,6 +2,7 @@ import EventKit
 import Foundation
 import LocalAuthentication
 import UIKit
+import UserNotifications
 import WebKit
 
 /// What the Hub page can ask the app for, via
@@ -13,6 +14,7 @@ import WebKit
 ///                         (replaces the pending local notifications, keeping the background refresh's `drive:`
 ///                         ones; asks permission only with ask: true; `skip` is stored for the refresh)
 ///   notify.refresh     -> {status, scheduled, kept} or {error}: runs the background refresh now (Refresher.swift)
+///   notify.style, notify.settings, notify.acts: banner style, its page in iPhone Settings, bins ticked on an alert (Notifier.swift)
 ///   notify.pending     -> [{id, at, title, body}] sorted by time
 ///   haptic {style?: "light" | "medium" | "soft" | "rigid" | "selection" | "success" | "warning" | "error"}
 ///                      -> true (default and unknown styles: light)
@@ -50,6 +52,20 @@ final class NativeBridge: NSObject, WKScriptMessageHandlerWithReply {
                     replyHandler(await Refresher.run(), nil)
                 case "notify.pending":
                     replyHandler(await Notifier.shared.pending(), nil)
+                case "notify.style":
+                    replyHandler(await Notifier.shared.style(), nil)
+                case "notify.settings":
+                    guard let url = URL(string: UIApplication.openNotificationSettingsURLString) else { return replyHandler(nil, "no settings") }
+                    replyHandler(await UIApplication.shared.open(url), nil)
+                case "notify.acts":
+                    replyHandler(["bins": Alerts.takeBins()], nil)
+                #if targetEnvironment(simulator)
+                case "notify.press":   // the simulator can't press an alert's button: the test does it here
+                    let id = body["id"] as? String ?? "", action = body["action"] as? String ?? ""
+                    let what = await Notifier.shared.press(id, action == "tap" ? UNNotificationDefaultActionIdentifier : action,
+                                                           day: body["day"] as? String ?? "")
+                    replyHandler("\(what) waiting=\(Alerts.waiting)", nil)
+                #endif
                 case "haptic":
                     Self.haptic(body["style"] as? String ?? "light")
                     replyHandler(true, nil)
@@ -72,6 +88,7 @@ final class NativeBridge: NSObject, WKScriptMessageHandlerWithReply {
                 case "lang.set":
                     let lang = body["lang"] as? String == "fr" ? "fr" : "en"
                     UserDefaults.standard.set(lang, forKey: "hubLang")
+                    Alerts.register()   // the buttons' language
                     replyHandler(true, nil)
                 default:
                     replyHandler(nil, "unknown op \(op)")

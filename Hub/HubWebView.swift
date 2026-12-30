@@ -93,6 +93,10 @@ struct HubWebView: UIViewRepresentable {
             observers.append(nc.addObserver(forName: .EKEventStoreChanged, object: nil, queue: .main) { [weak self] _ in
                 self?.web?.evaluateJavaScript("window.hubNativeChanged && window.hubNativeChanged()")
             })
+            // Done pressed on an alert (Alerts.swift): the page's reminders and chores are out of date.
+            observers.append(nc.addObserver(forName: Alerts.sent, object: nil, queue: .main) { [weak self] _ in
+                self?.web?.evaluateJavaScript("window.hubAlertsDone && window.hubAlertsDone()")
+            })
         }
 
         // Siri / Shortcuts / Action button: run the pending action once the Hub page is loaded

@@ -166,7 +166,13 @@ jobs:
             CURRENT_PROJECT_VERSION="$((${{ github.run_number }} + 100))" \
             -quiet archive
           # Archived unsigned (no registered devices needed); the export step signs it
-          # for the App Store with an Apple-managed distribution certificate.
+          # for the App Store with an Apple-managed distribution certificate. The export takes the entitlements
+          # (Time Sensitive alerts) from the signature that is there: a local ad-hoc one carries them over.
+          APP="$RUNNER_TEMP/Hub.xcarchive/Products/Applications/Hub.app"
+          codesign -f -s - "$APP/PlugIns/HubWidgets.appex"
+          codesign -f -s - --entitlements Hub/Hub.entitlements "$APP"
+          codesign -d --entitlements - --xml "$APP" 2>/dev/null | grep -q usernotifications.time-sensitive \
+            || { echo "::error::The archive lost its entitlements"; exit 1; }
 
       - name: Check the widget extension is in the archive
         if: steps.key.outputs.ready == 'true'
@@ -292,4 +298,7 @@ jobs:
             cd "$RUNNER_TEMP/export" && unzip -q Hub.ipa -d ipa
             codesign -dv --verbose=2 ipa/Payload/Hub.app/PlugIns/HubWidgets.appex 2>&1 | grep -E 'Identifier|Authority|TeamIdentifier'
             codesign --verify --deep --strict ipa/Payload/Hub.app && echo "Signed app and extension verify."
+            codesign -d --entitlements - --xml ipa/Payload/Hub.app 2>/dev/null | plutil -convert xml1 -o - - 
+            codesign -d --entitlements - --xml ipa/Payload/Hub.app 2>/dev/null | grep -q usernotifications.time-sensitive \
+              || { echo "::error::The signed app has no Time Sensitive entitlement"; exit 1; }
           fi

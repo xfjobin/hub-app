@@ -210,7 +210,53 @@ JS
 )
 EXPECT='bg ids=bin:next,ch:keep,drive:next ' run_case bgrefresh hub 0 -hubNotifyTest 1 -hubTestJS "$BG"
 
-# 9. PC Remote: pair with a mock PC (same protocol as remote.py in the PC connector), show its screen,
+# 9. alerts (Alerts.swift): the kinds' buttons and level, Done (reaches the server, takes the reminder's other alerts
+# along; waits its turn without network), In 1 hour (survives a new plan), a bin ticked from its alert, a tap on the
+# brief's alert opens the Brief tab. The mock's plan covers bins and drive only, so ch:, rm: and brief: stay the page's.
+ALERTS=$(cat <<'JS'
+window.hubAlertsCase = () => {
+  const t0 = Date.now(), pad = n => String(n).padStart(2, '0');
+  const iso = d => { const o = -d.getTimezoneOffset(), a = Math.abs(o);
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}:00` +
+      `${o >= 0 ? '+' : '-'}${pad(Math.floor(a / 60))}:${pad(a % 60)}`; };
+  const at = (h, m) => { const d = new Date(Date.now() + 864e5); d.setHours(h, m, 0, 0); return iso(d); };
+  const bridge = (op, args = {}) => Promise.race([
+    window.webkit.messageHandlers.hub.postMessage({op, ...args}),
+    new Promise((_, no) => setTimeout(() => no(new Error('timeout ' + op)), 8000))]);
+  const item = (id, h, m) => ({id, at: at(h, m), title: id, body: 'alerts test'});
+  const press = (id, action) => bridge('notify.press', {id, action, day: '2026-12-29'});
+  const run = async () => {
+    try {
+      window.syncNotifySoon = () => {};
+      await bridge('notify.set', {ask: true, items: [item('rm:aa:0', 9, 0), item('rm:aa:1', 11, 0), item('rm:offline:0', 9, 30),
+        item('ch:2026-12-29', 10, 0), item('bin:2026-12-30', 19, 0), item('brief:2026-12-29', 4, 20)]});
+      const st = await bridge('notify.style');
+      window.hubLog(`alerts style=${typeof st.style} ${await press('rm:aa:0', 'hub.done')}`);
+      window.hubLog('alerts later ' + await press('ch:2026-12-29', 'hub.later'));
+      window.hubLog('alerts bin ' + await press('bin:2026-12-30', 'hub.done') + ' ' + (await bridge('notify.acts')).bins.join() + '/' + (await bridge('notify.acts')).bins.length);
+      window.hubLog('alerts offline ' + await press('rm:offline:0', 'hub.done'));
+      await bridge('notify.refresh');
+      await bridge('notify.set', {items: [item('ch:2026-12-31', 10, 0)]});
+      const p = await bridge('notify.pending');
+      window.hubLog('alerts ids=' + p.map(x => x.id).sort().join(','));
+      window.hubLog('alerts tap ' + await press('brief:2026-12-29', 'tap'));
+      setTimeout(() => window.hubLog('alerts tab=' + document.body.dataset.tab + ' toast=' + document.querySelector('#toast').textContent), 3500);
+    } catch (e) { window.hubLog('alerts error ' + (e && e.message || e)); }
+  };
+  const wait = () => {
+    if (window.hubLog && window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.hub && document.body.dataset.tab) return run();
+    if (Date.now() - t0 > 15000) return;
+    setTimeout(wait, 300);
+  };
+  wait();
+};
+window.hubAlertsCase();
+JS
+)
+EXPECT='alerts style=string sent hub.todo ts waiting=0(?s:.*)alerts later later hub.todo ts(?s:.*)alerts bin bin hub.todo ts waiting=0 2026-12-30/0(?s:.*)alerts offline queued hub.todo ts waiting=1(?s:.*)alerts ids=brief:2026-12-29,ch:2026-12-31,drive:next,snz:ch:2026-12-29(?s:.*)alerts tap open hub.brief active(?s:.*)alerts tab=brief toast=\S' \
+  run_case alerts hub 0 -hubNotifyTest 1 -hubTestJS "$ALERTS"
+
+# 10. PC Remote: pair with a mock PC (same protocol as remote.py in the PC connector), show its screen,
 # type "hello" and read the PC's clipboard. The screenshots show the remote with a request from Claude.
 python3 -m venv build/remote-venv && build/remote-venv/bin/pip install -q cryptography
 build/remote-venv/bin/python Tests/mock_remote.py 8766 > Tests/out/mock-pc.log 2>&1 &
