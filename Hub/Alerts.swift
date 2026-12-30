@@ -155,12 +155,19 @@ final class AlertDelegate: NSObject, UNUserNotificationCenterDelegate {
         let day = f.string(from: response.notification.date)
         DispatchQueue.main.async {
             // Done from the lock screen: iOS gives a short while in the background, enough for one call and a new plan.
-            let task = UIApplication.shared.beginBackgroundTask(withName: "alert")
+            // Cut short, the Done stays queued and goes out the next time.
+            var task = UIBackgroundTaskIdentifier.invalid
+            let end = {
+                guard task != .invalid else { return }
+                UIApplication.shared.endBackgroundTask(task)
+                task = .invalid
+            }
+            task = UIApplication.shared.beginBackgroundTask(withName: "alert", expirationHandler: end)
             Task { @MainActor in
                 let what = await Alerts.handle(request, action: action, day: day)
-                if what == "sent" { await Refresher.runQuiet() }   // the badge and the next alerts follow
                 done()
-                UIApplication.shared.endBackgroundTask(task)
+                if what == "sent" { await Refresher.runQuiet() }   // the badge and the next alerts follow
+                end()
             }
         }
     }
