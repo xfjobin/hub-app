@@ -18,7 +18,7 @@ if any(p["t"] % 5 > 4.2 and p["t"] < 15 for p in pics):
     bad.append("a blurred picture")
 if not all(os.path.exists(os.path.join(out, f"film-{p['n']:02d}.jpg")) for p in pics):
     bad.append("missing picture")
-if sys.argv[1] == "talk":
+if sys.argv[1] in ("talk", "noisy"):
     if m["words"] != "ready":
         bad.append("words " + m["words"])
     for w in ("panneau", "loose", "changer"):      # French stays French, English stays English

@@ -1,4 +1,4 @@
-import AVFoundation
+@preconcurrency import AVFoundation
 import Combine
 import Network
 import UIKit
@@ -53,7 +53,11 @@ func filmText(_ en: String, _ fr: String) -> String {
 final class FilmRouter: ObservableObject {
     static let shared = FilmRouter()
     @Published var show = false
-    func open() { show = true }
+    func open() {
+        guard RemoteRouter.shared.show else { show = true; return }
+        RemoteRouter.shared.show = false          // one full screen at a time: PC Remote closes first
+        Task { try? await Task.sleep(for: .milliseconds(700)); show = true }
+    }
 }
 
 @MainActor
@@ -81,7 +85,7 @@ final class FilmStore: ObservableObject {
     private var onWifi = true
     private var background: UIBackgroundTaskIdentifier = .invalid
 
-    static let root: URL = {
+    nonisolated static let root: URL = {
         var u = URL.applicationSupportDirectory.appending(path: "film", directoryHint: .isDirectory)
         try? FileManager.default.createDirectory(at: u, withIntermediateDirectories: true)
         var v = URLResourceValues()

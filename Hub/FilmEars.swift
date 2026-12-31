@@ -18,6 +18,7 @@ actor FilmEars {
     }
 
     private var pipe: WhisperKit?
+    private static let trade = "Breaker, panneau, 15 ampères, 20 ampères, 120 volts, marrette, conduit, loose, print, filament, buse."
 
     // MARK: the model
 
@@ -172,6 +173,14 @@ actor FilmEars {
                 let end = min(t0 + Double(seg.end), Double(r.upperBound) / Self.rate)
                 lines.append(FilmLine(t: t0 + Double(seg.start), end: max(end, t0 + Double(seg.start)), text: text, pic: nil))
             }
+            #if targetEnvironment(simulator)
+            if UserDefaults.standard.bool(forKey: "filmCompare"), let tok = pipe.tokenizer {
+                var o = Self.options(nil)
+                o.promptTokens = tok.encode(text: " " + Self.trade).filter { $0 < tok.specialTokens.specialTokenBegin }
+                let hinted = try await pipe.transcribe(audioArray: sound, decodeOptions: o)
+                FilmLog.add("hinted \(hinted.first?.language ?? "?") p=\(hinted.first?.segments.first?.avgLogprob ?? 0) \(hinted.map(\.text).joined(separator: " / "))")
+            }
+            #endif
             progress(Double(i + 1) / Double(all.count))
         }
         return lines

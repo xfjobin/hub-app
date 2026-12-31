@@ -299,7 +299,9 @@ film_case() {
   [[ ${GITHUB_REF_NAME:-} == test/only-film* ]] && { model=openai_whisper-large-v3-v20240930_626MB; limit=1200; }
   command -v ffmpeg > /dev/null || brew install -q ffmpeg > /dev/null 2>&1
   bash Tests/make_film.sh build/film
-  for kind in talk silent; do
+  local kinds="talk silent" compare=0
+  [[ ${GITHUB_REF_NAME:-} == test/only-film* ]] && { kinds="talk silent noisy bangs"; compare=1; }
+  for kind in $kinds; do
     kill $MOCK 2>/dev/null || true; sleep 0.5
     rm -f Tests/out/film-*.jpg Tests/out/film-meta.json
     MOCK_STATIC="Tests/fixtures/hub" python3 Tests/mock_hub.py 8765 > "Tests/out/mock-film.log" 2>&1 &
@@ -307,11 +309,16 @@ film_case() {
     local log="$PWD/Tests/out/film-$kind.txt"; rm -f "$log"
     xcrun simctl terminate "$UDID" com.xfjobin.hub 2>/dev/null || true
     [ $kind = talk ] && { xcrun simctl uninstall "$UDID" com.xfjobin.hub; xcrun simctl install "$UDID" "$APP"; }
+    xcrun simctl privacy "$UDID" grant reminders com.xfjobin.hub || true
+    if [ $kind = talk ]; then      # the camera button on the page
+      xcrun simctl launch "$UDID" com.xfjobin.hub -hubLink "$LINK"; sleep 12
+      xcrun simctl io "$UDID" screenshot "Tests/out/film-$kind-0.png"; xcrun simctl terminate "$UDID" com.xfjobin.hub
+    fi
     local t0=$SECONDS shots=0
-    xcrun simctl launch "$UDID" com.xfjobin.hub -hubLink "$LINK" -filmTest "$PWD/build/film/$kind.mov" -filmModel "$model" -filmLog "$log"
+    xcrun simctl launch "$UDID" com.xfjobin.hub -hubLink "$LINK" -filmTest "$PWD/build/film/$kind.mov" -filmModel "$model" -filmCompare $compare -filmLog "$log"
     until grep -qE "sent words=(ready|none|failed)|failed:" "$log" 2>/dev/null; do
       if [ $((SECONDS - t0)) -ge $limit ]; then echo "no result after $limit s"; break; fi
-      if [ $shots = 0 ] && [ $((SECONDS - t0)) -ge 8 ]; then shots=1; xcrun simctl io "$UDID" screenshot "Tests/out/film-$kind-1.png"; fi
+      if [ $shots = 0 ] && [ $((SECONDS - t0)) -ge 15 ]; then shots=1; xcrun simctl io "$UDID" screenshot "Tests/out/film-$kind-1.png"; fi
       sleep 2
     done
     sleep 3; xcrun simctl io "$UDID" screenshot "Tests/out/film-$kind-2.png"

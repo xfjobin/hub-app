@@ -49,6 +49,13 @@ https://xavier-calendar-mcp.fly.dev/hub/<token>/.
 - Lock on past briefs (they talk money), same bridge: `auth {reason}` → `{ok}` or `{ok: false, cancelled, error}`:
   Face ID, with the iPhone passcode as the fallback. The page keeps only the newest brief open and asks this before
   it plays an older one or shows its captions; it locks again when the app goes to the background.
+- Film for Claude (`Hub/Film*.swift`), opened by the page's camera button (`film.open`), the Home Screen quick action, Siri or
+  the Action button. It films right away, 1080p with sound, into the app's own folder (not Photos, not in iCloud backups).
+  After stop, on the phone: Whisper large-v3-turbo writes down the words (WhisperKit; the model is one 630 MB download from
+  Hugging Face, asked for only on Wi-Fi unless he says otherwise), cut at the pauses so French and English each keep their
+  language; then the sharpest pictures are chosen for what he says, where he holds still, and every few seconds, without
+  repeating a view. Only the words and pictures go to the Hub server (`/api/hub/film`, calendar-mcp `hub_film.py`), where
+  Claude reads them with `hub_video`. Unfinished videos continue the next time the app opens.
 - Links outside the Hub open in Safari; a rotated link asks for the new one.
 - Siri and Shortcuts: "Play today's brief in Hub" opens the app and plays the newest brief; "Open Hub today" opens Today.
   For the drive, put it on the Action button: Settings > Action Button > Shortcut > Hub > Play today's brief.
