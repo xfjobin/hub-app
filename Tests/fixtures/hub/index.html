@@ -2583,7 +2583,7 @@ function showTab(t) {
   for (const v of ['today','week','rem','brief','news','notes','hours']) $('#v-' + v).hidden = v !== t;
   setHeader(); hzSky();
   $('#act').hidden = !(t === 'notes' || t === 'hours' || t === 'rem' || t === 'week');
-  $('#film').hidden = !(NATIVE && $('#act').hidden);   // the + has that spot on Calendar and Reminders
+  filmBtn();
   $('#act').setAttribute('aria-label', L(t === 'hours' ? 'Add hours' : t === 'rem' ? 'New reminder' : t === 'week' ? 'New event' : 'Add a note or a file'));
   $('#main').scrollTop = 0; navFade();
   if (t === 'today') renderToday();
@@ -2597,8 +2597,12 @@ function showTab(t) {
   if (fade) fade();
 }
 $$('#tabs button').forEach(b => b.onclick = () => { if (b.dataset.tab === S.tab) $('#main').scrollTo({top: 0, behavior: RM.matches ? 'auto' : 'smooth'}); else { hap('selection'); showTab(b.dataset.tab); } });
-// Film for Claude (Dec 31 2026): the app's own camera screen (hub-app Film*.swift), which starts filming right away.
-$('#film').onclick = () => native('film.open').catch(() => toast(L('This iPhone still has the old Hub app. Update it from TestFlight, then try again.')));
+// Film for Claude (Dec 31 2026): the app's own camera screen (hub-app Film*.swift), which starts filming right away. The
+// button is there only when the installed app has it, and not on Calendar and Reminders, where the + has that spot.
+let filmOn = false;
+function filmBtn() { $('#film').hidden = !(filmOn && $('#act').hidden); }
+if (NATIVE) native('film.has').then(() => { filmOn = true; filmBtn(); }).catch(() => {});
+$('#film').onclick = () => native('film.open').catch(e => toast(String(e && e.message || e), 'error'));
 $('#act').onclick = () => S.tab === 'notes' ? newMenu() : S.tab === 'rem' ? remEdit(null) : S.tab === 'week' ? cvEdit(null, {day: S.cv === 'list' ? iso(new Date()) : S.cvSel}) : addLine();
 // collapsing title: glass appears as content goes under the bar, titles cross-fade over the last 12pt
 function navFade() { const y = $('#main').scrollTop, st = document.body.style, c = v => Math.min(1, Math.max(0, v));

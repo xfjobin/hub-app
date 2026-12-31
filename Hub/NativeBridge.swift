@@ -84,6 +84,8 @@ final class NativeBridge: NSObject, WKScriptMessageHandlerWithReply {
                 case "remote.open":   // the Hub page's PC Remote button
                     RemoteRouter.shared.open()
                     replyHandler(RemoteVault.load() != nil, nil)
+                case "film.has":    // the page shows its camera button only when the app answers this
+                    replyHandler(true, nil)
                 case "film.open":   // the Hub page's camera button: films right away (FilmView.swift)
                     FilmRouter.shared.open()
                     replyHandler(true, nil)
