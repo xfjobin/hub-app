@@ -289,5 +289,51 @@ if [[ ${GITHUB_REF_NAME:-} == test/* ]]; then
   done
 fi
 
+# 11. Film for Claude: a made-up video (three views, French then English then both, spoken by the Mac's own voices) goes
+# through the real path: sound, Whisper, pictures, then the mock Hub. -filmModel picks a smaller Whisper here; a branch
+# named test/only-film uses the real one. The words, times and pictures are left in Tests/out/film-*.
+film_case() {
+  if [[ ${GITHUB_REF_NAME:-} == test/only-* && ${GITHUB_REF_NAME} != test/only-film* ]]; then return 0; fi
+  echo "===== case film ====="
+  local model=openai_whisper-base limit=420
+  [[ ${GITHUB_REF_NAME:-} == test/only-film* ]] && { model=openai_whisper-large-v3-v20240930_626MB; limit=1200; }
+  command -v ffmpeg > /dev/null || brew install -q ffmpeg > /dev/null 2>&1
+  bash Tests/make_film.sh build/film
+  for kind in talk silent; do
+    kill $MOCK 2>/dev/null || true; sleep 0.5
+    rm -f Tests/out/film-*.jpg Tests/out/film-meta.json
+    MOCK_STATIC="Tests/fixtures/hub" python3 Tests/mock_hub.py 8765 > "Tests/out/mock-film.log" 2>&1 &
+    MOCK=$!
+    local log="$PWD/Tests/out/film-$kind.txt"; rm -f "$log"
+    xcrun simctl terminate "$UDID" com.xfjobin.hub 2>/dev/null || true
+    [ $kind = talk ] && { xcrun simctl uninstall "$UDID" com.xfjobin.hub; xcrun simctl install "$UDID" "$APP"; }
+    local t0=$SECONDS shots=0
+    xcrun simctl launch "$UDID" com.xfjobin.hub -hubLink "$LINK" -filmTest "$PWD/build/film/$kind.mov" -filmModel "$model" -filmLog "$log"
+    until grep -qE "sent words=(ready|none|failed)|failed:" "$log" 2>/dev/null; do
+      if [ $((SECONDS - t0)) -ge $limit ]; then echo "no result after $limit s"; break; fi
+      if [ $shots = 0 ] && [ $((SECONDS - t0)) -ge 8 ]; then shots=1; xcrun simctl io "$UDID" screenshot "Tests/out/film-$kind-1.png"; fi
+      sleep 2
+    done
+    sleep 3; xcrun simctl io "$UDID" screenshot "Tests/out/film-$kind-2.png"
+    echo "film $kind took $((SECONDS - t0)) s with $model"; cat "$log" 2>/dev/null; cat Tests/out/film-meta.json 2>/dev/null; echo
+    local verdict; verdict=$(python3 Tests/check_film.py $kind || true)
+    echo "film-$kind: $verdict"; RESULTS="$RESULTS""film-$kind: $verdict"$'\n'
+    if [ -n "${GITHUB_TOKEN:-}" ]; then
+      local state=success; [[ $verdict == PASS* ]] || state=failure
+      curl -s -o /dev/null -X POST -H "Authorization: Bearer $GITHUB_TOKEN" \
+        "https://api.github.com/repos/$GITHUB_REPOSITORY/statuses/$GITHUB_SHA" \
+        -d "$(python3 -c 'import json,sys; print(json.dumps({"state": sys.argv[1], "context": sys.argv[2], "description": sys.argv[3][:130]}))' $state "sim/film-$kind" "$verdict")" || true
+    fi
+    if [[ ${GITHUB_REF_NAME:-} == test/* ]]; then
+      for f in Tests/out/film-$kind-*.png Tests/out/film-[0-9]*.jpg; do
+        [ -f "$f" ] || continue
+        sips -s format jpeg -s formatOptions 50 -Z 700 "$f" --out build/shot.jpg > /dev/null
+        echo "SHOT $kind $(basename "$f") $(base64 -i build/shot.jpg | tr -d '\n')"
+      done
+    fi
+  done
+}
+film_case
+
 echo "===== results ====="; printf "%s" "$RESULTS"
 if printf "%s" "$RESULTS" | grep -q ": FAIL"; then exit 1; fi

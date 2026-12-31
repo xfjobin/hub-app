@@ -264,6 +264,8 @@ class H(http.server.BaseHTTPRequestHandler):
             return self.tick()
         if self.path.split("?")[0] == "/api/hub/translate":
             return self.translate()
+        if self.path.startswith("/api/hub/film/"):
+            return self.film()
         if self.path.split("?")[0] == "/api/hub/alerts/done":
             b = json.loads(self.rfile.read(int(self.headers.get("Content-Length") or 0)) or b"{}")
             if "offline" in str(b.get("id")):
@@ -327,7 +329,24 @@ class H(http.server.BaseHTTPRequestHandler):
         if self.path.split("?")[0] == "/api/hub/brief-alert":
             BRIEF_ALERT.update(json.loads(self.rfile.read(int(self.headers.get("Content-Length") or 0)) or b"{}"))
             return self.json(BRIEF_ALERT)
+        if self.path.startswith("/api/hub/film/"):
+            return self.film()
         self.note()
+
+    def film(self):
+        """Film for Claude: POST /api/hub/film/<id>/pic?n=1 and PUT /api/hub/film/<id>, kept in Tests/out to look at."""
+        body = self.rfile.read(int(self.headers.get("Content-Length") or 0))
+        out = os.path.join(HERE, "out")
+        if self.command == "POST":
+            n = int(self.path.split("n=")[1])
+            if body[:3] != b"\xff\xd8\xff":
+                return self.out(400, b'{"error": "not a JPEG"}', "application/json")
+            with open(os.path.join(out, f"film-{n:02d}.jpg"), "wb") as f:
+                f.write(body)
+        else:
+            with open(os.path.join(out, "film-meta.json"), "wb") as f:
+                f.write(body)
+        self.json({"ok": True})
 
     def note(self):
         n = int(self.headers.get("Content-Length") or 0)

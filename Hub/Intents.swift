@@ -39,6 +39,17 @@ struct OpenRemoteIntent: AppIntent {
     }
 }
 
+struct FilmIntent: AppIntent {
+    static let title: LocalizedStringResource = "Film for Claude"
+    static let openAppWhenRun: Bool = true
+
+    @MainActor
+    func perform() async throws -> some IntentResult {
+        FilmRouter.shared.open()
+        return .result()
+    }
+}
+
 struct HubShortcuts: AppShortcutsProvider {
     static var appShortcuts: [AppShortcut] {
         AppShortcut(intent: PlayBriefIntent(),
@@ -57,6 +68,11 @@ struct HubShortcuts: AppShortcutsProvider {
                               "Control my PC with \(.applicationName)"],
                     shortTitle: "PC Remote",
                     systemImageName: "desktopcomputer")
+        AppShortcut(intent: FilmIntent(),
+                    phrases: ["Film for Claude in \(.applicationName)",
+                              "Film a video in \(.applicationName)"],
+                    shortTitle: "Film for Claude",
+                    systemImageName: "video")
     }
 }
 

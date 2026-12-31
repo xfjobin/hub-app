@@ -27,16 +27,20 @@ struct HubApp: App {
         }
         .onChange(of: scenePhase) { _, phase in
             if phase == .background { Refresher.schedule() }
-            if phase == .active { Task { await Alerts.flush() } }
+            if phase == .active {
+                Task { await Alerts.flush() }
+                FilmStore.shared.resume()   // a video whose words or pictures aren't sent yet (FilmStore.swift)
+            }
         }
     }
 }
 
 /// The Hub stays portrait, PC Remote can turn sideways; and the Home Screen quick action
-/// (press and hold the Hub icon: "PC Remote").
+/// (press and hold the Hub icon: "PC Remote", "Film for Claude").
 final class AppDelegate: NSObject, UIApplicationDelegate {
     static var orientations: UIInterfaceOrientationMask = .portrait
     static let remoteAction = "com.xfjobin.hub.remote"
+    static let filmAction = "com.xfjobin.hub.film"
 
     func application(_ application: UIApplication,
                      didFinishLaunchingWithOptions options: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
@@ -54,8 +58,11 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
     }
 
     static func quickAction(_ item: UIApplicationShortcutItem) -> Bool {
-        guard item.type == remoteAction else { return false }
-        MainActor.assumeIsolated { RemoteRouter.shared.open() }
+        switch item.type {
+        case remoteAction: MainActor.assumeIsolated { RemoteRouter.shared.open() }
+        case filmAction: MainActor.assumeIsolated { FilmRouter.shared.open() }
+        default: return false
+        }
         return true
     }
 
@@ -100,11 +107,15 @@ final class SceneDelegate: NSObject, UIWindowSceneDelegate {
 struct RootView: View {
     @EnvironmentObject var store: LinkStore
     @ObservedObject private var remote = RemoteRouter.shared
+    @ObservedObject private var film = FilmRouter.shared
     /// Simulator test only: -remoteTest <pairing code> opens PC Remote and runs its self-test.
+    /// Same for -filmTest <path of a video>: Film for Claude works on that video instead of the camera's.
     #if targetEnvironment(simulator)
     private let remoteTest = UserDefaults.standard.string(forKey: "remoteTest")
+    private let filmTest = UserDefaults.standard.string(forKey: "filmTest")
     #else
     private let remoteTest: String? = nil
+    private let filmTest: String? = nil
     #endif
 
     var body: some View {
@@ -121,9 +132,15 @@ struct RootView: View {
             }
         }
         .onOpenURL { RemoteRouter.shared.handle($0) }
-        .onAppear { if remoteTest != nil { remote.show = true } }
+        .onAppear {
+            if remoteTest != nil { remote.show = true }
+            if filmTest != nil { film.show = true }
+        }
         .fullScreenCover(isPresented: $remote.show) {
             RemoteView(router: remote, testLink: remoteTest)
+        }
+        .background {   // a second cover on the same view would replace the first
+            Color.clear.fullScreenCover(isPresented: $film.show) { FilmView(router: film, testClip: filmTest) }
         }
     }
 }

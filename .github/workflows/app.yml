@@ -60,9 +60,11 @@ jobs:
         shell: bash
         run: |
           set -o pipefail
-          xcodebuild -project Hub.xcodeproj -target Hub -configuration Release -sdk iphoneos \
-            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
-            SYMROOT="$PWD/build" -quiet build
+          # By scheme, not target: the Whisper package (project.yml) needs it.
+          xcodebuild -project Hub.xcodeproj -scheme Hub -configuration Release \
+            -destination 'generic/platform=iOS' -derivedDataPath build/ipa \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" -quiet build
+          ln -s ipa/Build/Products/Release-iphoneos build/Release-iphoneos
           test -d build/Release-iphoneos/Hub.app
           test -d build/Release-iphoneos/Hub.app/PlugIns/HubWidgets.appex
           for p in Hub.app Hub.app/PlugIns/HubWidgets.appex; do
@@ -96,7 +98,7 @@ jobs:
 
   simulator:
     runs-on: macos-15
-    timeout-minutes: 30
+    timeout-minutes: 50
     steps:
       - uses: actions/checkout@v4
       - name: Tools

@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="hub-page" content="">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -701,7 +702,7 @@ main{overscroll-behavior-y:none}
    buttons .92, play .94. Down in 100 ms, back on the spring in 220 ms. */
 .pr{scale:.97;transition:scale var(--t-press) var(--ease-out),background-color 0s!important}
 .rel{transition:scale 220ms var(--spring),background-color var(--t-state) var(--ease-out),color var(--t-state) var(--ease-out),box-shadow var(--t-state) var(--ease-out)!important}
-.gbtn.pr,#act.pr,#lang.pr,#shL.pr,.ctrls button.pr,.ck.pr,.weeknav button.pr,.fmt button.pr,nav#tabs button.pr{scale:.92}
+.gbtn.pr,#act.pr,#film.pr,#lang.pr,#shL.pr,.ctrls button.pr,.ck.pr,.weeknav button.pr,.fmt button.pr,nav#tabs button.pr{scale:.92}
 #play.pr,.pbtn.pr{scale:.94}
 .cell.pr,button.fo.pr,.wxc.pr,.drv.pr,.day-h.pr,.ln.pr{background:var(--fill);border-radius:var(--r-s)}
 /* play and pause share one slot and morph (160 ms) */
@@ -1166,8 +1167,13 @@ html.light .sk-read{--g1:rgba(190,188,255,.6);--g2:rgba(170,172,240,.45);--s1:#C
 .ltr{height:36px}
 .lt h1{font-size:1.3rem;line-height:36px;letter-spacing:-.01em;white-space:nowrap}
 .lt .kick{margin:0;font-weight:500;color:var(--on)}
+.hz-dn{display:block;margin-top:2px;font-weight:600;color:var(--tx)}   /* Welcome to day 8767 */
 .newp{margin-top:0}
 #act,#lang{background:var(--glass2);color:var(--tx)}
+#film{position:absolute;right:104px;top:calc(var(--st) + 4px);width:36px;height:36px;pointer-events:auto;background:var(--tx);color:var(--bg);backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none}
+#film[hidden]{display:none}
+#film::after{content:"";position:absolute;inset:-4px}
+#film svg{width:20px;height:20px}
 #me{box-shadow:0 0 0 .5px var(--gline)}
 .sec-h{margin:26px 0 10px}
 .sec-h h2{font-size:1.12rem;font-weight:600}
@@ -1454,7 +1460,7 @@ html.light #np{--cap-cur:rgba(20,16,34,.62);--cap-past:rgba(20,16,34,.5);--cap-n
     <audio id="audio" preload="auto" playsinline></audio>
 </div>
 
-<header id="bar"><div id="barT"></div><button class="gbtn" id="act" aria-label="Add" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button><button class="gbtn" id="lang" aria-label="Language" data-la><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.3 2.4 3.5 5.2 3.5 8.5s-1.2 6.1-3.5 8.5c-2.3-2.4-3.5-5.2-3.5-8.5s1.2-6.1 3.5-8.5z"/></svg></button><button id="me" aria-label="Settings" data-la>XJ<img class="av" src="avatar.jpg?v=2" alt="" onerror="this.remove()"></button></header>
+<header id="bar"><div id="barT"></div><button class="gbtn" id="film" aria-label="Film for Claude" data-la hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2.8" y="6.6" width="12.4" height="10.8" rx="3"/><path d="M15.2 11.2l5.4-3.2v8l-5.4-3.2z"/></svg></button><button class="gbtn" id="act" aria-label="Add" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button><button class="gbtn" id="lang" aria-label="Language" data-la><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.3 2.4 3.5 5.2 3.5 8.5s-1.2 6.1-3.5 8.5c-2.3-2.4-3.5-5.2-3.5-8.5s1.2-6.1 3.5-8.5z"/></svg></button><button id="me" aria-label="Settings" data-la>XJ<img class="av" src="avatar.jpg?v=2" alt="" onerror="this.remove()"></button></header>
 
 <div id="mini" class="il-mini" hidden><div class="il-mini-c">
   <img class="il-mini-art" src="icon-180.png" width="40" height="40" alt="">
@@ -1706,6 +1712,7 @@ const FR = {
   'having problems': 'a des problèmes',
   'See Status': 'Voir l’état',
   'Nothing urgent': 'Rien d’urgent',
+  'Welcome to day {n}': 'Bienvenue à la journée {n}',
   'No deadlines, events or alerts.': 'Pas d’échéance, d’événement ni d’alerte.',
   '{n} hidden until tomorrow · ': 'Masqués jusqu’à demain' + NB + ': {n} · ',
   'Show': 'Afficher',
@@ -2015,6 +2022,12 @@ const FR = {
   'Notifications are off. Allow them in Settings > Hub.': 'Les notifications sont désactivées. Active-les dans Réglages > Hub.',
   'The Hub plans these and your iPhone sends them.': 'Le Hub les planifie et ton iPhone les envoie.',
   'Morning alert': 'Alerte du matin',
+  'Send test alerts': 'Envoyer des alertes d’essai',
+  'A Daily Brief alert and a reminder, in about a minute.': 'Une alerte du brief et un rappel, dans environ une minute.',
+  'Setting them up…': 'Préparation…',
+  'Both arrive at {time}. Lock your phone now.': 'Les deux arrivent à {time}. Verrouille ton téléphone.',
+  'This iPhone still has the old Hub app. Update it from TestFlight, then try again.': 'Cet iPhone a encore l’ancienne app Hub. Mets-la à jour dans TestFlight, puis réessaie.',
+  'The iPhone didn’t take them: {why}': 'L’iPhone ne les a pas prises : {why}',
   'Work days': 'Jours de travail',
   'Monday to Friday': 'Du lundi au vendredi',
   'Days off': 'Jours de congé',
@@ -2034,6 +2047,7 @@ const FR = {
   'Fly.io (this server)': 'Fly.io (ce serveur)',
   'Fly.io': 'Fly.io',
   // Settings and the Grouped redesign (Dec 13)
+  'Film for Claude': 'Filmer pour Claude',
   'Settings': 'Réglages',
   'General': 'Général',
   'Appearance': 'Apparence',
@@ -2523,11 +2537,20 @@ $('#sheet').addEventListener('click', e => { if (e.target === e.currentTarget) s
 }
 
 // ---------- tabs
+// "Welcome to day 8767": his day number on Earth, under the date on Today. The server sends {date, n} with GET today; whole
+// calendar days are counted on from there, so it turns over at midnight and stays right offline.
+function earthLine(now) {
+  const e = LS.get('earth', null);
+  if (!e || !Number.isInteger(e.n) || !/^\d{4}-\d{2}-\d{2}$/.test(e.date)) return '';
+  const n = String(e.n + dayDiff(now, fromIso(e.date)));
+  return L('Welcome to day {n}', {n: n.length > 4 ? n.replace(/\B(?=(\d{3})+$)/g, LANG === 'fr' ? NB : ',') : n});
+}
 function setHeader() {
   const t = S.tab, d = new Date();
   const n = t === 'news' ? newsCur() : null;
   const kick = t === 'today' ? cap1(longDate(d)) : n ? n.label + (n.count ? ' · ' + n.count : '') : '';
   $('#kick').hidden = !kick; $('#kick').innerHTML = kick.split(' · ').map((x, i, a) => t === 'news' && i > 1 ? '' : `<span class="nw">${esc(t === 'news' && i === 1 ? a.slice(1).join(' · ') : x)}</span>`).filter(Boolean).join(' · ');
+  const hello = t === 'today' ? earthLine(d) : ''; if (hello) $('#kick').insertAdjacentHTML('beforeend', `<span class="hz-dn">${esc(hello)}</span>`);
   const name = L({today: 'Today', week: 'Calendar', rem: 'Reminders', brief: 'Brief', news: 'News', notes: 'Notes', hours: 'Hours'}[t] || '');
   $('#title').textContent = name;
   $('#barT').innerHTML = esc(t === 'brief' ? L('Daily Brief') : name) + (t === 'week' ? `<small>${esc(cvKick())}</small>` : '');
@@ -2560,6 +2583,7 @@ function showTab(t) {
   for (const v of ['today','week','rem','brief','news','notes','hours']) $('#v-' + v).hidden = v !== t;
   setHeader(); hzSky();
   $('#act').hidden = !(t === 'notes' || t === 'hours' || t === 'rem' || t === 'week');
+  $('#film').hidden = !(NATIVE && $('#act').hidden);   // the + has that spot on Calendar and Reminders
   $('#act').setAttribute('aria-label', L(t === 'hours' ? 'Add hours' : t === 'rem' ? 'New reminder' : t === 'week' ? 'New event' : 'Add a note or a file'));
   $('#main').scrollTop = 0; navFade();
   if (t === 'today') renderToday();
@@ -2573,6 +2597,8 @@ function showTab(t) {
   if (fade) fade();
 }
 $$('#tabs button').forEach(b => b.onclick = () => { if (b.dataset.tab === S.tab) $('#main').scrollTo({top: 0, behavior: RM.matches ? 'auto' : 'smooth'}); else { hap('selection'); showTab(b.dataset.tab); } });
+// Film for Claude (Dec 31 2026): the app's own camera screen (hub-app Film*.swift), which starts filming right away.
+$('#film').onclick = () => native('film.open').catch(() => toast(L('This iPhone still has the old Hub app. Update it from TestFlight, then try again.')));
 $('#act').onclick = () => S.tab === 'notes' ? newMenu() : S.tab === 'rem' ? remEdit(null) : S.tab === 'week' ? cvEdit(null, {day: S.cv === 'list' ? iso(new Date()) : S.cvSel}) : addLine();
 // collapsing title: glass appears as content goes under the bar, titles cross-fade over the last 12pt
 function navFade() { const y = $('#main').scrollTop, st = document.body.style, c = v => Math.min(1, Math.max(0, v));
@@ -4324,7 +4350,7 @@ async function loadToday(fresh) {
     if (d._cached) {   // the service worker's copy (offline): what's on screen is at least as new, and keeps its real age
       if (!S.today || !S.todayAt) S.today = d;
       S.todayAt = S.todayAt || (LS.get('c:today', null) || {}).at || null; S.todayErr = true;
-    } else { S.today = d; S.todayAt = Date.now(); S.todayErr = false; LS.set('c:today', {at: S.todayAt, d}); }
+    } else { S.today = d; S.todayAt = Date.now(); S.todayErr = false; LS.set('c:today', {at: S.todayAt, d}); if (d.earth) { LS.set('earth', d.earth); if (S.tab === 'today') setHeader(); } }
   }
   catch (e) { S.todayErr = true; if (!S.today) S.today = {weather: {error: e.message}, calendar: {error: e.message}, reminders: {error: e.message}}; }
   S.todayTry = 0;
@@ -5999,6 +6025,13 @@ document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible') { setHeader(); loadState(false); loadToday(false); loadStatus(false); loadChangelog(false); if (S.tab === 'hours') loadWeek(); }
   else savePos(true);
 });
+// The app keeps a page open for days, so a pull down also loads the newest page when the server has one (GET today names it;
+// this page's own version is in its meta tag, filled in by the server). Never while a brief plays or a sheet is open.
+function newerPage() {
+  const mine = document.querySelector('meta[name="hub-page"]').content, t = S.today;
+  if (!mine || !t || !t.page || t.page === mine || S.todayErr || !audio.paused || !$('#sheet').hidden) return false;
+  savePos(true); location.reload(); return true;
+}
 // Pull down at the top of Today, Week or News: fresh calendar, reminders, weather and news. The page follows the finger
 // on a rubber band (it gives less the further it goes); past the line it arms (light haptic) and, released, it springs
 // to the spinner's place and back with the finger's velocity.
@@ -6031,7 +6064,7 @@ document.addEventListener('visibilitychange', () => {
     if (y0 === null) return; y0 = null; const v = velo(pts);
     if (d < GO) { ptr.classList.remove('ready'); go(0, v); return; }
     busy = true; ptr.firstElementChild.style.transform = ''; ptr.classList.add('spin'); go(HOLD, v);
-    try { await Promise.all([loadToday(true), loadState(false), loadStatus(true)]); }
+    try { await Promise.all([loadToday(true), loadState(false), loadStatus(true)]); if (newerPage()) return; }
     finally { busy = false; ptr.classList.remove('spin', 'ready'); go(0); }
   };
   m.addEventListener('touchend', end); m.addEventListener('touchcancel', end);
@@ -6410,6 +6443,29 @@ function claudeSheet() {
   subWire(b, 'Claude', again);
   if (!S.status) loadStatus(false).then(again);
 }
+// Send test alerts: the server plans a brief alert and a real reminder a minute or so ahead, the app fetches that plan like
+// every other time, and what the iPhone really has lined up is read back (notify.pending), so a missing one is said here.
+let NT_TEST = '';
+const ntTestRow = () => !NATIVE ? '' : `<div class="group"><button class="cell" id="ntTest">${sIco('var(--red)', IC.bell)}<div class="main"><div class="t acc">${L('Send test alerts')}</div></div></button></div><p class="foot" id="ntTestMsg" aria-live="polite">${esc(NT_TEST || L('A Daily Brief alert and a reminder, in about a minute.'))}</p>`;
+let ntTesting = false;
+async function sendTestAlerts() {
+  if (ntTesting) return;
+  ntTesting = true;
+  const say = s => { NT_TEST = s; const e = $('#ntTestMsg'); if (e) e.textContent = s; };
+  hap('light'); say(L('Setting them up…'));
+  try {
+    const d = await api('alerts/test', {method: 'POST', json: {}}), at = hhmm(new Date(d.at));
+    ++S.remSeq; setRem(d); clearTimeout(ntT); await syncNotify(false);
+    const r = await native('notify.refresh');
+    const ids = (await native('notify.pending')).map(x => x.id), brief = ids.includes('brief:test'), rem = ids.includes(`rm:${d.item.id}:0`);
+    let isNew = true; try { await native('notify.style'); } catch (e) { isNew = false; }
+    if (brief && rem) { say(L('Both arrive at {time}. Lock your phone now.', {time: at})); hap('success'); }
+    else if (!isNew) say(L('This iPhone still has the old Hub app. Update it from TestFlight, then try again.'));
+    else say(L('The iPhone didn’t take them: {why}', {why: (r && (r.error || (r.status !== 'authorized' && r.status))) || `brief ${brief ? 'ok' : 'no'}, reminder ${rem ? 'ok' : 'no'}`}));
+    renderRem(); renderToday();
+  } catch (e) { say(e && e.message || L('Can’t save that. Try again.')); }
+  ntTesting = false;
+}
 // the alerts your iPhone has lined up: the server's plan (bins, chores, tomorrow's drive: what the app schedules),
 // minus bins ticked out on this phone; the page's own plan if the server can't answer
 function notifSheet() {
@@ -6420,10 +6476,10 @@ function notifSheet() {
     const skip = new Set(binOut().map(x => 'bin:' + x)), now = new Date();
     const items = ((d && d.items) || notifyPlan(S.today || {}, now)).filter(x => x && x.at && !skip.has(x.id) && new Date(x.at) > now)
       .sort((a, b) => new Date(a.at) - new Date(b.at));
-    if (!items.length) return `<div class="empty">${L('Nothing scheduled')}</div>`;
+    if (!items.length) return `<div class="st">${ntTestRow()}<div class="empty">${L('Nothing scheduled')}</div></div>`;
     const kind = id => String(id).startsWith('bin:') ? ['var(--green)', IC.bin] : String(id).startsWith('ch:') ? ['var(--accent)', IC.check] : String(id).startsWith('rm:') ? ['var(--accent)', IC.ring] : String(id).startsWith('brief:') ? ['var(--purple)', IC.phones] : String(id).startsWith('rd:') ? ['var(--indigo)', IC.book] : ['var(--orange)', IC.car];
     const days = {}; for (const x of items) { const at = new Date(x.at), k = iso(at); (days[k] || (days[k] = [])).push(x); }
-    return '<div class="st">' + Object.entries(days).map(([k, xs]) => {
+    return '<div class="st">' + ntTestRow() + Object.entries(days).map(([k, xs]) => {
       const day = fromIso(k), lbl = k === iso(now) ? L('Today') : k === iso(addDays(now, 1)) ? L('Tomorrow') : dayLabel(day);
       return shSec(lbl) + '<div class="group">' + xs.map(x => { const [c, ic] = kind(x.id);
         return `<div class="cell">${sIco(c, ic)}<div class="main"><div class="t">${esc(x.title || '')}</div>${x.body ? `<div class="m">${esc(x.body)}</div>` : ''}</div><span class="nt-t">${hhmm(new Date(x.at))}</span></div>`; }).join('') + '</div>';
@@ -6431,6 +6487,7 @@ function notifSheet() {
   };
   SHEET_RE = notifSheet;
   const b = openSheet(title, body());
+  b.onclick = e => { if (e.target.closest('#ntTest')) sendTestAlerts(); };
   if (ntOk(NOTIFY)) api('notify-plan').then(d => { S.nplan = d && Array.isArray(d.items) ? d : null; }).catch(() => { S.nplan = null; })
     .finally(() => { if ($('#shT').textContent === title) b.innerHTML = body(); });
 }

@@ -5,6 +5,11 @@ options:
   bundleIdPrefix: com.xfjobin
   deploymentTarget:
     iOS: "17.0"
+packages:
+  # Whisper on the phone, for Film for Claude (FilmEars.swift). It has no usage reporting.
+  ArgmaxOSS:
+    url: https://github.com/argmaxinc/argmax-oss-swift
+    exactVersion: 1.2.0
 settings:
   base:
     SWIFT_VERSION: "5.0"
@@ -32,11 +37,15 @@ targets:
           - CFBundleURLName: com.xfjobin.hub.remote
             CFBundleURLSchemes: [xavierhub]
         NSFaceIDUsageDescription: The Hub asks for Face ID before it opens past briefs and before PC Remote shows and controls your PC.
-        NSCameraUsageDescription: PC Remote uses the camera only to scan the pairing code on your PC's screen.
+        NSCameraUsageDescription: Film for Claude films with the camera, and PC Remote scans the pairing code on your PC's screen with it. Videos stay on this iPhone.
+        NSMicrophoneUsageDescription: Film for Claude records what you say while you film, and writes it down on this iPhone.
         UIApplicationShortcutItems:
           - UIApplicationShortcutItemType: com.xfjobin.hub.remote
             UIApplicationShortcutItemTitle: PC Remote
             UIApplicationShortcutItemIconSymbolName: desktopcomputer
+          - UIApplicationShortcutItemType: com.xfjobin.hub.film
+            UIApplicationShortcutItemTitle: Film for Claude
+            UIApplicationShortcutItemIconSymbolName: video
         UIStatusBarStyle: UIStatusBarStyleDefault
         ITSAppUsesNonExemptEncryption: false
         NSAppTransportSecurity:
@@ -56,6 +65,8 @@ targets:
     dependencies:
       - target: HubWidgets
         embed: true
+      - package: ArgmaxOSS
+        product: WhisperKit
   HubWidgets:
     type: app-extension
     platform: iOS

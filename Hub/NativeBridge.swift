@@ -22,6 +22,7 @@ import WebKit
 ///   badge.get          -> the last badge count set (0 if none)
 ///   translate {texts: [String], from: "en" | "fr" | "", to: "en" | "fr"} -> [String], same order, on the phone
 ///                      (Apple's Translation framework, iOS 18+; errors on iOS 17 and the page asks the server)
+///   film.open          -> true: opens Film for Claude, which starts filming (FilmView.swift)
 ///   pc {action: "state" | "lock" | "dark" | "light" | "unlock" | "shutdown"} -> {ok, ...} (HubPC.swift)
 ///   lang.set {lang: "en" | "fr"} -> true: the Hub's language, kept for the background refresh's alerts
 ///   auth {reason?}     -> {ok} or {ok: false, cancelled?, error?}: Face ID, or the iPhone passcode (the page's
@@ -83,6 +84,9 @@ final class NativeBridge: NSObject, WKScriptMessageHandlerWithReply {
                 case "remote.open":   // the Hub page's PC Remote button
                     RemoteRouter.shared.open()
                     replyHandler(RemoteVault.load() != nil, nil)
+                case "film.open":   // the Hub page's camera button: films right away (FilmView.swift)
+                    FilmRouter.shared.open()
+                    replyHandler(true, nil)
                 case "pc":   // the PC pop-up's buttons (HubPC.swift)
                     replyHandler(await HubPC.run(body["action"] as? String ?? ""), nil)
                 case "auth":
