@@ -290,13 +290,13 @@ if [[ ${GITHUB_REF_NAME:-} == test/* ]]; then
 fi
 
 # 11. Film for Claude: a made-up video (three views, French then English then both, spoken by the Mac's own voices) goes
-# through the real path: sound, Whisper, pictures, then the mock Hub. -filmModel picks a smaller Whisper here; a branch
-# named test/only-film uses the real one. The words, times and pictures are left in Tests/out/film-*.
+# through the real path: sound, the same Whisper as on the phone, pictures, then the mock Hub (a small Whisper is no use
+# as a stand-in: it came back empty). A branch named test/only-film adds a loud site and bangs with nobody talking.
+# -filmModel picks another Whisper. The words, times and pictures are left in Tests/out/film-*.
 film_case() {
   if [[ ${GITHUB_REF_NAME:-} == test/only-* && ${GITHUB_REF_NAME} != test/only-film* ]]; then return 0; fi
   echo "===== case film ====="
-  local model=openai_whisper-base limit=420
-  [[ ${GITHUB_REF_NAME:-} == test/only-film* ]] && { model=openai_whisper-large-v3-v20240930_626MB; limit=1200; }
+  local model=openai_whisper-large-v3-v20240930_626MB limit=1200
   command -v ffmpeg > /dev/null || brew install -q ffmpeg > /dev/null 2>&1
   bash Tests/make_film.sh build/film
   local kinds="talk silent"
