@@ -166,8 +166,8 @@ actor FilmEars {
             let sound = Array(s[r])
             let t0 = Double(r.lowerBound) / Self.rate, long = Double(r.count) / Self.rate
             var said = try await hear(sound, hint, &language, pipe, t0, long)
-            // The trade words can make Whisper stop early and lose what he said (Dec 31 2026: all of it, with a small
-            // Whisper). Talking gives 10 letters a second or more, so when there's a lot less, listen again without them.
+            // The trade words may make Whisper stop early and lose what he said. Talking gives 10 letters a second or
+            // more, so when there's a lot less, listen again without them and keep the longer one.
             if hint != nil, Double(Self.letters(said)) < long * 5 {
                 let plain = try await hear(sound, nil, &language, pipe, t0, long)
                 if Self.letters(plain) > Self.letters(said) { said = plain }
