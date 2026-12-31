@@ -21,7 +21,8 @@ if not all(os.path.exists(os.path.join(out, f"film-{p['n']:02d}.jpg")) for p in 
 if sys.argv[1] in ("talk", "noisy"):
     if m["words"] != "ready":
         bad.append("words " + m["words"])
-    for w in ("panneau", "loose", "changer"):      # French stays French, English stays English
+    real = os.environ.get("GITHUB_REF_NAME", "").startswith("test/only-film")      # the real Whisper hears "breaker" in French too
+    for w in ("panneau", "loose", "changer") + (("breaker de",) if real and sys.argv[1] == "talk" else ()):      # French stays French, English stays English
         if w not in said:
             bad.append("no " + w)
     for ln in m["lines"]:

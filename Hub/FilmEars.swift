@@ -18,6 +18,8 @@ actor FilmEars {
     }
 
     private var pipe: WhisperKit?
+    /// Words Whisper should expect. Tested Dec 31 2026: "breaker" in a French sentence came out "bréaquet" without them,
+    /// and they added nothing to noise with nobody talking.
     private static let trade = "Breaker, panneau, 15 ampères, 20 ampères, 120 volts, marrette, conduit, loose, print, filament, buse."
 
     // MARK: the model
@@ -158,12 +160,13 @@ actor FilmEars {
         guard let pipe else { throw WhisperError.modelsUnavailable("not loaded") }
         var lines: [FilmLine] = []
         var language = "fr"
+        let hint = pipe.tokenizer.map { t in t.encode(text: " " + Self.trade).filter { $0 < t.specialTokens.specialTokenBegin } }
         let all = Self.pieces(s)
         for (i, r) in all.enumerated() {
             let sound = Array(s[r])
-            var found = try await pipe.transcribe(audioArray: sound, decodeOptions: Self.options(nil))
+            var found = try await pipe.transcribe(audioArray: sound, decodeOptions: Self.options(nil, hint))
             if let l = found.first?.language, l != "fr", l != "en" {      // he only speaks these two
-                found = try await pipe.transcribe(audioArray: sound, decodeOptions: Self.options(language))
+                found = try await pipe.transcribe(audioArray: sound, decodeOptions: Self.options(language, hint))
             } else if let l = found.first?.language { language = l }
             let t0 = Double(r.lowerBound) / Self.rate
             for seg in found.flatMap(\.segments) {
@@ -173,28 +176,21 @@ actor FilmEars {
                 let end = min(t0 + Double(seg.end), Double(r.upperBound) / Self.rate)
                 lines.append(FilmLine(t: t0 + Double(seg.start), end: max(end, t0 + Double(seg.start)), text: text, pic: nil))
             }
-            #if targetEnvironment(simulator)
-            if UserDefaults.standard.bool(forKey: "filmCompare"), let tok = pipe.tokenizer {
-                var o = Self.options(nil)
-                o.promptTokens = tok.encode(text: " " + Self.trade).filter { $0 < tok.specialTokens.specialTokenBegin }
-                let hinted = try await pipe.transcribe(audioArray: sound, decodeOptions: o)
-                FilmLog.add("hinted \(hinted.first?.language ?? "?") p=\(hinted.first?.segments.first?.avgLogprob ?? 0) \(hinted.map(\.text).joined(separator: " / "))")
-            }
-            #endif
             progress(Double(i + 1) / Double(all.count))
         }
         return lines
     }
 
-    private static func options(_ language: String?) -> DecodingOptions {
-        DecodingOptions(task: .transcribe, language: language, temperatureFallbackCount: 3, usePrefillPrompt: true,
-                        detectLanguage: language == nil, skipSpecialTokens: true)
+    private static func options(_ language: String?, _ hint: [Int]?) -> DecodingOptions {
+        DecodingOptions(task: .transcribe, language: language, temperatureFallbackCount: 2, usePrefillPrompt: true,
+                        detectLanguage: language == nil, skipSpecialTokens: true, promptTokens: hint)
     }
 
     /// Whisper makes up a few stock lines when it hears only noise: leave those out.
     private static func real(_ text: String, _ seg: TranscriptionSegment) -> Bool {
         guard text.contains(where: \.isLetter) || text.contains(where: \.isNumber) else { return false }
         if seg.avgLogprob < -1.2 || (seg.noSpeechProb > 0.7 && seg.avgLogprob < -0.7) || seg.compressionRatio > 2.8 { return false }
+        if let f = text.first, let l = text.last, "*[(♪".contains(f), "*])♪".contains(l) { return false }      // "*thud*": a noise, not words
         let low = text.lowercased()
         return !["sous-titres", "sous-titrage", "amara.org", "radio-canada", "merci d'avoir regardé", "thanks for watching",
                  "thank you for watching", "subtitles by", "abonnez-vous"].contains { low.contains($0) }

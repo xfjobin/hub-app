@@ -288,13 +288,16 @@ struct FilmDone: View {
                 Text(filmText("Ask Claude", "Demander à Claude")).font(.headline).frame(maxWidth: .infinity).frame(height: 50)
                     .background(Color(red: 0.04, green: 0.52, blue: 1), in: Capsule())
             }
-            .opacity(c.sent ? 1 : 0.4)
-            .disabled(!c.sent)
+            .opacity(askable(c) ? 1 : 0.4)
+            .disabled(!askable(c))
             Text(filmText("Copies “\(sentence)”. Paste it and send.", "Copie « \(sentence) ». Colle-le et envoie."))
                 .font(.caption).foregroundStyle(.secondary)
         }
         .padding(.horizontal, 16).padding(.top, 12).padding(.bottom, 8)
     }
+
+    /// Everything is on the Hub, or only the words wait for Wi-Fi.
+    private func askable(_ c: FilmClip) -> Bool { c.sent && (c.finished || work == .needsWifi) }
 
     /// No app can write into Claude Duet: the sentence goes on the clipboard and Duet opens (in Safari without the app).
     private func askClaude() {

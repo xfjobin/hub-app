@@ -299,8 +299,8 @@ film_case() {
   [[ ${GITHUB_REF_NAME:-} == test/only-film* ]] && { model=openai_whisper-large-v3-v20240930_626MB; limit=1200; }
   command -v ffmpeg > /dev/null || brew install -q ffmpeg > /dev/null 2>&1
   bash Tests/make_film.sh build/film
-  local kinds="talk silent" compare=0
-  [[ ${GITHUB_REF_NAME:-} == test/only-film* ]] && { kinds="talk silent noisy bangs"; compare=1; }
+  local kinds="talk silent"
+  [[ ${GITHUB_REF_NAME:-} == test/only-film* ]] && { kinds="talk silent noisy bangs"; }
   for kind in $kinds; do
     kill $MOCK 2>/dev/null || true; sleep 0.5
     rm -f Tests/out/film-*.jpg Tests/out/film-meta.json
@@ -315,7 +315,7 @@ film_case() {
       xcrun simctl io "$UDID" screenshot "Tests/out/film-$kind-0.png"; xcrun simctl terminate "$UDID" com.xfjobin.hub
     fi
     local t0=$SECONDS shots=0
-    xcrun simctl launch "$UDID" com.xfjobin.hub -hubLink "$LINK" -filmTest "$PWD/build/film/$kind.mov" -filmModel "$model" -filmCompare $compare -filmLog "$log"
+    xcrun simctl launch "$UDID" com.xfjobin.hub -hubLink "$LINK" -filmTest "$PWD/build/film/$kind.mov" -filmModel "$model" -filmLog "$log"
     until grep -qE "sent words=(ready|none|failed)|failed:" "$log" 2>/dev/null; do
       if [ $((SECONDS - t0)) -ge $limit ]; then echo "no result after $limit s"; break; fi
       if [ $shots = 0 ] && [ $((SECONDS - t0)) -ge 15 ]; then shots=1; xcrun simctl io "$UDID" screenshot "Tests/out/film-$kind-1.png"; fi
