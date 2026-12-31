@@ -164,19 +164,36 @@ actor FilmEars {
         let all = Self.pieces(s)
         for (i, r) in all.enumerated() {
             let sound = Array(s[r])
-            var found = try await pipe.transcribe(audioArray: sound, decodeOptions: Self.options(nil, hint))
-            if let l = found.first?.language, l != "fr", l != "en" {      // he only speaks these two
-                found = try await pipe.transcribe(audioArray: sound, decodeOptions: Self.options(language, hint))
-            } else if let l = found.first?.language { language = l }
-            let t0 = Double(r.lowerBound) / Self.rate
-            for seg in found.flatMap(\.segments) {
-                let text = seg.text.trimmingCharacters(in: .whitespacesAndNewlines)
-                FilmLog.add("heard \(found.first?.language ?? "?") \(String(format: "%.1f", t0 + Double(seg.start))) p=\(String(format: "%.2f", seg.avgLogprob)) quiet=\(String(format: "%.2f", seg.noSpeechProb)) \(text)")
-                guard Self.real(text, seg) else { continue }
-                let end = min(t0 + Double(seg.end), Double(r.upperBound) / Self.rate)
-                lines.append(FilmLine(t: t0 + Double(seg.start), end: max(end, t0 + Double(seg.start)), text: text, pic: nil))
+            let t0 = Double(r.lowerBound) / Self.rate, long = Double(r.count) / Self.rate
+            var said = try await hear(sound, hint, &language, pipe, t0, long)
+            // The trade words can make Whisper stop early and lose what he said (Dec 31 2026: all of it, with a small
+            // Whisper). Talking gives 10 letters a second or more, so when there's a lot less, listen again without them.
+            if hint != nil, Double(Self.letters(said)) < long * 5 {
+                let plain = try await hear(sound, nil, &language, pipe, t0, long)
+                if Self.letters(plain) > Self.letters(said) { said = plain }
             }
+            lines += said
             progress(Double(i + 1) / Double(all.count))
+        }
+        return lines
+    }
+
+    private static func letters(_ l: [FilmLine]) -> Int { l.reduce(0) { $0 + $1.text.count } }
+
+    /// One piece of sound, as lines timed from the start of the video.
+    private func hear(_ sound: [Float], _ hint: [Int]?, _ language: inout String, _ pipe: WhisperKit,
+                      _ t0: Double, _ long: Double) async throws -> [FilmLine] {
+        var found = try await pipe.transcribe(audioArray: sound, decodeOptions: Self.options(nil, hint))
+        if let l = found.first?.language, l != "fr", l != "en" {      // he only speaks these two
+            found = try await pipe.transcribe(audioArray: sound, decodeOptions: Self.options(language, hint))
+        } else if let l = found.first?.language { language = l }
+        var lines: [FilmLine] = []
+        for seg in found.flatMap(\.segments) {
+            let text = seg.text.trimmingCharacters(in: .whitespacesAndNewlines)
+            FilmLog.add("heard\(hint == nil ? " plain" : "") \(found.first?.language ?? "?") \(String(format: "%.1f", t0 + Double(seg.start))) p=\(String(format: "%.2f", seg.avgLogprob)) quiet=\(String(format: "%.2f", seg.noSpeechProb)) \(text)")
+            guard Self.real(text, seg) else { continue }
+            let from = t0 + Double(seg.start)
+            lines.append(FilmLine(t: from, end: max(from, min(t0 + Double(seg.end), t0 + long)), text: text, pic: nil))
         }
         return lines
     }
